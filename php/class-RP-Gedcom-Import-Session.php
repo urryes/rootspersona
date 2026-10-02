@@ -1,0 +1,246 @@
+<?php
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * Manages a chunked GEDCOM import: persists the uploaded file across requests,
+ * tracks resume state in a transient, and drives Rootspersona_Gedcom_Loader one
+ * time-boxed chunk at a time. Used by the AJAX-polled upload flow so a large
+ * file is processed across many short requests instead of a single one that
+ * can exceed the server's execution time limit.
+ */
+class Rootspersona_Gedcom_Import_Session {
+
+	const TRANSIENT_PREFIX = 'rootspersona_import_';
+	const TRANSIENT_TTL    = 2 * HOUR_IN_SECONDS;
+	const MIN_STEP_SECONDS = 3;
+	const MAX_STEP_SECONDS = 30;
+	const DEFAULT_STEP_SECONDS = 7;
+	const STALE_FILE_AGE   = 6 * HOUR_IN_SECONDS;
+
+	/**
+	 * Filesystem path of the directory holding in-progress GEDCOM uploads.
+	 * Not web-accessible (see ensure_dir()) — GEDCOM files carry private
+	 * genealogy data and must never be reachable by URL.
+	 *
+	 * @return string
+	 */
+	private static function get_dir() {
+		$upload_dir = wp_upload_dir();
+		return trailingslashit( $upload_dir['basedir'] ) . 'rootspersona-gedcom-tmp';
+	}
+
+	/**
+	 * Create the temp directory (if missing) and drop protective files into it,
+	 * mirroring the pattern already used for the SVG export directory.
+	 *
+	 * @return string Directory path.
+	 */
+	private static function ensure_dir() {
+		$dir = self::get_dir();
+		if ( ! file_exists( $dir ) ) {
+			wp_mkdir_p( $dir );
+		}
+		$htaccess = $dir . '/.htaccess';
+		if ( ! file_exists( $htaccess ) ) {
+			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- one-time protective file, not user data.
+			file_put_contents(
+				$htaccess,
+				"Order deny,allow\nDeny from all\n\n<IfModule mod_authz_core.c>\n\tRequire all denied\n</IfModule>\n"
+			);
+		}
+		$index = $dir . '/index.php';
+		if ( ! file_exists( $index ) ) {
+			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- one-time protective file, not user data.
+			file_put_contents( $index, "<?php\n// Silence is golden.\n" );
+		}
+		return $dir;
+	}
+
+	/**
+	 * Move a just-uploaded GEDCOM file into persistent temp storage and create
+	 * the transient that tracks its import progress.
+	 *
+	 * @param string     $tmp_uploaded_path   $_FILES[...]['tmp_name'] of the uploaded file.
+	 * @param string|int $batch_id            Batch id to load records into.
+	 * @param int        $time_budget_seconds Requested per-chunk time budget.
+	 * @return string Token identifying this import; pass to process_chunk()/cancel().
+	 * @throws Exception If the uploaded file could not be moved into place.
+	 */
+	public function start( $tmp_uploaded_path, $batch_id, $time_budget_seconds ) {
+		self::cleanup_stale();
+		$dir = self::ensure_dir();
+
+		// Lowercase hex only, so it survives sanitize_key() unchanged on the way back in from AJAX.
+		$token = bin2hex( random_bytes( 16 ) );
+		$dest  = $dir . '/' . $token . '.ged';
+
+		// The caller already verified $tmp_uploaded_path via is_uploaded_file() before reaching
+		// here; move it via WP_Filesystem rather than move_uploaded_file() directly (plugin code
+		// should go through the filesystem abstraction, not raw PHP filesystem functions).
+		global $wp_filesystem;
+		if ( empty( $wp_filesystem ) ) {
+			require_once ABSPATH . 'wp-admin/includes/file.php';
+			WP_Filesystem();
+		}
+		if ( ! $wp_filesystem->move( $tmp_uploaded_path, $dest, true ) ) {
+			throw new Exception( esc_html__( 'Could not store the uploaded GEDCOM file for processing.', 'rootspersona' ) );
+		}
+
+		$state = array(
+			'file'        => $dest,
+			'batch_id'    => $batch_id,
+			'time_budget' => $this->clamp_budget( $time_budget_seconds ),
+			'filesize'    => filesize( $dest ),
+			'resume'      => null,
+			'processed'   => 0,
+		);
+		set_transient( self::TRANSIENT_PREFIX . $token, $state, self::TRANSIENT_TTL );
+
+		return $token;
+	}
+
+	/**
+	 * Process one time-boxed chunk of a previously started import.
+	 *
+	 * @param string $token
+	 * @return array {
+	 *     @type bool   $done
+	 *     @type int    $processed Total records processed so far across all chunks.
+	 *     @type int    $percent   (when !done) Rough progress estimate (0-99), based on bytes read.
+	 *     @type string $redirect  (when done) URL the browser should navigate to next.
+	 *     @type string $error     Present only on failure; no other keys are set.
+	 * }
+	 */
+	public function process_chunk( $token ) {
+		$key   = self::TRANSIENT_PREFIX . sanitize_key( $token );
+		$state = get_transient( $key );
+		if ( ! is_array( $state ) || empty( $state['file'] ) || ! file_exists( $state['file'] ) ) {
+			return array( 'error' => esc_html__( 'Import session expired or not found. Please upload the file again.', 'rootspersona' ) );
+		}
+
+		$time_budget = $this->clamp_budget( isset( $state['time_budget'] ) ? $state['time_budget'] : null );
+		// phpcs:ignore Squiz.PHP.DiscouragedFunctions.Discouraged -- one chunk of a long-running GEDCOM import.
+		set_time_limit( $time_budget + 20 );
+
+		try {
+			$loader = new Rootspersona_Gedcom_Loader();
+			$result = $loader->load_tables_chunk( $state['file'], $state['batch_id'], $state['resume'], $time_budget );
+		} catch ( Exception $e ) {
+			$this->delete_file( $state['file'] );
+			delete_transient( $key );
+			return array( 'error' => $e->getMessage() );
+		}
+
+		$state['processed'] += isset( $result['processed'] ) ? (int) $result['processed'] : 0;
+
+		if ( ! empty( $result['done'] ) ) {
+			$this->delete_file( $state['file'] );
+			delete_transient( $key );
+			return array(
+				'done'      => true,
+				'processed' => $state['processed'],
+				'redirect'  => $this->build_redirect_url( $state['batch_id'] ),
+			);
+		}
+
+		$state['resume'] = array(
+			'offset'         => $result['offset'],
+			'carry_line'     => $result['carry_line'],
+			'char_set'       => $result['char_set'],
+			'gedcom_version' => $result['gedcom_version'],
+		);
+		set_transient( $key, $state, self::TRANSIENT_TTL );
+
+		$percent = 0;
+		if ( ! empty( $state['filesize'] ) ) {
+			$percent = (int) min( 99, round( $result['offset'] / $state['filesize'] * 100 ) );
+		}
+
+		return array(
+			'done'      => false,
+			'processed' => $state['processed'],
+			'percent'   => $percent,
+		);
+	}
+
+	/**
+	 * Abandon an in-progress import: delete its temp file and transient.
+	 *
+	 * @param string $token
+	 * @return array
+	 */
+	public function cancel( $token ) {
+		$key   = self::TRANSIENT_PREFIX . sanitize_key( $token );
+		$state = get_transient( $key );
+		if ( is_array( $state ) && ! empty( $state['file'] ) ) {
+			$this->delete_file( $state['file'] );
+		}
+		delete_transient( $key );
+		return array( 'cancelled' => true );
+	}
+
+	/**
+	 * Delete GEDCOM temp files left behind by abandoned imports (browser tab
+	 * closed mid-progress, etc.). Their transient expires on its own after
+	 * TRANSIENT_TTL, but the file is only cleaned up here, opportunistically,
+	 * the next time the upload page is opened.
+	 */
+	public static function cleanup_stale() {
+		$dir = self::get_dir();
+		if ( ! is_dir( $dir ) ) {
+			return;
+		}
+		$files = glob( $dir . '/*.ged' );
+		if ( ! is_array( $files ) ) {
+			return;
+		}
+		$cutoff = time() - self::STALE_FILE_AGE;
+		foreach ( $files as $file ) {
+			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_read_filemtime -- housekeeping of plugin-owned temp files only.
+			if ( is_file( $file ) && filemtime( $file ) < $cutoff ) {
+				wp_delete_file( $file );
+			}
+		}
+	}
+
+	/**
+	 * @param string $file
+	 */
+	private function delete_file( $file ) {
+		if ( is_string( $file ) && '' !== $file && file_exists( $file ) ) {
+			wp_delete_file( $file );
+		}
+	}
+
+	/**
+	 * @param mixed $seconds
+	 * @return int
+	 */
+	private function clamp_budget( $seconds ) {
+		$seconds = is_numeric( $seconds ) ? (int) $seconds : self::DEFAULT_STEP_SECONDS;
+		if ( $seconds < self::MIN_STEP_SECONDS ) {
+			$seconds = self::MIN_STEP_SECONDS;
+		} elseif ( $seconds > self::MAX_STEP_SECONDS ) {
+			$seconds = self::MAX_STEP_SECONDS;
+		}
+		return $seconds;
+	}
+
+	/**
+	 * @param string|int $batch_id
+	 * @return string
+	 */
+	private function build_redirect_url( $batch_id ) {
+		return add_query_arg(
+			array(
+				'page'                        => 'rootsPersona_tools',
+				'rootspage'                   => 'create',
+				'batch_id'                    => $batch_id,
+				'rootspersona_gedcom_uploaded' => '1',
+			),
+			admin_url( 'tools.php' )
+		);
+	}
+}

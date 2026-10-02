@@ -1,0 +1,976 @@
+# Copyright (C) 2010-2022 rootspersona
+# This file is distributed under the same license as the rootspersona package.
+msgid ""
+msgstr ""
+"Project-Id-Version: Rootspersona\n"
+"Report-Msgid-Bugs-To: http://wordpress.org/tag/rootspersona\n"
+"POT-Creation-Date: 2016-04-30 18:05+0200\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"PO-Revision-Date: 2016-05-01 15:11+0200\n"
+"Language-Team: Meine van der Sluis <sluizem@ziggo.nl>\n"
+"X-Generator: Poedit 1.8.7\n"
+"Last-Translator: \n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"Language: nl_NL\n"
+
+#: rootspersona.php:102
+msgid "Invalid person id."
+msgstr "Ongeldige persoon id."
+
+#: rootspersona.php:213
+msgid "Missing"
+msgstr "Ontbrekend"
+
+#: rootspersona.php:271 rootspersona.php:327
+msgid "No people selected."
+msgstr "Geen mensen geselecteerd."
+
+#: rootspersona.php:281
+msgid "Page %s created for"
+msgstr "Pagina %s gemaakt voor "
+
+#: rootspersona.php:287
+msgid "Error creating page for"
+msgstr "Fout bij maken pagina voor"
+
+#: rootspersona.php:384
+msgid "action not supported"
+msgstr "Actie niet ondersteund"
+
+#: rootspersona.php:387
+msgid "For internal use only"
+msgstr "Uitsluitend voor intern gebruik"
+
+#: rootspersona.php:397
+msgid "You do not have permission to upload files."
+msgstr "Je hebt geen rechten om bestanden te uploaded."
+
+#: rootspersona.php:406
+msgid "Empty File."
+msgstr "Leeg bestand"
+
+#: rootspersona.php:456
+msgid "Content reserved for registered members."
+msgstr "Inhoud is alleen voor geregistreerde leden."
+
+#: php/class-RP-Persona-Site-Mender.php:47
+msgid "Deleted orphaned page with no reference in"
+msgstr "Wees-pagina zonder verwijzing is verwijderd"
+
+#: php/class-RP-Persona-Site-Mender.php:51
+msgid "No reference in"
+msgstr "Geen verwijzing in"
+
+#: php/class-RP-Persona-Site-Mender.php:55
+#: php/class-RP-Persona-Site-Mender.php:120
+msgid "Updated parent page to %s."
+msgstr "bovenliggende pagina vernieuwd voor %s."
+
+#: php/class-RP-Persona-Site-Mender.php:62
+#: php/class-RP-Persona-Site-Mender.php:127
+msgid "Parent page out of synch %s"
+msgstr "Bovenliggende pagina niet synchroon"
+
+#: php/class-RP-Persona-Site-Mender.php:68
+#: php/class-RP-Persona-Site-Mender.php:76
+#: php/class-RP-Persona-Site-Mender.php:84
+#: php/class-RP-Persona-Site-Mender.php:92
+#: php/class-RP-Persona-Site-Mender.php:100
+msgid "Deleted obsolete %s page."
+msgstr "Verouderde pagina %s verwijderd."
+
+#: php/class-RP-Persona-Site-Mender.php:72
+#: php/class-RP-Persona-Site-Mender.php:80
+#: php/class-RP-Persona-Site-Mender.php:88
+#: php/class-RP-Persona-Site-Mender.php:96
+#: php/class-RP-Persona-Site-Mender.php:104
+msgid "Obsolete"
+msgstr "Verouderd"
+
+#: php/class-RP-Persona-Site-Mender.php:112
+msgid "Deleted orphaned page with no reference in rp_source."
+msgstr "Verweesde pagina zonder enige verwijzing in lpp_source verwijderd."
+
+#: php/class-RP-Persona-Site-Mender.php:116
+msgid "No reference in rp_source."
+msgstr "Geen verwijzing in rp_source."
+
+#: php/class-RP-Persona-Site-Mender.php:137
+#: php/class-RP-Persona-Site-Mender.php:196
+#: php/class-RP-Persona-Site-Mender.php:255
+msgid "Issues found with your %s pages."
+msgstr "Problemen gevonden met uw % s pagina's."
+
+#: php/class-RP-Persona-Site-Mender.php:141
+#: php/class-RP-Persona-Site-Mender.php:200
+#: php/class-RP-Persona-Site-Mender.php:259
+#: php/pages/class-RP-Option-Page-Builder.php:267
+msgid "Page"
+msgstr "Pagina"
+
+#: php/class-RP-Persona-Site-Mender.php:155
+#: php/class-RP-Persona-Site-Mender.php:214
+msgid "Database updated to remove reference to missing page."
+msgstr ""
+"Database bijgewerkt door verwijderen verwijzing naar ontbrekende pagina"
+
+#: php/class-RP-Persona-Site-Mender.php:159
+msgid "Invalid person page assignment in database (page missing)."
+msgstr ""
+"Ongeldige toewijzing van persoonspagina in de database (pagina ontbreekt)."
+
+#: php/class-RP-Persona-Site-Mender.php:165
+#: php/class-RP-Persona-Site-Mender.php:173
+#: php/class-RP-Persona-Site-Mender.php:224
+#: php/class-RP-Persona-Site-Mender.php:232
+msgid "Database updated to remove reference to invalid page."
+msgstr ""
+"Database bijgewerkt om verwijzing naar ongeldige pagina te verwijderen."
+
+#: php/class-RP-Persona-Site-Mender.php:169
+msgid "Invalid person page assignment in database (no personid)."
+msgstr "Ongeldige persoons pagina toewijzing in de database (geen personid)."
+
+#: php/class-RP-Persona-Site-Mender.php:177
+msgid "Invalid person page assignment in database (wrong personId)."
+msgstr ""
+"Ongeldige persoonspagina toewijzing in de database (verkeerd personid)."
+
+#: php/class-RP-Persona-Site-Mender.php:181
+#: php/class-RP-Persona-Site-Mender.php:240
+msgid "Page title updated."
+msgstr "Pagina, titel vernieuwd"
+
+#: php/class-RP-Persona-Site-Mender.php:187
+msgid "Page title out of synch with person name"
+msgstr "Paginatitel en persoonsnaam komen niet overeen"
+
+#: php/class-RP-Persona-Site-Mender.php:218
+msgid "Invalid source page assignment in database (page missing)."
+msgstr "Ongeldige bronpagina toewijzing in de database (pagina ontbreekt)."
+
+#: php/class-RP-Persona-Site-Mender.php:228
+msgid "Invalid source page assignment in database (no sourceid)."
+msgstr "Ongeldige bronpagina toewijzing in de database (geen bronid)."
+
+#: php/class-RP-Persona-Site-Mender.php:236
+msgid "Invalid source page assignment in database (wrong sourceId)."
+msgstr "Ongeldige bronpagina toewijzing in de database (verkeerd bronid)."
+
+#: php/class-RP-Persona-Site-Mender.php:246
+msgid "Page title out of synch with source name"
+msgstr "Paginatitel en bronnaam komen niet overeen"
+
+#: php/class-RP-Persona-Site-Mender.php:271
+msgid "No persona pages found."
+msgstr "Geen persona pagina's gevonden."
+
+#: php/class-RP-Persona-Site-Mender.php:275
+msgid "Your %s setup is VALID."
+msgstr "Uw %s setup is geldig."
+
+#: php/class-RP-Persona-Site-Mender.php:282
+msgid "Repair Inconsistencies?"
+msgstr "Inconsistenties herstellen?"
+
+#: php/class-RP-Persona-Site-Mender.php:288
+#: php/class-RP-Persona-Site-Mender.php:326
+#: php/class-RP-Persona-Site-Mender.php:348
+#: php/class-RP-Persona-Site-Mender.php:362
+msgid "Return"
+msgstr "Retour"
+
+#: php/class-RP-Persona-Site-Mender.php:317
+msgid "pages deleted from batchId %s"
+msgstr "Pagina's verwijderd uit batchId %s"
+
+#: php/class-RP-Persona-Site-Mender.php:322
+msgid "Deleta Data From Database?"
+msgstr "Verwijder data uit database?"
+
+#: php/class-RP-Persona-Site-Mender.php:343
+msgid "Data deleted for batchId %s."
+msgstr "Data verwijderd voor batchId %s."
+
+#: php/class-RP-Persona-Site-Mender.php:358
+msgid "Tables emptied."
+msgstr "Tabellen leeggemaakt."
+
+#: php/class-RP-Persona-Site-Mender.php:384
+msgid "source page(s) added for batchId %s"
+msgstr "bron pagina's toegevoegd voor batch-id %s"
+
+#: php/pages/class-RP-Include-Page-Builder.php:17
+msgid "All %s have been included"
+msgstr "Alle %s zijn toegevoegd"
+
+#: php/pages/class-RP-Include-Page-Builder.php:19
+msgid "Previously excluded persons must be re-imported"
+msgstr "Eerder uitgesloten personen moeten opnieuw worden geïmporteerd"
+
+#: php/pages/class-RP-Include-Page-Builder.php:36
+msgid "Include"
+msgstr "Inhouden"
+
+#: php/pages/class-RP-Include-Page-Builder.php:38
+#: php/pages/class-RP-Add-Page-Builder.php:61
+#: php/pages/class-RP-Edit-Page-Builder.php:25
+#: php/pages/class-RP-Upload-Page-Builder.php:62
+msgid "Reset"
+msgstr "Resetten"
+
+#: php/pages/class-RP-Persona-Page-Builder.php:27
+msgid "Biography"
+msgstr "Biografie"
+
+#: php/pages/class-RP-Persona-Page-Builder.php:31
+msgid "Facts"
+msgstr "Feiten"
+
+#: php/pages/class-RP-Persona-Page-Builder.php:35
+msgid "Ancestors"
+msgstr "Voorouders"
+
+#: php/pages/class-RP-Persona-Page-Builder.php:40
+msgid "Descendancy Chart"
+msgstr "Nakomelingenkaart"
+
+#: php/pages/class-RP-Persona-Page-Builder.php:45
+msgid "Family Group Sheet - Child"
+msgstr "Gezinsblad - Kind"
+
+#: php/pages/class-RP-Persona-Page-Builder.php:49
+msgid "Family Group Sheet - Spouse"
+msgstr "Gezinsblad - Echtgeno(o)t(e)"
+
+#: php/pages/class-RP-Persona-Page-Builder.php:57
+msgid "Picture Gallery"
+msgstr "Fotogalerij"
+
+#: php/pages/class-RP-Persona-Page-Builder.php:61
+msgid "Evidence"
+msgstr "Bewijsmateriaal"
+
+#: php/pages/class-RP-Persona-Page-Builder.php:138
+msgid "Page will be removed but supporting data will not be deleted.  Proceed?"
+msgstr ""
+"Pagina wordt verwijderd, maar ondersteunende gegevens worden niet "
+"verwijderd. Doorgaan?"
+
+#: php/pages/class-RP-Persona-Page-Builder.php:139
+msgid "Page will be removed and supporting data will be deleted.  Proceed?"
+msgstr ""
+"Pagina wordt verwijderd en ondersteunende gegevens worden verwijderd. "
+"Doorgaan?"
+
+#: php/pages/class-RP-Persona-Page-Builder.php:148
+msgid "Edit Person"
+msgstr "Bewerk Persoon"
+
+#: php/pages/class-RP-Persona-Page-Builder.php:156
+msgid "Delete Person"
+msgstr "Verwijder Persoon"
+
+#: php/pages/class-RP-Add-Page-Builder.php:21
+msgid "All available persons have been added."
+msgstr "Alle beschikbare personen zijn toegevoegd."
+
+#: php/pages/class-RP-Add-Page-Builder.php:59
+msgid "Add"
+msgstr "Toevoegen"
+
+#: php/pages/class-RP-Edit-Page-Builder.php:23
+msgid "Submit"
+msgstr "Indienen"
+
+#: php/pages/class-RP-Edit-Page-Builder.php:73
+msgid "Delete page and exclude this person FROM future uploads."
+msgstr "Verwijder pagina en deze persoon uit sluiten van toekomstige uploads."
+
+#: php/pages/class-RP-Edit-Page-Builder.php:79
+msgid "This person will only be visible to the admin role."
+msgstr "Deze persoon zal alleen zichtbaar zijn voor de beheerder."
+
+#: php/pages/class-RP-Edit-Page-Builder.php:85
+msgid "This person will only be visible to users who are logged in."
+msgstr "Deze persoon zal alleen zichtbaar zijn voor ingelogde gebruikers."
+
+#: php/pages/class-RP-Edit-Page-Builder.php:91
+msgid "This person will be visible to ANYONE, even if they are living."
+msgstr "Deze persoon zal zichtbaar zijn voor iedereen, zelfs als ze nog leven."
+
+#: php/pages/class-RP-Edit-Page-Builder.php:97
+msgid ""
+"This person will be visible based on the privacy setting for living persons "
+"or the global default setting."
+msgstr ""
+"Deze persoon zal zichtbaar zijn op basis van de privacy-instelling voor het "
+"leven van personen of de globale standaardinstelling."
+
+#: php/pages/class-RP-Edit-Page-Builder.php:110
+msgid "Missing Id."
+msgstr "Ontbrekende Id."
+
+#: php/pages/class-RP-Edit-Page-Builder.php:111
+msgid "Missing source page."
+msgstr "Ontbrekende bronpagina."
+
+#: php/pages/class-RP-Evidence-Page-Builder.php:13
+msgid "Source"
+msgstr "Bron"
+
+#: php/pages/class-RP-Evidence-Page-Builder.php:19
+msgid "Citations"
+msgstr "Citaten"
+
+#: php/pages/class-RP-Evidence-Page-Builder.php:28
+msgid "Person(s) of Interest"
+msgstr ""
+
+#: php/pages/class-RP-Evidence-Page-Builder.php:45
+msgid "Notes"
+msgstr "Notities"
+
+#: php/pages/panels/class-RP-Group-Sheet-Panel-Creator.php:77
+msgid "PARENT"
+msgstr "OUDER"
+
+#: php/pages/panels/class-RP-Group-Sheet-Panel-Creator.php:84
+#: php/pages/panels/class-RP-Group-Sheet-Panel-Creator.php:136
+msgid "Birth"
+msgstr "Geboren"
+
+#: php/pages/panels/class-RP-Group-Sheet-Panel-Creator.php:87
+#: php/pages/panels/class-RP-Group-Sheet-Panel-Creator.php:139
+msgid "Death"
+msgstr "Overleden"
+
+#: php/pages/panels/class-RP-Group-Sheet-Panel-Creator.php:92
+msgid "Father"
+msgstr "Vader"
+
+#: php/pages/panels/class-RP-Group-Sheet-Panel-Creator.php:96
+msgid "Mother"
+msgstr "Moeder"
+
+#: php/pages/panels/class-RP-Group-Sheet-Panel-Creator.php:122
+msgid "CHILDREN"
+msgstr "KINDEREN"
+
+#: php/pages/panels/class-RP-Group-Sheet-Panel-Creator.php:170
+msgid "to"
+msgstr "met"
+
+#: php/pages/panels/class-RP-Group-Sheet-Panel-Creator.php:179
+msgid "at"
+msgstr "op"
+
+#: php/pages/panels/class-RP-Group-Sheet-Panel-Creator.php:181
+msgid "Marriage"
+msgstr "Huwelijk"
+
+#: php/pages/panels/class-RP-Evidence-Panel-Creator.php:23
+msgid "Evidence page has not yet been created for this source"
+msgstr "Bewijspagina is nog niet gemaakt voor deze bron"
+
+#: php/pages/panels/class-RP-Facts-Panel-Creator.php:32
+msgid "with"
+msgstr "met"
+
+#: php/pages/class-RP-Upload-Page-Builder.php:18
+msgid ""
+"Please note that GEDCOM processing is the most system taxing processing this "
+"plugin performs"
+msgstr ""
+"Houd er rekening mee dat de verwerking van GEDCOM door de plugin het systeem "
+"het meest belast"
+
+#: php/pages/class-RP-Upload-Page-Builder.php:19
+msgid ""
+"The system will be uploading the file AND parsing each person into the "
+"database"
+msgstr ""
+"Het systeem zal het bestand uploaden elk persoon in de database verwerken"
+
+#: php/pages/class-RP-Upload-Page-Builder.php:20
+msgid ""
+"Many users have reported hitting PHP time limit constraints when processing "
+"large files"
+msgstr ""
+"Veel gebruikers hebben gemeld dat PHP tijdslimiet beperkingen meldt bij het "
+"verwerken van grote bestanden"
+
+#: php/pages/class-RP-Upload-Page-Builder.php:21
+#: php/pages/class-RP-Upload-Page-Builder.php:29
+msgid "resulting in a white screen with no status message"
+msgstr "wat resulteert in een wit scherm zonder statusbericht"
+
+#: php/pages/class-RP-Upload-Page-Builder.php:26
+msgid "%s is not able to find the %s function"
+msgstr "%s is niet in staat functie %s te vinden"
+
+#: php/pages/class-RP-Upload-Page-Builder.php:27
+msgid ""
+"This probably means your version of PHP is too old.  You must be running "
+"version 5.2.3 or higher"
+msgstr ""
+"Dit betekent waarschijnlijk dat uw versie van PHP te oud is. U moet versie "
+"5.2.3 of hoger gebruiken"
+
+#: php/pages/class-RP-Upload-Page-Builder.php:28
+msgid "You will have problems uploading GEDCOM files until you upgrade"
+msgstr ""
+"U zult problemen met het uploaden van  GEDCOM-bestanden hebben totdat u een "
+"upgrade heeft uitgevoerd"
+
+#: php/pages/class-RP-Upload-Page-Builder.php:41
+msgid "Please note that %s cannot link persons in different batches"
+msgstr ""
+"Houdt u er rekening mee dat %s geen personen in verschillende batches kan "
+"koppelen"
+
+#: php/pages/class-RP-Upload-Page-Builder.php:60
+msgid "Upload"
+msgstr "Uploaden"
+
+#: php/pages/class-RP-Upload-Page-Builder.php:66
+msgid "The following PHP settings have an impact on GEDCOM file processing"
+msgstr ""
+"De volgende PHP-instellingen hebben invloed op de verwerkeing van het GEDCOM-"
+"bestand"
+
+#: php/pages/class-RP-Upload-Page-Builder.php:67
+msgid "version"
+msgstr "versie"
+
+#: php/pages/class-RP-Upload-Page-Builder.php:80
+msgid "Your system is configured in "
+msgstr "Uw systeem is geconfigureerd in"
+
+#: php/pages/class-RP-Upload-Page-Builder.php:82
+msgid ""
+"will NOT be able to override your system settings to allow processing of a "
+"large GEDCOM file."
+msgstr ""
+"zal NIET in staat zijn om uw systeeminstellingen te overschrijven, om de "
+"verwerking van een groot GEDCOM-bestand toe te staan."
+
+#: php/pages/class-RP-Upload-Page-Builder.php:86
+msgid ""
+"will try to override your system settings as needed to allow processing of a "
+"large GEDCOM file"
+msgstr ""
+"zal proberen om zonodig uw systeeminstellingen te overschrijven,om de "
+"verwerking van een groot GEDCOM bestand mogelijk te maken"
+
+#: php/pages/class-RP-Upload-Page-Builder.php:89
+msgid ""
+"However you may still run into an issue with server time limit settings "
+"(usually 300 seconds)"
+msgstr ""
+"Toch kunt u nog steeds tegen een probleem met de server tijdslimiet "
+"instellingen (meestal 300 seconden) aan lopen."
+
+#: php/pages/class-RP-Upload-Page-Builder.php:91
+msgid "and may need to split your GEDCOM file accordingly"
+msgstr ""
+"en kan het nodig zijn om uw GEDCOM-bestand dienovereenkomstig op te splitsen"
+
+#: php/pages/class-RP-Upload-Page-Builder.php:96
+msgid "You may change the above values in the php.ini file"
+msgstr "U mag bovenstaande waarden veranderen in het bestand php.ini"
+
+#: php/pages/class-RP-Upload-Page-Builder.php:98
+msgid "or by override the settings in your .htaccess file as defined below"
+msgstr ""
+"of door het overrulen van de instellingen in uw .htaccess bestand, zoals "
+"hieronder gedefinieerd"
+
+#: php/pages/class-RP-Tools-Page-Builder.php:35
+msgid "Upload GEDCOM"
+msgstr "GEDCOM uploaden"
+
+#: php/pages/class-RP-Tools-Page-Builder.php:37
+msgid "Upload (or re-upload) a GEDCOM file."
+msgstr "GEDCOM-bestand uploaden of opnieuw uploaden."
+
+#: php/pages/class-RP-Tools-Page-Builder.php:48
+msgid "Add Uploaded Persons"
+msgstr "Geuploade personen toevoegen"
+
+#: php/pages/class-RP-Tools-Page-Builder.php:51
+msgid "Review the list of people you have uploaded but not created pages for."
+msgstr ""
+"Bekijk de lijst van mensen die je hebt geüpload, maar waar geen pagina's "
+"voor gemaakt zijn."
+
+#: php/pages/class-RP-Tools-Page-Builder.php:61
+msgid "Review Excluded Persons"
+msgstr "Beoordeel uitgelsoten personen"
+
+#: php/pages/class-RP-Tools-Page-Builder.php:65
+msgid ""
+"Review people you have previous excluded, and include the ones you select."
+msgstr ""
+"Beoordeel mensen die voorheen uitgesloten waren en voeg degene toe die je "
+"selecteert."
+
+#: php/pages/class-RP-Tools-Page-Builder.php:75
+msgid "Validate persona Pages"
+msgstr "Valideer pagina's van personen"
+
+#: php/pages/class-RP-Tools-Page-Builder.php:79
+msgid ""
+"Identify orphaned %s pages. Includes all pages with %s shortcode and no "
+"reference in the database, or reference in the database with no "
+"corresponding page."
+msgstr ""
+"Identificeer ongekoppelde %s pagina's. Inclusief alle pagina's met %s "
+"shortcode en geen verwijzing in de database, of verwijzing in de database "
+"zonder bijbehorende pagina."
+
+#: php/pages/class-RP-Tools-Page-Builder.php:80
+msgid "Will also identify/sync pages with the wrong parent page assigned."
+msgstr ""
+"Zal ook pagina's identificeren / synchroniseren met verkeerd toegewezen "
+"'bovenliggende pagina'."
+
+#: php/pages/class-RP-Tools-Page-Builder.php:86
+msgid "All persona files will be used to populate the database tables"
+msgstr ""
+"Alle persoonsbestanden worden gebruikt om de databasetabellen te vullen"
+
+#: php/pages/class-RP-Tools-Page-Builder.php:87
+msgid "The files will NOT be deleted. Proceed?"
+msgstr "De bestanden worden NIET verwijderd. Doorgaan?"
+
+#: php/pages/class-RP-Tools-Page-Builder.php:93
+msgid "Convert to 2.x Format"
+msgstr "Converteren naar 2.x-formaat"
+
+#: php/pages/class-RP-Tools-Page-Builder.php:96
+msgid ""
+"Perform a bulk conversion from the pre 2.x file format to the 2.x database "
+"format."
+msgstr ""
+"Voer een bulkconversie uit van het pre 2.x bestandsformaat naar de nieuwe 2."
+"x database-indeling."
+
+#: php/pages/class-RP-Tools-Page-Builder.php:106
+msgid "Delete persona Pages"
+msgstr "Verwijder Personenpagina's"
+
+#: php/pages/class-RP-Tools-Page-Builder.php:110
+msgid ""
+"Perform a bulk deletion of all %s and evidence pages. This will NOT delete "
+"data, only pages."
+msgstr ""
+"Voer een bulk-verwijdering van alle %  s en alle bewijsmateriaalpagina's. "
+"Dit zal niet de gegevens, maar alleen de pagina's verwijderen."
+
+#: php/pages/class-RP-Tools-Page-Builder.php:121
+msgid "Add Evidence Pages"
+msgstr "Voeg pagina's met bewijsmateriaal toe"
+
+#: php/pages/class-RP-Tools-Page-Builder.php:124
+msgid "Add missing evidence pages."
+msgstr "Voeg ontbrekende pagina's met bewijsmateriaal toe."
+
+#: php/pages/class-RP-Option-Page-Builder.php:10
+msgid "Edit page is meant to be accessed using the Edit button on a %s page"
+msgstr ""
+"Edit pagina is bedoeld om te worden opgeroepen met de knop Bewerken op een "
+"%s pagina"
+
+#: php/pages/class-RP-Option-Page-Builder.php:12
+msgid ""
+"Accessing outside of a %s page will result in an invalid personId error."
+msgstr ""
+"Toegang buiten een pagina van %s om resulteert in een ongeldige personId "
+"fout."
+
+#: php/pages/class-RP-Option-Page-Builder.php:16
+#: php/pages/class-RP-Option-Page-Builder.php:355
+msgid "Save Changes"
+msgstr "Veranderingen opslaan"
+
+#: php/pages/class-RP-Option-Page-Builder.php:18
+msgid "Privacy Options"
+msgstr "Privacyopties"
+
+#: php/pages/class-RP-Option-Page-Builder.php:20
+msgid "Living Privacy Setting"
+msgstr "Privacy-instelling: levend"
+
+#: php/pages/class-RP-Option-Page-Builder.php:39
+#: php/pages/class-RP-Option-Page-Builder.php:58
+msgid "Private, Admins Only"
+msgstr "Privé, alleen voor admins"
+
+#: php/pages/class-RP-Option-Page-Builder.php:40
+#: php/pages/class-RP-Option-Page-Builder.php:59
+msgid "Members Only"
+msgstr "Alleen voor leden"
+
+#: php/pages/class-RP-Option-Page-Builder.php:41
+#: php/pages/class-RP-Option-Page-Builder.php:60
+msgid "Public"
+msgstr "Openbaar"
+
+#: php/pages/class-RP-Option-Page-Builder.php:42
+msgid ""
+"Privacy Setting to use for living people (no death date and birth date "
+"greater than 110 years ago)"
+msgstr ""
+"Privacy-instelling om te gebruiken voor levende mensen (geen "
+"overlijdensdatum en geboortedatum van meer dan 110 jaar geleden)"
+
+#: php/pages/class-RP-Option-Page-Builder.php:44
+msgid "Default Privacy Setting"
+msgstr "Standaard privacy-instelling"
+
+#: php/pages/class-RP-Option-Page-Builder.php:61
+msgid "Privacy Setting to use when nothing else applies"
+msgstr ""
+"Privacy-instelling om te gebruiken, wanneer er niets anders van toepassing is"
+
+#: php/pages/class-RP-Option-Page-Builder.php:63
+msgid "Hide Dates"
+msgstr "Verberg datums"
+
+#: php/pages/class-RP-Option-Page-Builder.php:73
+#: php/pages/class-RP-Option-Page-Builder.php:87
+#: php/pages/class-RP-Option-Page-Builder.php:120
+#: php/pages/class-RP-Option-Page-Builder.php:136
+#: php/pages/class-RP-Option-Page-Builder.php:152
+#: php/pages/class-RP-Option-Page-Builder.php:168
+#: php/pages/class-RP-Option-Page-Builder.php:184
+#: php/pages/class-RP-Option-Page-Builder.php:200
+#: php/pages/class-RP-Option-Page-Builder.php:216
+#: php/pages/class-RP-Option-Page-Builder.php:230
+#: php/pages/class-RP-Option-Page-Builder.php:244
+#: php/pages/class-RP-Option-Page-Builder.php:258
+msgid "Yes"
+msgstr "ja"
+
+#: php/pages/class-RP-Option-Page-Builder.php:74
+#: php/pages/class-RP-Option-Page-Builder.php:88
+#: php/pages/class-RP-Option-Page-Builder.php:121
+#: php/pages/class-RP-Option-Page-Builder.php:137
+#: php/pages/class-RP-Option-Page-Builder.php:153
+#: php/pages/class-RP-Option-Page-Builder.php:169
+#: php/pages/class-RP-Option-Page-Builder.php:185
+#: php/pages/class-RP-Option-Page-Builder.php:201
+#: php/pages/class-RP-Option-Page-Builder.php:217
+#: php/pages/class-RP-Option-Page-Builder.php:231
+#: php/pages/class-RP-Option-Page-Builder.php:245
+#: php/pages/class-RP-Option-Page-Builder.php:259
+msgid "No"
+msgstr "nee"
+
+#: php/pages/class-RP-Option-Page-Builder.php:75
+msgid ""
+"Some people may want to hide dates for privacy purposes.  This is a global "
+"flag (impacts all %s pages)."
+msgstr ""
+"Sommige mensen willen datums i.v.m. privacydoeleinden verbergen. Dit is "
+"globale instelling (betreft alle %s pagina's)."
+
+#: php/pages/class-RP-Option-Page-Builder.php:77
+msgid "Hide Locations"
+msgstr "Verberg locaties"
+
+#: php/pages/class-RP-Option-Page-Builder.php:89
+msgid ""
+"Some people may want to hide locations for privacy purposes.  This is a "
+"global flag (impacts all %s pages)."
+msgstr ""
+"Sommige mensen willen locaties i.v.m. privacydoeleinden verbergen. Dit is "
+"globale instelling (betreft alle %s pagina's)."
+
+#: php/pages/class-RP-Option-Page-Builder.php:90
+msgid "Display Options"
+msgstr "Weergaveopties"
+
+#: php/pages/class-RP-Option-Page-Builder.php:94
+msgid "Header Style"
+msgstr "Headerstijl"
+
+#: php/pages/class-RP-Option-Page-Builder.php:104
+msgid "Original"
+msgstr "Origineel"
+
+#: php/pages/class-RP-Option-Page-Builder.php:105
+msgid "Bio"
+msgstr "Bio"
+
+#: php/pages/class-RP-Option-Page-Builder.php:106
+msgid "Choose a style for the header panel"
+msgstr "Kies een stijl voor het headerpaneel"
+
+#: php/pages/class-RP-Option-Page-Builder.php:110
+msgid "Hide Header"
+msgstr "Verberg header"
+
+#: php/pages/class-RP-Option-Page-Builder.php:122
+msgid "Skip the Header Panel on persona pages."
+msgstr "Verwijder de Header-sectie op persoons-pagina's."
+
+#: php/pages/class-RP-Option-Page-Builder.php:126
+msgid "Hide Bio"
+msgstr "Verberg Bio"
+
+#: php/pages/class-RP-Option-Page-Builder.php:138
+msgid "Skip the Biography panel on persona pages"
+msgstr "Verwijder de Biografie-sectie op persoonspagina's"
+
+#: php/pages/class-RP-Option-Page-Builder.php:142
+msgid "Hide Facts"
+msgstr "Verberg Feiten"
+
+#: php/pages/class-RP-Option-Page-Builder.php:154
+msgid "Skip the Facts panel on persona pages"
+msgstr "Verwijder de Feiten-sectie op persoonspagina's"
+
+#: php/pages/class-RP-Option-Page-Builder.php:158
+msgid "Hide Ancestors"
+msgstr "Verberg voorouders"
+
+#: php/pages/class-RP-Option-Page-Builder.php:170
+msgid "Skip the Ancestors panel on persona pages"
+msgstr "Verwijder de voorouders-sectie op persoonspagina's"
+
+#: php/pages/class-RP-Option-Page-Builder.php:174
+msgid "Hide Descendancy"
+msgstr "Verberg nakomelingen"
+
+#: php/pages/class-RP-Option-Page-Builder.php:186
+msgid "Skip the Descendancy panel on persona pages"
+msgstr "Verwijder de nakomelingen-sectie op persoonspagina's"
+
+#: php/pages/class-RP-Option-Page-Builder.php:190
+msgid "Hide Child Family Group"
+msgstr "Verberg Kind-Familie-groep"
+
+#: php/pages/class-RP-Option-Page-Builder.php:202
+msgid ""
+"Skip the Family Group panel where the person is a Child on persona pages"
+msgstr ""
+"Verwijder de Familie-groep-sectie, waar de persoon een Kind is, op "
+"persoonspagina's"
+
+#: php/pages/class-RP-Option-Page-Builder.php:206
+msgid "Hide Spousal Family Groups"
+msgstr "Verberg Echtgenoot-Familiegroepen"
+
+#: php/pages/class-RP-Option-Page-Builder.php:218
+msgid ""
+"Skip the Family Group panels where the person is a Spouse on persona pages"
+msgstr "Verwijder de Familiegroep-sectie waar de persoon een echtgenoot is"
+
+#: php/pages/class-RP-Option-Page-Builder.php:220
+msgid "Hide Picture"
+msgstr "Foto: niet tonen"
+
+#: php/pages/class-RP-Option-Page-Builder.php:232
+msgid ""
+"Skip the pictures panel on %s pages. Still displays the image in the Header "
+"panel"
+msgstr ""
+"Verwijder het foto-paneel op %s pagina's. In het headerpaneel word de foto "
+"wel getoond"
+
+#: php/pages/class-RP-Option-Page-Builder.php:234
+msgid "Hide Evidence"
+msgstr "Bewijsmateriaal, niet tonen"
+
+#: php/pages/class-RP-Option-Page-Builder.php:246
+msgid "Skip the evidence panel in persona pages."
+msgstr "Verwijder de bewijsmateriaal-sectie op persoonspagina's."
+
+#: php/pages/class-RP-Option-Page-Builder.php:248
+msgid "Hide Edit Links"
+msgstr "Edit niet tonen"
+
+#: php/pages/class-RP-Option-Page-Builder.php:260
+msgid ""
+"Some people may want to hide the edit links at the bottom of the %s page"
+msgstr ""
+"Sommige mensen willen knop  bewerken aan de onderkant van de %s pagina "
+"verbergen"
+
+#: php/pages/class-RP-Option-Page-Builder.php:261
+msgid "Utility Pages"
+msgstr "Utility-pagina's"
+
+#: php/pages/class-RP-Option-Page-Builder.php:264
+msgid "Parent Page Id"
+msgstr "Id bovenliggende pagina"
+
+#: php/pages/class-RP-Option-Page-Builder.php:267
+msgid ""
+"you want %s pages to be organized under in a menu structure.  0 indicates no "
+"parent page"
+msgstr ""
+"je wilt dat %s pagina's, onder in een menustructuur worden georganiseerd. 0 "
+"betekent dat er geen bovenliggende pagina is"
+
+#: php/pages/class-RP-Option-Page-Builder.php:269
+msgid "Style Options"
+msgstr "Stijlopties"
+
+#: php/pages/class-RP-Option-Page-Builder.php:272
+msgid "Banner Foreground Color"
+msgstr "Voorgrondkleur banner"
+
+#: php/pages/class-RP-Option-Page-Builder.php:278
+msgid "Banner Background Color"
+msgstr "Achtergrondkleur banner"
+
+#: php/pages/class-RP-Option-Page-Builder.php:284
+msgid "Banner Image"
+msgstr "Bannerfoto"
+
+#: php/pages/class-RP-Option-Page-Builder.php:291
+msgid "Group Foreground Color"
+msgstr "Groepsvoorgrondkleur"
+
+#: php/pages/class-RP-Option-Page-Builder.php:297
+msgid "Group Background Color"
+msgstr "Groepsachtergrondkleur"
+
+#: php/pages/class-RP-Option-Page-Builder.php:303
+msgid "Group Image"
+msgstr "Groepsfoto"
+
+#: php/pages/class-RP-Option-Page-Builder.php:309
+msgid "Persona Frames"
+msgstr "Persoonskaders"
+
+#: php/pages/class-RP-Option-Page-Builder.php:315
+msgid "Index Even Row Color"
+msgstr "Index kleur even rijen"
+
+#: php/pages/class-RP-Option-Page-Builder.php:321
+msgid "Index Odd Row Color"
+msgstr "Index kleur oneven rijen"
+
+#: php/pages/class-RP-Option-Page-Builder.php:327
+msgid "Index Header Row Color"
+msgstr "Index header, rijkleur"
+
+#: php/pages/class-RP-Option-Page-Builder.php:332
+msgid "Misc Options"
+msgstr "Verdere opties"
+
+#: php/pages/class-RP-Option-Page-Builder.php:335
+msgid "Entries Per Page"
+msgstr "Aantallen per pagina"
+
+#: php/pages/class-RP-Option-Page-Builder.php:338
+msgid "Indicates the number of rows on an index page. Default is 25."
+msgstr "Geeft het aantal rijen op een indexpagina aan. Standaard is 25."
+
+#: php/pages/class-RP-Option-Page-Builder.php:341
+msgid "System Of Record"
+msgstr "System Of Record"
+
+#: php/pages/class-RP-Option-Page-Builder.php:353
+msgid ""
+"Only No is supported at this time (meaning some external program is the "
+"system of record)"
+msgstr ""
+"Alleen NEE wordt op dit moment ondersteund (wat betekent dat een extern "
+"programma is het systeem van het record)"
+
+#: php/class-RP-Persona-Installer.php:36 php/class-RP-Persona-Installer.php:152
+msgid "Person Index"
+msgstr "Persoonsindex"
+
+#: php/class-RP-Persona-Installer.php:39 php/class-RP-Persona-Installer.php:147
+msgid "Evidence Index"
+msgstr "Index van bewijsmateriaal"
+
+#: php/class-RP-Persona-Installer.php:44 php/class-RP-Persona-Installer.php:157
+msgid "rootspersona Tree"
+msgstr "rootspersona Tree"
+
+#: php/class-RP-Persona-Installer.php:266
+msgid "The default WordPress themes display all first level pages by default"
+msgstr ""
+"De standaard WordPress thema's geven alle eerste niveau pagina's standaard "
+"weer"
+
+#: php/class-RP-Persona-Installer.php:267
+msgid ""
+"When importing a GEDCOM file, hundreds of pages can be created, all first "
+"level pages"
+msgstr ""
+"Bij het importeren van een GEDCOM-bestand, kunnen honderden pagina's worden "
+"aangemaakt, alle eerste niveau pagina's"
+
+#: php/class-RP-Persona-Installer.php:268
+msgid ""
+"The intent of assigning a Parent Page is to push persona pages down to a "
+"second level"
+msgstr ""
+"De bedoeling van het toekennen van een bovenliggende pagina is, om "
+"persoonspagina's naar beneden te duwen, naar een tweede niveau"
+
+#: php/class-RP-Persona-Installer.php:269
+msgid "allowing an admin to manage the display of those pages"
+msgstr "zodat een admin het tonen van de pagina's kan beheren"
+
+#: php/class-RP-Persona-Installer.php:271
+msgid ""
+"I can not tell you how many new users have skipped the step of assigning the "
+"parent page"
+msgstr ""
+"Ik kan je niet zeggen hoeveel nieuwe gebruikers de stap van het toewijzen "
+"van de bovenliggende pagina overgeslagen hebben"
+
+#: php/class-RP-Persona-Installer.php:272
+msgid "then emailed me to say that %s has destroyed their site"
+msgstr "waarna men mij mailde om te zeggen dat %s hun site heeft vernietigd"
+
+#: php/class-RP-Persona-Installer.php:273
+msgid "(Picture a front page with 100 or more entries in the menu bar)"
+msgstr "(Foto een voorpagina met 100 of meer items in de menubalk)"
+
+#: php/class-RP-Persona-Installer.php:275
+msgid "will now create and assign a Parent Page by default"
+msgstr "zal nu een standaard-bovenliggende pagina maken en toewijzen"
+
+#: php/class-RP-Persona-Installer.php:276
+msgid ""
+"The parent page is NOT meant for display, as the menu is very large on most "
+"sites."
+msgstr ""
+"De bovenliggende pagina is niet bedoeld voor weergave, aangezien het menu op "
+"de meeste sites veel te groot zou worden ."
+
+#: php/class-RP-Persona-Installer.php:295
+msgid "Conversion complete"
+msgstr "Conversie is klaar"
+
+#. Plugin Name of the plugin/theme
+msgid "rootspersona"
+msgstr ""
+
+#. Plugin URI of the plugin/theme
+msgid "http://ed4becky.net/plugins/rootsPersona"
+msgstr ""
+
+#. Description of the plugin/theme
+msgid "Build one or more family history pages from a Gedcom file."
+msgstr "Bouw één of meer familiehistoriepagina('s) van een GEDCOM-bestand"
+
+#. Author of the plugin/theme
+msgid "Ed Thompson"
+msgstr ""
+
+#. Author URI of the plugin/theme
+msgid "http://ed4becky.net/"
+msgstr ""

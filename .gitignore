@@ -1,0 +1,4 @@
+.svn/
+.claude/
+*.log
+node_modules/

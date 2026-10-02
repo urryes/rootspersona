@@ -1,0 +1,1696 @@
+<?php
+/*
+ Plugin Name: RootsPersona
+ Description: Build one or more family history pages from a Gedcom file.
+ Version: 4.2
+ Author: Yuriy Fisenko
+ Author URI: https://urryes.ru/
+Text Domain: rootspersona
+Domain Path: /localization
+ License: GPL2
+ */
+
+/*  Copyright 2010-2025  Ed Thompson  ( email : ed@rootspersona.com )
+/*  Copyright 2026  Yuriy Fisenko  ( email : urryes@bk.ru )
+/*  Ed Thompson transferred ownership and maintenance of this plugin to Yuriy Fisenko on 2026-01-27.
+This program is free software; you can redistribute it and/or modify
+it under the terms of the GNU General Public License, version 2, as
+published by the Free Software Foundation.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copt of the GNU General Public License
+along with this program; if not, write to the Free Software
+Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
+*/
+
+// Prevent direct access to the plugin file.
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+if ( defined( 'ROOTSPERSONA_PLUGIN_FILE' ) ) {
+	$rp_same_main = false;
+	if ( function_exists( 'wp_normalize_path' ) ) {
+		$rp_same_main = ( wp_normalize_path( ROOTSPERSONA_PLUGIN_FILE ) === wp_normalize_path( __FILE__ ) );
+	} else {
+		$rp_same_main = ( str_replace( '\\', '/', ROOTSPERSONA_PLUGIN_FILE ) === str_replace( '\\', '/', __FILE__ ) );
+	}
+	if ( ! $rp_same_main ) {
+		$GLOBALS['roots_persons_skipped_basename'] = plugin_basename( __FILE__ );
+		if ( ! function_exists( 'roots_persons_duplicate_install_notice' ) ) {
+			function roots_persons_duplicate_install_notice() {
+				if ( ! current_user_can( 'activate_plugins' ) ) {
+					return;
+				}
+				$skipped = isset( $GLOBALS['roots_persons_skipped_basename'] ) ? $GLOBALS['roots_persons_skipped_basename'] : '';
+				echo '<div class="notice notice-error"><p>';
+				echo esc_html__( 'This RootsPersona file was not loaded: another copy of RootsPersona already loaded the same PHP code. Deactivate the other plugin, then enable only one.', 'rootspersona' );
+				if ( $skipped !== '' ) {
+					echo ' <code>' . esc_html( $skipped ) . '</code>';
+				}
+				echo '</p></div>';
+			}
+			add_action( 'admin_notices', 'roots_persons_duplicate_install_notice' );
+		}
+		return;
+	}
+}
+
+if ( class_exists( 'Roots_Persona', false )
+	|| class_exists( 'Rootspersona_Persona_Manager', false )
+	|| class_exists( 'Rootspersona_Dao_Factory', false )
+	|| class_exists( 'Rootspersona_Query_Executor', false )
+	|| function_exists( 'rootspersona_init' )
+) {
+	$GLOBALS['roots_persons_skipped_basename'] = plugin_basename( __FILE__ );
+	if ( ! function_exists( 'roots_persons_duplicate_install_notice' ) ) {
+		function roots_persons_duplicate_install_notice() {
+			if ( ! current_user_can( 'activate_plugins' ) ) {
+				return;
+			}
+			$skipped = isset( $GLOBALS['roots_persons_skipped_basename'] ) ? $GLOBALS['roots_persons_skipped_basename'] : '';
+			echo '<div class="notice notice-error"><p>';
+			echo esc_html__( 'This RootsPersona file was not loaded: another copy already loaded the same PHP code. Deactivate the other plugin.', 'rootspersona' );
+			if ( $skipped !== '' ) {
+				echo ' <code>' . esc_html( $skipped ) . '</code>';
+			}
+			echo '</p></div>';
+		}
+		add_action( 'admin_notices', 'roots_persons_duplicate_install_notice' );
+	}
+	return;
+}
+
+if ( ! defined( 'ROOTSPERSONA_PLUGIN_DIR' ) ) {
+	define( 'ROOTSPERSONA_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
+}
+if ( ! defined( 'ROOTSPERSONA_PLUGIN_FILE' ) ) {
+	define( 'ROOTSPERSONA_PLUGIN_FILE', __FILE__ );
+}
+if ( ! defined( 'ROOTSPERSONA_PLUGIN_DIR' ) ) {
+	define( 'ROOTSPERSONA_PLUGIN_DIR', ROOTSPERSONA_PLUGIN_DIR );
+}
+if ( ! defined( 'ROOTSPERSONA_PLUGIN_URL' ) ) {
+	define( 'ROOTSPERSONA_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
+}
+if ( ! defined( 'ROOTSPERSONA_VERSION' ) ) {
+	define( 'ROOTSPERSONA_VERSION', '4.2' );
+}
+if ( ! defined( 'ROOTS_PERSONA_UNINSTALL_MODE_OPTION' ) ) {
+	define( 'ROOTS_PERSONA_UNINSTALL_MODE_OPTION', 'roots_persons_uninstall_mode' );
+}
+
+/*
+ * Backward-compatibility shim for legacy class names (reviewer note).
+ *
+ * All plugin classes were renamed to the unique "Rootspersona_" prefix; the
+ * plugin code itself no longer declares or references any class with the old
+ * "RP_" prefix (or the old unprefixed "Persona_Manager" / "Persona_Validator"
+ * names). However, this plugin has been distributed since 2010 and some user
+ * sites call its helper classes from theme code using the old names. Instead
+ * of declaring ~130 class_alias() entries up front, this autoloader maps an
+ * old name to its "Rootspersona_" equivalent lazily — an alias is created
+ * only at the moment third-party code actually requests the legacy class, so
+ * no legacy symbol exists in the global namespace unless such a call happens.
+ */
+if ( ! function_exists( 'rootspersona_legacy_class_autoloader' ) ) {
+	/**
+	 * Map a legacy class name to its Rootspersona_* replacement on demand.
+	 *
+	 * @param string $class_name Class name PHP failed to find.
+	 */
+	function rootspersona_legacy_class_autoloader( $class_name ) {
+		static $legacy_unprefixed = array(
+			'persona_manager'   => 'Rootspersona_Persona_Manager',
+			'persona_validator' => 'Rootspersona_Persona_Validator',
+		);
+
+		$lower = strtolower( $class_name );
+		if ( isset( $legacy_unprefixed[ $lower ] ) ) {
+			$replacement = $legacy_unprefixed[ $lower ];
+		} elseif ( 0 === strncasecmp( $class_name, 'RP_', 3 ) ) {
+			$replacement = 'Rootspersona_' . substr( $class_name, 3 );
+		} else {
+			return;
+		}
+
+		if ( class_exists( $replacement ) && ! class_exists( $class_name, false ) ) {
+			class_alias( $replacement, $class_name );
+		}
+	}
+	spl_autoload_register( 'rootspersona_legacy_class_autoloader' );
+}
+
+/*
+ * One-time migration of legacy option names to uniquely prefixed ones.
+ *
+ * Earlier versions stored settings under the generic names "persona_plugin" /
+ * "persona_version" and the widget under "rp_surname_widget" (plugin review:
+ * option names must carry a unique 4+ character prefix). Runs at priority 0
+ * on plugins_loaded — before any plugin code reads the options — copies each
+ * legacy value to its new name once and deletes the legacy entry.
+ */
+if ( ! function_exists( 'rootspersona_migrate_legacy_options' ) ) {
+	function rootspersona_migrate_legacy_options() {
+		if ( false === get_option( 'rootspersona_plugin', false ) ) {
+			$legacy = get_option( 'persona_plugin', false );
+			if ( false !== $legacy ) {
+				add_option( 'rootspersona_plugin', $legacy );
+				delete_option( 'persona_plugin' );
+			}
+		}
+
+		if ( false === get_option( 'rootspersona_version', false ) ) {
+			$legacy = get_option( 'persona_version', false );
+			if ( false !== $legacy ) {
+				add_option( 'rootspersona_version', $legacy );
+				delete_option( 'persona_version' );
+			}
+		}
+
+		// Widget instances: rename the id_base option and fix sidebar widget ids
+		// so existing "Surname Widget" placements survive the rename.
+		if ( false === get_option( 'widget_rootspersona_surname_widget', false ) ) {
+			$legacy = get_option( 'widget_rp_surname_widget', false );
+			if ( false !== $legacy ) {
+				add_option( 'widget_rootspersona_surname_widget', $legacy );
+				delete_option( 'widget_rp_surname_widget' );
+
+				$sidebars = get_option( 'sidebars_widgets', array() );
+				$changed  = false;
+				if ( is_array( $sidebars ) ) {
+					foreach ( $sidebars as $sidebar_id => $widget_ids ) {
+						if ( ! is_array( $widget_ids ) ) {
+							continue;
+						}
+						foreach ( $widget_ids as $idx => $widget_id ) {
+							if ( is_string( $widget_id ) && 0 === strpos( $widget_id, 'rp_surname_widget-' ) ) {
+								$sidebars[ $sidebar_id ][ $idx ] = 'rootspersona_surname_widget-' . substr( $widget_id, strlen( 'rp_surname_widget-' ) );
+								$changed = true;
+							}
+						}
+					}
+				}
+				if ( $changed ) {
+					update_option( 'sidebars_widgets', $sidebars );
+				}
+			}
+		}
+	}
+	add_action( 'plugins_loaded', 'rootspersona_migrate_legacy_options', 0 );
+}
+
+/**
+ * Redirect legacy RootsPersona Tools URLs before wp-admin/menu.php calls user_can_access_admin_page().
+ *
+ * Original RootsPersona registered Tools as tools.php?page=rootsPersona (same slug as Settings in some setups).
+ * RootsPersona uses options-general.php?page=rootsPersona (Settings) and tools.php?page=rootsPersona_tools (Tools).
+ * Old bookmarks and shortcodes still work after redirect.
+ */
+add_action(
+	'plugins_loaded',
+	static function () {
+		if ( ! is_admin() ) {
+			return;
+		}
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- admin URL routing only.
+		$requested_page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
+		if ( '' === $requested_page || 'rootspersona' !== strtolower( $requested_page ) ) {
+			return;
+		}
+
+		$script_raw = isset( $_SERVER['PHP_SELF'] ) ? sanitize_text_field( wp_unslash( $_SERVER['PHP_SELF'] ) ) : '';
+		$script     = wp_basename( $script_raw );
+		if ( 'tools.php' !== $script ) {
+			return;
+		}
+
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
+
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- admin URL routing only.
+		$query = array_map( 'sanitize_text_field', wp_unslash( $_GET ) );
+		$query['page'] = 'rootsPersona_tools';
+		wp_safe_redirect( add_query_arg( $query, admin_url( 'tools.php' ) ) );
+		exit;
+	},
+	0
+);
+
+require_once ROOTSPERSONA_PLUGIN_DIR . 'php/dao/dao/class-RP-DAO-Factory.php';
+require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Persona-Helper.php';
+require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Persona-Installer.php';
+require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Persona-Site-Mender.php';
+require_once ROOTSPERSONA_PLUGIN_DIR . 'php/pages/class-RP-Option-Page-Builder.php';
+require_once ROOTSPERSONA_PLUGIN_DIR . 'php/pages/class-RP-Tools-Page-Builder.php';
+require_once ROOTSPERSONA_PLUGIN_DIR . 'php/pages/class-RP-Edit-Page-Builder.php';
+require_once ROOTSPERSONA_PLUGIN_DIR . 'php/pages/class-RP-Add-Page-Builder.php';
+require_once ROOTSPERSONA_PLUGIN_DIR . 'php/pages/class-RP-Include-Page-Builder.php';
+require_once ROOTSPERSONA_PLUGIN_DIR . 'php/pages/class-RP-Upload-Page-Builder.php';
+require_once ROOTSPERSONA_PLUGIN_DIR . 'php/pages/class-RP-Index-Page-Builder.php';
+require_once ROOTSPERSONA_PLUGIN_DIR . 'php/pages/class-RP-Persona-Page-Builder.php';
+require_once ROOTSPERSONA_PLUGIN_DIR . 'php/pages/class-RP-Evidence-Page-Builder.php';
+require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Gedcom-Loader.php';
+require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Gedcom-Import-Session.php';
+require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Persona-Factory.php';
+require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Index-Factory.php';
+require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Evidence-Factory.php';
+require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Persona-Validator.php';
+require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Persona-Manager.php';
+require_once ROOTSPERSONA_PLUGIN_DIR . 'surname_widget.php';
+
+// Translations for this plugin are loaded automatically by WordPress from language packs.
+/**
+ * First, make sure class exists
+ */
+if ( ! class_exists( 'Roots_Persona' ) ) {
+    class Roots_Persona {
+        /**
+         *
+         * @var string
+         */
+        var $persona_version = '4.2';
+
+        /**
+         *
+         * @global wpdb $wpdb
+         */
+        function __construct() {
+            global $wpdb;
+            $credentials = new Rootspersona_Credentials();
+            $credentials->set_prefix( $wpdb->prefix );
+            Rootspersona_Query_Executor::get_connection($credentials);
+        }
+
+        /**
+         * Allowed HTML for GEDCOM upload form output (wp_kses_post strips input type=file).
+         *
+         * @return array
+         */
+        private function get_upload_form_allowed_html() {
+            return $this->get_admin_tools_form_allowed_html();
+        }
+
+        /**
+         * Allowed HTML for RootsPersona admin tools pages (create, include, edit, util, upload).
+         * wp_kses_post strips form, select, option, input type=file etc., breaking lists and buttons.
+         *
+         * @return array
+         */
+        private function get_admin_tools_form_allowed_html() {
+            $allowed = wp_kses_allowed_html( 'post' );
+            $allowed['form']   = array( 'enctype' => true, 'action' => true, 'method' => true, 'id' => true, 'class' => true, 'style' => true );
+            $allowed['div']    = array( 'id' => true, 'name' => true, 'class' => true, 'style' => true, 'onclick' => true, 'onmouseover' => true, 'onmouseout' => true, 'onmousedown' => true, 'onmouseup' => true );
+            $allowed['input']  = array(
+                'type'          => true,
+                'name'          => true,
+                'id'            => true,
+                'value'         => true,
+                'size'          => true,
+                'min'           => true,
+                'max'           => true,
+                'class'         => true,
+                'style'         => true,
+                'onclick'       => true,
+                'hidefocus'     => true,
+                'data-goto-url' => true,
+            );
+            $allowed['label']  = array( 'for' => true, 'class' => true );
+            $allowed['select'] = array( 'id' => true, 'name' => true, 'style' => true, 'size' => true, 'onchange' => true, 'multiple' => true );
+            $allowed['option'] = array( 'value' => true, 'selected' => true );
+            $allowed['table']  = array( 'style' => true, 'class' => true );
+            $allowed['tbody']  = array();
+            $allowed['thead']  = array();
+            $allowed['tr']     = array( 'style' => true, 'class' => true );
+            $allowed['td']     = array( 'style' => true, 'class' => true, 'colspan' => true );
+            $allowed['th']    = array( 'style' => true, 'class' => true );
+            $allowed['script'] = array( 'type' => true );
+            $allowed['a']      = array( 'href' => true, 'id' => true, 'name' => true, 'class' => true, 'style' => true, 'data-rp-admin-url' => true, 'onmouseover' => true, 'onmouseout' => true, 'onmousedown' => true, 'onmouseup' => true );
+            $allowed['h1']     = array( 'class' => true, 'style' => true );
+            $allowed['strong'] = array( 'class' => true, 'style' => true );
+            return $allowed;
+        }
+
+        /**
+         * Allowed HTML for front-end persona pages. wp_kses_post()'s stock 'post'
+         * allowlist strips data-confirm-msg/data-confirm-url, which the "Delete
+         * Person" link (Rootspersona_Persona_Page_Builder) and the evidence-not-
+         * yet-created link (Rootspersona_Evidence_Panel_Creator) rely on for their
+         * .js-rp-confirm click handler in rootsUtilities.js.
+         *
+         * @return array
+         */
+        private function get_frontend_persona_allowed_html() {
+            $allowed = wp_kses_allowed_html( 'post' );
+            if ( ! isset( $allowed['a'] ) || ! is_array( $allowed['a'] ) ) {
+                $allowed['a'] = array();
+            }
+            $allowed['a']['data-confirm-msg'] = true;
+            $allowed['a']['data-confirm-url'] = true;
+            return $allowed;
+        }
+
+        /**
+         *
+         * @param array $atts
+         * @param string $content
+         * @param string $callback
+         * @return string
+         */
+        function persona_handler( $atts, $content = null, $callback = null ) {
+            //$time_start = microtime( true );
+            global $post;
+            try {
+                $block = '';
+                $persona_id = $atts['personid'];
+                if( $persona_id == '0' ) unset( $persona_id );
+
+                if ( isset( $persona_id ) ) {
+                    $batch_id = isset( $atts['batchid'] ) ? trim( (string) $atts['batchid'] ) : '1';
+                    if ( ! preg_match( '/^\d+$/', $batch_id ) ) {
+                        if ( preg_match( '/(\d+)/', $batch_id, $m ) ) {
+                            $batch_id = $m[1];
+                        } else {
+                            $batch_id = '1';
+                        }
+                    }
+                    $options = get_option( 'rootspersona_plugin' );
+                    // Custom raw page content / shortcode injection was removed for security:
+                    // persona pages are always rendered through the structured page builder.
+                    $builder = new Rootspersona_Persona_Page_Builder();
+                    $options = $builder->get_persona_options( $atts, $callback, $options );
+                    $factory = new Rootspersona_Persona_Factory();
+                    $persona = $factory->get_with_options( $persona_id, $batch_id, $options );
+                    //if($persona->full_name == 'Private')
+                    //    $post->post_title = 'Private';
+                    $block = $builder->build( $persona, $options, Rootspersona_Persona_Helper::get_page_id() );
+                } else {
+                    $msg = __('Invalid person id.', 'rootspersona');
+                    $block = Rootspersona_Persona_Helper::return_default_empty( $msg, plugin_dir_url( __FILE__ ) );
+                }
+
+                //$time = microtime( true ) - $time_start;
+                //echo "\nDone in $time seconds using "
+                //    . memory_get_peak_usage( true ) / 1024 / 1024 . 'MB.';
+                return wp_kses( $block, $this->get_frontend_persona_allowed_html() );
+            } catch ( Exception $e ) {
+                $msg = $e->getMessage();
+                return '<span style="color:red;margin-top:20px;display:inline-block;">' . esc_html( $msg ) . '</span>';
+            }
+        }
+
+        /**
+         *
+         * @return string
+         */
+        function index_page_handler( $atts, $content = null, $callback = null ) {
+            try {
+                //$time_start = microtime( true );
+                $batch_id = isset( $atts['batchid'] )? $atts['batchid'] : '1';
+                $builder = new Rootspersona_Index_Page_Builder();
+                $options = get_option( 'rootspersona_plugin' );
+                $options = $builder->get_options( $options, $atts );
+
+                $factory = new Rootspersona_Index_Factory();
+                $index = $factory->get_with_options( $batch_id, $options );
+                $cnt = null;
+                if( 'paginated' == $options['style']) {
+                    $cnt = $factory->get_cnt( $batch_id, $options );
+                }
+
+                $block = "<div id = 'personaIndex'>"
+                . $builder->build( $index, $cnt, $options )
+                . '</div>';
+
+                //$time = microtime( true ) - $time_start;
+                //echo "\nDone in $time seconds using "
+                //    . memory_get_peak_usage( true ) / 1024 / 1024 . 'MB.';
+                return wp_kses_post( $block );
+            } catch ( Exception $e ) {
+                $msg = $e->getMessage();
+                return '<span style="color:red;margin-top:20px;display:inline-block;">' . esc_html( $msg ) . '</span>';
+            }
+        }
+
+        /**
+         *
+         * @param array $atts
+         * @param string $content
+         * @param string $callback
+         * @return string
+         */
+        function evidence_page_handler( $atts, $content = null, $callback = null ) {
+            try {
+                $block = null;
+                //$time_start = microtime( true );
+                $batch_id = isset( $atts['batchid'] )?$atts['batchid']:'1';
+                $builder = new Rootspersona_Evidence_Page_Builder();
+                $options = get_option( 'rootspersona_plugin' );
+                $options = $builder->get_options( $options, $atts );
+
+                $block = '';
+                $factory = new Rootspersona_Evidence_Factory();
+
+                if ( isset( $atts['sourceid'] ) ) {
+                    $evidence = $factory->get_with_options( $atts['sourceid'], $batch_id, $options );
+
+                    $block .= "<div id = 'rp_evidence'>"
+                        . $builder->build( $evidence, $options )
+                        . '</div>';
+                } else {
+                    $cnt = null;
+                    if( 'paginated' == $options['style']) {
+                        $cnt = $factory->get_cnt( $batch_id, $options );
+                    }
+                    $sources = $factory->get_index_with_options( $batch_id, $options );
+
+                    $block .= "<div id = 'personaIndex'>"
+                        . $builder->build_index( $sources, $cnt, $options )
+                        . '</div>';
+                }
+
+                //$time = microtime( true ) - $time_start;
+                //echo "\nDone in $time seconds using "
+                //    . memory_get_peak_usage( true ) / 1024 / 1024 . 'MB.';
+                return wp_kses_post( $block );
+            } catch ( Exception $e ) {
+                $msg = $e->getMessage();
+                return '<span style="color:red;margin-top:20px;display:inline-block;">' . esc_html( $msg ) . '</span>';
+            }
+        }
+
+        /**
+         *
+         * @global wpdb $wpdb
+         * @return string
+         */
+        function edit_persona_page_handler() {
+            try {
+                // Security: Check if user has appropriate permissions
+                if ( ! current_user_can( 'manage_options' ) ) {
+                    wp_die( esc_html__( 'You do not have permission to perform this action.', 'rootspersona' ) );
+                }
+                
+                $action   = admin_url( '/tools.php?page=rootsPersona_tools&rootspage=edit' );
+                $batch_id = isset( $atts['batchid'] ) ? $atts['batchid'] : '1';
+                $options = get_option( 'rootspersona_plugin' );
+                $isSOR   = ( $options['is_system_of_record'] == '1' ? true : false );
+
+                if ( ! isset( $_POST['submitPersonForm'] ) ) {
+                    // Security: the "edit" action drives state-changing work — update_page()
+                    // and building the editable persona form from GET parameters (personId,
+                    // batchId, srcPage, famc, fams, child, spouse). Every link that reaches it
+                    // is signed with wp_nonce_url( ..., 'rootspersona_edit_persona_nonce' ), so
+                    // verify that nonce here before touching any of those parameters. The
+                    // "delete" action verifies its own nonce in its branch below.
+                    $requested_action = isset( $_GET['action'] )
+                        ? sanitize_text_field( wp_unslash( $_GET['action'] ) )
+                        : '';
+
+                    // Any request carrying edit parameters drives the editable form and — for
+                    // the "edit" action — the state-changing update_page(); require the signed
+                    // nonce for all of them. The "delete" action verifies its own nonce below.
+                    $edit_input_keys = array( 'personId', 'batchId', 'srcPage', 'famc', 'fams', 'child', 'spouse', 'sseq' );
+                    $has_edit_input  = ( 'edit' === $requested_action );
+                    foreach ( $edit_input_keys as $edit_key ) {
+                        if ( isset( $_GET[ $edit_key ] ) ) {
+                            $has_edit_input = true;
+                            break;
+                        }
+                    }
+                    if ( $has_edit_input && 'delete' !== $requested_action ) {
+                        $edit_nonce = isset( $_GET['_wpnonce'] )
+                            ? sanitize_text_field( wp_unslash( $_GET['_wpnonce'] ) )
+                            : '';
+                        if ( empty( $edit_nonce ) || ! wp_verify_nonce( $edit_nonce, 'rootspersona_edit_persona_nonce' ) ) {
+                            wp_die( esc_html__( 'Security check failed. Please refresh and try again.', 'rootspersona' ) );
+                        }
+                    }
+
+                    // Read-only GET parameters – sanitize and unslash.
+                    $persona_id = isset( $_GET['personId'] )
+                        ? sanitize_text_field( wp_unslash( $_GET['personId'] ) )
+                        : '';
+                    $batch_id = isset( $_GET['batchId'] )
+                        ? sanitize_text_field( wp_unslash( $_GET['batchId'] ) )
+                        : '1';
+
+                    if ( ! empty( $persona_id ) ) {
+                        $edit_action = isset( $_GET['action'] )
+                            ? sanitize_text_field( wp_unslash( $_GET['action'] ) )
+                            : '';
+                        $src_page = isset( $_GET['srcPage'] )
+                            ? sanitize_text_field( wp_unslash( $_GET['srcPage'] ) )
+                            : '';
+
+                        if ( $edit_action == 'edit' ) {
+                            // Ensure database linkage between person and its WP page when editing from frontend button.
+                            if ( $src_page !== '' ) {
+                                Rootspersona_Dao_Factory::get_rp_indi_dao()->update_page( $persona_id, $batch_id, $src_page );
+                            }
+                            $options['src_page'] = $src_page;
+                            $builder = new Rootspersona_Edit_Page_Builder();
+                            $options = $builder->get_persona_options( $options );
+
+                            $factory = new Rootspersona_Persona_Factory();
+                            if($isSOR == false ) {
+                                $persona = $factory->get_for_edit( $persona_id, $batch_id, $options );
+                            } else {
+                                $persona = $factory->get_with_options( $persona_id, $batch_id, $options );
+                            }
+                            return $builder->build( $persona, $action, $options );
+                        } elseif ( $edit_action === 'delete' ) {
+                            // Security: Verify nonce for delete action
+                            $nonce = isset( $_GET['_wpnonce'] ) ? sanitize_text_field( wp_unslash( $_GET['_wpnonce'] ) ) : '';
+                            if ( empty( $nonce ) || ! wp_verify_nonce( $nonce, 'rootspersona_delete_persona_nonce' ) ) {
+                                wp_die( esc_html__( 'Security check failed. Please refresh and try again.', 'rootspersona' ) );
+                            }
+                            wp_delete_post( (int) $src_page );
+                            return Rootspersona_Persona_Helper::redirect_to_page( (int) $src_page );
+                        }
+                    } else {
+                        if ( $isSOR === true ) {
+                            $builder = new Rootspersona_Edit_Page_Builder();
+                            $options = $builder->get_persona_options( $options );
+                            $persona = new Rootspersona_Persona();
+                            $famc   = isset( $_GET['famc'] )
+                                ? sanitize_text_field( wp_unslash( $_GET['famc'] ) )
+                                : '';
+                            $fams   = isset( $_GET['fams'] )
+                                ? sanitize_text_field( wp_unslash( $_GET['fams'] ) )
+                                : '';
+                            $child  = isset( $_GET['child'] )
+                                ? sanitize_text_field( wp_unslash( $_GET['child'] ) )
+                                : '';
+                            $sseq   = isset( $_GET['sseq'] )
+                                ? sanitize_text_field( wp_unslash( $_GET['sseq'] ) )
+                                : '';
+                            $spouse = isset( $_GET['spouse'] )
+                                ? sanitize_text_field( wp_unslash( $_GET['spouse'] ) )
+                                : '';
+
+                            if ( $famc !== '' ) {
+                                $persona->famc = $famc;
+                            } elseif ( $fams !== '' ) {
+                                $persona->fams = $fams;
+                                $persona->spouse = $spouse;
+                                $persona->sseq = ( $sseq === '1' ) ? '2' : '1';
+                            } elseif ( $child !== '' ) {
+                                //add person as parent of child, no family record exists
+                                $persona->fams = -1;
+                                $persona->child = $child;
+                                $persona->sseq = ( $sseq === '1' ) ? '2' : '1';
+                            }
+                            return $builder->build( $persona, $action, $options );
+                        }
+                        /* translators: %s: missing personId. */
+                        return sprintf( esc_html__( 'Missing personId: %s', 'rootspersona' ), esc_html( $persona_id ) );
+                    }
+                }
+            } catch ( Exception $e ) {
+                $msg = $e->getMessage();
+                return '<span style="color:red;margin-top:20px;display:inline-block;">' . esc_html( $msg ) . '</span>';
+            }
+            return "";
+        }
+
+        function rootspersona_action_callback() {
+            global $wpdb; // this is how you get access to the database
+            try {
+                // Security: Check if user has appropriate permissions
+                if ( ! current_user_can( 'manage_options' ) ) {
+                    wp_send_json_error( [
+                        'error' => __( 'You do not have permission to perform this action.', 'rootspersona' ),
+                    ] );
+                }
+                
+                // The plugin JS (rootsUtilities.js) always sends the nonce as a
+                // top-level _wpnonce field, so no payload parsing is needed here.
+                $nonce = '';
+                if ( isset( $_POST['_wpnonce'] ) ) {
+                    $nonce = sanitize_text_field( wp_unslash( $_POST['_wpnonce'] ) );
+                } elseif ( isset( $_GET['_wpnonce'] ) ) {
+                    $nonce = sanitize_text_field( wp_unslash( $_GET['_wpnonce'] ) );
+                }
+
+                if ( empty( $nonce ) || false === wp_verify_nonce( $nonce, 'rootspersona_action_nonce' ) ) {
+                    wp_send_json_error( [
+                        'error' => __( 'Security check failed. Please refresh and try again.', 'rootspersona' ),
+                    ] );
+                }
+                
+                $options = get_option( 'rootspersona_plugin' );
+                $options['home_url'] = home_url();
+                $options['admin_url'] = admin_url();
+                if ( isset( $_GET['refresh'] ) ) {
+                    $batch_id = isset( $_GET['batch_id'] )
+                        ? sanitize_text_field( wp_unslash( $_GET['batch_id'] ) )
+                        : '1';
+                    $persons = Rootspersona_Dao_Factory::get_rp_persona_dao()->get_persons_no_page( $batch_id );
+                    if ( is_array( $persons ) ) {
+                        foreach ( $persons as $p_idx => $p_row ) {
+                            if ( ! is_array( $p_row ) ) {
+                                continue;
+                            }
+                            if ( isset( $p_row['id'] ) ) {
+                                $persons[ $p_idx ]['id'] = sanitize_text_field( (string) $p_row['id'] );
+                            }
+                            if ( isset( $p_row['surname'] ) ) {
+                                $persons[ $p_idx ]['surname'] = sanitize_text_field( (string) $p_row['surname'] );
+                            }
+                            if ( isset( $p_row['given'] ) ) {
+                                $persons[ $p_idx ]['given'] = sanitize_text_field( (string) $p_row['given'] );
+                            }
+                        }
+                    }
+                    wp_send_json_success( $persons );
+                } else if (isset( $_POST['form_action'] ) ) {
+                    $mgr = new Rootspersona_Persona_Manager();
+                    $form_action = sanitize_key( wp_unslash( $_POST['form_action'] ) );
+                    if ( 'getfamilies' === strtolower( $form_action ) ) {
+                        $term = '';
+                        if ( isset( $_POST['datastr']['term'] ) ) {
+                            $term = sanitize_text_field( wp_unslash( $_POST['datastr']['term'] ) );
+                        }
+						$response = $mgr->process_getfamilies( $term, $options );
+                    } else if ( 'getspouses' === strtolower( $form_action ) ) {
+                        $term = '';
+                        if ( isset( $_POST['datastr']['term'] ) ) {
+                            $term = sanitize_text_field( wp_unslash( $_POST['datastr']['term'] ) );
+                        }
+						$response = $mgr->process_getspouses( $term, $options );
+                    } else if ( 'importgedcomchunk' === strtolower( $form_action ) ) {
+                        $token = isset( $_POST['token'] ) ? sanitize_text_field( wp_unslash( $_POST['token'] ) ) : '';
+                        $response = $mgr->process_import_gedcom_chunk( $token );
+                    } else if ( 'cancelgedcomimport' === strtolower( $form_action ) ) {
+                        $token = isset( $_POST['token'] ) ? sanitize_text_field( wp_unslash( $_POST['token'] ) ) : '';
+                        $response = $mgr->process_cancel_gedcom_import( $token );
+                    }/* else if ( $_POST['form_action'] == 'getFamily' ) {
+                        $response =  $mgr->process_getfamily( $this->credentials, $_POST['datastr'], $options );
+                        $response = $response->to_array();
+                    }*/ else {
+                        $form = array();
+                        if ( isset( $_POST['datastr_json'] ) && ! empty( $_POST['datastr_json'] ) ) {
+                            // JSON payload is decoded into an array; individual fields are validated/sanitized later in process_form().
+                            $datastr_json = wp_unslash( $_POST['datastr_json'] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+                            $decoded = json_decode( $datastr_json, true );
+                            if ( is_array( $decoded ) ) {
+                                $form = $decoded;
+                            }
+                        }
+                        if ( empty( $form ) ) {
+                            // Raw form query string is parsed into $form; individual fields are validated/sanitized in process_form().
+                            $datastr = isset( $_POST['datastr'] ) ? wp_unslash( $_POST['datastr'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+                            if ( is_array( $datastr ) ) {
+                                $form = $datastr;
+                            } else {
+                                parse_str( $datastr, $form );
+                            }
+                        }
+                        if ( 'updatepersona' === strtolower( $form_action ) ) {
+							$response = $mgr->process_form( $form, $options );
+                        }
+                    }
+
+                    if ( isset( $response ) ) {
+                        wp_send_json( $response );
+					} else {
+						wp_send_json_error(
+							array(
+								'error' => __( 'Unknown or unsupported action. Nothing was saved.', 'rootspersona' ),
+							)
+						);
+                    }
+                }
+
+            } catch ( Exception $e ) {
+                $msg = $e->getMessage();
+                wp_send_json_error(
+                    [
+                        'error' => $msg,
+                    ]
+                );
+            }
+        }
+
+        /**
+         *
+         * @global wpdb $wpdb
+         * @return string
+         */
+        function add_page_handler() {
+            try {
+                // Security: Check if user has appropriate permissions
+                if ( ! current_user_can( 'manage_options' ) ) {
+                    wp_die( esc_html__( 'You do not have permission to perform this action.', 'rootspersona' ) );
+                }
+                
+                $action  = admin_url( '/tools.php?page=rootsPersona_tools&rootspage=create' );
+                $msg     = '';
+                $options = get_option( 'rootspersona_plugin' );
+                if ( isset( $_POST['submitAddPageForm'] ) ) {
+                    // Security: Verify nonce for form submission
+                    $nonce = isset( $_POST['_wpnonce'] ) ? sanitize_text_field( wp_unslash( $_POST['_wpnonce'] ) ) : '';
+                    if ( empty( $nonce ) || ! wp_verify_nonce( $nonce, 'rootspersona_add_page_nonce' ) ) {
+                        wp_die( esc_html__( 'Security check failed. Please refresh and try again.', 'rootspersona' ) );
+                    }
+                    
+                    $persons = array();
+                    if ( isset( $_POST['persons'] ) && is_array( $_POST['persons'] ) ) {
+                        // Raw POST array is unslashed then each value is sanitized below.
+                        $raw_persons = wp_unslash( $_POST['persons'] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+                        $persons     = array_map( 'sanitize_text_field', $raw_persons );
+                    }
+                    $batch_id = isset( $_POST['batch_id'] )
+                        ? sanitize_text_field( wp_unslash( $_POST['batch_id'] ) )
+                        : '1';
+
+                    if ( empty( $persons ) || count( $persons ) === 0 ) {
+                        $msg = __( 'No people selected.', 'rootspersona' );
+                    } else {
+                        foreach ( $persons as $person_raw ) {
+							list( $p, $name ) = explode( '|', $person_raw, 2 ); // Modified by Horacio (Begin)
+                            //$name = RP_Dao_Factory::get_rp_persona_dao()
+                            //        ->get_fullname( $p, $batch_id ); // Modified by Horacio (End)
+                            $pageId = Rootspersona_Persona_Helper::add_page( $p, $name, $options, $batch_id, null, null );
+                            if ( $pageId != false ) {
+                                Rootspersona_Dao_Factory::get_rp_indi_dao()
+                                        ->update_page( $p, $batch_id, $pageId );
+                                $msg = $msg . '<br/>'
+                                    /* translators: %s: page ID created by RootsPersona. */   
+									. sprintf( __( 'Page %s created for', 'rootspersona' ),
+                                                esc_html( $pageId ) )
+                                        . ' ' . esc_html( $p ) . ': ' . esc_html( $name ); // Modified by Horacio
+                            }
+                            else {
+                                $msg .= '<br/>'
+                                        . __( 'Error creating page for', 'rootspersona' )
+                                        . ' ' . esc_html( $p );
+                            }
+                            // phpcs:ignore Squiz.PHP.DiscouragedFunctions.Discouraged
+                            set_time_limit( 60 );
+                        }
+                    }
+                }
+
+                $batch_ids = Rootspersona_Dao_Factory::get_rp_persona_dao()->get_batch_ids();
+
+                if ( isset( $_GET['batch_id'] ) ) {
+                    $batch_ids[0] = sanitize_text_field( wp_unslash( $_GET['batch_id'] ) );
+                } elseif ( count( $batch_ids ) === 0 ) {
+                    $batch_ids[0] = 1;
+                }
+
+                $gedcom_upload_notice = '';
+                // After successful GEDCOM upload we redirect here with rootspersona_gedcom_uploaded=1 (English notice, not via gettext).
+                // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only success flag.
+                if ( isset( $_GET['rootspersona_gedcom_uploaded'] ) && '1' === sanitize_text_field( wp_unslash( $_GET['rootspersona_gedcom_uploaded'] ) ) ) {
+                    $sync_url             = admin_url( 'tools.php?page=rootsPersona_tools&rootspage=util&utilityAction=syncPersonaDbToPages&batch_id=' . rawurlencode( (string) ( $batch_ids[0] ?? '1' ) ) );
+                    $gedcom_upload_notice = '<div style="padding:12px 14px;margin:0 0 16px;border:1px solid #46b450;background:#ecf7ed;color:#1e1e1e;text-align:left;font-weight:normal;">'
+                        . esc_html__( 'GEDCOM uploaded: new or changed records were merged into the database for this batch.', 'rootspersona' )
+                        . ' '
+                        . esc_html__( 'The list below only adds WordPress pages for people who do not have one yet; it may be empty if everyone already has a page.', 'rootspersona' )
+                        . ' '
+                        . esc_html__( 'To refresh page titles from the updated database, use', 'rootspersona' )
+                        . ' <a href="' . esc_url( $sync_url ) . '">' . esc_html__( 'Sync page titles from database', 'rootspersona' ) . '</a>'
+                        . ' (' . esc_html__( 'Tools menu', 'rootspersona' ) . ').</div>';
+                }
+
+                // Restore rootspersona_indi.wp_page_id if page exists but DB link was lost (e.g. after editor/repair).
+                Rootspersona_Persona_Helper::relink_orphaned_indi_without_db_page( $batch_ids[0], $options );
+
+                $builder = new Rootspersona_Add_Page_Builder();
+                $persons = Rootspersona_Dao_Factory::get_rp_persona_dao()
+                        ->get_persons_no_page( $batch_ids[0] );
+                $retStr = $gedcom_upload_notice . $builder->build( $action, $persons, $options, $batch_ids, $msg );
+
+                return $retStr;
+            } catch ( Exception $e ) {
+                $msg = $e->getMessage();
+                return '<span style="color:red;margin-top:20px;display:inline-block;">' . esc_html( $msg ) . '</span>';
+            }
+        }
+
+        /**
+         *
+         * @global wpdb $wpdb
+         * @return string
+         */
+        function include_page_handler() {
+            try {
+                // Security: Check if user has appropriate permissions
+                if ( ! current_user_can( 'manage_options' ) ) {
+                    wp_die( esc_html__( 'You do not have permission to perform this action.', 'rootspersona' ) );
+                }
+                
+                $action   = admin_url( '/tools.php?page=rootsPersona_tools&rootspage=include' );
+                $msg      = '';
+                $options  = get_option( 'rootspersona_plugin' );
+                $batch_id = '1';
+
+                if ( isset( $_POST['submitIncludePageForm'] ) ) {
+                    // Security: Verify nonce for form submission
+                    $nonce = isset( $_POST['_wpnonce'] ) ? sanitize_text_field( wp_unslash( $_POST['_wpnonce'] ) ) : '';
+                    if ( empty( $nonce ) || ! wp_verify_nonce( $nonce, 'rootspersona_include_page_nonce' ) ) {
+                        wp_die( esc_html__( 'Security check failed. Please refresh and try again.', 'rootspersona' ) );
+                    }
+
+                    // Now that nonce is verified, safely read the submitted batch ID.
+                    if ( isset( $_POST['batch_id'] ) ) {
+                        $batch_id = sanitize_text_field( wp_unslash( $_POST['batch_id'] ) );
+                    }
+                    
+                    $persons = array();
+                    if ( isset( $_POST['persons'] ) && is_array( $_POST['persons'] ) ) {
+                        // Raw POST array is unslashed then each value is sanitized below.
+                        $raw_persons = wp_unslash( $_POST['persons'] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+                        $persons     = array_map( 'sanitize_text_field', $raw_persons );
+                    }
+
+                    if ( empty( $persons ) || count( $persons ) === 0 ) {
+                        $msg = __( 'No people selected.', 'rootspersona' );
+                    } else {
+
+                        foreach ( $persons as $id ) {
+                            Rootspersona_Dao_Factory::get_rp_persona_dao()
+                                ->update_persona_privacy( $id, $batch_id, '', '' );
+                        }
+                    }
+                }
+
+
+                $persons = Rootspersona_Dao_Factory::get_rp_persona_dao()
+                                ->get_excluded( $batch_id );
+                $builder = new Rootspersona_Include_Page_Builder();
+                return $builder->build( $persons, $options, $action, $msg );
+            } catch ( Exception $e ) {
+                $msg = $e->getMessage();
+                return '<span style="color:red;margin-top:20px;display:inline-block;">' . esc_html( $msg ) . '</span>';
+            }
+        }
+
+        /**
+         *
+         * @return string
+         */
+        function utility_page_handler() {
+            try {
+                if ( ! current_user_can( 'manage_options' ) ) {
+                    wp_die( esc_html__( 'You do not have permission to perform this action.', 'rootspersona' ) );
+                }
+
+                if ( isset( $_GET['utilityAction'] ) ) {
+                    $nonce = isset( $_GET['_wpnonce'] ) ? sanitize_text_field( wp_unslash( $_GET['_wpnonce'] ) ) : '';
+                    if ( empty( $nonce ) || ! wp_verify_nonce( $nonce, 'rootspersona_utility_action' ) ) {
+                        wp_die( esc_html__( 'Security check failed. Please refresh the Tools page and try again.', 'rootspersona' ) );
+                    }
+
+                    $options  = get_option( 'rootspersona_plugin' );
+                    $action   = sanitize_text_field( wp_unslash( $_GET['utilityAction'] ) );
+                    $batch_id = isset( $_GET['batch_id'] )
+                        ? sanitize_text_field( wp_unslash( $_GET['batch_id'] ) )
+                        : '1';
+                    // Every branch below eventually binds $batch_id as a numeric SQL
+                    // parameter (Rootspersona_Sql_Query::set_number()), which throws
+                    // if it isn't numeric. A garbage/missing value here (e.g. a stale
+                    // or malformed link) must fall back to batch 1 rather than
+                    // surfacing a raw "Non-numeric value provided" exception.
+                    if ( ! preg_match( '/^\d+$/', $batch_id ) ) {
+                        $batch_id = preg_match( '/(\d+)/', $batch_id, $m ) ? $m[1] : '1';
+                    }
+
+                    $mender = new Rootspersona_Persona_Site_Mender();
+                    if ( $action === 'validatePages' ) {
+                        return $mender->validate_pages( $options, false, $batch_id );
+                    } elseif ( $action === 'repairPages' ) {
+                        return $mender->validate_pages( $options, true, $batch_id );
+                    } elseif ( $action === 'syncPersonaDbToPages' ) {
+                        return wp_kses( (string) $mender->sync_persona_titles_from_database( $options, $batch_id ), $this->get_admin_tools_form_allowed_html() );
+                    }/* else if ( $action == 'validateEvidencePages' ) {
+                        return $mender->validate_evidence_pages( $options, false, $batch_id );
+                    } else if ( $action == 'repairEvidencePages' ) {
+                        return $mender->validate_evidence_pages( $options, true, $batch_id );
+                    }*/ elseif ( $action === 'delete' ) {
+                        echo wp_kses_post( (string) $mender->delete_pages( $options, $batch_id ) );
+                        return '';
+                    } elseif ( $action === 'deldata' ) {
+                        echo wp_kses_post( (string) $mender->delete_data( $options, $batch_id ) );
+                        return '';
+                    } elseif ( $action === 'evidence' ) {
+                        return $mender->add_evidence_pages( $options, $batch_id );
+                    } else {
+                        /* translators: %s: unsupported action name. */
+                        return sprintf( esc_html__( 'Action %s not supported.', 'rootspersona' ), esc_html( $action ) ) . '<br/>';
+                    }
+                }
+                return esc_html__( 'For internal use only', 'rootspersona' ) . '<br/>';
+            } catch ( Exception $e ) {
+                $msg = $e->getMessage();
+                return '<span style="color:red;margin-top:20px;display:inline-block;">' . esc_html( $msg ) . '</span>';
+            }
+        }
+
+        /**
+         *
+         * @return string
+         */
+        function upload_gedcom_handler( ) {
+            try {
+                if ( ! current_user_can( 'upload_files' ) ) {
+                    wp_die( esc_html__( 'You do not have permission to upload files.', 'rootspersona' ) );
+                }
+
+                // Opportunistic housekeeping: remove any GEDCOM temp files left behind by abandoned chunked imports.
+                Rootspersona_Gedcom_Import_Session::cleanup_stale();
+
+                $action = admin_url('/tools.php?page=rootsPersona_tools&rootspage=upload');
+                $msg = '';
+                $retStr = '';
+                $batch_id='1';
+                $import_token = '';
+                $step_seconds = Rootspersona_Gedcom_Import_Session::DEFAULT_STEP_SECONDS;
+
+                if ( isset( $_POST['submitUploadGedcomForm'] ) ) {
+                    // Security: Verify nonce for form submission.
+                    $nonce = isset( $_POST['_wpnonce'] ) ? sanitize_text_field( wp_unslash( $_POST['_wpnonce'] ) ) : '';
+                    if ( empty( $nonce ) || ! wp_verify_nonce( $nonce, 'rootspersona_upload_gedcom_nonce' ) ) {
+                        wp_die( esc_html__( 'Security check failed. Please refresh and try again.', 'rootspersona' ) );
+                    }
+
+                    if ( isset( $_POST['step_seconds'] ) ) {
+                        $step_seconds = absint( wp_unslash( $_POST['step_seconds'] ) );
+                    }
+
+                    // Validate uploaded file structure before accessing $_FILES indexes.
+                    // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+                    if ( ! isset( $_FILES['gedcomFile'], $_FILES['gedcomFile']['error'], $_FILES['gedcomFile']['tmp_name'] ) ) {
+                        $msg = __( 'Error Uploading File.', 'rootspersona' );
+                    // phpcs:ignore WordPress.Security.NonceVerification.Recommended,WordPress.Security.ValidatedSanitizedInput.InputNotValidated
+                    } elseif ( UPLOAD_ERR_OK !== (int) $_FILES['gedcomFile']['error'] ) {
+                        $msg = __( 'Error Uploading File.', 'rootspersona' );
+                    // phpcs:ignore WordPress.Security.NonceVerification.Recommended,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+                    } elseif ( ! is_uploaded_file( $_FILES['gedcomFile']['tmp_name'] ) ) {
+                        $msg = __( 'Empty File.', 'rootspersona' );
+                    } else {
+                        // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+                        $batch_id = isset( $_POST['batch_id'] )
+                            ? sanitize_text_field( wp_unslash( $_POST['batch_id'] ) )
+                            : '1';
+                        // phpcs:ignore WordPress.Security.NonceVerification.Recommended,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+                        $fileName = isset( $_FILES['gedcomFile']['tmp_name'] ) ? $_FILES['gedcomFile']['tmp_name'] : '';
+                        $session  = new Rootspersona_Gedcom_Import_Session();
+                        // Moves the upload into persistent temp storage and starts the chunked-import
+                        // transient; the actual parsing happens later, one time-boxed AJAX chunk at a time.
+                        $import_token = $session->start( $fileName, $batch_id, $step_seconds );
+                    }
+                }
+
+                $options = get_option( 'rootspersona_plugin' );
+
+                if ( empty( $msg ) && '' !== $import_token ) {
+                    wp_enqueue_script( 'rootspersona-gedcom-import' );
+                    wp_add_inline_script(
+                        'rootspersona-gedcom-import',
+                        'var rootspersonaGedcomImportToken = ' . wp_json_encode( $import_token ) . ';',
+                        'before'
+                    );
+                    $builder = new Rootspersona_Upload_Page_Builder();
+                    $retStr  = $builder->build_progress( $import_token, $step_seconds );
+                } else {
+                    $batch_ids = Rootspersona_Dao_Factory::get_rp_persona_dao()
+                                ->get_batch_ids( );
+
+                    $builder = new Rootspersona_Upload_Page_Builder();
+                    $retStr = $builder->build( $action, $options, $batch_ids, $msg );
+                }
+                return $retStr;
+            } catch ( Exception $e ) {
+                $msg = $e->getMessage();
+                return '<span style="color:red;margin-top:20px;display:inline-block;">' . esc_html( $msg ) . '</span>';
+            }
+        }
+
+        /**
+         *
+         * @param string $content
+         * @return string
+         */
+        function check_permissions( $content = '' ) {
+            $perms = get_post_meta( Rootspersona_Persona_Helper::get_page_id(), 'permissions', true );
+            if ( !empty( $perms ) && $perms == 'true' && !is_user_logged_in() ) {
+                $content = '<br/>'
+                    . esc_html__( 'Content reserved for registered members.', 'rootspersona' )
+                    .'<br/>'
+                    . "<br/><div class='personBanner'><br/></div>";
+                return wp_kses_post( $content );
+            }
+            return $content;
+        }
+
+        /**
+         * Normalize page titles for persona pages (remove comma between surname and given name).
+         *
+         * Example: "Прачева (Бурлакина) Фисенко, Мавра Дмитриевна"
+         * becomes   "Прачева (Бурлакина) Фисенко Мавра Дмитриевна".
+         *
+         * @param string $title
+         * @param int    $post_id
+         * @return string
+         */
+        function filter_persona_title( $title, $post_id = 0 ) {
+            if ( is_admin() ) {
+                return esc_html( $title );
+            }
+
+            $post = get_post( $post_id );
+            if ( ! $post ) {
+                return esc_html( $title );
+            }
+
+            // Apply only to persona pages that contain the main shortcode.
+            if ( strpos( $post->post_content, '[rootsPersona' ) === false ) {
+                return esc_html( $title );
+            }
+
+            // If there is a single comma between surname block and given names, replace it with a space.
+            if ( strpos( $title, ',' ) !== false ) {
+                // Replace first comma with a space, trim extra spaces.
+                $parts = explode( ',', $title, 2 );
+                $title = trim( $parts[0] ) . ' ' . trim( $parts[1] );
+            }
+
+            return esc_html( $title );
+        }
+
+        /**
+         *
+         */
+        function insert_persona_styles() {
+            wp_enqueue_style('thickbox');
+            wp_register_style( 'rootsPersona-1',
+                    plugins_url( 'css/familyGroup.css',__FILE__ ), false, '1.0', 'screen' );
+            wp_enqueue_style( 'rootsPersona-1' );
+            wp_register_style( 'rootsPersona-2',
+                    plugins_url( 'css/ancestors.css',__FILE__ ), false, '1.0', 'screen' );
+            wp_enqueue_style( 'rootsPersona-2' );
+            wp_register_style( 'rootsPersona-3',
+                    plugins_url( 'css/person.css',__FILE__ ), false, '1.0', 'screen' );
+            wp_enqueue_style( 'rootsPersona-3' );
+            wp_register_style( 'rootsPersona-4',
+                    plugins_url( 'css/indexTable.css',__FILE__ ), false, '1.0', 'screen' );
+            wp_enqueue_style( 'rootsPersona-4' );
+            wp_register_style(
+                'jquery-ui-autocomplete-style',
+                plugins_url( 'css/jquery.ui.autocomplete.css', __FILE__ ),
+                array(),
+                $this->persona_version
+            );
+            wp_enqueue_style( 'jquery-ui-autocomplete-style' );
+
+        }
+
+        /**
+         *
+         */
+        function insert_persona_scripts() {
+            $this->insert_admin_scripts();
+        }
+
+        /**
+         *
+         */
+        function insert_admin_scripts() {
+            wp_enqueue_script('media-upload');
+            wp_enqueue_script('thickbox');
+            wp_enqueue_script('jquery');
+            wp_enqueue_script('jquery-ui-core');
+            wp_enqueue_script('jquery-ui-widget');
+            wp_enqueue_script('jquery-ui-mouse');
+            wp_enqueue_script('jquery-ui-accordion');
+            wp_enqueue_script('jquery-ui-button');
+            wp_enqueue_script('jquery-ui-autocomplete');
+            wp_enqueue_script('jquery-ui-position');
+            wp_enqueue_script('jquery-ui-datepicker');
+            wp_enqueue_script('jquery-ui-dialog');
+            wp_enqueue_script('jquery-ui-draggable');
+            wp_enqueue_script('jquery-ui-droppable');
+            wp_enqueue_script('jquery-effects-core');
+            wp_enqueue_script('jquery-effects-blind'); 
+            wp_enqueue_script('jquery-effects-bounce'); 
+            wp_enqueue_script('jquery-effects-clip'); 
+            wp_enqueue_script('jquery-effects-drop'); 
+            wp_enqueue_script('jquery-effects-explode'); 
+            wp_enqueue_script('jquery-effects-fade'); 
+            wp_enqueue_script('jquery-effects-fold'); 
+            wp_enqueue_script('jquery-effects-highlight'); 
+            wp_enqueue_script('jquery-effects-pulsate'); 
+            wp_enqueue_script('jquery-effects-scale'); 
+            wp_enqueue_script('jquery-effects-shake'); 
+            wp_enqueue_script('jquery-effects-slide'); 
+            wp_enqueue_script('jquery-effects-transfer'); 
+            wp_enqueue_script('jquery-ui-menu'); 
+            wp_enqueue_script('jquery-ui-progressbar'); 
+            wp_enqueue_script('jquery-ui-resizable'); 
+            wp_enqueue_script('jquery-ui-selectable'); 
+            wp_enqueue_script('jquery-ui-slider'); 
+            wp_enqueue_script('jquery-ui-sortable'); 
+            wp_enqueue_script('jquery-ui-spinner'); 
+            wp_enqueue_script('jquery-ui-tabs'); 
+            wp_enqueue_script('jquery-ui-tooltip');
+
+            wp_register_script(
+                'rootsUtilities',
+                plugins_url( 'js/rootsUtilities.js', __FILE__ ),
+                array( 'jquery' ),
+                $this->persona_version,
+                true
+            );
+			wp_localize_script(
+				'rootsUtilities',
+				'rootspersonaPersonaAjax',
+				array(
+					'ajaxurl'       => admin_url( 'admin-ajax.php' ),
+					'nonce'         => wp_create_nonce( 'rootspersona_action_nonce' ),
+					'utilityNonce'  => wp_create_nonce( 'rootspersona_utility_action' ),
+				)
+			);
+            wp_enqueue_script( 'rootsUtilities' );
+            // Add persons: Ctrl/Shift multi-select must account for list scroll (see js file).
+            wp_register_script(
+                'rp-persons-add-multiselect',
+                plugins_url( 'js/rp-persons-add-multiselect.js', __FILE__ ),
+                array(),
+                $this->persona_version,
+                true
+            );
+            wp_enqueue_script( 'rp-persons-add-multiselect' );
+            wp_register_script(
+                'rootspersona-inline',
+                plugins_url( 'js/rootspersona-inline.js', __FILE__ ),
+                array(),
+                $this->persona_version,
+                true
+            );
+            wp_enqueue_script( 'rootspersona-inline' );
+            // Registered here so it's available on the Tools page; only enqueued by
+            // upload_gedcom_handler() once a chunked GEDCOM import has actually started.
+            wp_register_script(
+                'rootspersona-gedcom-import',
+                plugins_url( 'js/rootspersona-gedcom-import.js', __FILE__ ),
+                array( 'jquery', 'rootsUtilities' ),
+                $this->persona_version,
+                true
+            );
+        }
+
+        /**
+         * @throws Exception
+         *
+         */
+        function persona_activate() {
+            global $wpdb;
+            try {
+                $options = get_option( 'rootspersona_plugin' );
+                $installer = new Rootspersona_Persona_Installer();
+
+                if ( function_exists( 'is_multisite' ) && is_multisite() ) {
+                    // check if it is a network activation - if so, run the activation function for each blog id.
+                    if ( isset( $_GET['networkwide'] ) && ( $_GET['networkwide'] == 1 ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+                        $old_blog = $wpdb->blogid;
+                        // Get all blog ids for network activation; runs rarely, table name comes from $wpdb core property.
+                        $blogids = $wpdb->get_col( "SELECT blog_id FROM {$wpdb->blogs}" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+                        foreach ( $blogids as $blog_id ) {
+                            switch_to_blog( $blog_id );
+                            $installer->persona_install(
+                                ROOTSPERSONA_PLUGIN_DIR,
+                                $this->persona_version,
+                                $options, $wpdb->prefix
+                                );
+                        }
+                        switch_to_blog($old_blog);
+                        return;
+                    }
+                }
+                $installer->persona_install(
+                        ROOTSPERSONA_PLUGIN_DIR,
+                        $this->persona_version,
+                        $options, $wpdb->prefix
+                    );
+            } catch ( Exception $e ) {
+                throw $e;
+            }
+            // Verify that the plugin tables exist (use $wpdb directly; drivers may not be mysqli).
+            $table_name = $wpdb->prefix . 'rootspersona_fam';
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- activation-time verification query
+            $count = (int) $wpdb->get_var(
+                $wpdb->prepare(
+                    'SELECT COUNT(1) FROM information_schema.tables WHERE table_schema=%s AND table_name=%s',
+                    DB_NAME,
+                    $table_name
+                )
+            );
+            if ( $count !== 1 ) {
+                throw new Exception( 'RootsPersona tables not created.' );
+            }
+        }
+
+        function persona_upgrade() {
+            global $wpdb;
+            try {
+                $options = get_option( 'rootspersona_plugin' );
+                if ( ! isset( $options ) || ! isset ( $options['version'] ) ) {
+                    $options = array();
+                    $options['version'] = get_option( 'rootspersona_version' );
+                }
+                if ( $this->persona_version != $options['version'] ) {
+                    $installer = new Rootspersona_Persona_Installer();
+                    $installer->persona_upgrade(
+                            ROOTSPERSONA_PLUGIN_DIR,
+                            $this->persona_version,
+                            $options,
+                            $wpdb->prefix
+                            );
+                }
+                return '';
+
+            } catch ( Exception $e ) {
+                $msg = $e->getMessage();
+                return '<span style="color:red;margin-top:20px;display:inline-block;">' . esc_html( $msg ) . '</span>';
+            }
+        }
+
+        /**
+         *
+         */
+        function persona_deactivate() {
+            //$installer = new PersonaInstaller();
+            //$installer->rootsPersonaUninstall();
+        }
+
+        /**
+         *
+         * @return string
+         */
+        function _toString() {
+            return __CLASS__;
+        }
+
+        /**
+         *
+         */
+        function persona_menus() {
+            $hook = add_options_page(
+                        'RootsPersona Options',
+                        'RootsPersona',
+                        'manage_options',
+                        'rootsPersona',
+                        array( $this, 'build_roots_options_page' )
+                        );
+            $self = $this;
+            add_action(
+                'admin_enqueue_scripts',
+                function ( $hook_suffix ) use ( $self, $hook ) {
+                    if ( $hook_suffix === $hook ) {
+                        $self->insert_persona_styles();
+                        $self->insert_admin_scripts();
+                    }
+                }
+            );
+
+            $hook = add_submenu_page(
+                                'tools.php',
+                                'RootsPersona Tools',
+                                'RootsPersona',
+                                'manage_options',
+                                'rootsPersona_tools',
+                                array( $this, 'build_roots_tools_page' )
+                                );
+            add_action(
+                'admin_enqueue_scripts',
+                function ( $hook_suffix ) use ( $self, $hook ) {
+                    if ( $hook_suffix === $hook ) {
+                        $self->insert_persona_styles();
+                        $self->insert_admin_scripts();
+                    }
+                }
+            );
+            
+            // Use standard WordPress capability checks (`manage_options`) for admin pages.
+        }
+
+        /**
+         * @return string
+         */
+        function build_roots_options_page() {
+            try {
+                $options = get_option( 'rootspersona_plugin', array() );
+                if ( ! is_array( $options ) ) {
+                    $options = array();
+                }
+                $options['home_url']  = home_url();
+                $options['plugin_url'] = defined( 'ROOTSPERSONA_PLUGIN_URL' ) ? ROOTSPERSONA_PLUGIN_URL : plugins_url( '/', ROOTSPERSONA_PLUGIN_FILE );
+                $builder = new Rootspersona_Option_Page_Builder();
+
+                $builder->build( $options );
+                return '';
+            } catch ( Exception $e ) {
+                $msg = $e->getMessage();
+                return '<span style="color:red;margin-top:20px;display:inline-block;">' . esc_html( $msg ) . '</span>';
+            }
+        }
+
+        /**
+         *
+         * @return string
+         */
+        function build_roots_tools_page() {
+            try {
+                if ( isset( $_GET['rootspage'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+                    // Tools page selector - internal admin navigation, nonce not required.
+                    $page = isset( $_GET['rootspage'] ) ? sanitize_text_field( wp_unslash( $_GET['rootspage'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+                    $form_allowed = $this->get_admin_tools_form_allowed_html();
+                    if ( $page === 'upload' ) {
+                        echo wp_kses( (string) $this->upload_gedcom_handler(), $form_allowed );
+                    } elseif ( $page === 'create' ) {
+                        echo wp_kses( (string) $this->add_page_handler(), $form_allowed );
+                    } elseif ( $page === 'include' ) {
+                        echo wp_kses( (string) $this->include_page_handler(), $form_allowed );
+                    } elseif ( $page === 'edit' ) {
+                        echo wp_kses( (string) $this->edit_persona_page_handler(), $form_allowed );
+                    } elseif ( $page === 'util' ) {
+                        echo wp_kses( (string) $this->utility_page_handler(), $form_allowed );
+                    }
+                } else {
+                    $batch_ids = null;
+                    try {
+                        $batch_ids = Rootspersona_Dao_Factory::get_rp_persona_dao()->get_batch_ids();
+                    } catch ( Exception $e ) {
+                        // If tables don't exist (e.g. plugin never activated), create them on first Tools page load.
+                        if ( strpos( $e->getMessage(), "doesn't exist" ) !== false ) {
+                            global $wpdb;
+                            require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Table-Creator.php';
+                            $creator = new Rootspersona_Table_Creator();
+                            $creator->update_tables( ROOTSPERSONA_PLUGIN_DIR . 'sql/create_tables.sql', $wpdb->prefix );
+                            $batch_ids = Rootspersona_Dao_Factory::get_rp_persona_dao()->get_batch_ids();
+                        } else {
+                            throw $e;
+                        }
+                    }
+                    if ( $batch_ids === null || ! is_array( $batch_ids ) ) {
+                        $batch_ids = array( 1 );
+                    }
+                    $options   = get_option( 'rootspersona_plugin' );
+                    $options['home_url'] = home_url();
+
+                    $builder = new Rootspersona_Tools_Page_Builder();
+                    echo wp_kses_post( (string) $builder->build( $options, $batch_ids ) );
+                }
+            } catch ( Exception $e ) {
+                $msg = $e->getMessage();
+                echo '<span style="color:red;margin-top:20px;display:inline-block;">' . esc_html( $msg ) . '</span>';
+            }
+        }
+
+        /**
+         *
+         */
+        function persona_options_init() {
+            register_setting( 'rootspersona_plugin', 'rootspersona_plugin', array( $this, 'persona_options_validate' ) );
+			register_setting(
+				'rootspersona_plugin',
+				ROOTS_PERSONA_UNINSTALL_MODE_OPTION,
+				array( $this, 'persona_uninstall_mode_validate' )
+			);
+        }
+
+		/**
+		 * @param mixed $value Submitted value.
+		 * @return string
+		 */
+		function persona_uninstall_mode_validate( $value ) {
+			$value = is_string( $value ) ? $value : '';
+			return in_array( $value, array( 'keep', 'remove_all' ), true ) ? $value : 'keep';
+		}
+
+        /**
+         * Sanitize a stored colour option as a hex colour for safe DB storage.
+         *
+         * Uses WordPress' sanitize_hex_color(). A leading '#' is added when missing
+         * so values entered as "ccc" / "CCCCCC" still validate; anything that is not
+         * a valid 3- or 6-digit hex colour is discarded (returned as empty string).
+         *
+         * @param mixed  $value    Submitted colour value.
+         * @param string $fallback Previously stored value used when nothing is submitted.
+         * @return string
+         */
+        private function sanitize_color_option( $value, $fallback = '' ) {
+            if ( ! isset( $value ) ) {
+                return is_string( $fallback ) ? $fallback : '';
+            }
+            $value = trim( (string) $value );
+            if ( '' === $value ) {
+                return '';
+            }
+            if ( '#' !== $value[0] ) {
+                $value = '#' . $value;
+            }
+            if ( function_exists( 'sanitize_hex_color' ) ) {
+                $clean = sanitize_hex_color( $value );
+                return ( null === $clean ) ? '' : $clean;
+            }
+            // Fallback when sanitize_hex_color() is unavailable (front-end context).
+            return preg_match( '/^#([A-Fa-f0-9]{3}|[A-Fa-f0-9]{6})$/', $value ) ? $value : '';
+        }
+
+        /**
+         * Sanitize and validate input. Accepts an array, return a sanitized array.
+         *
+         * @param array $input
+         * @return array $options
+         */
+        function persona_options_validate( $input ) {
+            $prev = get_option( 'rootspersona_plugin', array() );
+            if ( ! is_array( $prev ) ) {
+                $prev = array();
+            }
+            $i = ( is_array( $input ) ) ? $input : array();
+
+            $options                        = $prev;
+            $options['version']             = trim( esc_attr( $this->persona_version ) );
+            $options['parent_page']         = isset( $i['parent_page'] ) ? intval( $i['parent_page'] ) : ( isset( $prev['parent_page'] ) ? intval( $prev['parent_page'] ) : 0 );
+            $options['per_page']            = isset( $i['per_page'] ) ? intval( $i['per_page'] ) : ( isset( $prev['per_page'] ) ? intval( $prev['per_page'] ) : 25 );
+            $options['is_system_of_record'] = isset( $i['is_system_of_record'] )
+                ? ( $i['is_system_of_record'] === 'true' ? 1 : 0 )
+                : ( isset( $prev['is_system_of_record'] ) ? (int) $prev['is_system_of_record'] : 0 );
+            // Colours: store as validated hex colours (sanitize_hex_color), never via esc_attr (an output-escaping function).
+            $options['index_even_color']    = $this->sanitize_color_option( isset( $i['index_even_color'] ) ? $i['index_even_color'] : null, isset( $prev['index_even_color'] ) ? $prev['index_even_color'] : '' );
+            $options['index_odd_color']     = $this->sanitize_color_option( isset( $i['index_odd_color'] ) ? $i['index_odd_color'] : null, isset( $prev['index_odd_color'] ) ? $prev['index_odd_color'] : '' );
+            $options['index_hdr_color']     = $this->sanitize_color_option( isset( $i['index_hdr_color'] ) ? $i['index_hdr_color'] : null, isset( $prev['index_hdr_color'] ) ? $prev['index_hdr_color'] : '' );
+            $options['banner_bcolor']       = $this->sanitize_color_option( isset( $i['banner_bcolor'] ) ? $i['banner_bcolor'] : null, isset( $prev['banner_bcolor'] ) ? $prev['banner_bcolor'] : '' );
+            $options['banner_fcolor']       = $this->sanitize_color_option( isset( $i['banner_fcolor'] ) ? $i['banner_fcolor'] : null, isset( $prev['banner_fcolor'] ) ? $prev['banner_fcolor'] : '' );
+            // Image URLs: store with esc_url_raw() (the save-time URL sanitizer), never esc_attr.
+            $options['banner_image']        = isset( $i['banner_image'] ) ? esc_url_raw( trim( wp_unslash( $i['banner_image'] ) ) ) : ( isset( $prev['banner_image'] ) ? $prev['banner_image'] : '' );
+            $options['group_bcolor']        = $this->sanitize_color_option( isset( $i['group_bcolor'] ) ? $i['group_bcolor'] : null, isset( $prev['group_bcolor'] ) ? $prev['group_bcolor'] : '' );
+            $options['group_fcolor']        = $this->sanitize_color_option( isset( $i['group_fcolor'] ) ? $i['group_fcolor'] : null, isset( $prev['group_fcolor'] ) ? $prev['group_fcolor'] : '' );
+            $options['group_image']         = isset( $i['group_image'] ) ? esc_url_raw( trim( wp_unslash( $i['group_image'] ) ) ) : ( isset( $prev['group_image'] ) ? $prev['group_image'] : '' );
+            $options['pframe_color']        = $this->sanitize_color_option( isset( $i['pframe_color'] ) ? $i['pframe_color'] : null, isset( $prev['pframe_color'] ) ? $prev['pframe_color'] : '' );
+            $options['header_style']        = isset( $i['header_style'] ) ? ( (int) $i['header_style'] === 2 ? 2 : 1 ) : ( isset( $prev['header_style'] ) ? (int) $prev['header_style'] : 1 );
+            $options['hide_header']         = isset( $i['hide_header'] ) ? ( (int) $i['hide_header'] === 1 ? 1 : 0 ) : ( isset( $prev['hide_header'] ) ? (int) $prev['hide_header'] : 0 );
+            $options['hide_facts']          = isset( $i['hide_facts'] ) ? ( (int) $i['hide_facts'] === 1 ? 1 : 0 ) : ( isset( $prev['hide_facts'] ) ? (int) $prev['hide_facts'] : 0 );
+            $options['hide_bio']            = isset( $i['hide_bio'] ) ? ( (int) $i['hide_bio'] === 1 ? 1 : 0 ) : ( isset( $prev['hide_bio'] ) ? (int) $prev['hide_bio'] : 0 );
+            $options['hide_ancestors']      = isset( $i['hide_ancestors'] ) ? ( (int) $i['hide_ancestors'] === 1 ? 1 : 0 ) : ( isset( $prev['hide_ancestors'] ) ? (int) $prev['hide_ancestors'] : 0 );
+            $options['hide_descendancy']    = isset( $i['hide_descendancy'] ) ? ( (int) $i['hide_descendancy'] === 1 ? 1 : 0 ) : ( isset( $prev['hide_descendancy'] ) ? (int) $prev['hide_descendancy'] : 0 );
+            $options['hide_family_c']      = isset( $i['hide_family_c'] ) ? ( (int) $i['hide_family_c'] === 1 ? 1 : 0 ) : ( isset( $prev['hide_family_c'] ) ? (int) $prev['hide_family_c'] : 0 );
+            $options['hide_family_s']      = isset( $i['hide_family_s'] ) ? ( (int) $i['hide_family_s'] === 1 ? 1 : 0 ) : ( isset( $prev['hide_family_s'] ) ? (int) $prev['hide_family_s'] : 0 );
+            $options['hide_evidence']       = isset( $i['hide_evidence'] ) ? ( (int) $i['hide_evidence'] === 1 ? 1 : 0 ) : ( isset( $prev['hide_evidence'] ) ? (int) $prev['hide_evidence'] : 0 );
+            $options['hide_pictures']       = isset( $i['hide_pictures'] ) ? ( (int) $i['hide_pictures'] === 1 ? 1 : 0 ) : ( isset( $prev['hide_pictures'] ) ? (int) $prev['hide_pictures'] : 0 );
+            $options['hide_edit_links']     = isset( $i['hide_edit_links'] ) ? ( (int) $i['hide_edit_links'] === 1 ? 1 : 0 ) : ( isset( $prev['hide_edit_links'] ) ? (int) $prev['hide_edit_links'] : 0 );
+            $options['hide_undef_pics']     = isset( $i['hide_undef_pics'] ) ? ( (int) $i['hide_undef_pics'] === 1 ? 1 : 0 ) : ( isset( $prev['hide_undef_pics'] ) ? (int) $prev['hide_undef_pics'] : 0 );
+            $options['hide_dates']          = isset( $i['hide_dates'] ) ? ( (int) $i['hide_dates'] === 1 ? 1 : 0 ) : ( isset( $prev['hide_dates'] ) ? (int) $prev['hide_dates'] : 0 );
+            $options['hide_places']         = isset( $i['hide_places'] ) ? ( (int) $i['hide_places'] === 1 ? 1 : 0 ) : ( isset( $prev['hide_places'] ) ? (int) $prev['hide_places'] : 0 );
+            $options['hide_donation']       = ( ! empty( $i['hide_donation'] ) && ( $i['hide_donation'] === 'true' || $i['hide_donation'] === true ) ) ? 1 : 0;
+            $options['is_editor']           = ( ! empty( $i['is_editor'] ) && ( $i['is_editor'] === 'true' || $i['is_editor'] === true ) ) ? 1 : 0;
+            $options['post_page']           = ( ! empty( $i['post_page'] ) && ( $i['post_page'] === 'true' || $i['post_page'] === true ) ) ? 1 : 0;
+            $options['privacy_default']     = ( isset( $i['privacy_default'] ) && in_array( $i['privacy_default'], array( 'Pub', 'Pvt', 'Mbr' ), true ) )
+                ? $i['privacy_default']
+                : ( isset( $prev['privacy_default'] ) ? $prev['privacy_default'] : 'Pub' );
+            $options['privacy_living']      = ( isset( $i['privacy_living'] ) && in_array( $i['privacy_living'], array( 'Pub', 'Pvt', 'Mbr', 'Exc' ), true ) )
+                ? $i['privacy_living']
+                : ( isset( $prev['privacy_living'] ) ? $prev['privacy_living'] : 'Mbr' );
+            // Raw custom CSS (custom_style) and custom shortcode/page content (custom_page)
+            // were removed for security; any previously stored values are dropped on save.
+            unset( $options['custom_style'], $options['custom_page'] );
+            return $options;
+        }
+
+        /**
+         *
+         * @param array $qvars
+         * @return array $qvars
+         */
+        function parameter_queryvars( $qvars )
+        {
+            $qvars[] = 'rootsvar';
+            $qvars[] = 'override-surname';
+
+            return $qvars;
+        }
+
+        function person_menu_filter( $args )
+        {
+            $options = get_option( 'rootspersona_plugin' );
+            if ( isset( $options['parent_page'] ) ) {
+                if ( isset ( $args['exclude_tree'] ) ) {
+                    $args['exclude_tree'] .= ',' . $options['parent_page'];
+                } else {
+                    $args['exclude_tree'] = $options['parent_page'];
+                }
+            }
+            return $args;
+        }
+    }
+}
+
+/**
+ * Second, instantiate a reference to an instance of the class
+ */
+if ( class_exists( 'Roots_Persona' ) ) {
+    $rootspersona_plugin = new  Roots_Persona();
+}
+
+/**
+ * Third, activate the plugin and any actions or filters
+ */
+if ( isset( $rootspersona_plugin ) ) {
+    register_activation_hook( __FILE__,array( $rootspersona_plugin, 'persona_activate' ) );
+    register_deactivation_hook( __FILE__, array( $rootspersona_plugin, 'persona_deactivate' ) );
+    add_action( 'admin_init', array( $rootspersona_plugin, 'persona_upgrade' ) );
+    add_action( 'admin_init', array( $rootspersona_plugin, 'persona_options_init' ) );
+
+    add_shortcode( 'rootsPersona', array( $rootspersona_plugin, 'persona_handler' ) );
+    add_shortcode( 'rootsPersonaHeader', array( $rootspersona_plugin, 'persona_handler' ) );
+    add_shortcode( 'rootsPersonaBio', array( $rootspersona_plugin, 'persona_handler' ) );
+    add_shortcode( 'rootsPersonaFacts', array( $rootspersona_plugin, 'persona_handler' ) );
+    add_shortcode( 'rootsPersonaAncestors', array( $rootspersona_plugin, 'persona_handler' ) );
+    add_shortcode( 'rootsPersonaDescendancy', array( $rootspersona_plugin, 'persona_handler' ) );
+    add_shortcode( 'rootsPersonaFamilyC', array( $rootspersona_plugin, 'persona_handler' ) );
+    add_shortcode( 'rootsPersonaFamilyS', array( $rootspersona_plugin, 'persona_handler' ) );
+    add_shortcode( 'rootsPersonaPictures', array( $rootspersona_plugin, 'persona_handler' ) );
+    add_shortcode( 'rootsPersonaEvidence', array( $rootspersona_plugin, 'persona_handler' ) );
+    add_shortcode( 'rootsPersonaIndexPage', array( $rootspersona_plugin, 'index_page_handler' ) );
+    //add_shortcode( 'rootsEditPersonaForm', array( $rootspersona_plugin, 'edit_persona_page_handler' ) );
+    add_shortcode( 'rootsEvidencePage', array( $rootspersona_plugin, 'evidence_page_handler' ) );
+    add_action( 'admin_menu', array( $rootspersona_plugin, 'persona_menus' ) );
+    add_action( 'wp_enqueue_scripts', array( $rootspersona_plugin, 'insert_persona_styles' ) );
+    add_action( 'wp_enqueue_scripts', array( $rootspersona_plugin, 'insert_persona_scripts' ) );
+    add_filter( 'the_content', array( $rootspersona_plugin, 'check_permissions' ), 2 );
+    add_filter( 'query_vars', array( $rootspersona_plugin, 'parameter_queryvars' ) );
+    add_filter( 'wp_nav_menu_args', array( $rootspersona_plugin, 'person_menu_filter' ) );
+    add_action('wp_ajax_rootspersona_action', array( $rootspersona_plugin, 'rootspersona_action_callback' ) );
+    add_filter( 'the_title', array( $rootspersona_plugin, 'filter_persona_title' ), 10, 2 );
+}
+
+
+
+// SVG Tree Export Module — safely integrated (load only if files exist to avoid 500 on other sites)
+if ( ! defined( 'ROOTSPERSONA_PLUGIN_DIR' ) ) {
+	define( 'ROOTSPERSONA_PLUGIN_DIR', ROOTSPERSONA_PLUGIN_DIR );
+}
+
+$rootspersona_svg_loaded = false;
+try {
+    $rootspersona_svg_gen = ROOTSPERSONA_PLUGIN_DIR . 'includes/class-rootspersona-svg-generator.php';
+    if ( is_readable( $rootspersona_svg_gen ) ) {
+        require_once $rootspersona_svg_gen;
+        // Do NOT load SVG admin pages (Export / Settings) so they stay hidden from menus.
+        $rootspersona_svg_shortcode = ROOTSPERSONA_PLUGIN_DIR . 'includes/class-rootspersona-svg-shortcode.php';
+        $rootspersona_svg_export    = ROOTSPERSONA_PLUGIN_DIR . 'includes/class-rootspersona-svg-export.php';
+        if ( is_readable( $rootspersona_svg_shortcode ) ) {
+            require_once $rootspersona_svg_shortcode;
+        }
+        if ( is_readable( $rootspersona_svg_export ) ) {
+            require_once $rootspersona_svg_export;
+        }
+        $rootspersona_svg_loaded = true;
+    }
+} catch ( Throwable $e ) {
+}
+
+/**
+ * AJAX handler for loading SVG tree (only registered when SVG module is loaded).
+ * Requires the user to be logged in — genealogy data must not be exposed to anonymous visitors.
+ */
+if ( ! function_exists( 'rootspersona_ajax_load_svg_tree' ) ) {
+function rootspersona_ajax_load_svg_tree() {
+    if ( ! is_user_logged_in() ) {
+        wp_send_json_error( [ 'message' => __( 'You must be logged in to view this content.', 'rootspersona' ) ], 403 );
+    }
+    if ( ! current_user_can( 'read' ) ) {
+        wp_send_json_error( [ 'message' => __( 'Insufficient permissions.', 'rootspersona' ) ], 403 );
+    }
+
+    check_ajax_referer( 'rootspersona_svg_tree_ajax', 'nonce' );
+
+    $person_id = isset( $_POST['person_id'] ) ? sanitize_text_field( wp_unslash( $_POST['person_id'] ) ) : '';
+    $batch_id  = isset( $_POST['batch_id'] ) ? sanitize_text_field( wp_unslash( $_POST['batch_id'] ) ) : '1';
+    $decoded_options = array();
+    if ( isset( $_POST['options'] ) ) {
+        $options_raw = sanitize_textarea_field( wp_unslash( $_POST['options'] ) );
+        $decoded     = json_decode( $options_raw, true );
+        if ( is_array( $decoded ) ) {
+            $decoded_options = $decoded;
+        }
+    }
+    $orientation = isset( $decoded_options['orientation'] ) ? sanitize_key( $decoded_options['orientation'] ) : 'vertical';
+    if ( ! in_array( $orientation, array( 'vertical', 'horizontal' ), true ) ) {
+        $orientation = 'vertical';
+    }
+    $options = array(
+        'include_photos' => ! empty( $decoded_options['include_photos'] ),
+        'orientation'    => $orientation,
+        'max_nodes'      => isset( $decoded_options['max_nodes'] ) ? absint( $decoded_options['max_nodes'] ) : 500,
+        'max_depth'      => isset( $decoded_options['max_depth'] ) ? absint( $decoded_options['max_depth'] ) : 10,
+    );
+
+    if ( empty( $person_id ) ) {
+        wp_send_json_error( [ 'message' => __( 'Person ID is required.', 'rootspersona' ) ] );
+    }
+
+    if ( ! is_numeric( $batch_id ) ) {
+        $batch_id = '1';
+    }
+
+    try {
+        $generator = new Rootspersona_SVG_Generator( $batch_id, $options );
+        $svg = $generator->generate_svg( $person_id );
+
+        if ( empty( $svg ) || ! is_string( $svg ) ) {
+            wp_send_json_error( [ 'message' => __( 'Failed to generate SVG tree.', 'rootspersona' ) ] );
+        }
+        if ( function_exists( 'rootspersona_get_allowed_svg_html' ) ) {
+            $svg = wp_kses( $svg, rootspersona_get_allowed_svg_html() );
+        } else {
+            $svg = wp_kses_post( $svg );
+        }
+
+        wp_send_json_success( [ 'svg' => $svg ] );
+
+    } catch ( Exception $e ) {
+        wp_send_json_error( [ 'message' => __( 'An error occurred while generating the tree.', 'rootspersona' ) ] );
+    }
+}
+}
+
+if ( ! empty( $rootspersona_svg_loaded ) && function_exists( 'rootspersona_ajax_load_svg_tree' ) ) {
+	if ( false === has_action( 'wp_ajax_rootspersona_load_svg_tree', 'rootspersona_ajax_load_svg_tree' ) ) {
+		add_action( 'wp_ajax_rootspersona_load_svg_tree', 'rootspersona_ajax_load_svg_tree' );
+	}
+	// nopriv hook intentionally removed: SVG tree contains genealogy data (names, dates,
+	// family relationships) that must not be exposed to anonymous visitors.
+	// Anonymous users fall back to inline rendering in the shortcode (render_tree()).
+}
