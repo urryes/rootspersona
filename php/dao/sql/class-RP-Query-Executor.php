@@ -28,8 +28,7 @@ class Rootspersona_Query_Executor
         $rows = $wpdb->get_results( $query, ARRAY_A );
         $wpdb->suppress_errors( $prev_suppress );
         if ( $rows === null && ! empty( $wpdb->last_error ) ) {
-            // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- diagnostic logging only, never sent to the browser; the exception message stays generic.
-            error_log( 'Rootspersona DB query error: ' . $wpdb->last_error . ' | Query: ' . $query );
+            self::log_db_error( 'query', $wpdb->last_error, $query );
             $msg = 'Database query error.';
             throw new Exception( esc_html( $msg ) );
         }
@@ -69,8 +68,7 @@ class Rootspersona_Query_Executor
             if ( ! $is_duplicate_key ) {
                 // Duplicate-key errors are expected control flow (see Rootspersona_Gedcom_Loader upsert logic)
                 // and would otherwise flood the log on every re-imported record; only log real failures.
-                // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- diagnostic logging only, never sent to the browser; the exception message stays generic.
-                error_log( 'Rootspersona DB update error: ' . $last_error . ' | Query: ' . $query );
+                self::log_db_error( 'update', $last_error, $query );
             }
             $msg              = 'Database update error.';
             // Use literal exception codes so PHPCS ExceptionNotEscaped does not treat a variable as unescaped output; callers rely on 1062 (MySQL duplicate key).
@@ -96,12 +94,25 @@ class Rootspersona_Query_Executor
         $val  = $wpdb->get_var( $sql_query->get_query() );
         $wpdb->suppress_errors( $prev_suppress );
         if ( $val === null && ! empty( $wpdb->last_error ) ) {
-            // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- diagnostic logging only, never sent to the browser; the exception message stays generic.
-            error_log( 'Rootspersona DB query error: ' . $wpdb->last_error . ' | Query: ' . $sql_query->get_query() );
+            self::log_db_error( 'query', $wpdb->last_error, $sql_query->get_query() );
             $msg = 'Database query error.';
             throw new Exception( esc_html( $msg ) );
         }
         return $val;
+    }
+
+    /**
+     * Record the real database error in the plugin log; exception messages stay generic
+     * so raw SQL errors never reach the browser.
+     */
+    private static function log_db_error($label, $db_error, $query)
+    {
+        if ( class_exists( 'Rootspersona_Log' ) ) {
+            Rootspersona_Log::db_error( $label, $db_error, $query );
+            return;
+        }
+        // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- fallback when the plugin log class is unavailable.
+        error_log( 'Rootspersona DB ' . $label . ' error: ' . $db_error );
     }
 
     /**

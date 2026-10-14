@@ -29,7 +29,7 @@ msgstr "Aucune personne sélectionnée"
 
 #: rootspersona.php:281
 msgid "Page %s created for"
-msgstr "Page % créée pour"
+msgstr "Page %s créée pour"
 
 #: rootspersona.php:287
 msgid "Error creating page for"
@@ -73,7 +73,7 @@ msgstr "Télécharger la page Parent vers %s."
 #: php/class-RP-Persona-Site-Mender.php:127
 #, fuzzy
 msgid "Parent page out of synch %s"
-msgstr "La page Parent n'est pas inclue dans la synchronistation %"
+msgstr "La page Parent n'est pas inclue dans la synchronistation %s"
 
 #: php/class-RP-Persona-Site-Mender.php:68
 #: php/class-RP-Persona-Site-Mender.php:76
@@ -82,7 +82,7 @@ msgstr "La page Parent n'est pas inclue dans la synchronistation %"
 #: php/class-RP-Persona-Site-Mender.php:100
 #, fuzzy
 msgid "Deleted obsolete %s page."
-msgstr "Supprimer la page orpheline %."
+msgstr "Supprimer la page orpheline %s."
 
 #: php/class-RP-Persona-Site-Mender.php:72
 #: php/class-RP-Persona-Site-Mender.php:80
@@ -104,7 +104,7 @@ msgstr "Pas de référence dans la table rp_source."
 #: php/class-RP-Persona-Site-Mender.php:196
 #: php/class-RP-Persona-Site-Mender.php:255
 msgid "Issues found with your %s pages."
-msgstr "Probèmes trouvés dans votre page %."
+msgstr "Probèmes trouvés dans votre page %s."
 
 #: php/class-RP-Persona-Site-Mender.php:141
 #: php/class-RP-Persona-Site-Mender.php:200
@@ -170,7 +170,7 @@ msgstr "Acune page Personna trouvée"
 
 #: php/class-RP-Persona-Site-Mender.php:275
 msgid "Your %s setup is VALID."
-msgstr "Votre réglage de % est CORRECT."
+msgstr "Votre réglage de %s est CORRECT."
 
 #: php/class-RP-Persona-Site-Mender.php:282
 msgid "Repair Inconsistencies?"
@@ -195,7 +195,7 @@ msgstr ""
 #: php/class-RP-Persona-Site-Mender.php:343
 #, fuzzy
 msgid "Data deleted for batchId %s."
-msgstr "Supprimer la page orpheline %."
+msgstr "Supprimer la page orpheline %s."
 
 #: php/class-RP-Persona-Site-Mender.php:358
 #, fuzzy
@@ -209,7 +209,7 @@ msgstr "les pages sources ont été ajoutés"
 
 #: php/pages/class-RP-Include-Page-Builder.php:17
 msgid "All %s have been included"
-msgstr "Tous les % ont été inclus."
+msgstr "Tous les %s ont été inclus."
 
 #: php/pages/class-RP-Include-Page-Builder.php:19
 msgid "Previously excluded persons must be re-imported"
@@ -484,7 +484,7 @@ msgstr "Valider les pages Persona"
 
 #: php/pages/class-RP-Tools-Page-Builder.php:79
 msgid "Identify orphaned %s pages. Includes all pages with %s shortcode and no reference in the database, or reference in the database with no corresponding page."
-msgstr "Identifier les pages oprhelines %. Incclu toutes les pages contenant le short code % sans référence dans la base de donnée, ou bien avec référence dans la base de donnée mais pas de page correspondante."
+msgstr "Identifier les pages oprhelines %s. Incclu toutes les pages contenant le short code %s sans référence dans la base de donnée, ou bien avec référence dans la base de donnée mais pas de page correspondante."
 
 #: php/pages/class-RP-Tools-Page-Builder.php:80
 msgid "Will also identify/sync pages with the wrong parent page assigned."
@@ -513,7 +513,7 @@ msgstr "Supprimer les pages Persona"
 
 #: php/pages/class-RP-Tools-Page-Builder.php:110
 msgid "Perform a bulk deletion of all %s and evidence pages. This will NOT delete data, only pages."
-msgstr "Supprimer en bloc toutes les pages % et les pages Référence. N'efface PAS les données, seulement les pages."
+msgstr "Supprimer en bloc toutes les pages %s et les pages Référence. N'efface PAS les données, seulement les pages."
 
 #: php/pages/class-RP-Tools-Page-Builder.php:121
 msgid "Add Evidence Pages"
@@ -608,7 +608,7 @@ msgstr "Non"
 #: php/pages/class-RP-Option-Page-Builder.php:75
 #, fuzzy
 msgid "Some people may want to hide dates for privacy purposes.  This is a global flag (impacts all %s pages)."
-msgstr "Certaines personnes souhaitent cacher les dates pour des raisons de confidentialité. Ceci est un règlage global (appliqué à toutes les % pages)"
+msgstr "Certaines personnes souhaitent cacher les dates pour des raisons de confidentialité. Ceci est un règlage global (appliqué à toutes les %s pages)"
 
 #: php/pages/class-RP-Option-Page-Builder.php:77
 msgid "Hide Locations"
@@ -616,7 +616,7 @@ msgstr "Ne pas afficher les lieux"
 
 #: php/pages/class-RP-Option-Page-Builder.php:89
 msgid "Some people may want to hide locations for privacy purposes.  This is a global flag (impacts all %s pages)."
-msgstr "Certaines personnes souhaitent cacher les lieux pour des raisons de confidentialité. Ceci est un règlage global (appliqué à toutes les % pages)"
+msgstr "Certaines personnes souhaitent cacher les lieux pour des raisons de confidentialité. Ceci est un règlage global (appliqué à toutes les %s pages)"
 
 #: php/pages/class-RP-Option-Page-Builder.php:90
 msgid "Display Options"
@@ -706,7 +706,7 @@ msgstr "Ne pas afficher les photos"
 
 #: php/pages/class-RP-Option-Page-Builder.php:232
 msgid "Skip the pictures panel on %s pages. Still displays the image in the Header panel"
-msgstr "N'affiche pas les photos sur le pages %. Mais affiche la photo dans le Bloc Entête."
+msgstr "N'affiche pas les photos sur le pages %s. Mais affiche la photo dans le Bloc Entête."
 
 #: php/pages/class-RP-Option-Page-Builder.php:234
 msgid "Hide Evidence"
@@ -723,7 +723,7 @@ msgstr "Ne pas afficher les liens d'édition"
 #: php/pages/class-RP-Option-Page-Builder.php:260
 #, fuzzy
 msgid "Some people may want to hide the edit links at the bottom of the %s page"
-msgstr "Certaines personnes souhaitent masquer le lien d'édition en bas des pages %."
+msgstr "Certaines personnes souhaitent masquer le lien d'édition en bas des pages %s."
 
 #: php/pages/class-RP-Option-Page-Builder.php:261
 msgid "Utility Pages"
@@ -735,7 +735,7 @@ msgstr "Id de la page Parent."
 
 #: php/pages/class-RP-Option-Page-Builder.php:267
 msgid "you want %s pages to be organized under in a menu structure.  0 indicates no parent page"
-msgstr "vous souhaitez que la page % soit organisée dans un menu. O indique \"pas de page Parent\""
+msgstr "vous souhaitez que la page %s soit organisée dans un menu. O indique \"pas de page Parent\""
 
 #: php/pages/class-RP-Option-Page-Builder.php:269
 #, fuzzy
@@ -847,7 +847,7 @@ msgstr "Je ne peux pas vous dire combien de nouveaux utilisateurs ont sauté cet
 
 #: php/class-RP-Persona-Installer.php:272
 msgid "then emailed me to say that %s has destroyed their site"
-msgstr "et qui m'ont envoyé un email pour rapporter que % a endommagé leur site"
+msgstr "et qui m'ont envoyé un email pour rapporter que %s a endommagé leur site"
 
 #: php/class-RP-Persona-Installer.php:273
 msgid "(Picture a front page with 100 or more entries in the menu bar)"

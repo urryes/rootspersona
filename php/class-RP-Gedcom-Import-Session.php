@@ -95,8 +95,18 @@ class Rootspersona_Gedcom_Import_Session {
 			'filesize'    => filesize( $dest ),
 			'resume'      => null,
 			'processed'   => 0,
+			'started'     => time(),
 		);
 		set_transient( self::TRANSIENT_PREFIX . $token, $state, self::TRANSIENT_TTL );
+
+		Rootspersona_Log::log_import_start(
+			array(
+				'token'      => substr( $token, 0, 8 ),
+				'batch'      => $batch_id,
+				'file_bytes' => $state['filesize'],
+				'step_s'     => $state['time_budget'],
+			)
+		);
 
 		return $token;
 	}
@@ -124,18 +134,39 @@ class Rootspersona_Gedcom_Import_Session {
 		// phpcs:ignore Squiz.PHP.DiscouragedFunctions.Discouraged -- one chunk of a long-running GEDCOM import.
 		set_time_limit( $time_budget + 20 );
 
+		// A PHP fatal (time limit, memory) cannot be caught; record it so the log explains a stalled import.
+		register_shutdown_function(
+			function () {
+				$last = error_get_last();
+				if ( $last && in_array( $last['type'], array( E_ERROR, E_CORE_ERROR, E_COMPILE_ERROR, E_PARSE, E_USER_ERROR ), true ) ) {
+					Rootspersona_Log::error( 'PHP fatal error during import chunk: ' . $last['message'] . ' at ' . basename( $last['file'] ) . ':' . $last['line'] );
+				}
+			}
+		);
+
 		try {
 			$loader = new Rootspersona_Gedcom_Loader();
 			$result = $loader->load_tables_chunk( $state['file'], $state['batch_id'], $state['resume'], $time_budget );
-		} catch ( Exception $e ) {
+		} catch ( Throwable $e ) {
+			Rootspersona_Log::error( 'Import stopped after ' . (int) $state['processed'] . ' records (batch ' . $state['batch_id'] . '): ' . Rootspersona_Log::describe_exception( $e ) );
 			$this->delete_file( $state['file'] );
 			delete_transient( $key );
-			return array( 'error' => $e->getMessage() );
+			return array(
+				'error' => $e->getMessage() . ' ' . esc_html__( 'Details were saved to the RootsPersona log: open the Upload GEDCOM File page and use "Download log".', 'rootspersona' ),
+			);
 		}
 
 		$state['processed'] += isset( $result['processed'] ) ? (int) $result['processed'] : 0;
 
 		if ( ! empty( $result['done'] ) ) {
+			Rootspersona_Log::info(
+				sprintf(
+					'=== GEDCOM import finished === records=%d elapsed=%ds batch=%s',
+					$state['processed'],
+					time() - ( isset( $state['started'] ) ? (int) $state['started'] : time() ),
+					$state['batch_id']
+				)
+			);
 			$this->delete_file( $state['file'] );
 			delete_transient( $key );
 			return array(
@@ -157,6 +188,7 @@ class Rootspersona_Gedcom_Import_Session {
 		if ( ! empty( $state['filesize'] ) ) {
 			$percent = (int) min( 99, round( $result['offset'] / $state['filesize'] * 100 ) );
 		}
+		Rootspersona_Log::info( sprintf( 'chunk ok: records_in_chunk=%d total=%d offset=%d (%d%%)', (int) $result['processed'], $state['processed'], (int) $result['offset'], $percent ) );
 
 		return array(
 			'done'      => false,

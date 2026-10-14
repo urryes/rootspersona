@@ -4,7 +4,7 @@ Tags: roots, genealogy, GEDCOM, ancestors, family
 Requires at least: 6.0
 Requires PHP: 7.4
 Tested up to: 7.1
-Stable tag: 4.2
+Stable tag: 4.2.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -91,6 +91,10 @@ You can change the default privacy setting on the Options page, or override the 
 
 As of version 4.2, GEDCOM files are imported in small time-boxed steps with a progress bar, so this should no longer happen regardless of file size. On earlier versions this was usually a timeout issue on your site — see the explanation on the upload page, or upgrade to 4.2 or later.
 
+= A GEDCOM import fails or shows "Database update error". What should I send to the developer? =
+
+Since version 4.2.1 RootsPersona keeps its own import log. Open <i>Tools->RootsPersona->Upload GEDCOM File</i>, scroll to the <i>Import log</i> box, press <i>Download log</i> and send the downloaded file to the plugin developer. The box also shows where the file is stored on your site (wp-content/uploads/rootspersona-logs/). The log lists every import step, the GEDCOM record that was being processed when the error happened and the exact database error. To get a clean log, press <i>Clear log</i> first and then repeat the import. The log may contain short fragments of your family data (names, notes), so send it only to the developer.
+
 = Can a reload a GEDCOM? =
 
 Yes.  As long as the INDI ids are the same, existing records will be updated, not duplicated.
@@ -109,6 +113,15 @@ Currently you will lose any links to pictures if you do that.
 
 == Changelog ==
 
+
+ = 4.2.2 =
+* Fix: the Settings page and plugin activation no longer stop with a PHP 8 fatal error ("Unknown format specifier" / "ArgumentCountError" in sprintf) when a translation has a damaged placeholder such as "% pages" instead of "%s pages". Translated messages are now built through a safe formatter that repairs or neutralises a broken format instead of failing.
+* Fix: repaired the damaged placeholders in the French and Dutch translations (thanks to lucv59 for the report).
+
+ = 4.2.1 =
+* Fix: reloading a GEDCOM that was already imported (same Batch Id) no longer stops with "Database update error" part-way through. Existing families, notes and sources are now updated in place, the same way individuals already were, instead of being treated as a fatal duplicate.
+* New: the plugin now keeps its own import log (wp-content/uploads/rootspersona-logs/). It records every import step, the GEDCOM record being processed when something fails, and the real database error. On the Upload GEDCOM File page you can see the file location and use "Download log" / "Clear log" to send it to the developer.
+* Fix: a PHP fatal error or exception during an import step (for example a time or memory limit) is now reported on the upload page and written to the log instead of leaving the progress bar stuck.
 
  = 4.2 =
 * Ed Thompson transferred ownership and maintenance of RootsPersona to Yuriy Fisenko on January 27, 2026.

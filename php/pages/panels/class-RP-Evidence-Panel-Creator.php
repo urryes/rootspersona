@@ -28,7 +28,7 @@ class Rootspersona_Evidence_Panel_Creator
                     . $persona->sources[$idx]['page_id'] . '">'
                     . '[' . $persona->sources[$idx]['src_id'] . ']</a>';
             } else {
-                $win1 = sprintf(__('Evidence page has not yet been created for this source',
+                $win1 = Rootspersona_I18n::sprintf(__('Evidence page has not yet been created for this source',
                         'rootspersona'), 'persona')
                     . ".";
                 $link = "<a href='#' class='js-rp-confirm'"

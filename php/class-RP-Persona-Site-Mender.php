@@ -68,14 +68,14 @@ class Rootspersona_Persona_Site_Mender
                         /* Modified by Horacio (translated pages are under english page ) [Begin]
                                             } else if ( $page->post_parent != $parent ) { // Modified by Horacio
                                                 if ( $is_repair ) {
-                                                    $output[] = sprintf( __( "Updated parent page to %s.", 'rootspersona' )
+                                                    $output[] = Rootspersona_I18n::sprintf( __( "Updated parent page to %s.", 'rootspersona' )
                                                             , $parent );
                                                     $my_post = array();
                                                     $my_post['ID'] = $page->ID;
                                                     $my_post['post_parent'] = $parent;
                                                     wp_update_post( $my_post );
                                                 } else {
-                                                    $output[] = sprintf( __( "Parent page out of synch %s", 'rootspersona' )
+                                                    $output[] = Rootspersona_I18n::sprintf( __( "Parent page out of synch %s", 'rootspersona' )
                                                             , " (" . $parent . ")." );
                                                 }
                         /* Modified by Horacio (translated pages are under english page ) [End] */
@@ -83,7 +83,7 @@ class Rootspersona_Persona_Site_Mender
                 } else if ( preg_match( "/rootsEditPersonaForm/i", $page->post_content ) ) {
                     if ( $is_repair ) {
                         /* translators: %s: page or form name. */
-                        $output[] = sprintf( __( 'Deleted obsolete %s page.', 'rootspersona' ), 'rootsEditPersonaForm' );
+                        $output[] = Rootspersona_I18n::sprintf( __( 'Deleted obsolete %s page.', 'rootspersona' ), 'rootsEditPersonaForm' );
                         wp_delete_post($page->ID);
                     } else {
                         $output[] = __("Obsolete", 'rootspersona') . " rootsEditPersonaForm.";
@@ -91,7 +91,7 @@ class Rootspersona_Persona_Site_Mender
                 } else if ( preg_match( "/rootsAddPageForm/i", $page->post_content ) ) {
                     if ( $is_repair ) {
                         /* translators: %s: page or form name. */
-                        $output[] = sprintf( __( 'Deleted obsolete %s page.', 'rootspersona' ), 'rootsAddPageForm' );
+                        $output[] = Rootspersona_I18n::sprintf( __( 'Deleted obsolete %s page.', 'rootspersona' ), 'rootsAddPageForm' );
                         wp_delete_post($page->ID);
                     } else {
                         $output[] = __("Obsolete", 'rootspersona') . " rootsAddPageForm.";
@@ -99,7 +99,7 @@ class Rootspersona_Persona_Site_Mender
                 } else if ( preg_match( "/rootsUploadGedcomForm/i", $page->post_content ) ) {
                     if ( $is_repair ) {
                         /* translators: %s: page or form name. */
-                        $output[] = sprintf( __( 'Deleted obsolete %s page.', 'rootspersona' ), 'rootsUploadGedcomForm' );
+                        $output[] = Rootspersona_I18n::sprintf( __( 'Deleted obsolete %s page.', 'rootspersona' ), 'rootsUploadGedcomForm' );
                         wp_delete_post($page->ID);
                     } else {
                         $output[] = __("Obsolete", 'rootspersona') . " rootsUploadGedcomForm.";
@@ -107,7 +107,7 @@ class Rootspersona_Persona_Site_Mender
                 } else if ( preg_match( "/rootsIncludePageForm/i", $page->post_content ) ) {
                     if ( $is_repair ) {
                         /* translators: %s: page or form name. */
-                        $output[] = sprintf( __( 'Deleted obsolete %s page.', 'rootspersona' ), 'rootsIncludePage' );
+                        $output[] = Rootspersona_I18n::sprintf( __( 'Deleted obsolete %s page.', 'rootspersona' ), 'rootsIncludePage' );
                         wp_delete_post($page->ID);
                     } else {
                         $output[] = __("Obsolete", 'rootspersona') . " rootsIncludePage.";
@@ -115,7 +115,7 @@ class Rootspersona_Persona_Site_Mender
                 } else if ( preg_match( "/rootsUtilityPage/i", $page->post_content ) ) {
                     if ( $is_repair ) {
                         /* translators: %s: page or form name. */
-                        $output[] = sprintf( __( 'Deleted obsolete %s page.', 'rootspersona' ), 'rootsUtilityPage' );
+                        $output[] = Rootspersona_I18n::sprintf( __( 'Deleted obsolete %s page.', 'rootspersona' ), 'rootsUtilityPage' );
                         wp_delete_post($page->ID);
                     } else {
                         $output[] = __("Obsolete", 'rootspersona') . " rootsUtilityPage.";
@@ -133,14 +133,14 @@ class Rootspersona_Persona_Site_Mender
                     } elseif ( $page->post_parent != $parent ) {
                         if ( $is_repair ) {
                             /* translators: %s: parent page. */
-                            $output[] = sprintf( __( 'Updated parent page to %s.', 'rootspersona' ), $parent );
+                            $output[] = Rootspersona_I18n::sprintf( __( 'Updated parent page to %s.', 'rootspersona' ), $parent );
                             $my_post  = array();
                             $my_post['ID']          = $page->ID;
                             $my_post['post_parent'] = $parent;
                             wp_update_post( $my_post );
                         } else {
                             /* translators: %s: parent page info. */
-                            $output[] = sprintf( __( 'Parent page out of synch %s', 'rootspersona' ), ' (' . $parent . ').' );
+                            $output[] = Rootspersona_I18n::sprintf( __( 'Parent page out of synch %s', 'rootspersona' ), ' (' . $parent . ').' );
                         }
                     }
                 }
@@ -150,12 +150,12 @@ class Rootspersona_Persona_Site_Mender
                 if ( $is_first ) {
                     echo "<div style='overflow:hidden;width:60%;margin:40px;'><p style='padding:0.5em;background-color:yellow;color:black;font-weight:bold;'>";
                     /* translators: %s: plugin or context name. */
-                    echo esc_html( sprintf( __( 'Issues found with your %s pages.', 'rootspersona' ), 'rootsPersona' ) );
+                    echo esc_html( Rootspersona_I18n::sprintf( __( 'Issues found with your %s pages.', 'rootspersona' ), 'rootsPersona' ) );
                     echo '</p>';
                     $is_first = false;
                 }
                 /* translators: 1: page id, 2: issue description. */
-                echo esc_html( sprintf( __( 'Page %1$s: %2$s', 'rootspersona' ), $page->ID, $line ) ) . '<br/>';
+                echo esc_html( Rootspersona_I18n::sprintf( __( 'Page %1$s: %2$s', 'rootspersona' ), $page->ID, $line ) ) . '<br/>';
             }
 
             // phpcs:ignore Squiz.PHP.DiscouragedFunctions.Discouraged -- long-running validation batch.
@@ -214,12 +214,12 @@ class Rootspersona_Persona_Site_Mender
                 if ( $is_first ) {
                     echo "<p style='padding:0.5em;background-color:yellow;color:black;font-weight:bold;'>";
                     /* translators: %s: plugin or context name. */
-                    echo esc_html( sprintf( __( 'Issues found with your %s pages.', 'rootspersona' ), 'rootsPersona' ) );
+                    echo esc_html( Rootspersona_I18n::sprintf( __( 'Issues found with your %s pages.', 'rootspersona' ), 'rootsPersona' ) );
                     echo '</p>';
                     $is_first = false;
                 }
                 /* translators: 1: page id, 2: issue description. */
-                echo esc_html( sprintf( __( 'Page %1$s: %2$s', 'rootspersona' ), $expected['page_id'], $line ) ) . '<br/>';
+                echo esc_html( Rootspersona_I18n::sprintf( __( 'Page %1$s: %2$s', 'rootspersona' ), $expected['page_id'], $line ) ) . '<br/>';
             }
             // phpcs:ignore Squiz.PHP.DiscouragedFunctions.Discouraged -- long-running validation batch.
             set_time_limit(60);
@@ -276,12 +276,12 @@ class Rootspersona_Persona_Site_Mender
                     if ( $is_first ) {
                         echo "<p style='padding:0.5em;background-color:yellow;color:black;font-weight:bold;'>";
                         /* translators: %s: plugin or context name. */
-                        echo esc_html( sprintf( __( 'Issues found with your %s pages.', 'rootspersona' ), 'rootsPersona' ) );
+                        echo esc_html( Rootspersona_I18n::sprintf( __( 'Issues found with your %s pages.', 'rootspersona' ), 'rootsPersona' ) );
                         echo '</p>';
                         $is_first = false;
                     }
                     /* translators: 1: page id, 2: issue description. */
-                    echo esc_html( sprintf( __( 'Page %1$s: %2$s', 'rootspersona' ), $expected['page_id'], $line ) ) . '<br/>';
+                    echo esc_html( Rootspersona_I18n::sprintf( __( 'Page %1$s: %2$s', 'rootspersona' ), $expected['page_id'], $line ) ) . '<br/>';
                 }
                 // phpcs:ignore Squiz.PHP.DiscouragedFunctions.Discouraged -- long-running validation batch.
                 set_time_limit(60);
@@ -297,7 +297,7 @@ class Rootspersona_Persona_Site_Mender
         } elseif ( $is_first ) {
             $footer .= "<div style='overflow:hidden;width:60%;margin:40px;'><p style='padding:0.5em;margin-top:.5em;background-color:green;color:white;font-weight:bold;'>";
             /* translators: %s: plugin or context name. */
-            $footer .= esc_html( sprintf( __( 'Your %s setup is VALID.', 'rootspersona' ), 'rootsPersona' ) );
+            $footer .= esc_html( Rootspersona_I18n::sprintf( __( 'Your %s setup is VALID.', 'rootspersona' ), 'rootsPersona' ) );
             $footer .= "</p><span>&#160;&#160;</span>";
         } elseif ( ! $is_repair ) {
             $footer .= "<span class='rp_linkbutton'  " . Rootspersona_Tools_Page_Builder::hover . " style='border:2px outset orange;padding:5px'><a href=' "
@@ -344,7 +344,7 @@ class Rootspersona_Persona_Site_Mender
         $block = "<div style='overflow:hidden;width:60%;margin:40px;'>" . (int) $cnt
             . ' ' .
             /* translators: %s: batch id. */
-            sprintf( __( 'pages deleted from batchId %s', 'rootspersona' ), esc_html( $batch_id ) ) . "<br/>"
+            Rootspersona_I18n::sprintf( __( 'pages deleted from batchId %s', 'rootspersona' ), esc_html( $batch_id ) ) . "<br/>"
             . "<div style='text-align:center;padding:.5em;margin-top:.5em;'>"
             . "<span class='rp_linkbutton'  " . Rootspersona_Tools_Page_Builder::hover . " style='width:200px;border:2px outset orange;padding:5px;'><a href=' "
             . esc_url( wp_nonce_url( admin_url( 'tools.php?page=rootsPersona_tools&rootspage=util&utilityAction=deldata&batch_id=' . rawurlencode( (string) $batch_id ) ), 'rootspersona_utility_action' ) ) . "'>"
@@ -369,7 +369,7 @@ class Rootspersona_Persona_Site_Mender
 
             $block = "<div style='overflow:hidden;width:60%;margin:40px;'>"
                 /* translators: %s: batch id. */
-                . sprintf( __( 'Data deleted for batchId %s.', 'rootspersona' ), esc_html( $batch_id ) )
+                . Rootspersona_I18n::sprintf( __( 'Data deleted for batchId %s.', 'rootspersona' ), esc_html( $batch_id ) )
                 . "<br/>"
                 . "<div style='text-align:center;padding:.5em;margin-top:.5em;'>"
                 . "<span class='rp_linkbutton'"
@@ -415,7 +415,7 @@ class Rootspersona_Persona_Site_Mender
         }
         return (int) count( $sources ) . ' '
             /* translators: %s: batch id. */
-            . sprintf( __( 'source page(s) added for batchId %s', 'rootspersona' ), esc_html( $batch_id ) ) . '.<br/>';
+            . Rootspersona_I18n::sprintf( __( 'source page(s) added for batchId %s', 'rootspersona' ), esc_html( $batch_id ) ) . '.<br/>';
     }
 
     /**

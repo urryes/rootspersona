@@ -2,7 +2,7 @@
 /*
  Plugin Name: RootsPersona
  Description: Build one or more family history pages from a Gedcom file.
- Version: 4.2
+ Version: 4.2.2
  Author: Yuriy Fisenko
  Author URI: https://urryes.ru/
 Text Domain: rootspersona
@@ -98,7 +98,7 @@ if ( ! defined( 'ROOTSPERSONA_PLUGIN_URL' ) ) {
 	define( 'ROOTSPERSONA_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 }
 if ( ! defined( 'ROOTSPERSONA_VERSION' ) ) {
-	define( 'ROOTSPERSONA_VERSION', '4.2' );
+	define( 'ROOTSPERSONA_VERSION', '4.2.2' );
 }
 if ( ! defined( 'ROOTS_PERSONA_UNINSTALL_MODE_OPTION' ) ) {
 	define( 'ROOTS_PERSONA_UNINSTALL_MODE_OPTION', 'roots_persons_uninstall_mode' );
@@ -244,6 +244,7 @@ add_action(
 
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/dao/dao/class-RP-DAO-Factory.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Persona-Helper.php';
+require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-I18n.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Persona-Installer.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Persona-Site-Mender.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/pages/class-RP-Option-Page-Builder.php';
@@ -255,6 +256,7 @@ require_once ROOTSPERSONA_PLUGIN_DIR . 'php/pages/class-RP-Upload-Page-Builder.p
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/pages/class-RP-Index-Page-Builder.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/pages/class-RP-Persona-Page-Builder.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/pages/class-RP-Evidence-Page-Builder.php';
+require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Log.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Gedcom-Loader.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Gedcom-Import-Session.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Persona-Factory.php';
@@ -274,7 +276,7 @@ if ( ! class_exists( 'Roots_Persona' ) ) {
          *
          * @var string
          */
-        var $persona_version = '4.2';
+        var $persona_version = '4.2.2';
 
         /**
          *
@@ -609,7 +611,7 @@ if ( ! class_exists( 'Roots_Persona' ) ) {
                             return $builder->build( $persona, $action, $options );
                         }
                         /* translators: %s: missing personId. */
-                        return sprintf( esc_html__( 'Missing personId: %s', 'rootspersona' ), esc_html( $persona_id ) );
+                        return Rootspersona_I18n::sprintf( esc_html__( 'Missing personId: %s', 'rootspersona' ), esc_html( $persona_id ) );
                     }
                 }
             } catch ( Exception $e ) {
@@ -783,7 +785,7 @@ if ( ! class_exists( 'Roots_Persona' ) ) {
                                         ->update_page( $p, $batch_id, $pageId );
                                 $msg = $msg . '<br/>'
                                     /* translators: %s: page ID created by RootsPersona. */   
-									. sprintf( __( 'Page %s created for', 'rootspersona' ),
+									. Rootspersona_I18n::sprintf( __( 'Page %s created for', 'rootspersona' ),
                                                 esc_html( $pageId ) )
                                         . ' ' . esc_html( $p ) . ': ' . esc_html( $name ); // Modified by Horacio
                             }
@@ -945,7 +947,7 @@ if ( ! class_exists( 'Roots_Persona' ) ) {
                         return $mender->add_evidence_pages( $options, $batch_id );
                     } else {
                         /* translators: %s: unsupported action name. */
-                        return sprintf( esc_html__( 'Action %s not supported.', 'rootspersona' ), esc_html( $action ) ) . '<br/>';
+                        return Rootspersona_I18n::sprintf( esc_html__( 'Action %s not supported.', 'rootspersona' ), esc_html( $action ) ) . '<br/>';
                     }
                 }
                 return esc_html__( 'For internal use only', 'rootspersona' ) . '<br/>';
@@ -1592,6 +1594,8 @@ if ( isset( $rootspersona_plugin ) ) {
     add_filter( 'query_vars', array( $rootspersona_plugin, 'parameter_queryvars' ) );
     add_filter( 'wp_nav_menu_args', array( $rootspersona_plugin, 'person_menu_filter' ) );
     add_action('wp_ajax_rootspersona_action', array( $rootspersona_plugin, 'rootspersona_action_callback' ) );
+    add_action( 'admin_post_' . Rootspersona_Log::DOWNLOAD_ACTION, array( 'Rootspersona_Log', 'handle_download' ) );
+    add_action( 'admin_post_' . Rootspersona_Log::CLEAR_ACTION, array( 'Rootspersona_Log', 'handle_clear' ) );
     add_filter( 'the_title', array( $rootspersona_plugin, 'filter_persona_title' ), 10, 2 );
 }
 

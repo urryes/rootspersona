@@ -20,7 +20,7 @@ class Rootspersona_Include_Page_Builder
         if ( count( $persons ) == 0 ) {
             $block .= "<br/><div style='text-align:center;color:red;font-weight:bold'>";
             /* translators: %s: plural label (e.g. personas). */
-            $block .= sprintf( __( 'All %s have been included', 'rootspersona' ), 'personas' )
+            $block .= Rootspersona_I18n::sprintf( __( 'All %s have been included', 'rootspersona' ), 'personas' )
                 . '. '
                 . __( 'Previously excluded persons must be re-imported', 'rootspersona' )
                 . ".</div>";

@@ -325,6 +325,9 @@ class Rootspersona_Parser
     private function parse_tree($tree, $callback)
     {
         foreach ($tree as $row) {
+            if ( class_exists( 'Rootspersona_Log' ) ) {
+                Rootspersona_Log::set_context( $row[0] );
+            }
             if (preg_match('/0 @[A-Z, a-z, 0-9, :, !, -]*@ SUBN/Us', $row[0])) { // Modified by Horacio (lower case s)
                 $this->parse_submission($row, array($callback, 'process_submission'));
             } else if (preg_match('/0 @[A-Z, a-z, 0-9, :, !, -]*@ FAM/Us', $row[0])) { // Modified by Horacio (lower case s)

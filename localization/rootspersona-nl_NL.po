@@ -101,7 +101,7 @@ msgstr "Geen verwijzing in rp_source."
 #: php/class-RP-Persona-Site-Mender.php:196
 #: php/class-RP-Persona-Site-Mender.php:255
 msgid "Issues found with your %s pages."
-msgstr "Problemen gevonden met uw % s pagina's."
+msgstr "Problemen gevonden met uw %s pagina's."
 
 #: php/class-RP-Persona-Site-Mender.php:141
 #: php/class-RP-Persona-Site-Mender.php:200
@@ -566,9 +566,7 @@ msgstr "Verwijder Personenpagina's"
 msgid ""
 "Perform a bulk deletion of all %s and evidence pages. This will NOT delete "
 "data, only pages."
-msgstr ""
-"Voer een bulk-verwijdering van alle %  s en alle bewijsmateriaalpagina's. "
-"Dit zal niet de gegevens, maar alleen de pagina's verwijderen."
+msgstr "Voer een bulk-verwijdering van alle %s en alle bewijsmateriaalpagina's. Dit zal niet de gegevens, maar alleen de pagina's verwijderen."
 
 #: php/pages/class-RP-Tools-Page-Builder.php:121
 msgid "Add Evidence Pages"

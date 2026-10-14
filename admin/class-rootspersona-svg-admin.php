@@ -550,7 +550,7 @@ class Rootspersona_SVG_Admin {
         ) );
 
         /* translators: %d: number of deleted transients. */
-        $message = sprintf( _n( '%d transient deleted.', '%d transients deleted.', $deleted, 'rootspersona' ), $deleted );
+        $message = Rootspersona_I18n::sprintf( _n( '%d transient deleted.', '%d transients deleted.', $deleted, 'rootspersona' ), $deleted );
 
         wp_send_json_success( [
             'deleted' => (int) $deleted,

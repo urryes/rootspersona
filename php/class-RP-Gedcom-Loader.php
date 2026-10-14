@@ -101,6 +101,23 @@ class Rootspersona_Gedcom_Loader
     }
 
     /**
+     * True when $e is the duplicate-key failure raised by Rootspersona_Query_Executor.
+     * The executor's message is deliberately generic, so the error code (1062) is
+     * the reliable signal; the message checks only cover other DAO/driver paths.
+     *
+     * @param Exception $e
+     * @return bool
+     */
+    private function is_duplicate_key( $e )
+    {
+        if ( (int) $e->getCode() === 1062 ) {
+            return true;
+        }
+        $emsg = (string) $e->getMessage();
+        return stripos( $emsg, 'Duplicate entry' ) !== false || stripos( $emsg, 'UNIQUE constraint' ) !== false;
+    }
+
+    /**
      *
      * @param Rootspersona_Header_Record $rec
      */
@@ -157,9 +174,7 @@ class Rootspersona_Gedcom_Loader
             $famid = Rootspersona_Dao_Factory::get_rp_fam_dao()->insert($fam);
             $family->id = $famid;
         } catch (Exception $e) {
-            $emsg = (string) $e->getMessage();
-            // MySQL: "Duplicate entry ..."; SQLite: "UNIQUE constraint failed ..."
-            if ( stripos( $emsg, 'Duplicate entry' ) !== false || stripos( $emsg, 'UNIQUE constraint' ) !== false ) {
+            if ( $this->is_duplicate_key( $e ) ) {
                 $need_update = true;
             } else {
                 throw $e;
@@ -312,11 +327,7 @@ class Rootspersona_Gedcom_Loader
             $person->id =
                 Rootspersona_Dao_Factory::get_rp_indi_dao()->insert($indi);
         } catch (Exception $e) {
-            $emsg = (string) $e->getMessage();
-            if ( (int) $e->getCode() === 1062
-                || stripos( $emsg, 'Duplicate entry' ) !== false
-                || stripos( $emsg, 'UNIQUE constraint' ) !== false
-            ) {
+            if ( $this->is_duplicate_key( $e ) ) {
                 $need_update = true;
             } else {
                 throw $e;
@@ -658,8 +669,7 @@ class Rootspersona_Gedcom_Loader
         try {
             Rootspersona_Dao_Factory::get_rp_note_dao()->insert($note_rec);
         } catch (Exception $e) {
-            $emsg = (string) $e->getMessage();
-            if ( stripos( $emsg, 'Duplicate entry' ) !== false || stripos( $emsg, 'UNIQUE constraint' ) !== false ) {
+            if ( $this->is_duplicate_key( $e ) ) {
                 $need_update = true;
             } else {
                 throw $e;
@@ -711,8 +721,7 @@ class Rootspersona_Gedcom_Loader
         try {
             Rootspersona_Dao_Factory::get_rp_source_dao()->insert($src);
         } catch (Exception $e) {
-            $emsg = (string) $e->getMessage();
-            if ( stripos( $emsg, 'Duplicate entry' ) !== false || stripos( $emsg, 'UNIQUE constraint' ) !== false ) {
+            if ( $this->is_duplicate_key( $e ) ) {
                 $need_update = true;
             } else {
                 throw $e;

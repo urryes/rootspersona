@@ -281,7 +281,7 @@ class Rootspersona_Persona_Installer
             . __('I can not tell you how many new users have skipped the step of assigning the parent page', 'rootspersona')
             . ', ';
             /* translators: %s: plugin name. */
-            $block .= sprintf( __( 'then emailed me to say that %s has destroyed their site', 'rootspersona' ), 'rootpersona' )
+            $block .= Rootspersona_I18n::sprintf( __( 'then emailed me to say that %s has destroyed their site', 'rootspersona' ), 'rootpersona' )
                 . '. ' . __( '(Picture a front page with 100 or more entries in the menu bar)', 'rootspersona' )
             . '.</p><br\><p>rootspersona '
             . __('will now create and assign a Parent Page by default', 'rootspersona')

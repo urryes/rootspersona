@@ -29,7 +29,7 @@ class Rootspersona_Upload_Page_Builder
         /* Modified by Horacio (mysql extension was removed in PHP 7.0.0) [Begin]
                if(!function_exists( 'mysql_set_charset' ) ) { // Modified by Horacio (mysql extension was removed in PHP 7.0.0)
                    $block .= '<br/><div style="overflow:hidden;width:80%;color:red;border:#DDD solid 2px;background-color:#EEE;padding:10px;"><i>'
-                        . sprintf( __('%s is not able to find the %s function', 'rootspersona'), 'RootsPersona', 'mysqli_set_charset')
+                        . Rootspersona_I18n::sprintf( __('%s is not able to find the %s function', 'rootspersona'), 'RootsPersona', 'mysqli_set_charset')
                         . '. ' . __('This probably means your version of PHP is too old.  You must be running version 5.2.3 or higher', 'rootspersona')
                         . '. ' . __('You will have problems uploading GEDCOM files until you upgrade', 'rootspersona')
                         . ', ' . __('resulting in a white screen with no status message', 'rootspersona')
@@ -47,7 +47,7 @@ class Rootspersona_Upload_Page_Builder
             . "<span style='color:red;font-style:italic;margin-left:10px;font-size:smaller;'>"
 			/* translators: %s - this is the plugin itself */
 			
-            . sprintf(__('Please note that %s cannot link persons in different batches', 'rootspersona'), 'RootsPersona')
+            . Rootspersona_I18n::sprintf(__('Please note that %s cannot link persons in different batches', 'rootspersona'), 'RootsPersona')
             . "</span>"
 
             . "<br/><label class='label8' for='batch_id'>&nbsp;</label>"
@@ -94,6 +94,8 @@ class Rootspersona_Upload_Page_Builder
             . '<span style="color:blue;font-weight:bold">max_execution_time</span>'
             . ' <span style="color:green;font-weight:bold">' . esc_html( ini_get('max_execution_time') ) . '.</span></br/>'
             . '</div>';
+
+        $block .= Rootspersona_Log::render_panel();
 
         if (ini_get('safe_mode')) {
             $block .= '<div>' . __('Your system is configured in ', 'rootspersona') . ' '
@@ -144,7 +146,7 @@ class Rootspersona_Upload_Page_Builder
             . "<input type='button' id='rp-gedcom-cancel' class='button' value='" . esc_attr__( 'Cancel', 'rootspersona' ) . "'/>"
             . '</div>'
             /* translators: %d: seconds spent server-side per processing step. */
-            . "<p style='color:#666;font-style:italic;margin-top:10px;'>" . esc_html( sprintf( __( 'Step time: %d sec.', 'rootspersona' ), (int) $step_seconds ) ) . '</p>'
+            . "<p style='color:#666;font-style:italic;margin-top:10px;'>" . esc_html( Rootspersona_I18n::sprintf( __( 'Step time: %d sec.', 'rootspersona' ), (int) $step_seconds ) ) . '</p>'
             . '</div>';
         return $block;
     }

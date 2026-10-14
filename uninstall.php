@@ -166,6 +166,12 @@ if ( ! function_exists( 'roots_persons_uninstall_blog' ) ) {
 
 		roots_persons_uninstall_delete_persona_posts( $post_type );
 
+		$log_class = trailingslashit( $plugin_dir ) . 'php/class-RP-Log.php';
+		if ( is_readable( $log_class ) ) {
+			require_once $log_class;
+			Rootspersona_Log::purge();
+		}
+
 		$drop_file = trailingslashit( $plugin_dir ) . 'sql/drop_tables.sql';
 		if ( is_readable( $drop_file ) ) {
 			roots_persons_uninstall_run_drop_sql( $drop_file, $wpdb->prefix );
