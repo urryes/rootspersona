@@ -1,57 +1,47 @@
-# Translation of Plugins - Rootspersona - Stable (latest release) in Russian
-# This file is distributed under the same license as the Plugins - Rootspersona - Stable (latest release) package.
 msgid ""
 msgstr ""
-"PO-Revision-Date: 2026-10-14 20:00+0300\n"
+"Project-Id-Version: Plugins - Rootspersona - Stable (latest release)\n"
+"Report-Msgid-Bugs-To: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: \n"
+"PO-Revision-Date: 2026-10-15 10:00+0300\n"
+"Language: ru\n"
 "Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
 "X-Generator: Poedit 2.0.7\n"
-"Language: ru\n"
-"Project-Id-Version: Plugins - Rootspersona - Stable (latest release)\n"
-"POT-Creation-Date: \n"
-"Last-Translator: \n"
-"Language-Team: \n"
 
-#. Plugin URI of the plugin/theme
-msgid "https://rootspersona.com"
-msgstr "https://rootspersona.com"
-
-#. Plugin Name of the plugin/theme
+#. Plugin Name of the plugin
+#: rootspersona.php
 msgid "RootsPersona"
 msgstr "RootsPersona"
 
-#. Author URI of the plugin/theme
-msgid "http://rootspersona.com/"
-msgstr "http://rootspersona.com/"
-
-#. Author of the plugin/theme
-msgid "Ed Thompson"
-msgstr "Эд Томпсон"
-
-#: rootspersona.php:485
+#: rootspersona.php:1025
 msgid "You do not have permission to upload files."
 msgstr "У вас нет прав на загрузку файлов."
 
-#: php/pages/panels/class-RP-Bio-Panel-Creator.php:15
-#: php/pages/panels/class-RP-Bio-Panel-Creator.php:28
+#: php/pages/panels/class-RP-Bio-Panel-Creator.php:47
+#: php/pages/panels/class-RP-Bio-Panel-Creator.php:65
+#: php/templates/class-RP-Persona-Templates.php:264
+#: php/templates/class-RP-Persona-Templates.php:501
 msgid "Biography"
 msgstr "Биография"
 
-#: php/class-RP-Persona-Installer.php:219
+#: php/class-RP-Persona-Installer.php:285
 msgid "(Picture a front page with 100 or more entries in the menu bar)"
 msgstr "(Представьте себе первую страницу со 100 или более записями в строке меню)"
 
-#: php/pages/class-RP-Add-Page-Builder.php:63
+#: php/pages/class-RP-Add-Page-Builder.php:68
 msgid "Add"
 msgstr "Добавить"
 
-#: php/pages/class-RP-Tools-Page-Builder.php:104
+#: php/pages/class-RP-Tools-Page-Builder.php:125
 msgid "Add Evidence Pages"
 msgstr "Добавить Страницы Данных"
 
-#: php/pages/class-RP-Tools-Page-Builder.php:89
+#: php/pages/class-RP-Tools-Page-Builder.php:107
 msgid "Add Individual"
 msgstr "Добавить человека"
 
@@ -59,1419 +49,1696 @@ msgstr "Добавить человека"
 msgid "Add Uploaded Persons"
 msgstr "Добавить Загруженные Персоны"
 
-#: php/pages/class-RP-Tools-Page-Builder.php:107
+#: php/pages/class-RP-Tools-Page-Builder.php:128
 msgid "Add missing evidence pages."
 msgstr "Добавить недостающие Страницы Данных"
 
-#: php/pages/class-RP-Include-Page-Builder.php:19
+#. translators: %s: plural label (e.g. personas).
+#: php/pages/class-RP-Include-Page-Builder.php:23
+#, php-format
 msgid "All %s have been included"
 msgstr "Все %s включены"
 
-#: php/pages/class-RP-Add-Page-Builder.php:23
-msgid "All available persons have been added."
-msgstr "Все персоны добавлены"
-
-#: php/pages/class-RP-Option-Page-Builder.php:457
+#: php/pages/class-RP-Option-Page-Builder.php:485
 msgid "Allow Editor"
 msgstr "Разрешать редактирование"
 
-#: php/pages/class-RP-Option-Page-Builder.php:470
+#: php/pages/class-RP-Option-Page-Builder.php:498
 msgid "Allow Editor to edit persona pages"
 msgstr "Разрешать редактирование страниц персон"
 
-#: php/pages/panels/class-RP-Ancestors-Panel-Creator.php:23
+#: php/pages/panels/class-RP-Ancestors-Panel-Creator.php:27
 msgid "Ancestors"
 msgstr "Предки"
 
-#: php/pages/class-RP-Option-Page-Builder.php:324
+#: php/pages/class-RP-Option-Page-Builder.php:369
 msgid "Banner Background Color"
 msgstr "Цвет фона баннера"
 
-#: php/pages/class-RP-Option-Page-Builder.php:318
+#: php/pages/class-RP-Option-Page-Builder.php:363
 msgid "Banner Foreground Color"
 msgstr "Цвет переднего плана баннера"
 
-#: php/pages/class-RP-Option-Page-Builder.php:330
+#: php/pages/class-RP-Option-Page-Builder.php:375
 msgid "Banner Image"
 msgstr "Изображение Баннера"
 
-#: php/pages/class-RP-Option-Page-Builder.php:121
+#: php/pages/class-RP-Option-Page-Builder.php:163
 msgid "Bio"
 msgstr "Био"
 
-#: php/pages/panels/class-RP-Group-Sheet-Panel-Creator.php:93
-#: php/pages/panels/class-RP-Group-Sheet-Panel-Creator.php:236
+#: php/pages/panels/class-RP-Group-Sheet-Panel-Creator.php:107
+#: php/pages/panels/class-RP-Group-Sheet-Panel-Creator.php:253
 msgid "Birth"
 msgstr "Дата рождения"
 
-#: php/pages/panels/class-RP-Group-Sheet-Panel-Creator.php:211
+#: php/pages/panels/class-RP-Group-Sheet-Panel-Creator.php:228
 msgid "CHILDREN"
 msgstr "ДЕТИ"
 
-#: php/pages/class-RP-Option-Page-Builder.php:122
+#: php/pages/class-RP-Option-Page-Builder.php:164
 msgid "Choose a style for the header panel"
 msgstr "Выберите стиль для панели заголовка"
 
-#: php/pages/class-RP-Evidence-Page-Builder.php:20
+#: php/pages/class-RP-Evidence-Page-Builder.php:23
 msgid "Citations"
 msgstr "Цитирование"
 
-#: php/pages/class-RP-Option-Page-Builder.php:379
-msgid "Custom Style"
-msgstr "Свой Стиль"
-
-#: php/pages/panels/class-RP-Group-Sheet-Panel-Creator.php:102
-#: php/pages/panels/class-RP-Group-Sheet-Panel-Creator.php:245
+#: php/pages/panels/class-RP-Group-Sheet-Panel-Creator.php:116
+#: php/pages/panels/class-RP-Group-Sheet-Panel-Creator.php:262
 msgid "Death"
 msgstr "Дата ухода из жизни"
 
-#: php/pages/class-RP-Option-Page-Builder.php:441
-msgid "Debug Mode"
-msgstr "Режим отладки"
-
-#: php/pages/class-RP-Option-Page-Builder.php:57
+#: php/pages/class-RP-Option-Page-Builder.php:67
 msgid "Default Privacy Setting"
 msgstr "Настройки приватности по умолчанию"
 
-#: php/class-RP-Persona-Site-Mender.php:329
+#: php/class-RP-Persona-Site-Mender.php:351
 msgid "Deleta Data From Database?"
 msgstr "Удалить данные из базы данных?"
 
-#: php/pages/class-RP-Persona-Page-Builder.php:100
+#: php/pages/class-RP-Persona-Page-Builder.php:114
 msgid "Delete Person"
 msgstr "Удалить персону"
 
-#: php/pages/class-RP-Tools-Page-Builder.php:149
+#: php/pages/class-RP-Tools-Page-Builder.php:181
 msgid "Delete persona Pages"
 msgstr "Удалить страницы персоны"
 
-#: php/class-RP-Persona-Site-Mender.php:70
-#: php/class-RP-Persona-Site-Mender.php:78
+#. translators: %s: page or form name.
 #: php/class-RP-Persona-Site-Mender.php:86
 #: php/class-RP-Persona-Site-Mender.php:94
 #: php/class-RP-Persona-Site-Mender.php:102
+#: php/class-RP-Persona-Site-Mender.php:110
+#: php/class-RP-Persona-Site-Mender.php:118
+#, php-format
 msgid "Deleted obsolete %s page."
 msgstr "Удалена устаревшая страница %s."
 
-#: php/pages/class-RP-Option-Page-Builder.php:105
+#: php/pages/class-RP-Option-Page-Builder.php:138
 msgid "Display Options"
 msgstr "Настройки Отображения"
 
-#: php/pages/class-RP-Persona-Page-Builder.php:92
+#: php/pages/class-RP-Persona-Page-Builder.php:97
 msgid "Edit Person"
 msgstr "Редактировать данные персоны"
 
-#: php/pages/class-RP-Option-Page-Builder.php:417
+#: php/pages/class-RP-Option-Page-Builder.php:461
 msgid "Entries Per Page"
 msgstr "Записей на Страницу"
 
-#: rootspersona.php:369
+#: rootspersona.php:781
 msgid "Error creating page for"
 msgstr "Ошибка создания страницы для"
 
-#: php/pages/panels/class-RP-Facts-Panel-Creator.php:15
+#: php/pages/panels/class-RP-Facts-Panel-Creator.php:19
 msgid "Facts"
 msgstr "Факты"
 
-#: php/pages/panels/class-RP-Group-Sheet-Panel-Creator.php:115
+#: php/pages/panels/class-RP-Group-Sheet-Panel-Creator.php:129
+#: php/templates/class-RP-Persona-Templates.php:274
+#: php/templates/class-RP-Persona-Templates.php:369
+#: php/templates/class-RP-Persona-Templates.php:463
 msgid "Father"
 msgstr "Отец"
 
-#: rootspersona.php:471
+#: rootspersona.php:1011
 msgid "For internal use only"
 msgstr "Только для внутреннего пользования"
 
-#: php/pages/class-RP-Option-Page-Builder.php:337
+#: php/pages/class-RP-Option-Page-Builder.php:382
 msgid "Group Foreground Color"
 msgstr "Цвет переднего плана для группы"
 
-#: php/pages/class-RP-Option-Page-Builder.php:349
+#: php/pages/class-RP-Option-Page-Builder.php:394
 msgid "Group Image"
 msgstr "Изображение для группы"
 
-#: php/pages/class-RP-Option-Page-Builder.php:109
+#: php/pages/class-RP-Option-Page-Builder.php:153
 msgid "Header Style"
 msgstr "Стиль Заголовка"
 
-#: php/pages/class-RP-Option-Page-Builder.php:177
+#: php/pages/class-RP-Option-Page-Builder.php:219
 msgid "Hide Ancestors"
 msgstr "Скрыть предков"
 
-#: php/pages/class-RP-Option-Page-Builder.php:143
+#: php/pages/class-RP-Option-Page-Builder.php:185
 msgid "Hide Bio"
 msgstr "Скрыть Био"
 
-#: php/pages/class-RP-Option-Page-Builder.php:211
+#: php/pages/class-RP-Option-Page-Builder.php:253
 msgid "Hide Child Family Group"
 msgstr "Скрыть Группу Семья Ребенка"
 
-#: php/pages/class-RP-Option-Page-Builder.php:76
+#: php/pages/class-RP-Option-Page-Builder.php:111
 msgid "Hide Dates"
 msgstr "Скрыть Даты"
 
-#: php/pages/class-RP-Option-Page-Builder.php:386
+#: php/pages/class-RP-Option-Page-Builder.php:430
 msgid "Hide Donation Button"
 msgstr "Скрыть кнопку пожертвования"
 
-#: php/pages/class-RP-Option-Page-Builder.php:274
+#: php/pages/class-RP-Option-Page-Builder.php:317
 msgid "Hide Edit Links"
 msgstr "Скрыть ссылку редактирования"
 
-#: php/pages/class-RP-Option-Page-Builder.php:160
+#: php/pages/class-RP-Option-Page-Builder.php:202
 msgid "Hide Facts"
 msgstr "Скрыть Факты"
 
-#: php/pages/class-RP-Option-Page-Builder.php:126
+#: php/pages/class-RP-Option-Page-Builder.php:168
 msgid "Hide Header"
 msgstr "Скрыть Заголовок"
 
-#: php/pages/class-RP-Option-Page-Builder.php:91
+#: php/pages/class-RP-Option-Page-Builder.php:125
 msgid "Hide Locations"
 msgstr "Скрыть местоположение"
 
-#: php/pages/class-RP-Option-Page-Builder.php:243
+#: php/pages/class-RP-Option-Page-Builder.php:285
 msgid "Hide Picture"
 msgstr "Скрыть картинку"
 
-#: php/pages/class-RP-Option-Page-Builder.php:290
+#: php/pages/class-RP-Option-Page-Builder.php:334
 msgid "Hide Silhouettes"
 msgstr "Скрыть силуэты"
 
-#: php/pages/class-RP-Option-Page-Builder.php:228
+#: php/pages/class-RP-Option-Page-Builder.php:270
 msgid "Hide Spousal Family Groups"
 msgstr "Скрыть Семейные группы супругов"
 
-#: php/pages/class-RP-Option-Page-Builder.php:399
+#: php/pages/class-RP-Option-Page-Builder.php:443
 msgid "Hide the PayPal Donation button"
 msgstr "Скрыть кнопку Пожертвования с помощью PayPal"
 
-#: php/pages/class-RP-Include-Page-Builder.php:38
+#: php/pages/class-RP-Include-Page-Builder.php:44
 msgid "Include"
 msgstr "Включить"
 
-#: php/pages/class-RP-Option-Page-Builder.php:361
+#: php/pages/class-RP-Option-Page-Builder.php:406
 msgid "Index Even Row Color"
 msgstr "Цвет четных строк индекса"
 
-#: php/pages/class-RP-Option-Page-Builder.php:373
+#: php/pages/class-RP-Option-Page-Builder.php:418
 msgid "Index Header Row Color"
 msgstr "Цвет строки заголовка индекса"
 
-#: php/pages/class-RP-Option-Page-Builder.php:367
+#: php/pages/class-RP-Option-Page-Builder.php:412
 msgid "Index Odd Row Color"
 msgstr "Цвет нечетных строк индекса"
 
-#: rootspersona.php:117
+#: rootspersona.php:405
 msgid "Invalid person id."
 msgstr "Неверный ID (идентификатор) персоны"
 
-#: php/class-RP-Persona-Site-Mender.php:173
+#: php/class-RP-Persona-Site-Mender.php:189
 msgid "Invalid person page assignment in database (no personid)."
 msgstr "Неверное сопоставление страницы персоны в базе данных (отсутствует идентификатор персоны (personid) )"
 
-#: php/class-RP-Persona-Site-Mender.php:232
+#: php/class-RP-Persona-Site-Mender.php:251
 msgid "Invalid source page assignment in database (no sourceid)."
 msgstr "Неверное сопоставление страницы источника  в базе данных (отсутствует идентификатор источника (sourceid))"
 
-#: php/class-RP-Persona-Site-Mender.php:222
+#: php/class-RP-Persona-Site-Mender.php:241
 msgid "Invalid source page assignment in database (page missing)."
 msgstr "Неверное сопоставление страницы источника  в базе данных (страница утеряна)"
 
-#: php/class-RP-Persona-Site-Mender.php:240
+#: php/class-RP-Persona-Site-Mender.php:259
 msgid "Invalid source page assignment in database (wrong sourceId)."
 msgstr "Неверное сопоставление страницы источника  в базе данных (неверный идентификатор источника (sourceid))"
 
-#: php/pages/panels/class-RP-Group-Sheet-Panel-Creator.php:171
+#: php/pages/panels/class-RP-Group-Sheet-Panel-Creator.php:187
 msgid "Marriage"
 msgstr "В браке"
 
-#: php/pages/class-RP-Option-Page-Builder.php:53
-#: php/pages/class-RP-Option-Page-Builder.php:72
+#: php/pages/class-RP-Option-Page-Builder.php:63
+#: php/pages/class-RP-Option-Page-Builder.php:82
 msgid "Members Only"
 msgstr "Только для Участников"
 
-#: php/pages/class-RP-Option-Page-Builder.php:383
+#: php/pages/class-RP-Option-Page-Builder.php:427
 msgid "Misc Options"
 msgstr "Разное"
 
-#: rootspersona.php:277
-msgid "Missing"
-msgstr "Не найдено"
-
-#: php/pages/panels/class-RP-Group-Sheet-Panel-Creator.php:123
+#: php/pages/panels/class-RP-Group-Sheet-Panel-Creator.php:137
+#: php/templates/class-RP-Persona-Templates.php:274
+#: php/templates/class-RP-Persona-Templates.php:370
+#: php/templates/class-RP-Persona-Templates.php:463
 msgid "Mother"
 msgstr "Мать"
 
-#: php/pages/class-RP-Option-Page-Builder.php:88
-#: php/pages/class-RP-Option-Page-Builder.php:103
-#: php/pages/class-RP-Option-Page-Builder.php:138
-#: php/pages/class-RP-Option-Page-Builder.php:155
-#: php/pages/class-RP-Option-Page-Builder.php:172
-#: php/pages/class-RP-Option-Page-Builder.php:189
-#: php/pages/class-RP-Option-Page-Builder.php:206
-#: php/pages/class-RP-Option-Page-Builder.php:223
-#: php/pages/class-RP-Option-Page-Builder.php:240
-#: php/pages/class-RP-Option-Page-Builder.php:255
-#: php/pages/class-RP-Option-Page-Builder.php:270
-#: php/pages/class-RP-Option-Page-Builder.php:286
-#: php/pages/class-RP-Option-Page-Builder.php:302
+#: php/pages/class-RP-Option-Page-Builder.php:121
+#: php/pages/class-RP-Option-Page-Builder.php:135
+#: php/pages/class-RP-Option-Page-Builder.php:180
+#: php/pages/class-RP-Option-Page-Builder.php:197
+#: php/pages/class-RP-Option-Page-Builder.php:214
+#: php/pages/class-RP-Option-Page-Builder.php:231
+#: php/pages/class-RP-Option-Page-Builder.php:248
+#: php/pages/class-RP-Option-Page-Builder.php:265
+#: php/pages/class-RP-Option-Page-Builder.php:282
+#: php/pages/class-RP-Option-Page-Builder.php:297
+#: php/pages/class-RP-Option-Page-Builder.php:313
+#: php/pages/class-RP-Option-Page-Builder.php:329
+#: php/pages/class-RP-Option-Page-Builder.php:346
 msgid "No"
 msgstr "Нет"
 
-#: rootspersona.php:352 rootspersona.php:414
+#: rootspersona.php:810
+#: rootspersona.php:849
+#: rootspersona.php:936
 msgid "No people selected."
 msgstr "Не выбрано Людей"
 
-#: php/class-RP-Persona-Site-Mender.php:273
+#: php/class-RP-Persona-Site-Mender.php:295
 msgid "No persona pages found."
 msgstr "Страницы персоны не найдены"
 
-#: php/class-RP-Persona-Site-Mender.php:74
-#: php/class-RP-Persona-Site-Mender.php:82
-#: php/class-RP-Persona-Site-Mender.php:90
-#: php/class-RP-Persona-Site-Mender.php:98
-#: php/class-RP-Persona-Site-Mender.php:106
+#: php/class-RP-Persona-Site-Mender.php:89
+#: php/class-RP-Persona-Site-Mender.php:97
+#: php/class-RP-Persona-Site-Mender.php:105
+#: php/class-RP-Persona-Site-Mender.php:113
+#: php/class-RP-Persona-Site-Mender.php:121
 msgid "Obsolete"
 msgstr "Устарело"
 
-#: php/pages/class-RP-Option-Page-Builder.php:120
+#: php/pages/class-RP-Option-Page-Builder.php:162
 msgid "Original"
 msgstr "Оригинал"
 
-#: php/pages/panels/class-RP-Group-Sheet-Panel-Creator.php:80
+#: php/pages/panels/class-RP-Group-Sheet-Panel-Creator.php:94
 msgid "PARENT"
 msgstr "РОДИТЕЛИ"
 
-#: php/class-RP-Persona-Site-Mender.php:143
-#: php/class-RP-Persona-Site-Mender.php:204
-#: php/class-RP-Persona-Site-Mender.php:263
-#: php/pages/class-RP-Option-Page-Builder.php:312
+#: php/pages/class-RP-Option-Page-Builder.php:356
 msgid "Page"
 msgstr "Страница"
 
-#: rootspersona.php:363
+#. translators: %s: page ID created by RootsPersona.
+#: rootspersona.php:777
+#, php-format
 msgid "Page %s created for"
 msgstr "Страница %s  создана для"
 
-#: php/class-RP-Persona-Site-Mender.php:191
+#: php/class-RP-Persona-Site-Mender.php:207
 msgid "Page title out of synch with person name"
 msgstr "Заголовок страницы не синхронизирован с именем персоны"
 
-#: php/class-RP-Persona-Site-Mender.php:250
+#: php/class-RP-Persona-Site-Mender.php:269
 msgid "Page title out of synch with source name"
 msgstr "Заголовок страницы не синхронизирован с названием источника"
 
-#: php/class-RP-Persona-Site-Mender.php:185
-#: php/class-RP-Persona-Site-Mender.php:244
+#: php/class-RP-Persona-Site-Mender.php:201
+#: php/class-RP-Persona-Site-Mender.php:263
 msgid "Page title updated."
 msgstr "Заголовок страницы обновлен."
 
-#: php/pages/class-RP-Persona-Page-Builder.php:82
+#: php/pages/class-RP-Persona-Page-Builder.php:86
 msgid "Page will be removed but supporting data will not be deleted.  Proceed?"
 msgstr "Страница будет удалена,  но данные - оставлены. Продолжить?"
 
-#: php/pages/class-RP-Evidence-Page-Builder.php:29
+#: php/pages/class-RP-Evidence-Page-Builder.php:32
 msgid "Person(s) of Interest"
 msgstr "Заинтересованное Лицо (-а)"
 
-#: php/pages/class-RP-Option-Page-Builder.php:355
+#: php/pages/class-RP-Option-Page-Builder.php:400
 msgid "Persona Frames"
 msgstr "Кадры Персоны"
 
-#: php/pages/class-RP-Include-Page-Builder.php:21
+#: php/pages/class-RP-Include-Page-Builder.php:25
 msgid "Previously excluded persons must be re-imported"
 msgstr "Ранее исключенные персоны нужно повторно импортировать"
 
-#: php/pages/class-RP-Option-Page-Builder.php:31
+#: php/pages/class-RP-Option-Page-Builder.php:41
 msgid "Privacy Options"
 msgstr "Настройки Конфиденциальности"
 
-#: php/pages/class-RP-Option-Page-Builder.php:74
+#: php/pages/class-RP-Option-Page-Builder.php:84
 msgid "Privacy Setting to use when nothing else applies"
 msgstr "Настройки Конфиденциальности если не применяется никаких дополнительных настроек"
 
-#: php/pages/class-RP-Option-Page-Builder.php:52
-#: php/pages/class-RP-Option-Page-Builder.php:71
+#: php/pages/class-RP-Option-Page-Builder.php:62
+#: php/pages/class-RP-Option-Page-Builder.php:81
 msgid "Private, Admins Only"
 msgstr "Приватно, только для Администраторов"
 
-#: php/pages/class-RP-Option-Page-Builder.php:54
-#: php/pages/class-RP-Option-Page-Builder.php:73
+#: php/pages/class-RP-Option-Page-Builder.php:64
+#: php/pages/class-RP-Option-Page-Builder.php:83
 msgid "Public"
 msgstr "Публично"
 
-#: php/class-RP-Persona-Site-Mender.php:284
+#: php/class-RP-Persona-Site-Mender.php:306
 msgid "Repair Inconsistencies?"
 msgstr "Исправить Ошибки?"
 
-#: php/pages/class-RP-Add-Page-Builder.php:65
-#: php/pages/class-RP-Include-Page-Builder.php:40
-#: php/pages/class-RP-Upload-Page-Builder.php:66
+#: php/pages/class-RP-Add-Page-Builder.php:70
+#: php/pages/class-RP-Include-Page-Builder.php:46
+#: php/pages/class-RP-Upload-Page-Builder.php:81
 msgid "Reset"
 msgstr "Перезагрузить"
 
-#: php/class-RP-Persona-Site-Mender.php:293
-#: php/class-RP-Persona-Site-Mender.php:336
-#: php/class-RP-Persona-Site-Mender.php:359
+#: php/class-RP-Persona-Site-Mender.php:313
+#: php/class-RP-Persona-Site-Mender.php:356
 #: php/class-RP-Persona-Site-Mender.php:378
+#: php/class-RP-Persona-Site-Mender.php:395
 msgid "Return"
 msgstr "Вернуться"
 
-#: php/pages/class-RP-Tools-Page-Builder.php:118
+#: php/pages/class-RP-Tools-Page-Builder.php:140
 msgid "Review Excluded Persons"
 msgstr "Обзор Исключенных Персон"
 
-#: php/pages/class-RP-Tools-Page-Builder.php:74
-msgid "Review the list of people you have uploaded but not created pages for."
-msgstr "Смотреть список людей которые были загружены, но для которых не были созданы страницы"
-
-#: php/pages/class-RP-Option-Page-Builder.php:29
-#: php/pages/class-RP-Option-Page-Builder.php:479
+#: php/pages/class-RP-Option-Page-Builder.php:39
+#: php/pages/class-RP-Option-Page-Builder.php:504
 msgid "Save Changes"
 msgstr "Сохранить изменения"
 
-#: php/pages/class-RP-Option-Page-Builder.php:89
+#. translators: %s: context (e.g. persona).
+#: php/pages/class-RP-Option-Page-Builder.php:123
+#, php-format
 msgid "Some people may want to hide dates for privacy purposes.  This is a global flag (impacts all %s pages)."
 msgstr "Некоторые люди, возможно захотят скрыть даты по соображениям конфиденциальности. Это глобальная настройка (влияет на все %s страницы)"
 
-#: php/pages/class-RP-Option-Page-Builder.php:287
+#. translators: %s: context (e.g. persona).
+#: php/pages/class-RP-Option-Page-Builder.php:331
+#, php-format
 msgid "Some people may want to hide the edit links at the bottom of the %s page"
 msgstr "Некоторые люди, возможно захотят скрыть ссылку для редактирования внизу %s страницы"
 
-#: php/pages/class-RP-Option-Page-Builder.php:303
+#: php/pages/class-RP-Option-Page-Builder.php:347
 msgid "Some people may want to hide the silhouette placeholders in the picture panel"
 msgstr "Если вы хотите скрыть замещающие силуэты на панели фото - выберите Да иначе - Нет"
 
-#: php/pages/class-RP-Evidence-Page-Builder.php:15
+#: php/pages/class-RP-Evidence-Page-Builder.php:18
 msgid "Source"
 msgstr "Источник"
 
-#: php/pages/class-RP-Option-Page-Builder.php:315
+#: php/pages/class-RP-Option-Page-Builder.php:360
 msgid "Style Options"
 msgstr "Настройки Стилей"
 
-#: php/class-RP-Persona-Site-Mender.php:371
+#: php/class-RP-Persona-Site-Mender.php:390
 msgid "Tables emptied."
 msgstr "Таблицы Очищены"
 
-#: php/pages/class-RP-Upload-Page-Builder.php:70
+#: php/pages/class-RP-Upload-Page-Builder.php:85
 msgid "The following PHP settings have an impact on GEDCOM file processing"
 msgstr "Следующие настройки PHP влияют на обработку GEDCOM-файла"
 
-#: php/pages/class-RP-Upload-Page-Builder.php:21
+#: php/pages/class-RP-Upload-Page-Builder.php:24
 msgid "The system will be uploading the file AND parsing each person into the database"
 msgstr "Система загрузит файл и занесет каждую персону в базу данных"
 
-#: php/pages/class-RP-Edit-Page-Builder.php:138
+#: php/pages/class-RP-Edit-Page-Builder.php:152
 msgid "This person will be visible based on the privacy setting for living persons or the global default setting."
 msgstr "Видимость данной персоны будет зависеть от настроек конфиденциальности для ныне живущих персон или глобальных настроек по умолчанию"
 
-#: php/pages/class-RP-Edit-Page-Builder.php:132
+#: php/pages/class-RP-Edit-Page-Builder.php:146
 msgid "This person will be visible to ANYONE, even if they are living."
 msgstr "Эта персона будет видна кому угодно, даже если это ныне живущая персона"
 
-#: php/pages/class-RP-Edit-Page-Builder.php:126
+#: php/pages/class-RP-Edit-Page-Builder.php:140
 msgid "This person will only be visible to users who are logged in."
 msgstr "Эта персона будет видна только зарегистрированному пользователю  который выполнил вход на сайте"
 
-#: php/pages/class-RP-Upload-Page-Builder.php:64
+#: php/pages/class-RP-Upload-Page-Builder.php:79
 msgid "Upload"
 msgstr "Загрузить"
 
-#: php/pages/class-RP-Tools-Page-Builder.php:58
-msgid "Upload (or re-upload) a GEDCOM file."
-msgstr "Загрузить (или повторно загрузить) GEDCOM-файл"
-
-#: php/pages/class-RP-Option-Page-Builder.php:306
+#: php/pages/class-RP-Option-Page-Builder.php:350
 msgid "Utility Pages"
 msgstr "Страницы Настроек"
 
-#: php/pages/class-RP-Tools-Page-Builder.php:133
+#: php/pages/class-RP-Tools-Page-Builder.php:159
 msgid "Validate persona Pages"
 msgstr "Проверить страницы Персоны"
 
-#: php/pages/class-RP-Option-Page-Builder.php:87
-#: php/pages/class-RP-Option-Page-Builder.php:102
-#: php/pages/class-RP-Option-Page-Builder.php:137
-#: php/pages/class-RP-Option-Page-Builder.php:154
-#: php/pages/class-RP-Option-Page-Builder.php:171
-#: php/pages/class-RP-Option-Page-Builder.php:188
-#: php/pages/class-RP-Option-Page-Builder.php:205
-#: php/pages/class-RP-Option-Page-Builder.php:222
-#: php/pages/class-RP-Option-Page-Builder.php:239
-#: php/pages/class-RP-Option-Page-Builder.php:254
-#: php/pages/class-RP-Option-Page-Builder.php:269
-#: php/pages/class-RP-Option-Page-Builder.php:285
-#: php/pages/class-RP-Option-Page-Builder.php:301
+#: php/pages/class-RP-Option-Page-Builder.php:120
+#: php/pages/class-RP-Option-Page-Builder.php:134
+#: php/pages/class-RP-Option-Page-Builder.php:179
+#: php/pages/class-RP-Option-Page-Builder.php:196
+#: php/pages/class-RP-Option-Page-Builder.php:213
+#: php/pages/class-RP-Option-Page-Builder.php:230
+#: php/pages/class-RP-Option-Page-Builder.php:247
+#: php/pages/class-RP-Option-Page-Builder.php:264
+#: php/pages/class-RP-Option-Page-Builder.php:281
+#: php/pages/class-RP-Option-Page-Builder.php:296
+#: php/pages/class-RP-Option-Page-Builder.php:312
+#: php/pages/class-RP-Option-Page-Builder.php:328
+#: php/pages/class-RP-Option-Page-Builder.php:345
 msgid "Yes"
 msgstr "Да"
 
-#: php/pages/class-RP-Upload-Page-Builder.php:100
+#: php/pages/class-RP-Upload-Page-Builder.php:117
 msgid "You may change the above values in the php.ini file"
 msgstr "Вы можете изменить данную настройку в файле php.ini"
 
-#: php/class-RP-Persona-Site-Mender.php:277
+#. translators: %s: plugin or context name.
+#: php/class-RP-Persona-Site-Mender.php:300
+#, php-format
 msgid "Your %s setup is VALID."
 msgstr "Ваша %s установка Действительна"
 
-#: php/pages/class-RP-Upload-Page-Builder.php:84
+#: php/pages/class-RP-Upload-Page-Builder.php:101
 msgid "Your system is configured in "
 msgstr "Ваша система настроена в"
 
-#: rootspersona.php:468
-msgid "action not supported"
-msgstr "данное действие не поддерживается"
-
-#: php/class-RP-Persona-Installer.php:215
+#: php/class-RP-Persona-Installer.php:279
 msgid "allowing an admin to manage the display of those pages"
 msgstr "позволяет администратору управлять отображением этих страниц"
 
-#: php/pages/panels/class-RP-Group-Sheet-Panel-Creator.php:168
+#. translators: Marriage row: before place name (English "at Boston").
+#: php/pages/panels/class-RP-Group-Sheet-Panel-Creator.php:184
 msgctxt "marriage: before place"
 msgid "at"
 msgstr "при"
 
-#: php/pages/class-RP-Upload-Page-Builder.php:102
+#: php/pages/class-RP-Upload-Page-Builder.php:119
 msgid "or by override the settings in your .htaccess file as defined below"
 msgstr "или путем перезаписи настроек в файле .htaccess  как указано ниже"
 
-#: php/class-RP-Persona-Site-Mender.php:400
+#. translators: %s: batch id.
+#: php/class-RP-Persona-Site-Mender.php:418
+#, php-format
 msgid "source page(s) added for batchId %s"
 msgstr "страница (ы) источника добавленные для batchId %s"
 
-#: php/pages/panels/class-RP-Group-Sheet-Panel-Creator.php:157
+#. translators: Marriage row: short word before the spouse name (English "to Jane Doe").
+#: php/pages/panels/class-RP-Group-Sheet-Panel-Creator.php:172
 msgctxt "marriage: before spouse name"
 msgid "to"
 msgstr "с"
 
-#: php/pages/class-RP-Upload-Page-Builder.php:71
+#: php/pages/class-RP-Upload-Page-Builder.php:86
 msgid "version"
 msgstr "версия"
 
-#: php/pages/panels/class-RP-Facts-Panel-Creator.php:48
+#: php/pages/panels/class-RP-Facts-Panel-Creator.php:52
 msgid "with"
 msgstr "с"
 
-#: surname_widget.php:123
+#: surname_widget.php:122
 msgid "How Many:"
 msgstr "Сколько"
 
-#: surname_widget.php:39
+#: surname_widget.php:41
 msgid "Surname Widget"
 msgstr "Виджет Фамилий"
 
-#: php/pages/panels/class-RP-Group-Sheet-Panel-Creator.php:379
+#: php/pages/panels/class-RP-Group-Sheet-Panel-Creator.php:397
 msgid "Link to a Spouse"
 msgstr "Связать с Супругом"
 
-#: php/pages/panels/class-RP-Group-Sheet-Panel-Creator.php:361
+#: php/pages/panels/class-RP-Group-Sheet-Panel-Creator.php:379
 msgid "Unlink from this Spouse"
 msgstr "Удалить связь с Супругом"
 
-#: php/pages/panels/class-RP-Group-Sheet-Panel-Creator.php:322
+#: php/pages/panels/class-RP-Group-Sheet-Panel-Creator.php:340
 msgid "Link to a Father"
 msgstr "Связать с Отцом"
 
-#: php/pages/panels/class-RP-Group-Sheet-Panel-Creator.php:324
+#: php/pages/panels/class-RP-Group-Sheet-Panel-Creator.php:342
 msgid "Link to a Mother"
 msgstr "Связать с Матерью"
 
-#: php/pages/panels/class-RP-Group-Sheet-Panel-Creator.php:320
+#: php/pages/panels/class-RP-Group-Sheet-Panel-Creator.php:338
 msgid "Unlink from Parents"
 msgstr "Удалить связь с Родителями"
 
-#: php/pages/class-RP-Edit-Page-Builder.php:25
+#: php/pages/class-RP-Edit-Page-Builder.php:42
 msgid "New"
 msgstr "Новый"
 
-#: php/pages/class-RP-Edit-Page-Builder.php:23
-#: php/pages/class-RP-Edit-Page-Builder.php:61
+#: php/pages/class-RP-Edit-Page-Builder.php:28
+#: php/pages/class-RP-Upload-Page-Builder.php:146
 msgid "Cancel"
 msgstr "Отменить"
 
-#: php/pages/class-RP-Edit-Page-Builder.php:21
-#: php/pages/class-RP-Edit-Page-Builder.php:59
+#: php/pages/class-RP-Edit-Page-Builder.php:34
+#: php/pages/class-RP-Edit-Page-Builder.php:73
 msgid "Save"
 msgstr "Сохранить"
 
-#: php/class-RP-Persona-Validator.php:79
+#: php/class-RP-Persona-Validator.php:86
 msgid "Surname and/or Given name required."
 msgstr "Необходимо указать Фамилию и / или Данное имя."
 
-#: surname_widget.php:112
+#: surname_widget.php:111
 msgid "Top Surnames"
 msgstr "Топ Фамилий"
 
-#. Description of the plugin/theme
+#. Description of the plugin
+#: rootspersona.php
 msgid "Build one or more family history pages from a Gedcom file."
 msgstr "Создает от одной и более страниц семейной истории из файла GEDCOM"
 
-#: rootspersona.php:496
+#: rootspersona.php:1058
 msgid "Empty File."
 msgstr "Файл пуст"
 
-#: rootspersona.php:547
+#: rootspersona.php:1107
 msgid "Content reserved for registered members."
 msgstr "Контент только для зарегистрированных пользователей."
 
-#: rootspersona.php:494
+#: rootspersona.php:1052
+#: rootspersona.php:1055
 msgid "Error Uploading File."
 msgstr "Ошибка загрузки файла"
 
-#: surname_widget.php:33
+#: surname_widget.php:35
 msgid "An widget that displays the top X surnames in rootspersona."
 msgstr "Виджет, отображающий Топ Фамилий РутсПерсоны"
 
-#: surname_widget.php:117
+#: surname_widget.php:116
 msgid "Title:"
 msgstr "Заголовок"
 
-#: php/pages/panels/class-RP-Picture-Panel-Creator.php:22
+#: php/pages/panels/class-RP-Picture-Panel-Creator.php:95
 msgid "Picture Gallery"
 msgstr "Фото Галерея"
 
-#: php/pages/panels/class-RP-Descendancy-Panel-Creator.php:16
+#: php/pages/panels/class-RP-Descendancy-Panel-Creator.php:20
 msgid "Descendancy Chart"
 msgstr "Список родственников по нисходящей линии"
 
-#: php/pages/class-RP-Upload-Page-Builder.php:95
+#: php/pages/class-RP-Upload-Page-Builder.php:112
 msgid "and may need to split your GEDCOM file accordingly"
 msgstr "и, возможно, потребуется соответствующим образом разделить файл GEDCOM"
 
-#: php/pages/class-RP-Upload-Page-Builder.php:93
+#: php/pages/class-RP-Upload-Page-Builder.php:110
 msgid "However you may still run into an issue with server time limit settings (usually 300 seconds)"
 msgstr "Тем не менее, вы можете столкнуться с проблемой ограничения выполнения скрипта на сервере (обычно оно составляет около 300 секунд)"
 
-#: php/pages/class-RP-Upload-Page-Builder.php:90
+#: php/pages/class-RP-Upload-Page-Builder.php:107
 msgid "will try to override your system settings as needed to allow processing of a large GEDCOM file"
 msgstr "будет предпринята попытка перезаписи ваших системных настроек - это необходимо для обработки большого GEDCOM-файла"
 
-#: php/pages/class-RP-Upload-Page-Builder.php:86
+#: php/pages/class-RP-Upload-Page-Builder.php:103
 msgid "will NOT be able to override your system settings to allow processing of a large GEDCOM file."
 msgstr "не удалось перезаписать настройки вашей системы для обработки большого GEDCOM-файла"
 
-#: php/pages/class-RP-Upload-Page-Builder.php:23
+#: php/pages/class-RP-Upload-Page-Builder.php:26
 msgid "resulting in a white screen with no status message"
 msgstr "в итоге - белый экран без каких-либо сообщений на нем"
 
-#: php/pages/class-RP-Upload-Page-Builder.php:22
+#: php/pages/class-RP-Upload-Page-Builder.php:25
 msgid "Many users have reported hitting PHP time limit constraints when processing large files"
 msgstr "Многие пользователи жаловались на проблемы связанные с лимитом времени работы скриптов php при обработке больших файлов"
 
-#: php/pages/class-RP-Upload-Page-Builder.php:20
+#: php/pages/class-RP-Upload-Page-Builder.php:23
 msgid "Please note that GEDCOM processing is the most system taxing processing this plugin performs"
 msgstr "Не забывайте, что обработка файла GEDCOM - это самый сильно нагружающий систему процесс из тех, которые выполняет плагин."
 
-#: php/pages/class-RP-Tools-Page-Builder.php:153
-msgid "Perform a bulk deletion of all %s and evidence pages. You will be prompted before the data is deleted."
-msgstr "Выполняет массовое удаление всех страниц %s и страниц данных. Перед удалением Вы получите запрос на подтверждение удаления."
-
-#: php/pages/class-RP-Tools-Page-Builder.php:137
-msgid "Identify orphaned %s pages. Includes all pages with %s shortcode and no reference in the database, or reference in the database with no corresponding page."
-msgstr "Идентифицировать подвисшие страницы %s, включая все страницы с шоткодами %s и страницы не имеющие ссылок в базе данных или, напротив, ссылки, присутствующие в базе данных, но без соответствующих им страниц."
-
-#: php/pages/class-RP-Tools-Page-Builder.php:138
+#: php/pages/class-RP-Tools-Page-Builder.php:166
 msgid "Will also identify/sync pages with the wrong parent page assigned."
 msgstr "При этом также будут идентифицированы либо синхронизированы страницы которым была присвоена неверная родительская страница "
 
-#: php/pages/class-RP-Tools-Page-Builder.php:92
+#: php/pages/class-RP-Tools-Page-Builder.php:110
 msgid "If rootspersona is set as the System of record, this screenallows you to add a  new individual from scratch."
 msgstr "Если на сайте для РутсПерсоны разрешена Система Записи (в настройках РутсПерсоны), то с помощью этой кнопки можно добавить нового человека с нуля."
 
-#: php/pages/class-RP-Tools-Page-Builder.php:56
+#: php/pages/class-RP-Tools-Page-Builder.php:58
 msgid "Upload GEDCOM"
 msgstr "Загрузить GEDCOM-файл"
 
-#: php/pages/class-RP-Tools-Page-Builder.php:122
+#: php/pages/class-RP-Tools-Page-Builder.php:144
 msgid "Review people you have previous excluded, and include the ones you select."
 msgstr "Можно просмотреть тех людей, которых вы ранее исключили, и включить их вновь по вашему выбору."
 
-#: php/pages/panels/class-RP-Group-Sheet-Panel-Creator.php:21
+#: php/pages/panels/class-RP-Group-Sheet-Panel-Creator.php:33
 msgid "Family Group Sheet - Child"
 msgstr "Семья персоны (Персона здесь - Ребёнок)"
 
-#: php/class-RP-Persona-Installer.php:51
+#: php/class-RP-Persona-Installer.php:52
 msgid "rootspersona Tree"
 msgstr "Дерево РутсПерсоны"
 
-#: php/class-RP-Persona-Installer.php:212
+#: php/class-RP-Persona-Installer.php:276
 msgid "The default WordPress themes display all first level pages by default"
 msgstr "Тема Вордпресс установленная по Умолчанию отображает все страницы первого уровня вложенности"
 
-#: php/class-RP-Persona-Installer.php:213
+#: php/class-RP-Persona-Installer.php:277
 msgid "When importing a GEDCOM file, hundreds of pages can be created, all first level pages"
 msgstr "В результате импорта GEDCOM-файла могут быть созданы сотни страниц - все первого уровня вложенности."
 
-#: php/class-RP-Persona-Installer.php:46
+#: php/class-RP-Persona-Installer.php:47
 msgid "Evidence Index"
 msgstr "Индекс Данных"
 
-#: php/pages/panels/class-RP-Group-Sheet-Panel-Creator.php:269
+#: php/pages/panels/class-RP-Group-Sheet-Panel-Creator.php:285
 msgid "Family Group Sheet - Spouse"
 msgstr "Семья Персоны (Персона здесь - Родитель)"
 
-#: php/pages/panels/class-RP-Evidence-Panel-Creator.php:15
+#: php/pages/panels/class-RP-Evidence-Panel-Creator.php:19
 msgid "Evidence"
 msgstr "Данные"
 
-#: php/pages/panels/class-RP-Evidence-Panel-Creator.php:27
+#: php/pages/panels/class-RP-Evidence-Panel-Creator.php:31
 msgid "Evidence page has not yet been created for this source"
 msgstr "Страница данных не была создана для данного источника"
 
-#: php/pages/class-RP-Upload-Page-Builder.php:45
+#: php/pages/class-RP-Upload-Page-Builder.php:50
+#, php-format
 msgid "Please note that %s cannot link persons in different batches"
 msgstr "Внимание! Имейте ввиду, что плагин %s не может связывать персон из разных групп!"
 
-#: php/pages/class-RP-Option-Page-Builder.php:476
-msgid "Advanced feature.  Data will be used in place of the RootsPersona shortcode when generating new pages.<br>{%personid%} will be replaced by the actual person id when the page is created.<br>{%batchid%} will be replaced by the current batch id when the page is created.<br>{%picfile1%} will be replaced by the current picfile1 when page is created.<br>The rest is still rendered when the page is requested."
-msgstr "Настройка для продвинутых пользователей. Данные будут использоваться при генерации новых страниц в месте расположения шоткодов РутсПерсоны. <br> при создании страницы {%personid%} будет заменен текущим идентификатором (id) персоны, <br>{%batchid%} - текущим идентификатором группы, <br>{%picfile1%} - текущим идентификатором картинки. <br> Все остальное при запросе страницы будет отображаться по-прежнему."
-
-#: php/pages/class-RP-Persona-Page-Builder.php:83
+#: php/pages/class-RP-Persona-Page-Builder.php:87
 msgid "Page will be removed and supporting data will be deleted.  Proceed?"
 msgstr "Страница будет удалена, также как и данные. Продолжить?"
 
-#: php/pages/class-RP-Option-Page-Builder.php:473
-msgid "Custom Page Shortcodes"
-msgstr "Шоткоды страницы пользователя"
-
-#: php/pages/class-RP-Option-Page-Builder.php:454
-msgid "Provide debug information in wp-content/debug.log"
-msgstr "Обеспечивает запись отладочной информации в файл wp-content/debug.log"
-
-#: php/pages/class-RP-Option-Page-Builder.php:437
+#: php/pages/class-RP-Option-Page-Builder.php:481
 msgid "Yes indicates data may be entered from this website. Editing data from this website AND importing GEDCOM data is NOT recommended."
 msgstr " \"Да\" - разрешает редактирование данных на сайте. Однако одновременное редактирование данных на сайте и импорт GEDCOM - данных не рекомендуются. На Ваш выбор, не забывайте о бэкапах. "
 
-#: php/pages/class-RP-Option-Page-Builder.php:423
+#: php/pages/class-RP-Option-Page-Builder.php:467
 msgid "System Of Record"
 msgstr "Использовать Систему Записи на сайте."
 
-#: php/pages/class-RP-Option-Page-Builder.php:420
+#: php/pages/class-RP-Option-Page-Builder.php:464
 msgid "Indicates the number of rows on an index page. Default is 25."
 msgstr "Количество строк на индексной странице РутсПерсоны. По умолчанию 25."
 
-#: php/pages/class-RP-Option-Page-Builder.php:343
+#: php/pages/class-RP-Option-Page-Builder.php:388
 msgid "Group Background Color"
 msgstr "Цвет фона для группы"
 
-#: php/pages/class-RP-Option-Page-Builder.php:313
+#. translators: %s: context (e.g. persona).
+#: php/pages/class-RP-Option-Page-Builder.php:358
+#, php-format
 msgid "you want %s pages to be organized under in a menu structure.  0 indicates no parent page"
 msgstr "Если вы хотите, чтобы страницы %s были организованы в виде меню. всех персон. Номер идентификатора страницы, где расположено это меню (обычно ее адрес - /rootspersona-tree/). 0 означает отсутствие данной страницы."
 
-#: php/pages/class-RP-Option-Page-Builder.php:309
+#: php/pages/class-RP-Option-Page-Builder.php:353
 msgid "Parent Page Id"
 msgstr "Идентификатор (ID) родительской страницы"
 
-#: php/pages/class-RP-Option-Page-Builder.php:224
+#: php/pages/class-RP-Option-Page-Builder.php:266
 msgid "Skip the Family Group panel where the person is a Child on persona pages"
 msgstr "Не отображать панель Семейной группы (Персона в качестве Ребенка) на страницах Персон"
 
-#: php/pages/class-RP-Option-Page-Builder.php:241
+#: php/pages/class-RP-Option-Page-Builder.php:283
 msgid "Skip the Family Group panels where the person is a Spouse on persona pages"
 msgstr "Не отображать панель Семейная группа (Персона в качестве Супруга) на страницах Персон"
 
-#: php/pages/class-RP-Option-Page-Builder.php:256
+#. translators: %s: context (e.g. persona).
+#: php/pages/class-RP-Option-Page-Builder.php:299
+#, php-format
 msgid "Skip the pictures panel on %s pages. Still displays the image in the Header panel"
 msgstr "Не отображать панель Фото на страницах %s. При этом изображение на панели Заголовка будет по-прежнему отображаться."
 
-#: php/pages/class-RP-Option-Page-Builder.php:258
+#: php/pages/class-RP-Option-Page-Builder.php:301
 msgid "Hide Evidence"
 msgstr "Скрыть Данные"
 
-#: php/pages/class-RP-Option-Page-Builder.php:271
+#: php/pages/class-RP-Option-Page-Builder.php:314
 msgid "Skip the evidence panel in persona pages."
 msgstr "Не отображать панель Данных на страницах Персоны"
 
-#: php/pages/class-RP-Option-Page-Builder.php:207
+#: php/pages/class-RP-Option-Page-Builder.php:249
 msgid "Skip the Descendancy panel on persona pages"
 msgstr "Не отображать панель Родство По Нисходящей линии на страницах Персоны"
 
-#: php/pages/class-RP-Option-Page-Builder.php:194
+#: php/pages/class-RP-Option-Page-Builder.php:236
 msgid "Hide Descendancy"
 msgstr "Скрыть область \"Родство По нисходящей\""
 
-#: php/pages/class-RP-Option-Page-Builder.php:156
+#: php/pages/class-RP-Option-Page-Builder.php:198
 msgid "Skip the Biography panel on persona pages"
 msgstr "Не отображать панель Биографии на страницах Персоны"
 
-#: php/pages/class-RP-Option-Page-Builder.php:173
+#: php/pages/class-RP-Option-Page-Builder.php:215
 msgid "Skip the Facts panel on persona pages"
 msgstr "Не отображать панель Фактов на страницах Персоны"
 
-#: php/pages/class-RP-Option-Page-Builder.php:190
+#: php/pages/class-RP-Option-Page-Builder.php:232
 msgid "Skip the Ancestors panel on persona pages"
 msgstr "Не отображать панель Предков на страницах Персоны"
 
-#: php/pages/class-RP-Option-Page-Builder.php:139
+#: php/pages/class-RP-Option-Page-Builder.php:181
 msgid "Skip the Header Panel on persona pages."
 msgstr "Не отображать панель Заголовка на страницах Персоны"
 
-#: php/pages/class-RP-Option-Page-Builder.php:104
+#. translators: %s: context (e.g. persona).
+#: php/pages/class-RP-Option-Page-Builder.php:137
+#, php-format
 msgid "Some people may want to hide locations for privacy purposes.  This is a global flag (impacts all %s pages)."
 msgstr "Некоторые люди, возможно захотят скрыть свое местонахождение по личным причинам. Это глобальная настройка (влияющая на все страницы %s)"
 
-#: php/pages/class-RP-Option-Page-Builder.php:55
+#: php/pages/class-RP-Option-Page-Builder.php:65
 msgid "Privacy Setting to use for living people (no death date and birth date greater than 110 years ago)"
 msgstr "Настройки Конфиденциальности для Ныне Живущих Людей (дата рождения или смерти не более 110 лет назад)"
 
-#: php/pages/class-RP-Option-Page-Builder.php:33
+#: php/pages/class-RP-Option-Page-Builder.php:43
 msgid "Living Privacy Setting"
-msgstr "Текущие настройки Конфиденциальности"
+msgstr "Приватность живых людей"
 
-#: php/pages/class-RP-Option-Page-Builder.php:13
+#. translators: %s: context (e.g. persona).
+#: php/pages/class-RP-Option-Page-Builder.php:17
+#, php-format
 msgid "Edit page is meant to be accessed using the Edit button on a %s page"
 msgstr "Переход на страницу редактирования производится с помощью кнопки \"Редактировать\" на странице %s"
 
-#: php/pages/class-RP-Evidence-Page-Builder.php:46
+#: php/pages/class-RP-Evidence-Page-Builder.php:49
 msgid "Notes"
 msgstr "Заметки"
 
-#: php/pages/class-RP-Edit-Page-Builder.php:113
+#: php/pages/class-RP-Edit-Page-Builder.php:127
 msgid "Delete page and exclude this person FROM future uploads."
 msgstr "Удалить страницу и исключить эту персону при будущих загрузках"
 
-#: php/pages/class-RP-Edit-Page-Builder.php:120
+#: php/pages/class-RP-Edit-Page-Builder.php:134
 msgid "This person will only be visible to the admin role."
 msgstr "Эта персона будет видна только пользователю с правами Администратора."
 
-#: php/class-RP-Persona-Validator.php:27
+#: php/class-RP-Persona-Validator.php:30
 msgid "Batch Id required."
 msgstr "Укажите идентификатор (Id) группы"
 
-#: php/class-RP-Persona-Site-Mender.php:351
+#. translators: %s: batch id.
+#: php/class-RP-Persona-Site-Mender.php:372
+#, php-format
 msgid "Data deleted for batchId %s."
 msgstr "Данные удалены для группы %s"
 
-#: php/class-RP-Persona-Site-Mender.php:324
+#. translators: %s: batch id.
+#: php/class-RP-Persona-Site-Mender.php:347
+#, php-format
 msgid "pages deleted from batchId %s"
 msgstr "страницы будут удалены из группы %s"
 
-#: php/class-RP-Persona-Site-Mender.php:181
+#: php/class-RP-Persona-Site-Mender.php:197
 msgid "Invalid person page assignment in database (wrong personId)."
 msgstr "Неверное сопоставление страницы персоны в базе данных (неверный идентификатор персоны (personid))"
 
-#: php/class-RP-Persona-Site-Mender.php:169
-#: php/class-RP-Persona-Site-Mender.php:177
-#: php/class-RP-Persona-Site-Mender.php:228
-#: php/class-RP-Persona-Site-Mender.php:236
+#: php/class-RP-Persona-Site-Mender.php:185
+#: php/class-RP-Persona-Site-Mender.php:193
+#: php/class-RP-Persona-Site-Mender.php:247
+#: php/class-RP-Persona-Site-Mender.php:255
 msgid "Database updated to remove reference to invalid page."
 msgstr "База данных обновлена, для удаления связи с неверной страницей."
 
-#: php/class-RP-Persona-Site-Mender.php:163
+#: php/class-RP-Persona-Site-Mender.php:179
 msgid "Invalid person page assignment in database (page missing)."
 msgstr "Неверное сопоставление страницы персоны в базе данных (страница отсутствует)"
 
-#: php/class-RP-Persona-Site-Mender.php:159
-#: php/class-RP-Persona-Site-Mender.php:218
+#: php/class-RP-Persona-Site-Mender.php:175
+#: php/class-RP-Persona-Site-Mender.php:237
 msgid "Database updated to remove reference to missing page."
 msgstr "База данных обновлена, для удаления связи с отсутствующей страницей."
 
-#: php/class-RP-Persona-Site-Mender.php:129
+#. translators: %s: parent page info.
+#: php/class-RP-Persona-Site-Mender.php:143
+#, php-format
 msgid "Parent page out of synch %s"
 msgstr "Родительская страница не синхронизирована с %s"
 
-#: php/class-RP-Persona-Site-Mender.php:139
-#: php/class-RP-Persona-Site-Mender.php:200
-#: php/class-RP-Persona-Site-Mender.php:259
+#. translators: %s: plugin or context name.
+#: php/class-RP-Persona-Site-Mender.php:153
+#: php/class-RP-Persona-Site-Mender.php:217
+#: php/class-RP-Persona-Site-Mender.php:279
+#, php-format
 msgid "Issues found with your %s pages."
 msgstr "Проблемы, обнаруженные с вашими страницами %s"
 
-#: php/class-RP-Persona-Site-Mender.php:122
+#. translators: %s: parent page.
+#: php/class-RP-Persona-Site-Mender.php:136
+#, php-format
 msgid "Updated parent page to %s."
 msgstr "Обновляет родительскую страницу для %s."
 
-#: php/class-RP-Persona-Site-Mender.php:118
-msgid "No reference in rp_source."
-msgstr "Нет связи в rp_source."
-
-#: php/class-RP-Persona-Site-Mender.php:114
-msgid "Deleted orphaned page with no reference in rp_source."
-msgstr "Удалена потерянная страница без связи в rp_source."
-
-#: php/class-RP-Persona-Site-Mender.php:47
+#: php/class-RP-Persona-Site-Mender.php:62
 msgid "Deleted orphaned page with no reference in"
 msgstr "Удаленная потерянная страница с отсутствовавшими связями"
 
-#: php/class-RP-Persona-Installer.php:222
+#: php/class-RP-Persona-Installer.php:288
 msgid "The parent page is NOT meant for display, as the menu is very large on most sites."
 msgstr "Родительская страница не создается с целью отображения всей развертки Древа, ввиду того, что на большинстве сайтов меню будет гигантским."
 
-#: php/class-RP-Persona-Installer.php:221
+#: php/class-RP-Persona-Installer.php:287
 msgid "will now create and assign a Parent Page by default"
 msgstr "создаст и привяжет Родительскую Страницу по умолчанию"
 
-#: php/class-RP-Persona-Installer.php:218
+#. translators: %s: plugin name.
+#: php/class-RP-Persona-Installer.php:284
+#, php-format
 msgid "then emailed me to say that %s has destroyed their site"
 msgstr "а после этого маякните мне на мейл, что %s \"положила\" ваш сайт"
 
-#: php/class-RP-Persona-Installer.php:217
+#: php/class-RP-Persona-Installer.php:281
 msgid "I can not tell you how many new users have skipped the step of assigning the parent page"
 msgstr "Даже не могу сказать сколько новых пользователей пропустили шаг на котором назначается родительская страница"
 
-#: php/class-RP-Persona-Installer.php:214
+#: php/class-RP-Persona-Installer.php:278
 msgid "The intent of assigning a Parent Page is to push persona pages down to a second level"
 msgstr "Целью назначения Родительской страницы является перемещение страниц Персон на второй уровень вложенности"
 
-#: php/class-RP-Persona-Installer.php:43
+#: php/class-RP-Persona-Installer.php:44
 msgid "Person Index"
 msgstr "Индекс Персон"
 
-#: php/class-RP-Persona-Site-Mender.php:51
+#: php/class-RP-Persona-Site-Mender.php:66
 msgid "No reference in"
 msgstr "Нет связи"
 
-#: php/pages/class-RP-Option-Page-Builder.php:15
+#. translators: %s: context (e.g. persona).
+#: php/pages/class-RP-Option-Page-Builder.php:19
+#, php-format
 msgid "Accessing outside of a %s page will result in an invalid personId error."
 msgstr "Доступ за пределами страницы %s приведет к ошибке неверного идентифмкатора персоны."
 
+#. Author of the plugin
+#: rootspersona.php
 msgid "Yuriy Fisenko"
 msgstr "Юрий Фисенко"
 
+#. Author URI of the plugin
+#: rootspersona.php
 msgid "https://urryes.ru/"
 msgstr "https://urryes.ru/"
 
+#: admin/class-rootspersona-svg-admin.php:35
 msgid "SVG Tree Export"
 msgstr "Экспорт дерева в SVG"
 
+#: admin/class-rootspersona-svg-admin.php:36
 msgid "SVG Export"
 msgstr "Экспорт SVG"
 
+#: admin/class-rootspersona-svg-admin.php:63
 msgid "Clearing..."
 msgstr "Очистка..."
 
+#: admin/class-rootspersona-svg-admin.php:64
 msgid "✓ Cache cleared."
 msgstr "✓ Кэш очищен."
 
+#: admin/class-rootspersona-svg-admin.php:65
 msgid "✗ Error clearing cache."
 msgstr "✗ Ошибка очистки кэша."
 
+#: admin/class-rootspersona-svg-admin.php:66
 msgid "✗ Network error."
 msgstr "✗ Ошибка сети."
 
+#: admin/class-rootspersona-svg-admin.php:98
+#: admin/class-rootspersona-svg-settings.php:76
 msgid "You do not have sufficient permissions."
 msgstr "У вас недостаточно прав."
 
+#: admin/class-rootspersona-svg-admin.php:118
 msgid "Rootspersona SVG Tree Export"
 msgstr "Экспорт дерева РутсПерсоны в SVG"
 
+#: admin/class-rootspersona-svg-admin.php:127
 msgid "Batch"
 msgstr "Группа (Batch)"
 
+#: admin/class-rootspersona-svg-admin.php:138
 msgid "GEDCOM batches — choose the tree you want to export."
 msgstr "Группы GEDCOM — выберите дерево для экспорта."
 
+#: admin/class-rootspersona-svg-admin.php:145
 msgid "Root Person"
 msgstr "Корневая персона"
 
+#: admin/class-rootspersona-svg-admin.php:149
 msgid "— Select a person —"
 msgstr "— Выберите персону —"
 
+#. translators: %s: batch id.
+#: admin/class-rootspersona-svg-admin.php:162
+#, php-format
 msgid "No persons found for batch \"%s\". Please upload a GEDCOM first."
 msgstr "В группе «%s» персоны не найдены. Сначала загрузите GEDCOM-файл."
 
+#: admin/class-rootspersona-svg-admin.php:172
 msgid "Options"
 msgstr "Настройки"
 
+#: admin/class-rootspersona-svg-admin.php:177
 msgid "Include photos (fallback to gendered avatar if missing)"
 msgstr "Включать фотографии (если фото нет, используется аватар по полу)"
 
+#: admin/class-rootspersona-svg-admin.php:182
 msgid "Vertical tree (ancestor > person > descendant)"
 msgstr "Вертикальное дерево (предок > персона > потомок)"
 
+#: admin/class-rootspersona-svg-admin.php:186
 msgid "Large trees (>300 people) may take time. Results are cached for 24 hours."
 msgstr "Большие деревья (более 300 человек) могут строиться долго. Результаты кэшируются на 24 часа."
 
+#: admin/class-rootspersona-svg-admin.php:193
 msgid "Generate & Download SVG"
 msgstr "Создать и скачать SVG"
 
+#: admin/class-rootspersona-svg-admin.php:198
 msgid "Preview"
 msgstr "Предпросмотр"
 
+#: admin/class-rootspersona-svg-admin.php:200
 msgid "Select a person above and click \"Generate & Download SVG\" to see the tree. For preview, use the shortcode on a page."
 msgstr "Выберите персону выше и нажмите «Создать и скачать SVG», чтобы увидеть дерево. Для предпросмотра используйте шоткод на странице."
 
+#: admin/class-rootspersona-svg-admin.php:206
 msgid "Cache Management"
 msgstr "Управление кэшем"
 
+#: admin/class-rootspersona-svg-admin.php:209
 msgid "Clear SVG Cache"
 msgstr "Очистить кэш SVG"
 
+#: admin/class-rootspersona-svg-admin.php:316
 msgid "Access denied. Insufficient permissions."
 msgstr "Доступ запрещён. Недостаточно прав."
 
+#: admin/class-rootspersona-svg-admin.php:321
 msgid "Access denied. Security check failed."
 msgstr "Доступ запрещён. Проверка безопасности не пройдена."
 
+#: admin/class-rootspersona-svg-admin.php:337
 msgid "Please select a person."
 msgstr "Выберите персону."
 
+#: admin/class-rootspersona-svg-admin.php:343
 msgid "SVG generator file not found."
 msgstr "Файл генератора SVG не найден."
 
+#: admin/class-rootspersona-svg-admin.php:361
 msgid "Failed to generate SVG. Check person ID and batch data."
 msgstr "Не удалось создать SVG. Проверьте ID персоны и данные группы."
 
+#: admin/class-rootspersona-svg-admin.php:380
 msgid "An error occurred while generating SVG. Please check the error logs."
 msgstr "При создании SVG произошла ошибка. Проверьте журналы ошибок."
 
+#: admin/class-rootspersona-svg-admin.php:381
 msgid "SVG Generation Error"
 msgstr "Ошибка создания SVG"
 
+#: admin/class-rootspersona-svg-admin.php:410
 msgid "Failed to create SVG directory."
 msgstr "Не удалось создать каталог для SVG."
 
+#: admin/class-rootspersona-svg-admin.php:431
 msgid "Failed to write SVG file."
 msgstr "Не удалось записать файл SVG."
 
+#: admin/class-rootspersona-svg-admin.php:541
+#: rootspersona.php:2015
 msgid "Insufficient permissions."
 msgstr "Недостаточно прав."
 
+#. translators: %d: number of deleted transients.
+#: admin/class-rootspersona-svg-admin.php:553
+#, php-format
 msgid "%d transient deleted."
 msgid_plural "%d transients deleted."
 msgstr[0] "Удалена %d временная запись."
 msgstr[1] "Удалено %d временные записи."
 msgstr[2] "Удалено %d временных записей."
 
+#: admin/class-rootspersona-svg-settings.php:27
 msgid "SVG Tree Settings"
 msgstr "Настройки SVG-дерева"
 
+#: admin/class-rootspersona-svg-settings.php:28
 msgid "SVG Settings"
 msgstr "Настройки SVG"
 
+#: admin/class-rootspersona-svg-settings.php:98
 msgid "Rootspersona SVG Tree Settings"
 msgstr "Настройки SVG-дерева РутсПерсоны"
 
+#: admin/class-rootspersona-svg-settings.php:106
 msgid "Male Color"
 msgstr "Цвет мужчин"
 
+#: admin/class-rootspersona-svg-settings.php:111
 msgid "Background color for male persons"
 msgstr "Цвет фона для персон мужского пола"
 
+#: admin/class-rootspersona-svg-settings.php:117
 msgid "Female Color"
 msgstr "Цвет женщин"
 
+#: admin/class-rootspersona-svg-settings.php:122
 msgid "Background color for female persons"
 msgstr "Цвет фона для персон женского пола"
 
+#: admin/class-rootspersona-svg-settings.php:128
 msgid "Line Color"
 msgstr "Цвет линий"
 
+#: admin/class-rootspersona-svg-settings.php:133
 msgid "Color for connection lines"
 msgstr "Цвет соединительных линий"
 
+#: admin/class-rootspersona-svg-settings.php:139
 msgid "Node Width"
 msgstr "Ширина блока"
 
+#: admin/class-rootspersona-svg-settings.php:144
 msgid "Width of person nodes in pixels"
 msgstr "Ширина блока персоны в пикселях"
 
+#: admin/class-rootspersona-svg-settings.php:150
 msgid "Node Height"
 msgstr "Высота блока"
 
+#: admin/class-rootspersona-svg-settings.php:155
 msgid "Height of person nodes in pixels"
 msgstr "Высота блока персоны в пикселях"
 
+#: admin/class-rootspersona-svg-settings.php:161
 msgid "Generation Spacing"
 msgstr "Расстояние между поколениями"
 
+#: admin/class-rootspersona-svg-settings.php:166
 msgid "Distance between generations in pixels"
 msgstr "Расстояние между поколениями в пикселях"
 
+#: admin/class-rootspersona-svg-settings.php:172
 msgid "Sibling Spacing"
 msgstr "Расстояние между братьями и сёстрами"
 
+#: admin/class-rootspersona-svg-settings.php:177
 msgid "Distance between siblings in pixels"
 msgstr "Расстояние между братьями и сёстрами в пикселях"
 
+#: admin/class-rootspersona-svg-settings.php:183
 msgid "Spouse Spacing"
 msgstr "Расстояние между супругами"
 
+#: admin/class-rootspersona-svg-settings.php:188
 msgid "Distance between spouses in pixels"
 msgstr "Расстояние между супругами в пикселях"
 
+#: admin/class-rootspersona-svg-settings.php:194
 msgid "Font Family"
 msgstr "Шрифт"
 
+#: admin/class-rootspersona-svg-settings.php:199
 msgid "Font family for text (e.g., Tahoma, Arial, sans-serif)"
 msgstr "Шрифт текста (например, Tahoma, Arial, sans-serif)"
 
+#: admin/class-rootspersona-svg-settings.php:205
 msgid "Font Size"
 msgstr "Размер шрифта"
 
+#: admin/class-rootspersona-svg-settings.php:210
 msgid "Font size for person names in pixels"
 msgstr "Размер шрифта имён персон в пикселях"
 
+#: admin/class-rootspersona-svg-settings.php:216
 msgid "Title Font Size"
 msgstr "Размер шрифта заголовка"
 
+#: admin/class-rootspersona-svg-settings.php:221
 msgid "Font size for tree title in pixels"
 msgstr "Размер шрифта заголовка дерева в пикселях"
 
+#: admin/class-rootspersona-svg-settings.php:227
 msgid "Line Width"
 msgstr "Толщина линий"
 
+#: admin/class-rootspersona-svg-settings.php:232
 msgid "Width of connection lines in pixels"
 msgstr "Толщина соединительных линий в пикселях"
 
+#: includes/class-rootspersona-svg-export.php:25
+#: includes/class-rootspersona-svg-export.php:87
 msgid "Imagick extension is not available."
 msgstr "Расширение Imagick недоступно."
 
+#: includes/class-rootspersona-svg-export.php:71
 msgid "Failed to export PNG: "
 msgstr "Не удалось экспортировать PNG: "
 
+#: includes/class-rootspersona-svg-export.php:142
 msgid "Failed to export PDF: "
 msgstr "Не удалось экспортировать PDF: "
 
+#: includes/class-rootspersona-svg-shortcode.php:70
 msgid "Please specify person_id parameter."
 msgstr "Укажите параметр person_id."
 
+#: includes/class-rootspersona-svg-shortcode.php:119
 msgid "Loading family tree..."
 msgstr "Загрузка родословного дерева..."
 
+#: includes/class-rootspersona-svg-shortcode.php:138
 msgid "SVG generator not found."
 msgstr "Генератор SVG не найден."
 
+#: includes/class-rootspersona-svg-shortcode.php:147
+#: rootspersona.php:2054
 msgid "Failed to generate SVG tree."
 msgstr "Не удалось создать SVG-дерево."
 
+#: includes/class-rootspersona-svg-shortcode.php:172
+#: rootspersona.php:2065
 msgid "An error occurred while generating the tree."
 msgstr "При построении дерева произошла ошибка."
 
+#: php/class-RP-Gedcom-Import-Session.php:88
 msgid "Could not store the uploaded GEDCOM file for processing."
 msgstr "Не удалось сохранить загруженный GEDCOM-файл для обработки."
 
+#: php/class-RP-Gedcom-Import-Session.php:130
 msgid "Import session expired or not found. Please upload the file again."
 msgstr "Сеанс импорта истёк или не найден. Загрузите файл заново."
 
+#: php/class-RP-Gedcom-Import-Session.php:155
 msgid "Details were saved to the RootsPersona log: open the Upload GEDCOM File page and use \"Download log\"."
 msgstr "Подробности сохранены в журнале РутсПерсоны: откройте страницу «Загрузить GEDCOM-файл» и нажмите «Скачать журнал»."
 
+#: php/class-RP-Log.php:229
 msgid "Import log"
 msgstr "Журнал импорта"
 
+#: php/class-RP-Log.php:230
 msgid "If an import fails, download this file and send it to the plugin developer. It records each step and the exact database error."
 msgstr "Если импорт завершился ошибкой, скачайте этот файл и отправьте его разработчику плагина. В нём записан каждый шаг и точная ошибка базы данных."
 
+#: php/class-RP-Log.php:231
 msgid "File:"
 msgstr "Файл:"
 
+#: php/class-RP-Log.php:234
 msgid "Download log"
 msgstr "Скачать журнал"
 
+#: php/class-RP-Log.php:235
 msgid "Clear log"
 msgstr "Очистить журнал"
 
+#: php/class-RP-Log.php:237
 msgid "The log is empty — nothing has gone wrong yet."
 msgstr "Журнал пуст — ничего плохого пока не случилось."
 
+#: php/class-RP-Log.php:240
 msgid "The log may contain short fragments of your family data (names, notes). Send it only to the developer."
 msgstr "Журнал может содержать короткие фрагменты данных вашей семьи (имена, заметки). Отправляйте его только разработчику."
 
+#: php/class-RP-Log.php:250
+#: php/class-RP-Log.php:275
+#: rootspersona.php:508
+#: rootspersona.php:640
+#: rootspersona.php:799
+#: rootspersona.php:825
+#: rootspersona.php:908
+#: rootspersona.php:964
 msgid "You do not have permission to perform this action."
 msgstr "У вас нет прав на это действие."
 
+#: php/class-RP-Log.php:255
 msgid "The log is empty."
 msgstr "Журнал пуст."
 
+#: php/class-RP-Persona-Site-Mender.php:128
 msgid "Deleted orphaned page with no reference in rootspersona_source."
 msgstr "Удалена потерянная страница без связи в rootspersona_source."
 
+#: php/class-RP-Persona-Site-Mender.php:131
 msgid "No reference in rootspersona_source."
 msgstr "Нет связи в rootspersona_source."
 
+#. translators: 1: page id, 2: issue description.
+#: php/class-RP-Persona-Site-Mender.php:158
+#: php/class-RP-Persona-Site-Mender.php:222
+#: php/class-RP-Persona-Site-Mender.php:284
+#, php-format
 msgid "Page %1$s: %2$s"
 msgstr "Страница %1$s: %2$s"
 
+#: php/class-RP-Persona-Site-Mender.php:435
+#: php/pages/class-RP-Tools-Page-Builder.php:90
+#: rootspersona.php:880
 msgid "Sync page titles from database"
 msgstr "Обновить заголовки страниц из базы данных"
 
+#: php/class-RP-Persona-Site-Mender.php:436
 msgid "This updates each persona page title and the expected_name meta field to match the primary name currently stored in the genealogy database (for example after re-uploading a GEDCOM with the same Batch Id). It does not change shortcode attributes (e.g. picfile links)."
 msgstr "Обновляет заголовок каждой страницы персоны и мета-поле expected_name в соответствии с основным именем, сохранённым сейчас в генеалогической базе данных (например, после повторной загрузки GEDCOM с тем же Batch Id). Атрибуты шоткода (например, ссылки picfile) не изменяются."
 
+#: php/class-RP-Persona-Site-Mender.php:439
 msgid "No persons with linked pages found for this batch."
 msgstr "Для этой группы персоны со связанными страницами не найдены."
 
+#: php/class-RP-Persona-Site-Mender.php:440
+#: php/class-RP-Persona-Site-Mender.php:489
 msgid "Return to Tools"
 msgstr "Вернуться в «Инструменты»"
 
+#. translators: 1: page ID, 2: old title, 3: new title.
+#: php/class-RP-Persona-Site-Mender.php:474
+#, php-format
 msgid "Updated page %1$d: \"%2$s\" → \"%3$s\"."
 msgstr "Обновлена страница %1$d: «%2$s» → «%3$s»."
 
+#. translators: 1: number of pages updated, 2: number unchanged.
+#: php/class-RP-Persona-Site-Mender.php:485
+#, php-format
 msgid "Finished. Updated: %1$d. Unchanged: %2$d."
 msgstr "Готово. Обновлено: %1$d. Без изменений: %2$d."
 
+#: php/dao/sql/class-RP-Connection-Factory.php:19
 msgid "WordPress database layer is not available."
 msgstr "Слой базы данных WordPress недоступен."
 
+#: php/pages/class-RP-Add-Page-Builder.php:27
 msgid "No one is waiting for a new page."
 msgstr "Нет персон, ожидающих новой страницы."
 
+#: php/pages/class-RP-Add-Page-Builder.php:28
 msgid "This list only shows people without a linked WordPress page. If you re-uploaded a GEDCOM, the database was still updated for the same Batch Id — use Tools → Sync page titles from database to refresh page titles."
 msgstr "В этом списке только персоны без связанной страницы WordPress. Если вы повторно загрузили GEDCOM, база данных для того же Batch Id всё равно обновлена — чтобы обновить заголовки страниц, используйте Инструменты → «Обновить заголовки страниц из базы данных»."
 
+#: php/pages/class-RP-Add-Page-Builder.php:29
 msgid "Open sync now"
 msgstr "Открыть обновление"
 
+#: php/pages/class-RP-Edit-Page-Builder.php:27
 msgid "View"
 msgstr "Просмотр"
 
+#: php/pages/class-RP-Option-Page-Builder.php:32
+#: php/pages/class-RP-Tools-Page-Builder.php:28
 msgid "Donate"
 msgstr "Поддержать"
 
+#: php/pages/class-RP-Tools-Page-Builder.php:60
 msgid "Upload or re-upload a GEDCOM file. Use the same Batch Id as your existing tree so records are merged into the database (duplicates update). After a re-upload, open “Sync page titles from database” if page titles are out of date."
 msgstr "Загрузите или повторно загрузите GEDCOM-файл. Используйте тот же Batch Id, что и у существующего дерева, — тогда записи будут объединены в базе данных (дубликаты обновляются). После повторной загрузки откройте «Обновить заголовки страниц из базы данных», если заголовки страниц устарели."
 
+#: php/pages/class-RP-Tools-Page-Builder.php:74
 msgid "Lists only people who do not have a WordPress page yet. If everyone already has a page, the list is empty — that is normal. Re-uploading GEDCOM still updates the database; use “Sync page titles from database” to refresh titles."
 msgstr "Показывает только персон, у которых ещё нет страницы WordPress. Если у всех уже есть страницы, список пуст — это нормально. Повторная загрузка GEDCOM по-прежнему обновляет базу данных; чтобы обновить заголовки, используйте «Обновить заголовки страниц из базы данных»."
 
+#: php/pages/class-RP-Tools-Page-Builder.php:93
 msgid "Run after re-uploading a GEDCOM (same Batch Id): updates each persona page title and expected_name meta from the genealogy database. Choose batch via “Process” if not 1."
 msgstr "Запускайте после повторной загрузки GEDCOM (тот же Batch Id): обновляет заголовок каждой страницы персоны и мета-поле expected_name из генеалогической базы данных. Если группа не 1, выберите её через «Process»."
 
+#. translators: 1: context (e.g. persona), 2: shortcode name. Keep {{1}} and {{2}} as-is in translations.
+#: php/pages/class-RP-Tools-Page-Builder.php:164
 msgid "Identify orphaned {{1}} pages. Includes all pages with {{2}} shortcode and no reference in the database, or reference in the database with no corresponding page."
 msgstr "Найти потерянные страницы {{1}}. Включает все страницы с шоткодом {{2}} без связи в базе данных, а также связи в базе данных без соответствующей страницы."
 
+#. translators: Keep {{1}} in translation; it is replaced with plugin name.
+#: php/pages/class-RP-Tools-Page-Builder.php:186
 msgid "Perform a bulk deletion of all {{1}} and evidence pages. You will be prompted before the data is deleted."
 msgstr "Массовое удаление всех страниц {{1}} и страниц данных. Перед удалением будет запрошено подтверждение."
 
+#: php/pages/class-RP-Upload-Page-Builder.php:66
 msgid "Step time (sec):"
 msgstr "Время шага (сек):"
 
+#: php/pages/class-RP-Upload-Page-Builder.php:72
 msgid "The file is processed in short bursts of this many seconds each, so large files no longer time out. Lower it on slower hosting, raise it to finish faster."
 msgstr "Файл обрабатывается короткими порциями по указанному числу секунд, поэтому большие файлы больше не вызывают тайм-аут. Уменьшите значение на медленном хостинге, увеличьте — чтобы закончить быстрее."
 
+#: php/pages/class-RP-Upload-Page-Builder.php:140
 msgid "Uploading and processing your GEDCOM file in short steps so the page never times out."
 msgstr "Загрузка и обработка GEDCOM-файла выполняется короткими шагами, чтобы страница не прерывалась по тайм-ауту."
 
+#: php/pages/class-RP-Upload-Page-Builder.php:145
 msgid "Starting…"
 msgstr "Запуск…"
 
+#. translators: %d: seconds spent server-side per processing step.
+#: php/pages/class-RP-Upload-Page-Builder.php:149
+#, php-format
 msgid "Step time: %d sec."
 msgstr "Время шага: %d сек."
 
+#: php/pages/panels/class-RP-Header-Panel-Creator.php:309
 msgid "Caption (native description)"
 msgstr "Подпись (нативное описание)"
 
+#: php/pages/panels/class-RP-Header-Panel-Creator.php:312
+#: php/pages/panels/class-RP-Picture-Panel-Creator.php:227
 msgid "Description"
 msgstr "Описание"
 
+#: php/pages/panels/class-RP-Header-Panel-Creator.php:313
+#: php/pages/panels/class-RP-Picture-Panel-Creator.php:228
 msgid "Caption"
 msgstr "Подпись"
 
+#: rootspersona.php:51
 msgid "This RootsPersona file was not loaded: another copy of RootsPersona already loaded the same PHP code. Deactivate the other plugin, then enable only one."
 msgstr "Этот файл РутсПерсоны не загружен: другая копия РутсПерсоны уже загрузила тот же PHP-код. Отключите другой плагин и оставьте включённым только один."
 
+#: rootspersona.php:77
 msgid "This RootsPersona file was not loaded: another copy already loaded the same PHP code. Deactivate the other plugin."
 msgstr "Этот файл РутсПерсоны не загружен: другая копия уже загрузила тот же PHP-код. Отключите другой плагин."
 
+#: rootspersona.php:543
+#: rootspersona.php:583
+#: rootspersona.php:655
+#: rootspersona.php:835
+#: rootspersona.php:920
+#: rootspersona.php:1042
 msgid "Security check failed. Please refresh and try again."
 msgstr "Проверка безопасности не пройдена. Обновите страницу и повторите попытку."
 
+#. translators: %s: missing personId.
+#: rootspersona.php:624
+#, php-format
 msgid "Missing personId: %s"
 msgstr "Отсутствует personId: %s"
 
+#: rootspersona.php:737
 msgid "Unknown or unsupported action. Nothing was saved."
 msgstr "Неизвестное или неподдерживаемое действие. Ничего не сохранено."
 
+#: rootspersona.php:875
 msgid "GEDCOM uploaded: new or changed records were merged into the database for this batch."
 msgstr "GEDCOM-файл загружен: новые и изменённые записи объединены с базой данных для этой группы."
 
+#: rootspersona.php:877
 msgid "The list below only adds WordPress pages for people who do not have one yet; it may be empty if everyone already has a page."
 msgstr "Список ниже добавляет страницы WordPress только для персон, у которых их ещё нет; он может быть пустым, если у всех уже есть страницы."
 
+#: rootspersona.php:879
 msgid "To refresh page titles from the updated database, use"
 msgstr "Чтобы обновить заголовки страниц из обновлённой базы данных, используйте"
 
+#: rootspersona.php:881
 msgid "Tools menu"
 msgstr "меню «Инструменты»"
 
+#: rootspersona.php:970
 msgid "Security check failed. Please refresh the Tools page and try again."
 msgstr "Проверка безопасности не пройдена. Обновите страницу «Инструменты» и повторите попытку."
 
+#. translators: %s: unsupported action name.
+#: rootspersona.php:1008
+#, php-format
 msgid "Action %s not supported."
 msgstr "Действие %s не поддерживается."
 
+#: rootspersona.php:2012
 msgid "You must be logged in to view this content."
 msgstr "Чтобы просмотреть этот материал, нужно войти в систему."
 
+#: rootspersona.php:2042
 msgid "Person ID is required."
 msgstr "Требуется ID персоны."
 
+#: rootspersona.php:1968
 msgid "The RootsPersona SVG tree is disabled (experimental feature). To enable it, set the ROOTSPERSONA_ENABLE_SVG constant to true in wp-config.php."
 msgstr "SVG-дерево РутсПерсоны отключено (экспериментальная функция). Чтобы включить его, задайте константе ROOTSPERSONA_ENABLE_SVG значение true в wp-config.php."
 
-msgid "? Network error."
-msgstr "? Ошибка сети."
-
-msgid "? Error clearing cache."
-msgstr "? Ошибка очистки кэша."
-
-msgid "? Cache cleared."
-msgstr "? Кэш очищен."
-
-msgid "Подпись"
-msgstr "Подпись"
-
-msgid "Описание"
-msgstr "Описание"
-
-msgid "Подпись (нативное описание)"
-msgstr "Подпись (нативное описание)"
-
+#: php/pages/class-RP-Option-Page-Builder.php:142
 msgid "Persona page template"
 msgstr "Шаблон страницы персоны"
 
+#: php/pages/class-RP-Option-Page-Builder.php:149
 msgid "Layout of the persona page. Archive card and Chronicle take their colours and fonts from the theme (--rp-* CSS variables) and hide sections that have no data. A page can override it with the template attribute of the shortcode."
 msgstr "Раскладка страницы персоны. «Карточка из архива» и «Летопись» берут цвета и шрифты из темы (CSS-переменные --rp-*) и скрывают разделы, для которых нет данных. Для отдельной страницы шаблон можно задать атрибутом template шорткода."
 
+#: php/templates/class-RP-Persona-Templates.php:29
 msgid "Classic (panels)"
 msgstr "Классический (панели)"
 
+#: php/templates/class-RP-Persona-Templates.php:30
 msgid "Archive card"
 msgstr "Карточка из архива"
 
+#: php/templates/class-RP-Persona-Templates.php:31
 msgid "Chronicle (line of generations)"
 msgstr "Летопись (линия поколений)"
 
+#: php/templates/class-RP-Persona-Templates.php:90
 msgid "Information about this person is private."
 msgstr "Сведения об этом человеке скрыты."
 
+#: php/templates/class-RP-Persona-Templates.php:132
 msgid "Unknown"
 msgstr "Неизвестно"
 
+#: php/templates/class-RP-Persona-Templates.php:163
 msgid "Wife"
 msgstr "Жена"
 
+#: php/templates/class-RP-Persona-Templates.php:166
 msgid "Husband"
 msgstr "Муж"
 
+#: php/templates/class-RP-Persona-Templates.php:168
+#: php/templates/class-RP-Persona-Templates.php:291
 msgid "Spouse"
 msgstr "Супруг(а)"
 
+#: php/templates/class-RP-Persona-Templates.php:192
 msgid "Born"
 msgstr "Родился(-ась)"
 
+#: php/templates/class-RP-Persona-Templates.php:196
 msgid "Died"
 msgstr "Умер(ла)"
 
+#: php/templates/class-RP-Persona-Templates.php:199
 msgid "Occupation"
 msgstr "Род занятий"
 
+#: php/templates/class-RP-Persona-Templates.php:202
 msgid "Places of residence"
 msgstr "Места проживания"
 
+#: php/templates/class-RP-Persona-Templates.php:255
+#: php/templates/class-RP-Persona-Templates.php:298
+#: php/templates/class-RP-Persona-Templates.php:400
+#: php/templates/class-RP-Persona-Templates.php:533
 msgid "Children"
 msgstr "Дети"
 
+#: php/templates/class-RP-Persona-Templates.php:277
+#: php/templates/class-RP-Persona-Templates.php:466
 msgid "Parents"
 msgstr "Родители"
 
+#. translators: %s: marriage date and/or place.
+#: php/templates/class-RP-Persona-Templates.php:285
+#: php/templates/class-RP-Persona-Templates.php:487
+#, php-format
 msgid "Married: %s"
 msgstr "Брак: %s"
 
+#: php/templates/class-RP-Persona-Templates.php:291
 msgid "Spouses"
 msgstr "Супруги"
 
+#: php/templates/class-RP-Persona-Templates.php:305
+#: php/templates/class-RP-Persona-Templates.php:497
 msgid "Brothers and sisters"
 msgstr "Братья и сёстры"
 
+#: php/templates/class-RP-Persona-Templates.php:308
 msgid "Family"
 msgstr "Семья"
 
+#: php/templates/class-RP-Persona-Templates.php:312
 msgid "Place in the family tree"
 msgstr "Место в родословной"
 
+#: php/templates/class-RP-Persona-Templates.php:315
+#: php/templates/class-RP-Persona-Templates.php:548
 msgid "Descendants"
 msgstr "Потомки"
 
+#: php/templates/class-RP-Persona-Templates.php:318
+#: php/templates/class-RP-Persona-Templates.php:506
 msgid "Photos"
 msgstr "Фотографии"
 
+#: php/templates/class-RP-Persona-Templates.php:357
+#: php/templates/class-RP-Persona-Templates.php:359
+#: php/templates/class-RP-Persona-Templates.php:453
 msgid "Grandfather"
 msgstr "Дедушка"
 
+#: php/templates/class-RP-Persona-Templates.php:358
+#: php/templates/class-RP-Persona-Templates.php:360
+#: php/templates/class-RP-Persona-Templates.php:453
 msgid "Grandmother"
 msgstr "Бабушка"
 
+#: php/templates/class-RP-Persona-Templates.php:386
 msgid "Child"
 msgstr "Ребёнок"
 
+#: php/templates/class-RP-Persona-Templates.php:401
 msgid "Grandchildren"
 msgstr "Внуки"
 
+#: php/templates/class-RP-Persona-Templates.php:402
 msgid "Great-grandchildren"
 msgstr "Правнуки"
 
+#: php/templates/class-RP-Persona-Templates.php:457
 msgid "Grandparents"
 msgstr "Бабушки и дедушки"
 
+#: php/templates/class-RP-Persona-Templates.php:508
 msgid "No further details are recorded yet."
 msgstr "Других сведений пока нет."
 
+#. translators: %s: name of the other parent.
+#: php/templates/class-RP-Persona-Templates.php:527
+#, php-format
 msgid "With %s"
 msgstr "С %s"
 
+#: php/templates/class-RP-Persona-View.php:192
+#: rootspersona.php:1142
+#: rootspersona.php:1167
 msgid "Private"
 msgstr "Скрыто"
 
+#. translators: 1: earliest date, 2: latest date.
+#: php/templates/class-RP-Persona-View.php:254
+#, php-format
 msgid "between %1$s and %2$s"
 msgstr "между %1$s и %2$s"
 
+#. translators: 1: start date, 2: end date.
+#: php/templates/class-RP-Persona-View.php:258
+#, php-format
 msgid "from %1$s to %2$s"
 msgstr "с %1$s по %2$s"
 
+#. translators: %s: approximate date.
+#: php/templates/class-RP-Persona-View.php:262
+#, php-format
 msgid "about %s"
 msgstr "около %s"
 
+#. translators: %s: date.
+#: php/templates/class-RP-Persona-View.php:266
+#, php-format
 msgid "before %s"
 msgstr "до %s"
 
+#. translators: %s: date.
+#: php/templates/class-RP-Persona-View.php:270
+#, php-format
 msgid "after %s"
 msgstr "после %s"
 
+#: php/templates/class-RP-Persona-View.php:303
+#: php/templates/class-RP-Persona-View.php:304
 msgid "Burial"
 msgstr "Погребение"
 
+#: php/templates/class-RP-Persona-View.php:305
+#: php/templates/class-RP-Persona-View.php:306
 msgid "Baptism"
 msgstr "Крещение"
 
+#: php/templates/class-RP-Persona-View.php:307
 msgid "Education"
 msgstr "Образование"
 
+#: php/templates/class-RP-Persona-View.php:308
 msgid "Adoption"
 msgstr "Усыновление"
 
+#: php/templates/class-RP-Persona-View.php:309
 msgid "Emigration"
 msgstr "Эмиграция"
 
+#: php/templates/class-RP-Persona-View.php:310
 msgid "Immigration"
 msgstr "Иммиграция"
 
+#: php/templates/class-RP-Persona-View.php:311
 msgid "Military service"
 msgstr "Военная служба"
 
+#: php/templates/class-RP-Persona-View.php:312
 msgid "Religion"
 msgstr "Вероисповедание"
 
+#. translators: %d: number of grandchildren.
+#: php/templates/class-RP-Persona-Templates.php:542
+#, php-format
 msgid "%d grandchild"
 msgid_plural "%d grandchildren"
 msgstr[0] "%d внук"
 msgstr[1] "%d внука"
 msgstr[2] "%d внуков"
 
+#. translators: %d: number of great-grandchildren.
+#: php/templates/class-RP-Persona-Templates.php:546
+#, php-format
 msgid "%d great-grandchild"
 msgid_plural "%d great-grandchildren"
 msgstr[0] "%d правнук"
 msgstr[1] "%d правнука"
 msgstr[2] "%d правнуков"
 
+#: php/class-RP-Persona-Helper.php:739
 msgid "« first"
 msgstr "« первая"
 
+#: php/class-RP-Persona-Helper.php:740
 msgid "‹ prev"
 msgstr "‹ назад"
 
+#: php/class-RP-Persona-Helper.php:741
 msgid "next ›"
 msgstr "вперёд ›"
 
+#: php/class-RP-Persona-Helper.php:742
 msgid "last »"
 msgstr "последняя »"
+
+#: php/pages/class-RP-Option-Page-Builder.php:89
+msgid "People without dates"
+msgstr "Люди без дат"
+
+#: php/pages/class-RP-Option-Page-Builder.php:91
+msgid "Treat as living"
+msgstr "Считать живыми"
+
+#: php/pages/class-RP-Option-Page-Builder.php:92
+msgid "Treat as deceased"
+msgstr "Считать умершими"
+
+#: php/pages/class-RP-Option-Page-Builder.php:93
+msgid "When neither the person nor the parents, spouses or children have dates that settle it. \"Treat as living\" is the safe choice: living relatives are often entered without dates."
+msgstr "Когда ни у самого человека, ни у его родителей, супругов и детей нет дат, по которым это можно определить. «Считать живыми» — безопасный выбор: живых родственников часто вносят без дат."
+
+#: php/pages/class-RP-Option-Page-Builder.php:97
+msgid "Page for private people"
+msgstr "Страница для скрытых персон"
+
+#: php/pages/class-RP-Option-Page-Builder.php:103
+msgid "— none: show \"Private\" on the person's page —"
+msgstr "— нет: показывать «Скрыто» на странице человека —"
+
+#: php/pages/class-RP-Option-Page-Builder.php:109
+msgid "Visitors who may not see a person are sent to this page, for example a page saying \"Closed. Private access.\""
+msgstr "Посетители, которым человек скрыт, будут перенаправлены на эту страницу — например, с текстом «Закрыто. Приватный доступ»."
+
+#. translators: 1: pages processed so far, 2: people selected.
+#: rootspersona.php:1470
+#, php-format
+msgid "Creating pages: %1$s of %2$s…"
+msgstr "Создание страниц: %1$s из %2$s…"
+
+#. translators: 1: pages created, 2: errors.
+#: rootspersona.php:1472
+#, php-format
+msgid "Done. Pages created: %1$s, errors: %2$s."
+msgstr "Готово. Создано страниц: %1$s, ошибок: %2$s."
+
+#. translators: 1: pages created, 2: people selected.
+#: rootspersona.php:1474
+#, php-format
+msgid "Stopped after %1$s of %2$s pages."
+msgstr "Остановлено: создано %1$s из %2$s страниц."
+
+#: rootspersona.php:1475
+msgid "The server did not answer. Check the import log."
+msgstr "Сервер не ответил. Проверьте журнал импорта."
