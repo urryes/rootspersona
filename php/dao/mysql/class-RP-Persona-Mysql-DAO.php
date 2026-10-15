@@ -800,9 +800,16 @@ class Rootspersona_Persona_Mysql_Dao extends Rootspersona_Mysql_DAO
         $events = null;
         if ($rows > 0) {
             $events = array();
+            $seen = array();
             for ($idx = 0;
                  $idx < $cnt;
                  $idx++) {
+                // Imports before 4.2.4 stored each residence twice; show identical facts once.
+                $key = implode("\x1f", array($rows[$idx]['event_type'], $rows[$idx]['event_date'], $rows[$idx]['place'], $rows[$idx]['classification'], $rows[$idx]['cause']));
+                if (isset($seen[$key])) {
+                    continue;
+                }
+                $seen[$key] = true;
                 $event = array();
                 $event['type'] = $rows[$idx]['event_type'];
                 $event['date'] = $rows[$idx]['event_date'];
@@ -810,7 +817,7 @@ class Rootspersona_Persona_Mysql_Dao extends Rootspersona_Mysql_DAO
                 $event['classification'] = $rows[$idx]['classification'];
                 $event['cause'] = $rows[$idx]['cause'];
                 $event['associated_person'] = null; //array('name'=>'', 'isPrivate'=> false);
-                $events[$idx] = $event;
+                $events[] = $event;
             }
         }
         return $events;

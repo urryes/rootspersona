@@ -28,7 +28,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 class Rootspersona_Fact extends Rootspersona_Fact_Detail
 {
-    var $_TYPES = array('CAST' => 'Caste', 'EDUC' => 'Education', 'NATI' => 'Nationality', 'OCCU' => 'Occupation', 'PROP' => 'Possessions', 'RELI' => 'Religion', 'RESI' => 'Residence', 'TITL' => 'Nobility Title', 'SSN' => 'Social Security Nbr', 'FACT' => 'Fact');
+    // RESI is parsed as an event (Rootspersona_Event): listing it here too stored every residence twice.
+    var $_TYPES = array('CAST' => 'Caste', 'EDUC' => 'Education', 'NATI' => 'Nationality', 'OCCU' => 'Occupation', 'PROP' => 'Possessions', 'RELI' => 'Religion', 'TITL' => 'Nobility Title', 'SSN' => 'Social Security Nbr', 'FACT' => 'Fact');
 
     /**
      * CONSTRUCTOR
