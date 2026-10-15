@@ -1957,3 +1957,119 @@ msgstr "Выбор изображения"
 #: settings
 msgid "Use this image"
 msgstr "Использовать это изображение"
+
+#: settings
+msgid "Privacy"
+msgstr "Приватность"
+
+#: settings
+msgid "Persona page"
+msgstr "Страница персоны"
+
+#: settings
+msgid "Pages and other"
+msgstr "Страницы и прочее"
+
+#: settings
+msgid "Settings sections"
+msgstr "Разделы настроек"
+
+#: settings
+msgid "Version %s"
+msgstr "Версия %s"
+
+#: settings
+msgid "A fan of RootsPersona? Consider making a donation!"
+msgstr "Нравится RootsPersona? Поддержите разработку!"
+
+#: settings
+msgid "Exclude from site"
+msgstr "Исключить с сайта"
+
+#: settings
+msgid "Dates and places"
+msgstr "Даты и места"
+
+#: settings
+msgid "Show dates"
+msgstr "Показывать даты"
+
+#: settings
+msgid "Show places"
+msgstr "Показывать места"
+
+#: settings
+msgid "Untick to hide them on all %s pages, for example for privacy."
+msgstr "Снимите галочку, чтобы скрыть их на всех страницах персон, например ради приватности."
+
+#: settings
+msgid "Show on the page"
+msgstr "Показывать на странице"
+
+#: settings
+msgid "the classic header keeps its picture"
+msgstr "в классической шапке фото остаётся"
+
+#: settings
+msgid "Classic page panels"
+msgstr "Панели классической страницы"
+
+#: settings
+msgid "Header"
+msgstr "Шапка"
+
+#: settings
+msgid "Family where the person is a child"
+msgstr "Семья, где человек — ребёнок"
+
+#: settings
+msgid "Families where the person is a spouse"
+msgstr "Семьи, где человек — супруг(а)"
+
+#: settings
+msgid "Evidence (sources)"
+msgstr "Свидетельства (источники)"
+
+#: settings
+msgid "Silhouettes in place of missing photos"
+msgstr "Силуэты вместо отсутствующих фото"
+
+#: settings
+msgid "Edit links at the bottom of the page"
+msgstr "Ссылки «Редактировать» внизу страницы"
+
+#: settings
+msgid "These panels exist only in the Classic template."
+msgstr "Эти панели есть только в классическом шаблоне."
+
+#: settings
+msgid "Parent page"
+msgstr "Родительская страница"
+
+#: settings
+msgid "— none —"
+msgstr "— нет —"
+
+#: settings
+msgid "View page"
+msgstr "Открыть страницу"
+
+#: settings
+msgid "New %s pages are created as sub-pages of this page. They are kept out of menus and page lists."
+msgstr "Новые страницы персон создаются как дочерние этой страницы. В меню и списки страниц они не попадают."
+
+#: settings
+msgid "Editing on the site"
+msgstr "Редактирование на сайте"
+
+#: settings
+msgid "Data is entered on this website (system of record)"
+msgstr "Данные вводятся на этом сайте (основная база)"
+
+#: settings
+msgid "Donation button"
+msgstr "Кнопка пожертвования"
+
+#: settings
+msgid "Show the PayPal donation button on this page"
+msgstr "Показывать кнопку пожертвования PayPal на этой странице"

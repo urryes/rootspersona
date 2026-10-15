@@ -125,23 +125,23 @@ class Rootspersona_Template_Colors {
 		$preset = isset( $options[ self::PRESET_KEY ] ) ? $options[ self::PRESET_KEY ] : 'theme';
 		$colors = isset( $options[ self::COLORS_KEY ] ) && is_array( $options[ self::COLORS_KEY ] ) ? $options[ self::COLORS_KEY ] : array();
 
-		$out  = "<tr valign='top' class='rp-template-colors'><th scope='row' class='left-label'><label for='rp_tpl_color_preset'>"
+		$out  = "<tr class='rp-template-colors'><th scope='row'><label for='rp_tpl_color_preset'>"
 			. esc_html__( 'Colour set', 'rootspersona' ) . '</label></th><td>';
 		$out .= "<select id='rp_tpl_color_preset' name='rootspersona_plugin[" . esc_attr( self::PRESET_KEY ) . "]'>";
 		foreach ( self::presets() as $slug => $p ) {
 			$out .= "<option value='" . esc_attr( $slug ) . "'" . selected( $preset, $slug, false ) . '>' . esc_html( $p['label'] ) . '</option>';
 		}
-		$out .= '</select></td><td>' . esc_html__( 'Colours of the Archive card and Chronicle templates. "Do not set" leaves them to the theme (recommended when the theme defines --rp-* variables, e.g. with a dark mode). Choosing a set fills the colours below; changing any colour switches to "My own colours".', 'rootspersona' ) . '</td></tr>';
+		$out .= "</select><p class='description'>" . esc_html__( 'Colours of the Archive card and Chronicle templates. "Do not set" leaves them to the theme (recommended when the theme defines --rp-* variables, e.g. with a dark mode). Choosing a set fills the colours below; changing any colour switches to "My own colours".', 'rootspersona' ) . '</p></td></tr>';
 
-		$out .= "<tr valign='top' class='rp-template-colors'><th scope='row' class='left-label'>" . esc_html__( 'Colours', 'rootspersona' ) . '</th>'
-			. "<td><div class='rp-colors-grid'>";
+		$out .= "<tr class='rp-template-colors'><th scope='row'>" . esc_html__( 'Colours', 'rootspersona' ) . '</th>'
+			. "<td><div class='rp-colors-row'><div class='rp-colors-grid'>";
 		foreach ( self::fields() as $key => $field ) {
 			$id   = 'rp_tpl_color_' . $key;
 			$out .= "<div class='rp-colors-grid__item'><label for='" . esc_attr( $id ) . "'>" . esc_html( $field[1] ) . '</label><br/>'
 				. "<input type='text' class='rp-color-field rp-tpl-color' id='" . esc_attr( $id ) . "' data-var='" . esc_attr( $field[0] ) . "' data-key='" . esc_attr( $key ) . "'"
 				. " name='rootspersona_plugin[" . esc_attr( self::COLORS_KEY ) . '][' . esc_attr( $key ) . "]' value='" . esc_attr( isset( $colors[ $key ] ) ? $colors[ $key ] : '' ) . "'/></div>";
 		}
-		$out .= '</div></td><td>' . self::preview() . '</td></tr>';
+		$out .= '</div>' . self::preview() . '</div></td></tr>';
 		return $out;
 	}
 

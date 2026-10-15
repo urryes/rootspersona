@@ -74,7 +74,45 @@
 		$('.rp-template-colors').toggle(!classic);
 	}
 
+	// Tabs: every section stays in the one form, only its visibility changes.
+	var TAB_KEY = 'rootspersonaSettingsTab';
+
+	function showTab(slug) {
+		var $tabs = $('.rp-tabs .nav-tab');
+		if (!$tabs.filter('[data-tab="' + slug + '"]').length) {
+			slug = $tabs.first().data('tab');
+		}
+		$tabs.removeClass('nav-tab-active').removeAttr('aria-current');
+		$tabs.filter('[data-tab="' + slug + '"]').addClass('nav-tab-active').attr('aria-current', 'page');
+		$('.rp-tab-panel').attr('hidden', true);
+		$('#rp-tab-' + slug).removeAttr('hidden');
+		try {
+			window.sessionStorage.setItem(TAB_KEY, slug);
+		} catch (e) {}
+	}
+
+	function initialTab() {
+		var hash = (window.location.hash || '').replace('#rp-tab-', '');
+		if (hash) {
+			return hash;
+		}
+		try {
+			return window.sessionStorage.getItem(TAB_KEY) || '';
+		} catch (e) {
+			return '';
+		}
+	}
+
 	$(function () {
+		if ($('.rp-tabs').length) {
+			$('.rp-settings').addClass('has-tabs');
+			$('.rp-tabs').on('click', '.nav-tab', function (e) {
+				e.preventDefault();
+				showTab($(this).data('tab'));
+			});
+			showTab(initialTab());
+		}
+
 		$('.rp-color-field').each(function () {
 			var $input = $(this);
 			$input.wpColorPicker({

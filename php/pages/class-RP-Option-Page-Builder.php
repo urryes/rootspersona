@@ -3,478 +3,329 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * Settings page (Settings → RootsPersona): one form split into tabs, WordPress form-table markup.
+ *
+ * The "hide_*" options are stored as before, but shown as "Show …" checkboxes: a hidden field
+ * sends the "hidden" value and the checkbox, when ticked, overrides it with the "shown" value
+ * (PHP keeps the last field of the same name).
+ */
 class Rootspersona_Option_Page_Builder
 {
+	/**
+	 * @param array $options
+	 */
+	function build( $options ) {
+		if ( ! is_array( $options ) ) {
+			$options = array();
+		}
+		echo "<div class='wrap rp-settings'>";
+		$this->header( $options );
 
-    /**
-     * @param $options
-     *
-     *
-     */
-    function build($options)
-    {
-        /* translators: %s: context (e.g. persona). */
-        $win1 = Rootspersona_I18n::sprintf( __( 'Edit page is meant to be accessed using the Edit button on a %s page', 'rootspersona' ), 'persona' );
-        /* translators: %s: context (e.g. persona). */
-        $win1 .= '. ' . Rootspersona_I18n::sprintf( __( 'Accessing outside of a %s page will result in an invalid personId error.', 'rootspersona' ), 'persona' );
-        $plugin_images = isset( $options['plugin_url'] )
-            ? trailingslashit( $options['plugin_url'] ) . 'images/bannerstartwithwp.png'
-            : ( defined( 'ROOTSPERSONA_PLUGIN_URL' )
-                ? trailingslashit( ROOTSPERSONA_PLUGIN_URL ) . 'images/bannerstartwithwp.png'
-                : plugins_url( 'images/bannerstartwithwp.png', ROOTSPERSONA_PLUGIN_FILE ) );
-        $banner = esc_url( $plugin_images );
-        $block = "<div class='wrap'><a href='https://rootspersona.com'><img src='" . $banner . "' alt=''/></a>"
-            . "<div style='padding-left:10px;padding-top:5px;font-size:larger;'>Version " . esc_html( isset( $options['version'] ) ? $options['version'] : '' );
+		echo '<form method="post" action="' . esc_url( admin_url( 'options.php' ) ) . '">';
+		// Nonce + hidden option_page must be inside the form before any submit.
+		settings_fields( 'rootspersona_plugin' );
 
-        if ( empty( $options['hide_donation'] ) ) {
-            $block .= " <span style='display:inline-block;float:right;padding-right:1em;'>"
-                . '<a href="' . esc_url( 'https://www.paypal.com/cgi-bin/webscr?cmd=_s-xclick&hosted_button_id=ANLEXXNXKFN9N' ) . '">'
-                . esc_html__( 'Donate', 'rootspersona' ) . '</a>'
-                . "<span style='display:inline-block;float:right;width:15em;padding-right:20em;padding-left:2em;font-size:smaller;'>A Fan of <i>RootsPersona?</i><br>Consider making a donation!</span>";
-        }
-        echo wp_kses_post( $block . "</div>" );
-        echo '<form method="post" action="' . esc_url( admin_url( 'options.php' ) ) . '">';
-        // Nonce + hidden option_page must be inside the form before any submit (broken markup below used to break saves).
-        settings_fields( 'rootspersona_plugin' );
-        echo "<p class='submit'><input type='submit' name='Submit' value=' " . esc_attr__( 'Save Changes', 'rootspersona' ) . " '/></p>";
-        echo "<table class='form-table'>";
-        echo "<tr><td colspan='3'><span class='optionsHdr'>" . esc_html__( 'Privacy Options', 'rootspersona' ) . "</span><hr class='optionsHdr'></span></td></tr>";
-        echo "<tr valign='top'>";
-        echo "<td scope='row' class='left-label'><label for='rootspersona_plugin[privacy_living]'>" . esc_html__( 'Living Privacy Setting', 'rootspersona' ) . "</label></td>";
-        $opt = $options['privacy_living'];
-        $exc = '';
-        $pvt = 'selected';
-        $mbr = '';
-        $pub = '';
-        if ( isset( $opt ) ) {
-            if ( $opt == 'Pub' ) {
-                $pub = 'selected';
-                $pvt = '';
-            } elseif ( $opt == 'Mbr' ) {
-                $mbr = 'selected';
-                $pvt = '';
-            } elseif ( $opt == 'Exc' ) {
-                $exc = 'selected';
-                $pvt = '';
-            }
-        }
-        echo "<td><select id='rootspersona_plugin[privacy_living]' name='rootspersona_plugin[privacy_living]'><option value='Exc' " . esc_attr( $exc ) . ">Exclude FROM site</option>";
-        echo "<option value='Pvt' " . esc_attr( $pvt ) . ">" . esc_html__( 'Private, Admins Only', 'rootspersona' ) . "&#160;</option>";
-        echo "<option value='Mbr' " . esc_attr( $mbr ) . ">" . esc_html__( 'Members Only', 'rootspersona' ) . "</option>";
-        echo "<option value='Pub' " . esc_attr( $pub ) . ">" . esc_html__( 'Public', 'rootspersona' ) . "</option></select></td>";
-        echo "<td>" . esc_html__( 'Privacy Setting to use for living people (no death date and birth date greater than 110 years ago)', 'rootspersona' ) . ".</td></tr>";
-        echo "<tr valign='top'>";
-        echo "<td scope='row' class='left-label'><label for='rootspersona_plugin[privacy_default]'>" . esc_html__( 'Default Privacy Setting', 'rootspersona' ) . "</label></td>";
-        $opt = $options['privacy_default'];
-        $pub = 'selected';
-        $mbr = '';
-        $pvt = '';
-        if ( isset( $opt ) ) {
-            if ( $opt == 'Pvt' ) {
-                $pvt = 'selected';
-                $pub = '';
-            } elseif ( $opt == 'Mbr' ) {
-                $mbr = 'selected';
-                $pub = '';
-            }
-        }
-        echo "<td><select id='rootspersona_plugin[privacy_default]' name='rootspersona_plugin[privacy_default]'><option value='Pvt' " . esc_attr( $pvt ) . ">" . esc_html__( 'Private, Admins Only', 'rootspersona' ) . "&#160;</option>";
-        echo "<option value='Mbr' " . esc_attr( $mbr ) . ">" . esc_html__( 'Members Only', 'rootspersona' ) . "</option>";
-        echo "<option value='Pub' " . esc_attr( $pub ) . ">" . esc_html__( 'Public', 'rootspersona' ) . "</option></select></td>";
-        echo "<td>" . esc_html__( 'Privacy Setting to use when nothing else applies', 'rootspersona' ) . ".</td></tr>";
+		$tabs = array(
+			'privacy' => __( 'Privacy', 'rootspersona' ),
+			'display' => __( 'Persona page', 'rootspersona' ),
+			'colours' => __( 'Colours', 'rootspersona' ),
+			'pages'   => __( 'Pages and other', 'rootspersona' ),
+		);
+		echo "<nav class='nav-tab-wrapper rp-tabs' aria-label='" . esc_attr__( 'Settings sections', 'rootspersona' ) . "'>";
+		foreach ( $tabs as $slug => $label ) {
+			echo "<a href='#rp-tab-" . esc_attr( $slug ) . "' class='nav-tab' data-tab='" . esc_attr( $slug ) . "'>" . esc_html( $label ) . '</a>';
+		}
+		echo '</nav>';
 
-        // People with no dates at all (and no telling dates in close family).
-        $unknown = ( isset( $options['living_unknown'] ) && $options['living_unknown'] === 'dead' ) ? 'dead' : 'living';
-        echo "<tr valign='top'>";
-        echo "<td scope='row' class='left-label'><label for='rootspersona_plugin[living_unknown]'>" . esc_html__( 'People without dates', 'rootspersona' ) . "</label></td>";
-        echo "<td><select id='rootspersona_plugin[living_unknown]' name='rootspersona_plugin[living_unknown]'>"
-            . "<option value='living' " . selected( $unknown, 'living', false ) . ">" . esc_html__( 'Treat as living', 'rootspersona' ) . "</option>"
-            . "<option value='dead' " . selected( $unknown, 'dead', false ) . ">" . esc_html__( 'Treat as deceased', 'rootspersona' ) . "</option></select></td>";
-        echo "<td>" . esc_html__( 'When neither the person nor the parents, spouses or children have dates that settle it. "Treat as living" is the safe choice: living relatives are often entered without dates.', 'rootspersona' ) . "</td></tr>";
+		$this->open_panel( 'privacy', $tabs['privacy'] );
+		$this->privacy_rows( $options );
+		$this->close_panel();
 
-        // Page shown instead of a person the visitor may not see.
-        echo "<tr valign='top'>";
-        echo "<td scope='row' class='left-label'><label for='rootspersona_private_page'>" . esc_html__( 'Page for private people', 'rootspersona' ) . "</label></td>";
-        echo '<td>' . wp_dropdown_pages( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- markup built and escaped by core.
-            array(
-                'name'              => 'rootspersona_plugin[private_page]',
-                'id'                => 'rootspersona_private_page',
-                'selected'          => isset( $options['private_page'] ) ? (int) $options['private_page'] : 0,
-                'show_option_none'  => esc_html__( '— none: show "Private" on the person\'s page —', 'rootspersona' ),
-                'option_none_value' => '0',
-                'exclude_tree'      => isset( $options['parent_page'] ) ? (int) $options['parent_page'] : '',
-                'echo'              => 0,
-            )
-        ) . '</td>';
-        echo "<td>" . esc_html__( 'Visitors who may not see a person are sent to this page, for example a page saying "Closed. Private access."', 'rootspersona' ) . "</td></tr>";
-        echo "<tr valign='top' class='left-label'>";
-        echo "<td scope='row' class='left=label' ><label for='rootspersona_plugin[hide_dates]'>" . esc_html__( 'Hide Dates', 'rootspersona' ) . "?</label></td>";
-        $yes = $options['hide_dates'];
-        if ( isset( $yes ) && $yes == '1' ) {
-            $yes = 'checked';
-            $no = '';
-        } else {
-            $yes = '';
-            $no = 'checked';
-        }
-        echo "<td><input type='radio' id='rootspersona_plugin[hide_dates]' name='rootspersona_plugin[hide_dates]' value='1' " . esc_attr( $yes ) . ">" . esc_html__( 'Yes', 'rootspersona' );
-        echo "&#160;<input type='radio' name='rootspersona_plugin[hide_dates]' value='0' " . esc_attr( $no ) . ">" . esc_html__( 'No', 'rootspersona' ) . "</td>";
-        /* translators: %s: context (e.g. persona). */
-        echo "<td>" . esc_html( Rootspersona_I18n::sprintf( __( 'Some people may want to hide dates for privacy purposes.  This is a global flag (impacts all %s pages).', 'rootspersona' ), 'persona' ) ) . "</td></tr>";
-        echo "<tr valign='top' class='left-label'>";
-        echo "<td scope='row' class='left=label' ><label for='rootspersona_plugin[hide_places]'>" . esc_html__( 'Hide Locations', 'rootspersona' ) . "?</label></td>";
-        $yes = $options['hide_places'];
-        if ( isset( $yes ) && $yes == '1' ) {
-            $yes = 'checked';
-            $no = '';
-        } else {
-            $yes = '';
-            $no = 'checked';
-        }
-        echo "<td><input type='radio' id='rootspersona_plugin[hide_places]' name='rootspersona_plugin[hide_places]' value='1' " . esc_attr( $yes ) . ">" . esc_html__( 'Yes', 'rootspersona' );
-        echo "&#160;<input type='radio' name='rootspersona_plugin[hide_places]' value='0' " . esc_attr( $no ) . ">" . esc_html__( 'No', 'rootspersona' ) . "</td>";
-        /* translators: %s: context (e.g. persona). */
-        echo "<td>" . esc_html( Rootspersona_I18n::sprintf( __( 'Some people may want to hide locations for privacy purposes.  This is a global flag (impacts all %s pages).', 'rootspersona' ), 'persona' ) ) . "</td></tr>";
-        echo "<tr><td colspan='3'><span class='optionsHdr'>" . esc_html__( 'Display Options', 'rootspersona' ) . "</span><hr class='optionsHdr'></span></td></tr>";
+		$this->open_panel( 'display', $tabs['display'] );
+		$this->display_rows( $options );
+		$this->close_panel();
 
-        // Persona page template
-        echo "<tr valign='top' class='left-label'>";
-        echo "<td scope='row' class='left-label'><label for='rootspersona_plugin_persona_template'>" . esc_html__( 'Persona page template', 'rootspersona' ) . "</label></td>";
-        $current_template = Rootspersona_Persona_Templates::sanitize( isset( $options['persona_template'] ) ? $options['persona_template'] : '' );
-        echo "<td><select id='rootspersona_plugin_persona_template' name='rootspersona_plugin[persona_template]'>";
-        foreach ( Rootspersona_Persona_Templates::available() as $slug => $label ) {
-            echo "<option value='" . esc_attr( $slug ) . "'" . selected( $current_template, $slug, false ) . '>' . esc_html( $label ) . '</option>';
-        }
-        echo '</select></td>';
-        echo '<td>' . esc_html__( 'Layout of the persona page. Archive card and Chronicle take their colours and fonts from the theme (--rp-* CSS variables) and hide sections that have no data. A page can override it with the template attribute of the shortcode.', 'rootspersona' ) . '</td></tr>';
+		$this->open_panel( 'colours', $tabs['colours'] );
+		$this->colour_rows( $options );
+		$this->close_panel();
 
-        // Header Style
-        echo "<tr valign='top' class='left-label'>";
-        echo "<td scope='row' class='left=label' ><label for='rootspersona_plugin[header_style]'>" . esc_html__( 'Header Style', 'rootspersona' ) . "?</label></td>";
-        $opt1 = $options['header_style'];
-        if ( isset( $opt1 ) && $opt1 == '1' ) {
-            $opt1 = 'checked';
-            $opt2 = '';
-        } else {
-            $opt1 = '';
-            $opt2 = 'checked';
-        }
-        echo "<td><input type='radio' id='rootspersona_plugin[header_style]' name='rootspersona_plugin[header_style]' value='1' " . esc_attr( $opt1 ) . ">" . esc_html__( 'Original', 'rootspersona' );
-        echo "&#160;<input type='radio' name='rootspersona_plugin[header_style]' value='2' " . esc_attr( $opt2 ) . ">" . esc_html__( 'Bio', 'rootspersona' ) . "</td>";
-        echo "<td>" . esc_html__( 'Choose a style for the header panel', 'rootspersona' ) . ".</td></tr>";
+		$this->open_panel( 'pages', $tabs['pages'] );
+		$this->page_rows( $options );
+		$this->close_panel();
 
-        // Header
-        echo "<tr valign='top'>";
-        echo "<td scope='row' class='left-label'><label for='rootspersona_plugin[hide_header]'>" . esc_html__( 'Hide Header', 'rootspersona') . "?</label></td>";
-        $yes = $options['hide_header'];
-        if (isset($yes)
-            && $yes == '1'
-        ) {
-            $yes = 'checked';
-            $no = '';
-        } else {
-            $yes = '';
-            $no = 'checked';
-        }
-        echo "<td><input type='radio' id='rootspersona_plugin[hide_header]' name='rootspersona_plugin[hide_header]' value='1' " . esc_attr( $yes ) . ">" . esc_html__( 'Yes', 'rootspersona');
-        echo "&#160;<input type='radio' name='rootspersona_plugin[hide_header]' value='0' " . esc_attr( $no ) . ">" . esc_html__( 'No', 'rootspersona') . "</td>";
-        echo "<td>" . esc_html__( 'Skip the Header Panel on persona pages.', 'rootspersona') . "</td></tr>";
+		submit_button();
+		echo '</form></div>';
+	}
 
-        // Bio
-        echo "<tr valign='top'>";
-        echo "<td scope='row' class='left-label'><label for='rootspersona_plugin[hide_bio]'>" . esc_html__( 'Hide Bio', 'rootspersona') . "?</label></td>";
-        $yes = $options['hide_bio'];
-        if (isset($yes)
-            && $yes == '1'
-        ) {
-            $yes = 'checked';
-            $no = '';
-        } else {
-            $yes = '';
-            $no = 'checked';
-        }
-        echo "<td><input type='radio' id='rootspersona_plugin[hide_bio]' name='rootspersona_plugin[hide_bio]' value='1' " . esc_attr( $yes ) . ">" . esc_html__( 'Yes', 'rootspersona');
-        echo "&#160;<input type='radio' name='rootspersona_plugin[hide_bio]' value='0' " . esc_attr( $no ) . ">" . esc_html__( 'No', 'rootspersona') . "</td>";
-        echo "<td>" . esc_html__( 'Skip the Biography panel on persona pages', 'rootspersona') . ".</td></tr>";
+	/**
+	 * Logo, version and the donation link.
+	 */
+	private function header( $options ) {
+		$banner = isset( $options['plugin_url'] )
+			? trailingslashit( $options['plugin_url'] ) . 'images/bannerstartwithwp.png'
+			: plugins_url( 'images/bannerstartwithwp.png', ROOTSPERSONA_PLUGIN_FILE );
+		echo "<h1 class='screen-reader-text'>RootsPersona</h1>";
+		echo "<div class='rp-settings__head'>";
+		echo "<a href='https://rootspersona.com'><img src='" . esc_url( $banner ) . "' alt='RootsPersona'/></a>";
+		/* translators: %s: plugin version. */
+		echo "<span class='rp-settings__version'>" . esc_html( Rootspersona_I18n::sprintf( __( 'Version %s', 'rootspersona' ), isset( $options['version'] ) ? $options['version'] : '' ) ) . '</span>';
+		if ( empty( $options['hide_donation'] ) ) {
+			echo "<span class='rp-settings__donate'>" . esc_html__( 'A fan of RootsPersona? Consider making a donation!', 'rootspersona' )
+				. " <a class='button button-secondary' href='" . esc_url( 'https://www.paypal.com/cgi-bin/webscr?cmd=_s-xclick&hosted_button_id=ANLEXXNXKFN9N' ) . "'>"
+				. esc_html__( 'Donate', 'rootspersona' ) . '</a></span>';
+		}
+		echo '</div>';
+	}
 
-        // Facts
-        echo "<tr valign='top'>";
-        echo "<td scope='row' class='left-label'><label for='rootspersona_plugin[hide_facts]'>" . esc_html__( 'Hide Facts', 'rootspersona') . "?</label></td>";
-        $yes = $options['hide_facts'];
-        if (isset($yes)
-            && $yes == '1'
-        ) {
-            $yes = 'checked';
-            $no = '';
-        } else {
-            $yes = '';
-            $no = 'checked';
-        }
-        echo "<td><input type='radio' id='rootspersona_plugin[hide_facts]' name='rootspersona_plugin[hide_facts]' value='1' " . esc_attr( $yes ) . ">" . esc_html__( 'Yes', 'rootspersona');
-        echo "&#160;<input type='radio' name='rootspersona_plugin[hide_facts]' value='0' " . esc_attr( $no ) . ">" . esc_html__( 'No', 'rootspersona') . "</td>";
-        echo "<td>" . esc_html__( 'Skip the Facts panel on persona pages', 'rootspersona') . ".</td></tr>";
+	private function open_panel( $slug, $title ) {
+		echo "<div class='rp-tab-panel' id='rp-tab-" . esc_attr( $slug ) . "'>";
+		echo "<h2 class='rp-tab-panel__title'>" . esc_html( $title ) . '</h2>';
+		echo "<table class='form-table' role='presentation'>";
+	}
 
-        // Ancestors
-        echo "<tr valign='top'>";
-        echo "<td scope='row' class='left-label'><label for='rootspersona_plugin[hide_ancestors]'>" . esc_html__( 'Hide Ancestors', 'rootspersona') . "?</label></td>";
-        $yes = $options['hide_ancestors'];
-        if (isset($yes)
-            && $yes == '1'
-        ) {
-            $yes = 'checked';
-            $no = '';
-        } else {
-            $yes = '';
-            $no = 'checked';
-        }
-        echo "<td><input type='radio' id='rootspersona_plugin[hide_ancestors]' name='rootspersona_plugin[hide_ancestors]' value='1' " . esc_attr( $yes ) . ">" . esc_html__( 'Yes', 'rootspersona');
-        echo "&#160;<input type='radio' name='rootspersona_plugin[hide_ancestors]' value='0' " . esc_attr( $no ) . ">" . esc_html__( 'No', 'rootspersona') . "</td>";
-        echo "<td>" . esc_html__( 'Skip the Ancestors panel on persona pages', 'rootspersona') . ".</td></tr>";
+	private function close_panel() {
+		echo '</table></div>';
+	}
 
-        // Descendancy
-        echo "<tr valign='top'>";
-        echo "<td scope='row' class='left-label'><label for='rootspersona_plugin[hide_descendancy]'>" . esc_html__( 'Hide Descendancy', 'rootspersona') . "?</label></td>";
-        $yes = $options['hide_descendancy'];
-        if (isset($yes)
-            && $yes == '1'
-        ) {
-            $yes = 'checked';
-            $no = '';
-        } else {
-            $yes = '';
-            $no = 'checked';
-        }
-        echo "<td><input type='radio' id='rootspersona_plugin[hide_descendancy]' name='rootspersona_plugin[hide_descendancy]' value='1' " . esc_attr( $yes ) . ">" . esc_html__( 'Yes', 'rootspersona');
-        echo "&#160;<input type='radio' name='rootspersona_plugin[hide_descendancy]' value='0' " . esc_attr( $no ) . ">" . esc_html__( 'No', 'rootspersona') . "</td>";
-        echo "<td>" . esc_html__( 'Skip the Descendancy panel on persona pages', 'rootspersona') . ".</td></tr>";
+	/**
+	 * Start of a row: <tr><th><label/></th><td>.
+	 */
+	private function row_start( $label, $for = '', $class = '' ) {
+		echo '<tr' . ( $class ? " class='" . esc_attr( $class ) . "'" : '' ) . "><th scope='row'>";
+		if ( $for ) {
+			echo "<label for='" . esc_attr( $for ) . "'>" . esc_html( $label ) . '</label>';
+		} else {
+			echo esc_html( $label );
+		}
+		echo '</th><td>';
+	}
 
-        // Family - Child
-        echo "<tr valign='top'>";
-        echo "<td scope='row' class='left-label'><label for='rootspersona_plugin[hide_family_c]'>" . esc_html__( 'Hide Child Family Group', 'rootspersona') . "?</label></td>";
-        $yes = $options['hide_family_c'];
-        if (isset($yes)
-            && $yes == '1'
-        ) {
-            $yes = 'checked';
-            $no = '';
-        } else {
-            $yes = '';
-            $no = 'checked';
-        }
-        echo "<td><input type='radio' id='rootspersona_plugin[hide_family_c]' name='rootspersona_plugin[hide_family_c]' value='1' " . esc_attr( $yes ) . ">" . esc_html__( 'Yes', 'rootspersona');
-        echo "&#160;<input type='radio' name='rootspersona_plugin[hide_family_c]' value='0' " . esc_attr( $no ) . ">" . esc_html__( 'No', 'rootspersona') . "</td>";
-        echo "<td>" . esc_html__( 'Skip the Family Group panel where the person is a Child on persona pages', 'rootspersona') . ".</td></tr>";
+	private function row_end( $description = '' ) {
+		if ( '' !== $description ) {
+			echo "<p class='description'>" . esc_html( $description ) . '</p>';
+		}
+		echo '</td></tr>';
+	}
 
-        // Family - Spouse
-        echo "<tr valign='top'>";
-        echo "<td scope='row' class='left-label'><label for='rootspersona_plugin[hide_family_s]'>" . esc_html__( 'Hide Spousal Family Groups', 'rootspersona') . "?</label></td>";
-        $yes = $options['hide_family_s'];
-        if (isset($yes)
-            && $yes == '1'
-        ) {
-            $yes = 'checked';
-            $no = '';
-        } else {
-            $yes = '';
-            $no = 'checked';
-        }
-        echo "<td><input type='radio' id='rootspersona_plugin[hide_family_s]' name='rootspersona_plugin[hide_family_s]' value='1' " . esc_attr( $yes ) . ">" . esc_html__( 'Yes', 'rootspersona');
-        echo "&#160;<input type='radio' name='rootspersona_plugin[hide_family_s]' value='0' " . esc_attr( $no ) . ">" . esc_html__( 'No', 'rootspersona') . "</td>";
-        echo "<td>" . esc_html__( 'Skip the Family Group panels where the person is a Spouse on persona pages', 'rootspersona') . ".</td></tr>";
-        echo "<tr valign='top'>";
-        echo "<td scope='row' class='left-label'><label for='rootspersona_plugin[hide_pictures]'>" . esc_html__( 'Hide Picture', 'rootspersona') . "?</label></td>";
-        $yes = $options['hide_pictures'];
-        if (isset($yes)
-            && $yes == '1'
-        ) {
-            $yes = 'checked';
-            $no = '';
-        } else {
-            $yes = '';
-            $no = 'checked';
-        }
-        echo "<td><input type='radio' id='rootspersona_plugin[hide_pictures]' name='rootspersona_plugin[hide_pictures]' value='1' " . esc_attr( $yes ) . ">" . esc_html__( 'Yes', 'rootspersona');
-        echo "&#160;<input type='radio' name='rootspersona_plugin[hide_pictures]' value='0' " . esc_attr( $no ) . ">" . esc_html__( 'No', 'rootspersona') . "</td>";
-        /* translators: %s: context (e.g. persona). */
-        echo "<td>" . esc_html( Rootspersona_I18n::sprintf( __( 'Skip the pictures panel on %s pages. Still displays the image in the Header panel', 'rootspersona' ), 'persona' ) ) . ".</td></tr>";
-        echo "<tr valign='top'>";
-        echo "<td scope='row' class='left-label'><label for='rootspersona_plugin[hide_evidence]'>" . esc_html__( 'Hide Evidence', 'rootspersona') . "?</label></td>";
-        $yes = $options['hide_evidence'];
-        if (isset($yes)
-            && $yes == '1'
-        ) {
-            $yes = 'checked';
-            $no = '';
-        } else {
-            $yes = '';
-            $no = 'checked';
-        }
-        echo "<td><input type='radio' id='rootspersona_plugin[hide_evidence]' name='rootspersona_plugin[hide_evidence]' value='1' " . esc_attr( $yes ) . ">" . esc_html__( 'Yes', 'rootspersona');
-        echo "&#160;<input type='radio' name='rootspersona_plugin[hide_evidence]' value='0' " . esc_attr( $no ) . ">" . esc_html__( 'No', 'rootspersona') . "</td>";
-        echo "<td>" . esc_html__( 'Skip the evidence panel in persona pages.', 'rootspersona') . "</td></tr>";
+	/**
+	 * "Show …" checkbox for an inverted hide_* option.
+	 *
+	 * @param array  $options
+	 * @param string $key         Option name (hide_*).
+	 * @param string $label       Checkbox label.
+	 * @param string $description Optional hint under the label.
+	 * @param string $hidden      Value stored when hidden.
+	 * @param string $shown       Value stored when shown.
+	 */
+	private function show_checkbox( $options, $key, $label, $description = '', $hidden = '1', $shown = '0' ) {
+		$is_hidden = ! empty( $options[ $key ] ) && 'false' !== $options[ $key ];
+		$name      = 'rootspersona_plugin[' . $key . ']';
+		$id        = 'rp_show_' . $key;
+		echo "<input type='hidden' name='" . esc_attr( $name ) . "' value='" . esc_attr( $hidden ) . "'/>";
+		echo "<label for='" . esc_attr( $id ) . "'><input type='checkbox' id='" . esc_attr( $id ) . "' name='" . esc_attr( $name ) . "' value='" . esc_attr( $shown ) . "'" . checked( ! $is_hidden, true, false ) . '/> '
+			. esc_html( $label ) . '</label>';
+		if ( '' !== $description ) {
+			echo " <span class='description'>— " . esc_html( $description ) . '</span>';
+		}
+		echo '<br/>';
+	}
 
-        echo "<tr valign='top'>";
-        echo "<td scope='row' class='left-label'><label for='rootspersona_plugin[hide_edit_links]'>" . esc_html__( 'Hide Edit Links', 'rootspersona') . "?</label></td>";
-        $yes = $options['hide_edit_links'];
-        if (isset($yes)
-            && $yes == '1'
-        ) {
-            $yes = 'checked';
-            $no = '';
-        } else {
-            $yes = '';
-            $no = 'checked';
-        }
-        echo "<td><input type='radio' id='rootspersona_plugin[hide_edit_links]' name='rootspersona_plugin[hide_edit_links]' value='1' " . esc_attr( $yes ) . ">" . esc_html__( 'Yes', 'rootspersona');
-        echo "&#160;<input type='radio' name='rootspersona_plugin[hide_edit_links]' value='0' " . esc_attr( $no ) . ">" . esc_html__( 'No', 'rootspersona') . "</td>";
-        /* translators: %s: context (e.g. persona). */
-        echo "<td>" . esc_html( Rootspersona_I18n::sprintf( __( 'Some people may want to hide the edit links at the bottom of the %s page', 'rootspersona' ), 'persona' ) ) . ".</td></tr>";
+	/**
+	 * Plain yes/no checkbox (value "true" when ticked, "false" otherwise).
+	 */
+	private function yes_checkbox( $options, $key, $label ) {
+		$on   = ! empty( $options[ $key ] ) && 'false' !== $options[ $key ];
+		$name = 'rootspersona_plugin[' . $key . ']';
+		$id   = 'rp_' . $key;
+		echo "<input type='hidden' name='" . esc_attr( $name ) . "' value='false'/>";
+		echo "<label for='" . esc_attr( $id ) . "'><input type='checkbox' id='" . esc_attr( $id ) . "' name='" . esc_attr( $name ) . "' value='true'" . checked( $on, true, false ) . '/> '
+			. esc_html( $label ) . '</label>';
+	}
 
-        echo "<tr valign='top'>";
-        echo "<td scope='row' class='left-label'><label for='rootspersona_plugin[hide_undef_pics]'>" . esc_html__( 'Hide Silhouettes', 'rootspersona') . "?</label></td>";
-        $yes = $options['hide_undef_pics'];
-        if (isset($yes)
-            && $yes == '1'
-        ) {
-            $yes = 'checked';
-            $no = '';
-        } else {
-            $yes = '';
-            $no = 'checked';
-        }
-        echo "<td><input type='radio' id='rootspersona_plugin[hide_undef_pics]' name='rootspersona_plugin[hide_undef_pics]' value='1' " . esc_attr( $yes ) . ">" . esc_html__( 'Yes', 'rootspersona');
-        echo "&#160;<input type='radio' name='rootspersona_plugin[hide_undef_pics]' value='0' " . esc_attr( $no ) . ">" . esc_html__( 'No', 'rootspersona') . "</td>";
-        echo "<td>" . esc_html__( 'Some people may want to hide the silhouette placeholders in the picture panel', 'rootspersona') . ".</td></tr>";
+	/**
+	 * Ordinary pages for a dropdown: persona pages (thousands on a big tree) are left out,
+	 * the page currently chosen is always kept.
+	 *
+	 * @param int $keep Page ID to keep in the list.
+	 * @return array id => title
+	 */
+	private function page_choices( $keep = 0 ) {
+		global $wpdb;
+		$rows = $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- admin-only list, one query.
+			$wpdb->prepare(
+				"SELECT ID, post_title FROM $wpdb->posts WHERE post_type = 'page' AND post_status IN ('publish','private','draft')"
+				. ' AND ( post_content NOT LIKE %s OR ID = %d ) ORDER BY post_title',
+				'%' . $wpdb->esc_like( '[rootsPersona ' ) . '%',
+				(int) $keep
+			)
+		);
+		$out = array();
+		foreach ( (array) $rows as $row ) {
+			$out[ (int) $row->ID ] = '' !== $row->post_title ? $row->post_title : '#' . $row->ID;
+		}
+		return $out;
+	}
 
-        // Misc
-        echo "<tr><td colspan='3'><span class='optionsHdr'>" . esc_html__( 'Utility Pages', 'rootspersona') . "</span><hr class='optionsHdr'></span></td></tr>";
+	private function page_select( $name, $id, $selected, $none_label, $choices ) {
+		echo "<select name='" . esc_attr( $name ) . "' id='" . esc_attr( $id ) . "'>";
+		echo "<option value='0'>" . esc_html( $none_label ) . '</option>';
+		foreach ( $choices as $page_id => $title ) {
+			echo "<option value='" . esc_attr( $page_id ) . "'" . selected( (int) $selected, $page_id, false ) . '>' . esc_html( $title ) . '</option>';
+		}
+		echo '</select>';
+	}
 
-        echo "<tr valign='top'>";
-        echo "<td scope='row' class='left-label'><label for='parent_page'>" . esc_html__( 'Parent Page Id', 'rootspersona') . "</label></td>";
-        echo "<td><input type='text' size='5' name='rootspersona_plugin[parent_page]' id='parent_page'";
-        echo " value='" . esc_attr( isset( $options['parent_page'] ) ? $options['parent_page'] : '0' ) . "'/></td>";
-        echo "<td><a href='" . esc_url( $options['home_url'] . '?page_id=' . $options['parent_page'] ) . "'>" . esc_html__( 'Page', 'rootspersona' ) . "</a> ";
-        /* translators: %s: context (e.g. persona). */
-        echo esc_html( Rootspersona_I18n::sprintf( __( 'you want %s pages to be organized under in a menu structure.  0 indicates no parent page', 'rootspersona' ), 'persona' ) ) . ".</td></tr>";
+	private function privacy_rows( $options ) {
+		$levels = array(
+			'Pvt' => __( 'Private, Admins Only', 'rootspersona' ),
+			'Mbr' => __( 'Members Only', 'rootspersona' ),
+			'Pub' => __( 'Public', 'rootspersona' ),
+		);
 
-        echo "<tr><td colspan='3'><span class='optionsHdr'>" . esc_html__( 'Style Options', 'rootspersona') . "</span><hr class='optionsHdr'></td></tr>";
+		$this->row_start( __( 'Living Privacy Setting', 'rootspersona' ), 'rp_privacy_living' );
+		$living = isset( $options['privacy_living'] ) ? $options['privacy_living'] : 'Pvt';
+		echo "<select id='rp_privacy_living' name='rootspersona_plugin[privacy_living]'>";
+		echo "<option value='Exc'" . selected( $living, 'Exc', false ) . '>' . esc_html__( 'Exclude from site', 'rootspersona' ) . '</option>';
+		foreach ( $levels as $value => $label ) {
+			echo "<option value='" . esc_attr( $value ) . "'" . selected( $living, $value, false ) . '>' . esc_html( $label ) . '</option>';
+		}
+		echo '</select>';
+		$this->row_end( __( 'Privacy Setting to use for living people (no death date and birth date greater than 110 years ago)', 'rootspersona' ) . '.' );
 
-        // Colours of the Archive card / Chronicle templates (--rp-* custom properties).
-        echo Rootspersona_Template_Colors::render_settings_rows( $options ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- every value is escaped inside render_settings_rows().
+		$this->row_start( __( 'Default Privacy Setting', 'rootspersona' ), 'rp_privacy_default' );
+		$default = isset( $options['privacy_default'] ) ? $options['privacy_default'] : 'Pub';
+		echo "<select id='rp_privacy_default' name='rootspersona_plugin[privacy_default]'>";
+		foreach ( $levels as $value => $label ) {
+			echo "<option value='" . esc_attr( $value ) . "'" . selected( $default, $value, false ) . '>' . esc_html( $label ) . '</option>';
+		}
+		echo '</select>';
+		$this->row_end( __( 'Privacy Setting to use when nothing else applies', 'rootspersona' ) . '.' );
 
-        // Colours and images of the classic panels: only shown while the classic template is selected.
-        $classic_colors = array(
-            'banner_fcolor'    => __( 'Banner Foreground Color', 'rootspersona' ),
-            'banner_bcolor'    => __( 'Banner Background Color', 'rootspersona' ),
-            'group_fcolor'     => __( 'Group Foreground Color', 'rootspersona' ),
-            'group_bcolor'     => __( 'Group Background Color', 'rootspersona' ),
-            'pframe_color'     => __( 'Persona Frames', 'rootspersona' ),
-            'index_even_color' => __( 'Index Even Row Color', 'rootspersona' ),
-            'index_odd_color'  => __( 'Index Odd Row Color', 'rootspersona' ),
-            'index_hdr_color'  => __( 'Index Header Row Color', 'rootspersona' ),
-        );
-        echo "<tr valign='top' class='rp-classic-only'><td colspan='3'><em>" . esc_html__( 'The colours below apply to the Classic template only.', 'rootspersona' ) . '</em></td></tr>';
-        foreach ( $classic_colors as $key => $label ) {
-            echo "<tr valign='top' class='rp-classic-only'>";
-            echo "<th scope='row' class='left-label'><label for='" . esc_attr( $key ) . "'>" . esc_html( $label ) . '</label></th>';
-            echo "<td colspan='2'><input type='text' class='rp-color-field' name='rootspersona_plugin[" . esc_attr( $key ) . "]' id='" . esc_attr( $key ) . "'";
-            echo " value='" . esc_attr( isset( $options[ $key ] ) ? $options[ $key ] : '' ) . "'/></td></tr>";
-        }
-        $classic_images = array(
-            'banner_image' => __( 'Banner Image', 'rootspersona' ),
-            'group_image'  => __( 'Group Image', 'rootspersona' ),
-        );
-        foreach ( $classic_images as $key => $label ) {
-            echo "<tr valign='top' class='rp-classic-only'>";
-            echo "<th scope='row' class='left-label'><label for='" . esc_attr( $key ) . "'>" . esc_html( $label ) . '</label></th>';
-            echo "<td colspan='2'><input type='url' size='65' name='rootspersona_plugin[" . esc_attr( $key ) . "]' id='" . esc_attr( $key ) . "'";
-            echo " value='" . esc_attr( isset( $options[ $key ] ) ? $options[ $key ] : '' ) . "'/> ";
-            echo "<button type='button' class='button rp-media-pick' data-target='" . esc_attr( $key ) . "'>" . esc_html__( 'Choose from Media Library', 'rootspersona' ) . '</button> ';
-            echo "<button type='button' class='button-link rp-media-clear' data-target='" . esc_attr( $key ) . "'>" . esc_html__( 'Remove', 'rootspersona' ) . '</button></td></tr>';
-        }
+		// People with no dates at all (and no telling dates in close family).
+		$unknown = ( isset( $options['living_unknown'] ) && 'dead' === $options['living_unknown'] ) ? 'dead' : 'living';
+		$this->row_start( __( 'People without dates', 'rootspersona' ), 'rp_living_unknown' );
+		echo "<select id='rp_living_unknown' name='rootspersona_plugin[living_unknown]'>"
+			. "<option value='living'" . selected( $unknown, 'living', false ) . '>' . esc_html__( 'Treat as living', 'rootspersona' ) . '</option>'
+			. "<option value='dead'" . selected( $unknown, 'dead', false ) . '>' . esc_html__( 'Treat as deceased', 'rootspersona' ) . '</option></select>';
+		$this->row_end( __( 'When neither the person nor the parents, spouses or children have dates that settle it. "Treat as living" is the safe choice: living relatives are often entered without dates.', 'rootspersona' ) );
 
-        // Raw custom CSS input (custom_style) was removed for security. Page colours are
-        // configured through the dedicated, validated colour fields above; use the
-        // WordPress Customizer/Additional CSS for any further site-wide styling.
+		// Page shown instead of a person the visitor may not see.
+		$private = isset( $options['private_page'] ) ? (int) $options['private_page'] : 0;
+		$this->row_start( __( 'Page for private people', 'rootspersona' ), 'rootspersona_private_page' );
+		$this->page_select( 'rootspersona_plugin[private_page]', 'rootspersona_private_page', $private, __( '— none: show "Private" on the person\'s page —', 'rootspersona' ), $this->page_choices( $private ) );
+		$this->row_end( __( 'Visitors who may not see a person are sent to this page, for example a page saying "Closed. Private access."', 'rootspersona' ) );
 
-        echo "<tr><td colspan='3'><span class='optionsHdr'>" . esc_html__( 'Misc Options', 'rootspersona') . "</span><hr class='optionsHdr'></span></td></tr>";
+		$this->row_start( __( 'Dates and places', 'rootspersona' ) );
+		echo '<fieldset>';
+		$this->show_checkbox( $options, 'hide_dates', __( 'Show dates', 'rootspersona' ) );
+		$this->show_checkbox( $options, 'hide_places', __( 'Show places', 'rootspersona' ) );
+		echo '</fieldset>';
+		/* translators: %s: context (e.g. persona). */
+		$this->row_end( Rootspersona_I18n::sprintf( __( 'Untick to hide them on all %s pages, for example for privacy.', 'rootspersona' ), 'persona' ) );
+	}
 
-        echo "<tr valign='top'>";
-        echo "<td scope='row' class='left=label' ><label for='rootspersona_plugin[hide_donation]'>" . esc_html__( 'Hide Donation Button', 'rootspersona') . "?</label></td>";
-        $yes = isset($options['hide_donation']) ? $options['hide_donation'] : 0;
-        if (isset($yes)
-            && $yes == 1
-        ) {
-            $yes = 'checked';
-            $no = '';
-        } else {
-            $yes = '';
-            $no = 'checked';
-        }
-        echo "<td><input type='checkbox' id='rootspersona_plugin[hide_donation]' name='rootspersona_plugin[hide_donation]' value='true' " . esc_attr( $yes ) . ">&#160;&#160;Yes </td>";
+	private function display_rows( $options ) {
+		$current_template = Rootspersona_Persona_Templates::sanitize( isset( $options['persona_template'] ) ? $options['persona_template'] : '' );
+		$this->row_start( __( 'Persona page template', 'rootspersona' ), 'rootspersona_plugin_persona_template' );
+		echo "<select id='rootspersona_plugin_persona_template' name='rootspersona_plugin[persona_template]'>";
+		foreach ( Rootspersona_Persona_Templates::available() as $slug => $label ) {
+			echo "<option value='" . esc_attr( $slug ) . "'" . selected( $current_template, $slug, false ) . '>' . esc_html( $label ) . '</option>';
+		}
+		echo '</select>';
+		$this->row_end( __( 'Layout of the persona page. Archive card and Chronicle take their colours and fonts from the theme (--rp-* CSS variables) and hide sections that have no data. A page can override it with the template attribute of the shortcode.', 'rootspersona' ) );
 
-        echo "<td>" . esc_html__( 'Hide the PayPal Donation button', 'rootspersona') . ".</td></tr>";
-        /*
-                echo "<tr valign='top'>";
-                echo "<td scope='row' class='left-label'><label for='rootspersona_plugin[post_page]'>" . __( 'Create Page or Post', 'rootspersona' ) . "?</label></td>";
-                $yes = $options['post_page'];
-                if ( isset( $yes )
-                    && $yes == '1' ) {
-                    $yes = 'checked';
-                    $no = '';
-                } else {
-                    $yes = '';
-                    $no = 'checked';
-                }
-                echo "<td><input type='radio' id='rootspersona_plugin[post_page]' name='rootspersona_plugin[post_page]' value='1' " . esc_attr( $yes ) . ">" . esc_html__( 'Post','rootspersona');
-                echo "&#160;<input type='radio' name='rootspersona_plugin[post_page]' value='0' " . esc_attr( $no ) . ">" . esc_html__( 'Page','rootspersona') . "</td>";
-                echo "<td>" . Rootspersona_I18n::sprintf( __( 'Rootspersona can create a Page or Post', 'rootspersona' ), "persona" ) . ".</td></tr>";
-        */
-        echo "<tr valign='top'>";
-        echo "<td scope='row' class='left=label' ><label for='per_page'>" . esc_html__( 'Entries Per Page', 'rootspersona') . "</label></td>";
-        echo "<td><input type='text' size='5' name='rootspersona_plugin[per_page]' id='per_page'";
-        echo " value='" . esc_attr( isset( $options['per_page'] ) ? $options['per_page'] : '' ) . "'/></td>";
-        echo "<td>" . esc_html__( 'Indicates the number of rows on an index page. Default is 25.', 'rootspersona') . ".</td></tr>";
+		$this->row_start( __( 'Show on the page', 'rootspersona' ) );
+		echo '<fieldset>';
+		$this->show_checkbox( $options, 'hide_bio', __( 'Biography', 'rootspersona' ) );
+		$this->show_checkbox( $options, 'hide_pictures', __( 'Photos', 'rootspersona' ), __( 'the classic header keeps its picture', 'rootspersona' ) );
+		echo '</fieldset>';
+		$this->row_end();
 
-        echo "<tr valign='top'>";
-        echo "<td scope='row' class='left=label' ><label for='rootspersona_plugin[is_system_of_record]'>" . esc_html__( 'System Of Record', 'rootspersona') . "?</label></td>";
-        $yes = isset( $options['is_system_of_record'] ) ? $options['is_system_of_record'] : 0;
-        if (isset($yes)
-            && $yes == 1
-        ) {
-            $yes = 'checked';
-            $no = '';
-        } else {
-            $yes = '';
-            $no = 'checked';
-        }
-        echo "<td><input type='radio' id='rootspersona_plugin[is_system_of_record]' name='rootspersona_plugin[is_system_of_record]' value='true' " . esc_attr( $yes ) . ">Yes ";
-        echo "&#160;<input type='radio' name='rootspersona_plugin[is_system_of_record]' value='false' " . esc_attr( $no ) . ">No </td>";
-        echo "<td>"
-            . esc_html__( 'Yes indicates data may be entered from this website. Editing data from this website AND importing GEDCOM data is NOT recommended.', 'rootspersona')
-            . ".</td></tr>";
+		// Panels of the classic page only.
+		$this->row_start( __( 'Header Style', 'rootspersona' ), '', 'rp-classic-only' );
+		$style = ( isset( $options['header_style'] ) && 2 === (int) $options['header_style'] ) ? 2 : 1;
+		echo "<fieldset><label><input type='radio' name='rootspersona_plugin[header_style]' value='1'" . checked( $style, 1, false ) . '/> ' . esc_html__( 'Original', 'rootspersona' ) . '</label><br/>';
+		echo "<label><input type='radio' name='rootspersona_plugin[header_style]' value='2'" . checked( $style, 2, false ) . '/> ' . esc_html__( 'Bio', 'rootspersona' ) . '</label></fieldset>';
+		$this->row_end( __( 'Choose a style for the header panel', 'rootspersona' ) . '.' );
 
-        echo "<tr valign='top'>";
-        echo "<td scope='row' class='left=label' ><label for='rootspersona_plugin[is_editor]'>" . esc_html__( 'Allow Editor', 'rootspersona') . "?</label></td>";
-        $yes = isset($options['is_editor']) ? $options['is_editor'] : 0;
-        if (isset($yes)
-            && $yes == 1
-        ) {
-            $yes = 'checked';
-            $no = '';
-        } else {
-            $yes = '';
-            $no = 'checked';
-        }
-        echo "<td><input type='checkbox' id='rootspersona_plugin[is_editor]' name='rootspersona_plugin[is_editor]' value='true' " . esc_attr( $yes ) . ">&#160;&#160;Yes </td>";
+		$this->row_start( __( 'Classic page panels', 'rootspersona' ), '', 'rp-classic-only' );
+		echo '<fieldset>';
+		$this->show_checkbox( $options, 'hide_header', __( 'Header', 'rootspersona' ) );
+		$this->show_checkbox( $options, 'hide_facts', __( 'Facts', 'rootspersona' ) );
+		$this->show_checkbox( $options, 'hide_ancestors', __( 'Ancestors', 'rootspersona' ) );
+		$this->show_checkbox( $options, 'hide_descendancy', __( 'Descendants', 'rootspersona' ) );
+		$this->show_checkbox( $options, 'hide_family_c', __( 'Family where the person is a child', 'rootspersona' ) );
+		$this->show_checkbox( $options, 'hide_family_s', __( 'Families where the person is a spouse', 'rootspersona' ) );
+		$this->show_checkbox( $options, 'hide_evidence', __( 'Evidence (sources)', 'rootspersona' ) );
+		$this->show_checkbox( $options, 'hide_undef_pics', __( 'Silhouettes in place of missing photos', 'rootspersona' ) );
+		$this->show_checkbox( $options, 'hide_edit_links', __( 'Edit links at the bottom of the page', 'rootspersona' ) );
+		echo '</fieldset>';
+		$this->row_end( __( 'These panels exist only in the Classic template.', 'rootspersona' ) );
+	}
 
-        echo "<td>" . esc_html__( 'Allow Editor to edit persona pages', 'rootspersona') . ".</td></tr>";
+	private function colour_rows( $options ) {
+		// Colours of the Archive card / Chronicle templates (--rp-* custom properties).
+		echo Rootspersona_Template_Colors::render_settings_rows( $options ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- every value is escaped inside render_settings_rows().
 
-        // Custom page shortcode/raw content input (custom_page) was removed for security:
-        // persona pages are generated only from the plugin's built-in, structured template.
+		// Colours and images of the classic panels: only shown while the classic template is selected.
+		$classic_colors = array(
+			'banner_fcolor'    => __( 'Banner Foreground Color', 'rootspersona' ),
+			'banner_bcolor'    => __( 'Banner Background Color', 'rootspersona' ),
+			'group_fcolor'     => __( 'Group Foreground Color', 'rootspersona' ),
+			'group_bcolor'     => __( 'Group Background Color', 'rootspersona' ),
+			'pframe_color'     => __( 'Persona Frames', 'rootspersona' ),
+			'index_even_color' => __( 'Index Even Row Color', 'rootspersona' ),
+			'index_odd_color'  => __( 'Index Odd Row Color', 'rootspersona' ),
+			'index_hdr_color'  => __( 'Index Header Row Color', 'rootspersona' ),
+		);
+		echo "<tr class='rp-classic-only'><td colspan='2'><p class='description'>" . esc_html__( 'The colours below apply to the Classic template only.', 'rootspersona' ) . '</p></td></tr>';
+		foreach ( $classic_colors as $key => $label ) {
+			$this->row_start( $label, $key, 'rp-classic-only' );
+			echo "<input type='text' class='rp-color-field' name='rootspersona_plugin[" . esc_attr( $key ) . "]' id='" . esc_attr( $key ) . "'"
+				. " value='" . esc_attr( isset( $options[ $key ] ) ? $options[ $key ] : '' ) . "'/>";
+			$this->row_end();
+		}
+		$classic_images = array(
+			'banner_image' => __( 'Banner Image', 'rootspersona' ),
+			'group_image'  => __( 'Group Image', 'rootspersona' ),
+		);
+		foreach ( $classic_images as $key => $label ) {
+			$this->row_start( $label, $key, 'rp-classic-only' );
+			echo "<input type='url' class='regular-text' name='rootspersona_plugin[" . esc_attr( $key ) . "]' id='" . esc_attr( $key ) . "'"
+				. " value='" . esc_attr( isset( $options[ $key ] ) ? $options[ $key ] : '' ) . "'/> ";
+			echo "<button type='button' class='button rp-media-pick' data-target='" . esc_attr( $key ) . "'>" . esc_html__( 'Choose from Media Library', 'rootspersona' ) . '</button> ';
+			echo "<button type='button' class='button-link rp-media-clear' data-target='" . esc_attr( $key ) . "'>" . esc_html__( 'Remove', 'rootspersona' ) . '</button>';
+			$this->row_end();
+		}
+		// Raw custom CSS input (custom_style) was removed for security; use the
+		// WordPress Customizer/Additional CSS for any further site-wide styling.
+	}
 
-        echo "</table><p class='submit'>";
-        echo "<input type='submit' name='Submit' value=' " . esc_html__( 'Save Changes', 'rootspersona') . " '/>";
-        echo '</p></form></div>';
-    }
+	private function page_rows( $options ) {
+		$parent = isset( $options['parent_page'] ) ? (int) $options['parent_page'] : 0;
+		$this->row_start( __( 'Parent page', 'rootspersona' ), 'rp_parent_page' );
+		$this->page_select( 'rootspersona_plugin[parent_page]', 'rp_parent_page', $parent, __( '— none —', 'rootspersona' ), $this->page_choices( $parent ) );
+		if ( $parent > 0 && get_permalink( $parent ) ) {
+			echo " <a href='" . esc_url( get_permalink( $parent ) ) . "'>" . esc_html__( 'View page', 'rootspersona' ) . '</a>';
+		}
+		/* translators: %s: context (e.g. persona). */
+		$this->row_end( Rootspersona_I18n::sprintf( __( 'New %s pages are created as sub-pages of this page. They are kept out of menus and page lists.', 'rootspersona' ), 'persona' ) );
+
+		$this->row_start( __( 'Entries Per Page', 'rootspersona' ), 'per_page' );
+		echo "<input type='number' min='1' max='500' class='small-text' name='rootspersona_plugin[per_page]' id='per_page' value='" . esc_attr( isset( $options['per_page'] ) ? $options['per_page'] : 25 ) . "'/>";
+		$this->row_end( __( 'Indicates the number of rows on an index page. Default is 25.', 'rootspersona' ) );
+
+		$this->row_start( __( 'Editing on the site', 'rootspersona' ) );
+		echo '<fieldset>';
+		$this->yes_checkbox( $options, 'is_system_of_record', __( 'Data is entered on this website (system of record)', 'rootspersona' ) );
+		echo "<p class='description'>" . esc_html__( 'Yes indicates data may be entered from this website. Editing data from this website AND importing GEDCOM data is NOT recommended.', 'rootspersona' ) . '</p>';
+		$this->yes_checkbox( $options, 'is_editor', __( 'Allow Editor to edit persona pages', 'rootspersona' ) );
+		echo '</fieldset>';
+		$this->row_end();
+
+		$this->row_start( __( 'Donation button', 'rootspersona' ) );
+		$this->show_checkbox( $options, 'hide_donation', __( 'Show the PayPal donation button on this page', 'rootspersona' ), '', 'true', 'false' );
+		$this->row_end();
+	}
 }

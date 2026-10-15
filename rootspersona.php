@@ -1697,6 +1697,11 @@ if ( ! class_exists( 'Roots_Persona' ) ) {
                 . '.rp-colors-grid.is-disabled{opacity:.45;pointer-events:none}'
                 . '.rp-colors-preview{max-width:22rem;padding:.9rem;gap:.6rem;border:1px dashed #c3c4c7;background:var(--rp-surface,#f6f1e8)}'
                 . '.rp-colors-preview__caption{margin:0;font-size:12px;color:#646970}'
+                . '.rp-colors-row{display:flex;flex-wrap:wrap;gap:1.2rem;align-items:flex-start}.rp-colors-row .rp-colors-grid{flex:1 1 28rem}.rp-colors-row .rp-colors-preview{flex:0 1 20rem}'
+                . '.rp-settings__head{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1.2rem;margin:1em 0}.rp-settings__head img{max-width:100%;height:auto}'
+                . '.rp-settings__version{font-size:14px;color:#50575e}.rp-settings__donate{margin-left:auto;color:#50575e}'
+                . '.rp-settings.has-tabs .rp-tab-panel__title{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(1px,1px,1px,1px)}'
+                . '.rp-tab-panel[hidden]{display:none}.rp-settings fieldset label{line-height:2}'
             );
         }
 
