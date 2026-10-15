@@ -78,22 +78,57 @@ class Rootspersona_Persona_Templates {
 	}
 
 	/**
+	 * Part of the page a shortcode call prints, so other content (a table of contents,
+	 * memoirs, a gallery from the page builder) can sit between the parts:
+	 *  intro  — header, key facts, biography;
+	 *  family — family, place in the family tree, descendants;
+	 *  photos — further photos;
+	 *  rest   — family + photos;
+	 *  all    — everything (default).
+	 *
+	 * @param array $atts
+	 * @return string
+	 */
+	public static function resolve_part( $atts ) {
+		$part = is_array( $atts ) && ! empty( $atts['part'] ) ? sanitize_key( (string) $atts['part'] ) : 'all';
+		return in_array( $part, array( 'all', 'intro', 'family', 'photos', 'rest' ), true ) ? $part : 'all';
+	}
+
+	/**
 	 * @param string               $slug
 	 * @param Rootspersona_Persona $persona
 	 * @param array                $options
+	 * @param string               $part  See resolve_part().
 	 * @return string
 	 */
-	public static function render( $slug, $persona, $options ) {
+	public static function render( $slug, $persona, $options, $part = 'all' ) {
 		$view = Rootspersona_Persona_View::build( $persona, $options );
 		if ( $view['private'] ) {
+			if ( ! in_array( $part, array( 'all', 'intro' ), true ) ) {
+				return '';
+			}
 			$html = '<article class="rp-tpl rp-tpl-' . esc_attr( $slug ) . ' rp-tpl--private"><p class="rp-private">'
 				. esc_html__( 'Information about this person is private.', 'rootspersona' ) . '</p></article>';
-		} elseif ( 'chronicle' === $slug ) {
-			$html = self::chronicle( $view );
 		} else {
-			$html = self::archive( $view );
+			$pieces = ( 'chronicle' === $slug ) ? self::chronicle( $view, $part ) : self::archive( $view );
+			$keys   = array(
+				'all'    => array( 'intro', 'family', 'photos' ),
+				'intro'  => array( 'intro' ),
+				'family' => array( 'family' ),
+				'photos' => array( 'photos' ),
+				'rest'   => array( 'family', 'photos' ),
+			);
+			$inner = '';
+			foreach ( $keys[ $part ] as $k ) {
+				$inner .= isset( $pieces[ $k ] ) ? $pieces[ $k ] : '';
+			}
+			if ( '' === trim( $inner ) ) {
+				return '';
+			}
+			$html = '<article class="rp-tpl rp-tpl-' . esc_attr( $slug ) . ( 'all' !== $part ? ' rp-tpl--part-' . esc_attr( $part ) : '' ) . '">'
+				. $inner . '</article>';
 		}
-		return apply_filters( 'rootspersona_persona_template_html', $html, $slug, $view, $options );
+		return apply_filters( 'rootspersona_persona_template_html', $html, $slug, $view, $options, $part );
 	}
 
 	/* ------------------------------------------------------------------ */
@@ -183,17 +218,41 @@ class Rootspersona_Persona_Templates {
 	}
 
 	/**
+	 * "Born" / "Died" in the grammatical gender of the person (languages such as Russian
+	 * need it); the neutral form is used when the gender is unknown.
+	 */
+	private static function gendered_label( $view, $what ) {
+		$g = $view['person']['gender'];
+		if ( 'born' === $what ) {
+			if ( 'F' === $g ) {
+				return _x( 'Born', 'fact label, female person', 'rootspersona' );
+			}
+			if ( 'M' === $g ) {
+				return _x( 'Born', 'fact label, male person', 'rootspersona' );
+			}
+			return __( 'Born', 'rootspersona' );
+		}
+		if ( 'F' === $g ) {
+			return _x( 'Died', 'fact label, female person', 'rootspersona' );
+		}
+		if ( 'M' === $g ) {
+			return _x( 'Died', 'fact label, male person', 'rootspersona' );
+		}
+		return __( 'Died', 'rootspersona' );
+	}
+
+	/**
 	 * Facts as label/value pairs, shared by both templates.
 	 */
 	private static function facts( $view ) {
 		$out  = array();
 		$born = self::date_place( $view['born']['date'], $view['born']['place'] );
 		if ( '' !== $born ) {
-			$out[] = array( 'born', __( 'Born', 'rootspersona' ), $born );
+			$out[] = array( 'born', self::gendered_label( $view, 'born' ), $born );
 		}
 		$died = self::date_place( $view['died']['date'], $view['died']['place'] );
 		if ( '' !== $died ) {
-			$out[] = array( 'died', __( 'Died', 'rootspersona' ), $died );
+			$out[] = array( 'died', self::gendered_label( $view, 'died' ), $died );
 		}
 		if ( $view['occupations'] ) {
 			$out[] = array( 'occupation', __( 'Occupation', 'rootspersona' ), self::join_texts( $view['occupations'] ) );
@@ -211,9 +270,16 @@ class Rootspersona_Persona_Templates {
 	/* Template 1: Archive card                                            */
 	/* ------------------------------------------------------------------ */
 
+	/**
+	 * @return array intro / family / photos HTML.
+	 */
 	private static function archive( $view ) {
 		$p    = $view['person'];
-		$html = '<article class="rp-tpl rp-tpl-archive">';
+		$html = '';
+
+		// A short biography (a few sentences) reads as the lead of the header; a long one gets
+		// its own section instead, so the same text never appears twice.
+		$short_bio = '' !== $view['bio_html'] && mb_strlen( trim( wp_strip_all_tags( $view['bio_html'] ) ) ) <= 600;
 
 		// Hero: name, years, key facts, start of the biography, portrait or monogram.
 		$meta = '';
@@ -233,8 +299,7 @@ class Rootspersona_Persona_Templates {
 			. '<h2 class="rp-hero__name">' . esc_html( $p['name'] ) . '</h2>'
 			. ( '' !== $p['years'] ? '<p class="rp-hero__years">' . esc_html( $p['years'] ) . '</p>' : '' )
 			. ( '' !== $meta ? '<ul class="rp-hero__meta">' . $meta . '</ul>' : '' )
-			. ( '' !== $view['bio_excerpt'] && strlen( $view['bio_excerpt'] ) < strlen( wp_strip_all_tags( $view['bio_html'] ) ) - 20
-				? '<p class="rp-hero__lead">' . esc_html( $view['bio_excerpt'] ) . '</p>' : '' )
+			. ( $short_bio ? '<div class="rp-hero__lead rp-bio">' . $view['bio_html'] . '</div>' : '' )
 			. '</div>'
 			. self::avatar( $view, 'rp-hero__portrait' )
 			. '</header>';
@@ -260,9 +325,12 @@ class Rootspersona_Persona_Templates {
 		}
 
 		// Biography.
-		if ( '' !== $view['bio_html'] ) {
+		if ( '' !== $view['bio_html'] && ! $short_bio ) {
 			$html .= self::section( 'bio', __( 'Biography', 'rootspersona' ), '<div class="rp-bio">' . $view['bio_html'] . '</div>' );
 		}
+
+		$pieces = array( 'intro' => $html );
+		$html   = '';
 
 		// Family cards.
 		$cards  = '';
@@ -314,10 +382,12 @@ class Rootspersona_Persona_Templates {
 		// Descendants.
 		$html .= self::section( 'descendants', __( 'Descendants', 'rootspersona' ), self::descendant_tiles( $view ) );
 
-		// Further photos.
-		$html .= self::section( 'photos', __( 'Photos', 'rootspersona' ), self::gallery( $view ) );
+		$pieces['family'] = $html;
 
-		return $html . '</article>';
+		// Further photos.
+		$pieces['photos'] = self::section( 'photos', __( 'Photos', 'rootspersona' ), self::gallery( $view ) );
+
+		return $pieces;
 	}
 
 	private static function lifespan_long( $view ) {
@@ -431,10 +501,14 @@ class Rootspersona_Persona_Templates {
 	/* Template 2: Chronicle (line of generations)                         */
 	/* ------------------------------------------------------------------ */
 
-	private static function chronicle( $view ) {
+	/**
+	 * @param string $part all|intro|family|photos|rest
+	 * @return array intro / family / photos HTML.
+	 */
+	private static function chronicle( $view, $part = 'all' ) {
+		$whole = ( 'all' === $part );
 		$p    = $view['person'];
-		$html = '<article class="rp-tpl rp-tpl-chronicle">'
-			. '<header class="rp-chron__head">'
+		$head = '<header class="rp-chron__head">'
 			. self::avatar( $view, 'rp-chron__portrait' )
 			. '<div class="rp-chron__title">'
 			. '<h2 class="rp-chron__name">' . esc_html( $p['name'] ) . '</h2>'
@@ -468,6 +542,7 @@ class Rootspersona_Persona_Templates {
 
 		// The person: facts, marriages, siblings, biography.
 		$self  = '';
+		$intro = '';
 		$facts = self::facts( $view );
 		if ( $facts ) {
 			$self .= '<dl class="rp-chron__facts">';
@@ -475,6 +550,10 @@ class Rootspersona_Persona_Templates {
 				$self .= '<div class="rp-chron__fact rp-chron__fact--' . esc_attr( $f[0] ) . '"><dt>' . esc_html( $f[1] ) . '</dt><dd>' . esc_html( $f[2] ) . '</dd></div>';
 			}
 			$self .= '</dl>';
+		}
+		if ( ! $whole ) {
+			$intro = $self;
+			$self  = '';
 		}
 		foreach ( $view['marriages'] as $m ) {
 			if ( ! $m['spouse'] ) {
@@ -498,14 +577,27 @@ class Rootspersona_Persona_Templates {
 				. '<ul class="rp-people rp-people--compact">' . $sib . '</ul></div>';
 		}
 		if ( '' !== $view['bio_html'] ) {
-			$self .= '<div class="rp-chron__bio"><h4 class="rp-chron__subhead">' . esc_html__( 'Biography', 'rootspersona' ) . '</h4>'
+			$bio = '<div class="rp-chron__bio"><h4 class="rp-chron__subhead">' . esc_html__( 'Biography', 'rootspersona' ) . '</h4>'
 				. '<div class="rp-bio">' . $view['bio_html'] . '</div></div>';
+			if ( $whole ) {
+				$self .= $bio;
+			} else {
+				$intro .= $bio;
+			}
 		}
 		$gallery = self::gallery( $view );
+		$photos  = '';
 		if ( '' !== $gallery ) {
-			$self .= '<div class="rp-chron__photos"><h4 class="rp-chron__subhead">' . esc_html__( 'Photos', 'rootspersona' ) . '</h4>' . $gallery . '</div>';
+			$photos = '<div class="rp-chron__photos"><h4 class="rp-chron__subhead">' . esc_html__( 'Photos', 'rootspersona' ) . '</h4>' . $gallery . '</div>';
+			if ( $whole ) {
+				$self  .= $photos;
+				$photos = '';
+			}
 		}
-		$gens .= self::generation( 'self', $p['name'], '' !== $self ? $self : '<p class="rp-chron__empty">' . esc_html__( 'No further details are recorded yet.', 'rootspersona' ) . '</p>', true );
+		if ( '' === $self && $whole ) {
+			$self = '<p class="rp-chron__empty">' . esc_html__( 'No further details are recorded yet.', 'rootspersona' ) . '</p>';
+		}
+		$gens .= self::generation( 'self', $p['name'], $self, true );
 
 		// Children, grouped by marriage when there is more than one.
 		if ( $view['children'] ) {
@@ -548,12 +640,19 @@ class Rootspersona_Persona_Templates {
 			$gens .= self::generation( 'descendants', __( 'Descendants', 'rootspersona' ), '<p class="rp-chron__counts">' . esc_html( implode( ' · ', $parts ) ) . '</p>' );
 		}
 
-		return $html . '<ol class="rp-line">' . $gens . '</ol></article>';
+		if ( $whole ) {
+			return array( 'intro' => $head, 'family' => '<ol class="rp-line">' . $gens . '</ol>', 'photos' => '' );
+		}
+		return array(
+			'intro'  => $head . ( '' !== $intro ? '<div class="rp-chron__intro">' . $intro . '</div>' : '' ),
+			'family' => '<ol class="rp-line">' . $gens . '</ol>',
+			'photos' => '' !== $photos ? '<section class="rp-section rp-section--photos">' . $photos . '</section>' : '',
+		);
 	}
 
 	private static function generation( $key, $label, $inner, $current = false ) {
 		return '<li class="rp-line__gen rp-line__gen--' . esc_attr( $key ) . ( $current ? ' is-current' : '' ) . '"' . ( $current ? ' aria-current="true"' : '' ) . '>'
 			. '<h3 class="rp-line__label">' . esc_html( $label ) . '</h3>'
-			. '<div class="rp-line__body">' . $inner . '</div></li>';
+			. ( '' !== trim( $inner ) ? '<div class="rp-line__body">' . $inner . '</div>' : '' ) . '</li>';
 	}
 }

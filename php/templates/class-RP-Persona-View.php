@@ -107,8 +107,13 @@ class Rootspersona_Persona_View {
 		}
 
 		// Photo (first picture of the persona shortcode) unless pictures are hidden.
-		if ( empty( $options['hide_pictures'] ) && ! empty( $persona->picfiles[0] ) ) {
-			$view['photo'] = self::photo( $persona->picfiles[0], isset( $persona->piccaps[0] ) ? $persona->piccaps[0] : '' );
+		// picfile1 is the portrait; picfile2+ form the gallery. Either may be given without the
+		// other (e.g. the portrait in part="intro" and the gallery in part="photos").
+		if ( empty( $options['hide_pictures'] ) && is_array( $persona->picfiles ) ) {
+			if ( ! empty( $persona->picfiles[0] ) ) {
+				$view['photo'] = self::photo( $persona->picfiles[0], isset( $persona->piccaps[0] ) ? $persona->piccaps[0] : '' );
+			}
+			ksort( $persona->picfiles );
 			foreach ( $persona->picfiles as $i => $file ) {
 				if ( $i > 0 && ! empty( $file ) ) {
 					$view['photos'][] = self::photo( $file, isset( $persona->piccaps[ $i ] ) ? $persona->piccaps[ $i ] : '' );

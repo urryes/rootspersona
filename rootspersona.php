@@ -393,13 +393,16 @@ if ( ! class_exists( 'Roots_Persona' ) ) {
                         $template = Rootspersona_Persona_Templates::resolve( $atts, $options );
                     }
                     $factory = new Rootspersona_Persona_Factory();
+                    $part    = Rootspersona_Persona_Templates::resolve_part( $atts );
+                    // Edit links once per page: with the last part, or with the whole page.
+                    $edit_links = in_array( $part, array( 'all', 'family', 'rest' ), true );
                     if ( 'classic' === $template ) {
                         $persona = $factory->get_with_options( $persona_id, $batch_id, $options );
-                        $block   = $builder->build( $persona, $options, Rootspersona_Persona_Helper::get_page_id() );
+                        $block   = $builder->build( $persona, $options, Rootspersona_Persona_Helper::get_page_id(), $part );
                     } else {
                         $persona = $factory->get_with_options( $persona_id, $batch_id, Rootspersona_Persona_Templates::loading_options( $options ) );
-                        $block   = Rootspersona_Persona_Templates::render( $template, $persona, $options )
-                            . Rootspersona_Persona_Page_Builder::create_end_of_page( $persona->id, $persona->batch_id, Rootspersona_Persona_Helper::get_page_id(), $options );
+                        $block   = Rootspersona_Persona_Templates::render( $template, $persona, $options, $part )
+                            . ( $edit_links ? Rootspersona_Persona_Page_Builder::create_end_of_page( $persona->id, $persona->batch_id, Rootspersona_Persona_Helper::get_page_id(), $options ) : '' );
                     }
                 } else {
                     $msg = __('Invalid person id.', 'rootspersona');

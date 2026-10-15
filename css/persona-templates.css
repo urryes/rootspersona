@@ -855,3 +855,15 @@
 		transition: border-color 0.15s ease;
 	}
 }
+
+/* Chronicle split into parts: the person's facts and biography shown under the header. */
+.rp-chron__intro {
+	display: flex;
+	flex-direction: column;
+	gap: 0.9rem;
+	padding: 1.1rem 1.2rem;
+	background: var(--rp-surface, #f6f1e8);
+	border: var(--rp-line-w, 1px) solid var(--rp-line, #d9cfbf);
+	border-radius: var(--rp-radius, 0.75rem);
+	min-width: 0;
+}

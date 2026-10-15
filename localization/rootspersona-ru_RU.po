@@ -1495,7 +1495,7 @@ msgstr "Родился(-ась)"
 
 #: php/templates/class-RP-Persona-Templates.php:196
 msgid "Died"
-msgstr "Умер(ла)"
+msgstr "Ушёл(-ла) из жизни"
 
 #: php/templates/class-RP-Persona-Templates.php:199
 msgid "Occupation"
@@ -1742,3 +1742,105 @@ msgstr "Остановлено: создано %1$s из %2$s страниц."
 #: rootspersona.php:1475
 msgid "The server did not answer. Check the import log."
 msgstr "Сервер не ответил. Проверьте журнал импорта."
+
+#. Plugin URI of the plugin/theme
+msgid "https://rootspersona.com"
+msgstr "https://rootspersona.com"
+
+#. Author URI of the plugin/theme
+msgid "http://rootspersona.com/"
+msgstr "http://rootspersona.com/"
+
+#. Author of the plugin/theme
+msgid "Ed Thompson"
+msgstr "Эд Томпсон"
+
+#: php/pages/class-RP-Add-Page-Builder.php:23
+msgid "All available persons have been added."
+msgstr "Все персоны добавлены"
+
+#: php/pages/class-RP-Option-Page-Builder.php:379
+msgid "Custom Style"
+msgstr "Свой Стиль"
+
+#: php/pages/class-RP-Option-Page-Builder.php:441
+msgid "Debug Mode"
+msgstr "Режим отладки"
+
+#: rootspersona.php:277
+msgid "Missing"
+msgstr "Не найдено"
+
+#: php/pages/class-RP-Tools-Page-Builder.php:74
+msgid "Review the list of people you have uploaded but not created pages for."
+msgstr "Смотреть список людей которые были загружены, но для которых не были созданы страницы"
+
+#: php/pages/class-RP-Tools-Page-Builder.php:58
+msgid "Upload (or re-upload) a GEDCOM file."
+msgstr "Загрузить (или повторно загрузить) GEDCOM-файл"
+
+#: rootspersona.php:468
+msgid "action not supported"
+msgstr "данное действие не поддерживается"
+
+#: php/pages/class-RP-Tools-Page-Builder.php:153
+msgid "Perform a bulk deletion of all %s and evidence pages. You will be prompted before the data is deleted."
+msgstr "Выполняет массовое удаление всех страниц %s и страниц данных. Перед удалением Вы получите запрос на подтверждение удаления."
+
+#: php/pages/class-RP-Tools-Page-Builder.php:137
+msgid "Identify orphaned %s pages. Includes all pages with %s shortcode and no reference in the database, or reference in the database with no corresponding page."
+msgstr "Идентифицировать подвисшие страницы %s, включая все страницы с шоткодами %s и страницы не имеющие ссылок в базе данных или, напротив, ссылки, присутствующие в базе данных, но без соответствующих им страниц."
+
+#: php/pages/class-RP-Option-Page-Builder.php:476
+msgid "Advanced feature.  Data will be used in place of the RootsPersona shortcode when generating new pages.<br>{%personid%} will be replaced by the actual person id when the page is created.<br>{%batchid%} will be replaced by the current batch id when the page is created.<br>{%picfile1%} will be replaced by the current picfile1 when page is created.<br>The rest is still rendered when the page is requested."
+msgstr "Настройка для продвинутых пользователей. Данные будут использоваться при генерации новых страниц в месте расположения шоткодов РутсПерсоны. <br> при создании страницы {%personid%} будет заменен текущим идентификатором (id) персоны, <br>{%batchid%} - текущим идентификатором группы, <br>{%picfile1%} - текущим идентификатором картинки. <br> Все остальное при запросе страницы будет отображаться по-прежнему."
+
+#: php/pages/class-RP-Option-Page-Builder.php:473
+msgid "Custom Page Shortcodes"
+msgstr "Шоткоды страницы пользователя"
+
+#: php/pages/class-RP-Option-Page-Builder.php:454
+msgid "Provide debug information in wp-content/debug.log"
+msgstr "Обеспечивает запись отладочной информации в файл wp-content/debug.log"
+
+#: php/class-RP-Persona-Site-Mender.php:118
+msgid "No reference in rp_source."
+msgstr "Нет связи в rp_source."
+
+#: php/class-RP-Persona-Site-Mender.php:114
+msgid "Deleted orphaned page with no reference in rp_source."
+msgstr "Удалена потерянная страница без связи в rp_source."
+
+msgid "? Network error."
+msgstr "? Ошибка сети."
+
+msgid "? Error clearing cache."
+msgstr "? Ошибка очистки кэша."
+
+msgid "? Cache cleared."
+msgstr "? Кэш очищен."
+
+msgid "Подпись"
+msgstr "Подпись"
+
+msgid "Описание"
+msgstr "Описание"
+
+msgid "Подпись (нативное описание)"
+msgstr "Подпись (нативное описание)"
+
+msgctxt "fact label, female person"
+msgid "Born"
+msgstr "Родилась"
+
+msgctxt "fact label, male person"
+msgid "Born"
+msgstr "Родился"
+
+msgctxt "fact label, female person"
+msgid "Died"
+msgstr "Ушла из жизни"
+
+msgctxt "fact label, male person"
+msgid "Died"
+msgstr "Ушёл из жизни"

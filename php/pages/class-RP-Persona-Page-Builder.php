@@ -22,8 +22,27 @@ class Rootspersona_Persona_Page_Builder
      * @param integer $page_id
      * @return string
      */
-    public function build($persona, $options, $page_id)
+    public function build($persona, $options, $page_id, $part = 'all')
     {
+        // Parts (see Rootspersona_Persona_Templates::resolve_part()) switch whole panels off.
+        $want_intro  = in_array( $part, array( 'all', 'intro' ), true );
+        $want_family = in_array( $part, array( 'all', 'family', 'rest' ), true );
+        $want_photos = in_array( $part, array( 'all', 'photos', 'rest' ), true );
+        if ( ! $want_intro ) {
+            $options['hide_header'] = 1;
+            $options['hide_bio']    = 1;
+            $options['hide_facts']  = 1;
+        }
+        if ( ! $want_family ) {
+            $options['hide_ancestors']   = 1;
+            $options['hide_family_c']    = 1;
+            $options['hide_family_s']    = 1;
+            $options['hide_descendancy'] = 1;
+            $options['hide_evidence']    = 1;
+        }
+        if ( ! $want_photos ) {
+            $options['hide_pictures'] = 1;
+        }
         $block = '';
         if ($options['hide_header'] == 0) {
             $block .= Rootspersona_Header_Panel_Creator::create($persona, $options);
@@ -63,8 +82,10 @@ class Rootspersona_Persona_Page_Builder
             $creator = new Rootspersona_Descendancy_Panel_Creator();
             $block .= $creator->create($persona, $options);
         } // Moved from line 36 by Horacio to show descendancy at the bottom [End]
-        $block .= Rootspersona_Persona_Helper::get_banner($options, '');
-        $block .= Rootspersona_Persona_Page_Builder::create_end_of_page($persona->id, $persona->batch_id, $page_id, $options);
+        if ( $want_family || 'all' === $part ) {
+            $block .= Rootspersona_Persona_Helper::get_banner($options, '');
+            $block .= Rootspersona_Persona_Page_Builder::create_end_of_page($persona->id, $persona->batch_id, $page_id, $options);
+        }
         return $block;
     }
 
