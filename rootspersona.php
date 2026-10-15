@@ -682,6 +682,8 @@ if ( ! class_exists( 'Roots_Persona' ) ) {
                             if ( isset( $p_row['given'] ) ) {
                                 $persons[ $p_idx ]['given'] = sanitize_text_field( (string) $p_row['given'] );
                             }
+                            $persons[ $p_idx ]['value'] = Rootspersona_Add_Page_Builder::option_value( $persons[ $p_idx ] );
+                            $persons[ $p_idx ]['label'] = Rootspersona_Add_Page_Builder::option_label( $persons[ $p_idx ] );
                         }
                     }
                     wp_send_json_success( $persons );

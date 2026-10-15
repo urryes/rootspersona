@@ -49,7 +49,7 @@ class Rootspersona_Descendancy_Panel_Creator
                     . esc_html( Rootspersona_Date::format( $bd ) )
                     . (strlen($year) == 4 ? '</span>' : '')
                     . '</span>';
-                $block .= ' b: ' . $tmpDate;
+                $block .= ' ' . esc_html_x( 'b:', 'born: short label before a date', 'rootspersona' ) . ' ' . $tmpDate;
             }
             $dd = (string) ( $persona->death_date ?? '' );
             $d = preg_replace('/@.*@(.*)/Us', '$1', $dd); // Modified by Horacio (lower case s)
@@ -60,7 +60,7 @@ class Rootspersona_Descendancy_Panel_Creator
                     . esc_html( Rootspersona_Date::format( $dd ) )
                     . (strlen($year) == 4 ? '</span>' : '')
                     . '</span>';
-                $block .= ' d: ' . $tmpDate;
+                $block .= ' ' . esc_html_x( 'd:', 'died: short label before a date', 'rootspersona' ) . ' ' . $tmpDate;
             }
             $block .= '</span>';
         }
@@ -95,7 +95,7 @@ class Rootspersona_Descendancy_Panel_Creator
                         . esc_html( Rootspersona_Date::format( $bd ) )
                         . (strlen($year) == 4 ? '</span>' : '')
                         . '</span>';
-                    $block .= ' b: ' . $tmpDate;
+                    $block .= ' ' . esc_html_x( 'b:', 'born: short label before a date', 'rootspersona' ) . ' ' . $tmpDate;
                 }
                 $dd = (string) ( $associated->death_date ?? '' );
                 $d = preg_replace('/@.*@(.*)/Us', '$1', $dd); // Modified by Horacio (lower case s)
@@ -106,7 +106,7 @@ class Rootspersona_Descendancy_Panel_Creator
                         . esc_html( Rootspersona_Date::format( $dd ) )
                         . (strlen($year) == 4 ? '</span>' : '')
                         . '</span>';
-                    $block .= ' d: ' . $tmpDate;
+                    $block .= ' ' . esc_html_x( 'd:', 'died: short label before a date', 'rootspersona' ) . ' ' . $tmpDate;
                 }
                 $block .= '</span>';
             }

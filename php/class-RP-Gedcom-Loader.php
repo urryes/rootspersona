@@ -238,8 +238,8 @@ class Rootspersona_Gedcom_Loader
         foreach ($family->events as $p_event) {
             $event = new Rootspersona_Event_Detail();
             $event->event_type =
-	            substr(($p_event->tag === 'EVEN' ? $p_event->type : $p_event->_TYPES[$p_event->tag]),0,22);
-            $event->classification = substr($p_event->descr,0,89);
+	            substr((string) ($p_event->tag === 'EVEN' ? $p_event->type : $p_event->_TYPES[$p_event->tag]),0,22);
+            $event->classification = substr((string) $p_event->descr,0,89);
             $event->event_date = $p_event->date;
             $event->place = $p_event->place->name;
             $event->resp_agency = $p_event->resp_agency;
@@ -278,7 +278,7 @@ class Rootspersona_Gedcom_Loader
             $cite->source_id = $citation->source_id;
             $cite->source_batch_id = $batch_id;
             $cite->source_page = $citation->page;
-            $cite->event_type = substr($citation->event_type,0,22);
+            $cite->event_type = substr((string) $citation->event_type,0,22);
             $cite->event_role = $citation->role_in_event;
             $cite->quay = $citation->quay;
             try {
@@ -368,7 +368,7 @@ class Rootspersona_Gedcom_Loader
         $seq = 1;
         foreach ($person->names as $p_name) {
             $name = new Rootspersona_Name_Personal();
-            $name->personal_name = substr($p_name->get_name(),0,119);
+            $name->personal_name = substr((string) $p_name->get_name(),0,119);
             $name->name_type = $p_name->rp_name->type;
             $name->prefix = $p_name->rp_name->pieces->prefix;
             $g_name = trim($p_name->rp_name->get_given()); // Modified by Horacio to delete trailing space from given name in GEDCOM file
@@ -426,8 +426,8 @@ class Rootspersona_Gedcom_Loader
         foreach ($person->events as $p_event) {
             $event = new Rootspersona_Event_Detail();
             $event->event_type =
-	            substr(($p_event->tag === 'EVEN' ? $p_event->type : $p_event->_TYPES[$p_event->tag]),0,22);
-            $event->classification = substr($p_event->descr,0,89);
+	            substr((string) ($p_event->tag === 'EVEN' ? $p_event->type : $p_event->_TYPES[$p_event->tag]),0,22);
+            $event->classification = substr((string) $p_event->descr,0,89);
             $event->event_date = $p_event->date;
             $event->place = $p_event->place->name;
             //$event->addrId;
@@ -456,8 +456,8 @@ class Rootspersona_Gedcom_Loader
         foreach ($person->attributes as $p_event) {
             $event = new Rootspersona_Event_Detail();
             $event->event_type =
-	            substr(($p_event->tag === 'FACT' ? $p_event->type : $p_event->_TYPES[$p_event->tag]),0,22);
-            $event->classification = substr($p_event->descr,0,89);
+	            substr((string) ($p_event->tag === 'FACT' ? $p_event->type : $p_event->_TYPES[$p_event->tag]),0,22);
+            $event->classification = substr((string) $p_event->descr,0,89);
             $event->event_date = $p_event->date;
             $event->place = $p_event->place->name;
             //$event->addrId;

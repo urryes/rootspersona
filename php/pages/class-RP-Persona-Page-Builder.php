@@ -62,7 +62,7 @@ class Rootspersona_Persona_Page_Builder
         //    $creator = new RP_Descendancy_Panel_Creator();
         //    $block .= $creator->create( $persona, $options );
         //}
-        if ($options['hide_family_c'] == 0 && isset($persona->ancestors)) {
+        if ($options['hide_family_c'] == 0 && isset($persona->ancestors) && self::has_parental_family($persona)) {
             $block .= Rootspersona_Group_Sheet_Panel_Creator::create_group_child('c0', $persona->ancestors, $persona->siblings, $options);
         }
         if ($options['hide_family_s'] == 0 && isset($persona->marriages) && count($persona->marriages) > 0) {
@@ -87,6 +87,25 @@ class Rootspersona_Persona_Page_Builder
             $block .= Rootspersona_Persona_Page_Builder::create_end_of_page($persona->id, $persona->batch_id, $page_id, $options);
         }
         return $block;
+    }
+
+    /**
+     * Whether the "Family Group Sheet - Child" panel has anything to show: a known
+     * parent or a sibling. Without either it was a table of "?" placeholders.
+     *
+     * @param Rootspersona_Persona $persona
+     * @return bool
+     */
+    protected static function has_parental_family($persona)
+    {
+        foreach (array(2, 3) as $i) {
+            $parent = isset($persona->ancestors[$i]) ? $persona->ancestors[$i] : null;
+            if (!empty($parent) && isset($parent->id) && $parent->id !== '' && $parent->id != '0') {
+                return true;
+            }
+        }
+        // The list of siblings always contains the person; more than one means real siblings.
+        return isset($persona->siblings) && is_array($persona->siblings) && count($persona->siblings) > 1;
     }
 
     /**

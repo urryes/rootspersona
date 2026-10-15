@@ -539,6 +539,25 @@ class Rootspersona_Persona_Mysql_Dao extends Rootspersona_Mysql_DAO
         $sql_query = new Rootspersona_Sql_Query($sql);
         $sql_query->set_number($batch_id);
         $rows = Rootspersona_Query_Executor::execute($sql_query);
+
+        // Years of birth and death for the whole batch in one query, so people with
+        // the same name can be told apart in the list.
+        $sql = "SELECT rie.indi_id AS id, red.event_type AS event_type, red.event_date AS event_date"
+            . " FROM rootspersona_indi_event rie"
+            . " JOIN rootspersona_event_detail red ON red.id = rie.event_id"
+            . " WHERE rie.indi_batch_id = ?"
+            . " AND (UPPER(red.event_type) LIKE 'BIRT%' OR UPPER(red.event_type) LIKE 'DEAT%')";
+        $years_query = new Rootspersona_Sql_Query($sql);
+        $years_query->set_number($batch_id);
+        $years = array();
+        foreach (Rootspersona_Query_Executor::execute($years_query) as $y) {
+            $kind = strpos(strtoupper($y['event_type']), 'DEAT') === 0 ? 'death_year' : 'birth_year';
+            $year = Rootspersona_Persona_Helper::year_of((string) $y['event_date']);
+            if ($year && empty($years[$y['id']][$kind])) {
+                $years[$y['id']][$kind] = $year;
+            }
+        }
+
         $persons = array();
         if ($rows > 0) {
             $cnt = count($rows);
@@ -550,6 +569,8 @@ class Rootspersona_Persona_Mysql_Dao extends Rootspersona_Mysql_DAO
                 $person['batch_id'] = $rows[$idx]['batch_id'];
                 $person['given'] = $rows[$idx]['given'];
                 $person['surname'] = $rows[$idx]['surname'];
+                $person['birth_year'] = isset($years[$person['id']]['birth_year']) ? $years[$person['id']]['birth_year'] : 0;
+                $person['death_year'] = isset($years[$person['id']]['death_year']) ? $years[$person['id']]['death_year'] : 0;
                 $persons[$idx] = $person;
             }
         }

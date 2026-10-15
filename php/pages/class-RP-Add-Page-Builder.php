@@ -56,8 +56,8 @@ class Rootspersona_Add_Page_Builder
             . "<select multiple name='persons[]' id='persons' size='" . (int) $size . "' style='height:" . esc_attr( $height ) . ";" . esc_attr( $w ) . "'>";
         $cnt = count($persons);
         for ($i = 0; $i < $cnt; $i++) {
-            $opt_value = esc_attr( $persons[$i]['id'] . '|' . $persons[$i]['surname'] . ', ' . $persons[$i]['given'] );
-            $opt_text  = esc_html( $persons[$i]['surname'] . ', ' . $persons[$i]['given'] );
+            $opt_value = esc_attr( self::option_value( $persons[$i] ) );
+            $opt_text  = esc_html( self::option_label( $persons[$i] ) );
             $block .= "<option value='" . $opt_value . "'>" . $opt_text . "</option>";
         }
         $block .= "</select></td>"
@@ -72,5 +72,32 @@ class Rootspersona_Add_Page_Builder
             . "</form></div>";
 
         return $block;
+    }
+    /**
+     * Submitted value: "ID|Surname, Given" (the name becomes the page title).
+     *
+     * @param array $p Row from get_persons_no_page().
+     * @return string
+     */
+    public static function option_value( $p )
+    {
+        return $p['id'] . '|' . $p['surname'] . ', ' . $p['given'];
+    }
+
+    /**
+     * Visible text: "Surname, Given (1850–1920) [I123]", so namesakes can be told apart.
+     *
+     * @param array $p Row from get_persons_no_page().
+     * @return string
+     */
+    public static function option_label( $p )
+    {
+        $label = $p['surname'] . ', ' . $p['given'];
+        $born  = ! empty( $p['birth_year'] ) ? (string) $p['birth_year'] : '';
+        $died  = ! empty( $p['death_year'] ) ? (string) $p['death_year'] : '';
+        if ( '' !== $born || '' !== $died ) {
+            $label .= ' (' . $born . '–' . $died . ')';
+        }
+        return $label . ' [' . $p['id'] . ']';
     }
 }

@@ -457,15 +457,20 @@ function refreshAddPerson() {
 	}
 	jQuery.get(refreshUrl, data, function(response) {
         document.body.style.cursor = "default";
-        var res = jQuery.parseJSON(response);
-        jQuery.each(res, function(index, p) {
+        // wp_send_json_success() answers {success, data}; jQuery may have parsed it already.
+        var res = (typeof response === 'string') ? jQuery.parseJSON(response) : response;
+        if (res && typeof res.success !== 'undefined') {
+            res = res.data;
+        }
+        jQuery.each(res || [], function(index, p) {
                   if(index == 'error') {
                       alert(p);
                   } else {
-                    var label = (p.surname || '') + ", " + (p.given || '');
+                    var label = p.label || ((p.surname || '') + ", " + (p.given || ''));
                     jQuery("#persons").append(
                         jQuery("<option/>", {
                             id: String(p.id || ''),
+                            value: p.value || (String(p.id || '') + '|' + (p.surname || '') + ', ' + (p.given || '')),
                             text: label
                         })
                     );

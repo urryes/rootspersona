@@ -18,7 +18,7 @@ msgstr ""
 msgid "RootsPersona"
 msgstr "RootsPersona"
 
-#: rootspersona.php:1029
+#: rootspersona.php:1031
 msgid "You do not have permission to upload files."
 msgstr "У вас нет прав на загрузку файлов."
 
@@ -117,7 +117,7 @@ msgstr "Настройки приватности по умолчанию"
 msgid "Deleta Data From Database?"
 msgstr "Удалить данные из базы данных?"
 
-#: php/pages/class-RP-Persona-Page-Builder.php:135
+#: php/pages/class-RP-Persona-Page-Builder.php:154
 msgid "Delete Person"
 msgstr "Удалить персону"
 
@@ -139,7 +139,7 @@ msgstr "Удалена устаревшая страница %s."
 msgid "Display Options"
 msgstr "Настройки Отображения"
 
-#: php/pages/class-RP-Persona-Page-Builder.php:118
+#: php/pages/class-RP-Persona-Page-Builder.php:137
 msgid "Edit Person"
 msgstr "Редактировать данные персоны"
 
@@ -147,7 +147,7 @@ msgstr "Редактировать данные персоны"
 msgid "Entries Per Page"
 msgstr "Записей на Страницу"
 
-#: rootspersona.php:785
+#: rootspersona.php:787
 msgid "Error creating page for"
 msgstr "Ошибка создания страницы для"
 
@@ -162,7 +162,7 @@ msgstr "Факты"
 msgid "Father"
 msgstr "Отец"
 
-#: rootspersona.php:1015
+#: rootspersona.php:1017
 msgid "For internal use only"
 msgstr "Только для внутреннего пользования"
 
@@ -302,9 +302,9 @@ msgstr "Мать"
 msgid "No"
 msgstr "Нет"
 
-#: rootspersona.php:814
-#: rootspersona.php:853
-#: rootspersona.php:940
+#: rootspersona.php:816
+#: rootspersona.php:855
+#: rootspersona.php:942
 msgid "No people selected."
 msgstr "Не выбрано Людей"
 
@@ -333,7 +333,7 @@ msgid "Page"
 msgstr "Страница"
 
 #. translators: %s: page ID created by RootsPersona.
-#: rootspersona.php:781
+#: rootspersona.php:783
 #, php-format
 msgid "Page %s created for"
 msgstr "Страница %s  создана для"
@@ -351,7 +351,7 @@ msgstr "Заголовок страницы не синхронизирован 
 msgid "Page title updated."
 msgstr "Заголовок страницы обновлен."
 
-#: php/pages/class-RP-Persona-Page-Builder.php:107
+#: php/pages/class-RP-Persona-Page-Builder.php:126
 msgid "Page will be removed but supporting data will not be deleted.  Proceed?"
 msgstr "Страница будет удалена,  но данные - оставлены. Продолжить?"
 
@@ -590,16 +590,16 @@ msgstr "Топ Фамилий"
 msgid "Build one or more family history pages from a Gedcom file."
 msgstr "Создает от одной и более страниц семейной истории из файла GEDCOM"
 
-#: rootspersona.php:1062
+#: rootspersona.php:1064
 msgid "Empty File."
 msgstr "Файл пуст"
 
-#: rootspersona.php:1111
+#: rootspersona.php:1113
 msgid "Content reserved for registered members."
 msgstr "Контент только для зарегистрированных пользователей."
 
-#: rootspersona.php:1056
-#: rootspersona.php:1059
+#: rootspersona.php:1058
+#: rootspersona.php:1061
 msgid "Error Uploading File."
 msgstr "Ошибка загрузки файла"
 
@@ -700,7 +700,7 @@ msgstr "Страница данных не была создана для дан
 msgid "Please note that %s cannot link persons in different batches"
 msgstr "Внимание! Имейте ввиду, что плагин %s не может связывать персон из разных групп!"
 
-#: php/pages/class-RP-Persona-Page-Builder.php:108
+#: php/pages/class-RP-Persona-Page-Builder.php:127
 msgid "Page will be removed and supporting data will be deleted.  Proceed?"
 msgstr "Страница будет удалена, также как и данные. Продолжить?"
 
@@ -1042,7 +1042,7 @@ msgid "Failed to write SVG file."
 msgstr "Не удалось записать файл SVG."
 
 #: admin/class-rootspersona-svg-admin.php:541
-#: rootspersona.php:2019
+#: rootspersona.php:2021
 msgid "Insufficient permissions."
 msgstr "Недостаточно прав."
 
@@ -1189,12 +1189,12 @@ msgid "SVG generator not found."
 msgstr "Генератор SVG не найден."
 
 #: includes/class-rootspersona-svg-shortcode.php:147
-#: rootspersona.php:2058
+#: rootspersona.php:2060
 msgid "Failed to generate SVG tree."
 msgstr "Не удалось создать SVG-дерево."
 
 #: includes/class-rootspersona-svg-shortcode.php:172
-#: rootspersona.php:2069
+#: rootspersona.php:2071
 msgid "An error occurred while generating the tree."
 msgstr "При построении дерева произошла ошибка."
 
@@ -1242,10 +1242,10 @@ msgstr "Журнал может содержать короткие фрагме
 #: php/class-RP-Log.php:275
 #: rootspersona.php:512
 #: rootspersona.php:644
-#: rootspersona.php:803
-#: rootspersona.php:829
-#: rootspersona.php:912
-#: rootspersona.php:968
+#: rootspersona.php:805
+#: rootspersona.php:831
+#: rootspersona.php:914
+#: rootspersona.php:970
 msgid "You do not have permission to perform this action."
 msgstr "У вас нет прав на это действие."
 
@@ -1271,7 +1271,7 @@ msgstr "Страница %1$s: %2$s"
 
 #: php/class-RP-Persona-Site-Mender.php:435
 #: php/pages/class-RP-Tools-Page-Builder.php:90
-#: rootspersona.php:884
+#: rootspersona.php:886
 msgid "Sync page titles from database"
 msgstr "Обновить заголовки страниц из базы данных"
 
@@ -1394,9 +1394,9 @@ msgstr "Этот файл РутсПерсоны не загружен: друг
 #: rootspersona.php:547
 #: rootspersona.php:587
 #: rootspersona.php:659
-#: rootspersona.php:839
-#: rootspersona.php:924
-#: rootspersona.php:1046
+#: rootspersona.php:841
+#: rootspersona.php:926
+#: rootspersona.php:1048
 msgid "Security check failed. Please refresh and try again."
 msgstr "Проверка безопасности не пройдена. Обновите страницу и повторите попытку."
 
@@ -1406,45 +1406,45 @@ msgstr "Проверка безопасности не пройдена. Обн�
 msgid "Missing personId: %s"
 msgstr "Отсутствует personId: %s"
 
-#: rootspersona.php:741
+#: rootspersona.php:743
 msgid "Unknown or unsupported action. Nothing was saved."
 msgstr "Неизвестное или неподдерживаемое действие. Ничего не сохранено."
 
-#: rootspersona.php:879
+#: rootspersona.php:881
 msgid "GEDCOM uploaded: new or changed records were merged into the database for this batch."
 msgstr "GEDCOM-файл загружен: новые и изменённые записи объединены с базой данных для этой группы."
 
-#: rootspersona.php:881
+#: rootspersona.php:883
 msgid "The list below only adds WordPress pages for people who do not have one yet; it may be empty if everyone already has a page."
 msgstr "Список ниже добавляет страницы WordPress только для персон, у которых их ещё нет; он может быть пустым, если у всех уже есть страницы."
 
-#: rootspersona.php:883
+#: rootspersona.php:885
 msgid "To refresh page titles from the updated database, use"
 msgstr "Чтобы обновить заголовки страниц из обновлённой базы данных, используйте"
 
-#: rootspersona.php:885
+#: rootspersona.php:887
 msgid "Tools menu"
 msgstr "меню «Инструменты»"
 
-#: rootspersona.php:974
+#: rootspersona.php:976
 msgid "Security check failed. Please refresh the Tools page and try again."
 msgstr "Проверка безопасности не пройдена. Обновите страницу «Инструменты» и повторите попытку."
 
 #. translators: %s: unsupported action name.
-#: rootspersona.php:1012
+#: rootspersona.php:1014
 #, php-format
 msgid "Action %s not supported."
 msgstr "Действие %s не поддерживается."
 
-#: rootspersona.php:2016
+#: rootspersona.php:2018
 msgid "You must be logged in to view this content."
 msgstr "Чтобы просмотреть этот материал, нужно войти в систему."
 
-#: rootspersona.php:2046
+#: rootspersona.php:2048
 msgid "Person ID is required."
 msgstr "Требуется ID персоны."
 
-#: rootspersona.php:1972
+#: rootspersona.php:1974
 msgid "The RootsPersona SVG tree is disabled (experimental feature). To enable it, set the ROOTSPERSONA_ENABLE_SVG constant to true in wp-config.php."
 msgstr "SVG-дерево РутсПерсоны отключено (экспериментальная функция). Чтобы включить его, задайте константе ROOTSPERSONA_ENABLE_SVG значение true в wp-config.php."
 
@@ -1590,8 +1590,8 @@ msgid "With %s"
 msgstr "С %s"
 
 #: php/templates/class-RP-Persona-View.php:197
-#: rootspersona.php:1146
-#: rootspersona.php:1171
+#: rootspersona.php:1148
+#: rootspersona.php:1173
 msgid "Private"
 msgstr "Скрыто"
 
@@ -1722,24 +1722,24 @@ msgid "Visitors who may not see a person are sent to this page, for example a pa
 msgstr "Посетители, которым человек скрыт, будут перенаправлены на эту страницу — например, с текстом «Закрыто. Приватный доступ»."
 
 #. translators: 1: pages processed so far, 2: people selected.
-#: rootspersona.php:1474
+#: rootspersona.php:1476
 #, php-format
 msgid "Creating pages: %1$s of %2$s…"
 msgstr "Создание страниц: %1$s из %2$s…"
 
 #. translators: 1: pages created, 2: errors.
-#: rootspersona.php:1476
+#: rootspersona.php:1478
 #, php-format
 msgid "Done. Pages created: %1$s, errors: %2$s."
 msgstr "Готово. Создано страниц: %1$s, ошибок: %2$s."
 
 #. translators: 1: pages created, 2: people selected.
-#: rootspersona.php:1478
+#: rootspersona.php:1480
 #, php-format
 msgid "Stopped after %1$s of %2$s pages."
 msgstr "Остановлено: создано %1$s из %2$s страниц."
 
-#: rootspersona.php:1479
+#: rootspersona.php:1481
 msgid "The server did not answer. Check the import log."
 msgstr "Сервер не ответил. Проверьте журнал импорта."
 
@@ -1796,3 +1796,19 @@ msgstr "ст. ст."
 #: php/class-RP-Date.php:155
 msgid "BC"
 msgstr "до н. э."
+
+#: php/pages/panels/class-RP-Descendancy-Panel-Creator.php:52
+#: php/pages/panels/class-RP-Descendancy-Panel-Creator.php:98
+#: php/pages/panels/class-RP-Header-Panel-Creator.php:193
+#: php/pages/panels/class-RP-Header-Panel-Creator.php:251
+msgctxt "born: short label before a date"
+msgid "b:"
+msgstr "р."
+
+#: php/pages/panels/class-RP-Descendancy-Panel-Creator.php:63
+#: php/pages/panels/class-RP-Descendancy-Panel-Creator.php:109
+#: php/pages/panels/class-RP-Header-Panel-Creator.php:203
+#: php/pages/panels/class-RP-Header-Panel-Creator.php:261
+msgctxt "died: short label before a date"
+msgid "d:"
+msgstr "ум."

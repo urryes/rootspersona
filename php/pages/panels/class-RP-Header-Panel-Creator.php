@@ -190,7 +190,7 @@ class Rootspersona_Header_Panel_Creator
                     . (strlen($year) == 4 ? '</span>' : '')
                     . '</span>';
 
-                $block .= '<br/>b: ' . $tmpDate;
+                $block .= '<br/>' . esc_html_x( 'b:', 'born: short label before a date', 'rootspersona' ) . ' ' . $tmpDate;
 
                 $d = preg_replace('/@.*@(.*)/Us', '$1', $dd); // Modified by Horacio (lower case s)
                 $year = preg_replace("/.*([0-9][0-9][0-9][0-9]).*/i", '$1', (string) $d);
@@ -200,7 +200,7 @@ class Rootspersona_Header_Panel_Creator
                     . (strlen($year) == 4 ? '</span>' : '')
                     . '</span>';
 
-                $block .= '<br/>d: ' . $tmpDate;
+                $block .= '<br/>' . esc_html_x( 'd:', 'died: short label before a date', 'rootspersona' ) . ' ' . $tmpDate;
             }
 
             $block .= '</div>';
@@ -248,7 +248,7 @@ class Rootspersona_Header_Panel_Creator
                     . (strlen($year) == 4 ? '</span>' : '')
                     . '</span>';
 
-                $block .= '<br/>b: ' . $tmpDate;
+                $block .= '<br/>' . esc_html_x( 'b:', 'born: short label before a date', 'rootspersona' ) . ' ' . $tmpDate;
 
                 $d = preg_replace('/@.*@(.*)/Us', '$1', $dd); // Modified by Horacio (lower case s)
                 $year = preg_replace("/.*([0-9][0-9][0-9][0-9]).*/i", '$1', (string) $d);
@@ -258,7 +258,7 @@ class Rootspersona_Header_Panel_Creator
                     . (strlen($year) == 4 ? '</span>' : '')
                     . '</span>';
 
-                $block .= '<br/>d: ' . $tmpDate;
+                $block .= '<br/>' . esc_html_x( 'd:', 'died: short label before a date', 'rootspersona' ) . ' ' . $tmpDate;
             }
             $cnt = isset($persona->notes) ? count($persona->notes) : 0;
             for ($idx = 0; $idx < $cnt; $idx++) {
