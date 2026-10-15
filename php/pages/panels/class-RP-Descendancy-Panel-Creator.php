@@ -36,7 +36,8 @@ class Rootspersona_Descendancy_Panel_Creator
             . '&nbsp;<a href="' . esc_url( $options['home_url'] . '?page_id=' . (int) $persona->page ) . '">'
             . '<span class="nospace" itemprop="name">'
             . esc_html( $persona->full_name ) . '</span>'
-            . '</a>';
+            . '</a>'
+            . ( $lvl > 1 ? Rootspersona_Group_Sheet_Panel_Creator::pedigree_mark( $persona ) : '' );
 
         if ($options['hide_dates'] == 0) {
             $block .= '<span style="font-size:smaller;padding-left:1em;">';

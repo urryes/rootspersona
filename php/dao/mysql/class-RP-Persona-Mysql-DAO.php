@@ -609,6 +609,7 @@ class Rootspersona_Persona_Mysql_Dao extends Rootspersona_Mysql_DAO
                 . ",rf.spouse1 AS father"
                 . ",rf.spouse2 AS mother"
                 . ",rfc.fam_id AS famc"
+                . ",rif.pedigree AS pedigree"
                 . ",ri.wp_page_id AS page"
                 . " FROM rootspersona_indi ri"
                 . " LEFT OUTER JOIN rootspersona_indi_option rio ON rio.indi_id = ri.id AND rio.indi_batch_id = ri.batch_id"
@@ -616,6 +617,8 @@ class Rootspersona_Persona_Mysql_Dao extends Rootspersona_Mysql_DAO
                 . " JOIN rootspersona_name_personal rnp ON rip.name_id = rnp.id"
                 . " LEFT OUTER JOIN rootspersona_fam_child rfc ON ri.id = rfc.child_id AND ri.batch_id = rfc.indi_batch_id"
                 . " LEFT OUTER JOIN rootspersona_fam rf ON rfc.fam_id = rf.id AND rfc.fam_batch_id = rf.batch_id"
+                . " LEFT OUTER JOIN rootspersona_indi_fam rif ON rif.indi_id = ri.id AND rif.indi_batch_id = ri.batch_id"
+                . " AND rif.fam_id = rfc.fam_id AND rif.fam_batch_id = rfc.fam_batch_id AND rif.link_type = 'C'"
                 . " WHERE ri.id = ? AND ri.batch_id = ? "
                 . " AND IFNULL(rio.privacy_code,'Def') != '"
                 . Rootspersona_Persona_Helper::EXC . "'";
@@ -1112,6 +1115,7 @@ class Rootspersona_Persona_Mysql_Dao extends Rootspersona_Mysql_DAO
         $rp_persona->father = $row['father'] ?? null;
         $rp_persona->mother = $row['mother'] ?? null;
         $rp_persona->famc = $row['famc'] ?? null;
+        $rp_persona->pedigree = $row['pedigree'] ?? '';
         $rp_persona->page = $row['page'] ?? null;
         $rp_persona->privacy = $row['privacy'] ?? null;
         $rp_persona->birth_date = null;

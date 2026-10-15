@@ -21,6 +21,7 @@ class Rootspersona_Persona extends Rootspersona_Simple_Person
     var $prefix = "";
     var $nickname = "";
     var $other_names = array();
+    var $pedigree = '';
     var $suffix = "";
     var $facts;
     var $sources;

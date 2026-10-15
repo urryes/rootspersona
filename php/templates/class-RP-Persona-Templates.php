@@ -171,6 +171,10 @@ class Rootspersona_Persona_Templates {
 		} elseif ( 'M' === $p['gender'] ) {
 			$classes .= ' rp-person--m';
 		}
+		if ( ! empty( $p['pedigree'] ) ) {
+			// "adopted" / "foster child" next to whatever note the card already has.
+			$note = '' !== $note ? $p['pedigree'] . ' · ' . $note : $p['pedigree'];
+		}
 		$inner = '<span class="rp-person__avatar" aria-hidden="true">' . esc_html( $p['monogram'] ) . '</span>'
 			. '<span class="rp-person__body">'
 			. ( '' !== $rel ? '<span class="rp-person__rel">' . esc_html( $rel ) . '</span>' : '' )
@@ -340,7 +344,7 @@ class Rootspersona_Persona_Templates {
 			$list = '';
 			foreach ( $view['parents'] as $i => $par ) {
 				if ( $par ) {
-					$list .= '<li>' . self::card( $par, 2 === $i ? __( 'Father', 'rootspersona' ) : __( 'Mother', 'rootspersona' ) ) . '</li>';
+					$list .= '<li>' . self::card( $par, self::parent_label( $view, $i ) ) . '</li>';
 				}
 			}
 			$cards .= self::family_card( 'parents', __( 'Parents', 'rootspersona' ), $list );
@@ -433,8 +437,8 @@ class Rootspersona_Persona_Templates {
 				. '<span class="rp-chart__join rp-chart__join--mat" aria-hidden="true"></span>';
 		}
 		if ( $has_par ) {
-			$out .= self::card( $view['parents'][2], __( 'Father', 'rootspersona' ), 'rp-chart__node rp-chart__father' )
-				. self::card( $view['parents'][3], __( 'Mother', 'rootspersona' ), 'rp-chart__node rp-chart__mother' )
+			$out .= self::card( $view['parents'][2], self::parent_label( $view, 2 ), 'rp-chart__node rp-chart__father' )
+				. self::card( $view['parents'][3], self::parent_label( $view, 3 ), 'rp-chart__node rp-chart__mother' )
 				. '<span class="rp-chart__join rp-chart__join--par" aria-hidden="true"></span>';
 		}
 		$spouse = '';
@@ -532,7 +536,7 @@ class Rootspersona_Persona_Templates {
 			$cards = '';
 			foreach ( $view['parents'] as $i => $par ) {
 				if ( $par ) {
-					$cards .= '<li>' . self::card( $par, 2 === $i ? __( 'Father', 'rootspersona' ) : __( 'Mother', 'rootspersona' ) ) . '</li>';
+					$cards .= '<li>' . self::card( $par, self::parent_label( $view, $i ) ) . '</li>';
 				}
 			}
 			$gens .= self::generation( 'parents', __( 'Parents', 'rootspersona' ), '<ul class="rp-people">' . $cards . '</ul>' );
@@ -677,5 +681,20 @@ class Rootspersona_Persona_Templates {
 				: __( 'divorced', 'rootspersona' );
 		}
 		return implode( ' · ', $parts );
+	}
+
+	/**
+	 * "Father" / "Mother", or "Adoptive father" ... when the page's person is adopted or fostered.
+	 *
+	 * @param array $view
+	 * @param int   $i 2 = father, 3 = mother.
+	 */
+	private static function parent_label( $view, $i ) {
+		$role  = 2 === $i ? 'father' : 'mother';
+		$label = Rootspersona_Persona_Helper::pedigree_parent_label( $view['person']['pedigree_raw'], $role );
+		if ( '' !== $label ) {
+			return $label;
+		}
+		return 2 === $i ? __( 'Father', 'rootspersona' ) : __( 'Mother', 'rootspersona' );
 	}
 }

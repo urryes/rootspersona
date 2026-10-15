@@ -410,6 +410,56 @@ class Rootspersona_Persona_Helper
         return $out;
     }
 
+    /**
+     * "adopted" / "foster" mark for a child (GEDCOM FAMC.PEDI), in the child's gender.
+     *
+     * @param string $pedigree Stored PEDI value.
+     * @param string $gender   M, F or other.
+     * @return string Plain text, '' for birth/unknown.
+     */
+    public static function pedigree_child_label($pedigree, $gender)
+    {
+        $pedigree = strtolower(trim((string) $pedigree));
+        if ('adopted' === $pedigree) {
+            if ('M' === $gender) {
+                return _x('adopted', 'adopted son', 'rootspersona');
+            }
+            if ('F' === $gender) {
+                return _x('adopted', 'adopted daughter', 'rootspersona');
+            }
+            return _x('adopted', 'adopted child, gender unknown', 'rootspersona');
+        }
+        if ('foster' === $pedigree) {
+            if ('M' === $gender) {
+                return _x('foster child', 'foster son', 'rootspersona');
+            }
+            if ('F' === $gender) {
+                return _x('foster child', 'foster daughter', 'rootspersona');
+            }
+            return _x('foster child', 'foster child, gender unknown', 'rootspersona');
+        }
+        return '';
+    }
+
+    /**
+     * Label for a parent of an adopted / fostered child: "Adoptive father", "Foster mother".
+     *
+     * @param string $pedigree Child's PEDI value.
+     * @param string $role     father|mother.
+     * @return string '' when the child is not adopted/fostered.
+     */
+    public static function pedigree_parent_label($pedigree, $role)
+    {
+        $pedigree = strtolower(trim((string) $pedigree));
+        if ('adopted' === $pedigree) {
+            return 'mother' === $role ? __('Adoptive mother', 'rootspersona') : __('Adoptive father', 'rootspersona');
+        }
+        if ('foster' === $pedigree) {
+            return 'mother' === $role ? __('Foster mother', 'rootspersona') : __('Foster father', 'rootspersona');
+        }
+        return '';
+    }
+
     /** Transient with the IDs of persona pages an anonymous visitor may not see. */
     const GUEST_PRIVATE_PAGES = 'rootspersona_guest_private_pages';
 

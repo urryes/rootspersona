@@ -230,6 +230,7 @@ class Rootspersona_Persona_Factory
         $persona->death_place = '';
         $persona->gender = '';
         $persona->page = '';
+        $persona->pedigree = '';
         return $persona;
     }
 

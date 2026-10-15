@@ -212,6 +212,8 @@ class Rootspersona_Persona_View {
 			'surname'  => $surname,
 			'gender'   => isset( $p->gender ) ? (string) $p->gender : '',
 			'role'     => $role,
+			'pedigree' => $private ? '' : Rootspersona_Persona_Helper::pedigree_child_label( isset( $p->pedigree ) ? $p->pedigree : '', isset( $p->gender ) ? (string) $p->gender : '' ),
+			'pedigree_raw' => ( ! $private && isset( $p->pedigree ) ) ? strtolower( trim( (string) $p->pedigree ) ) : '',
 			'private'  => $private,
 			'url'      => $url ? $url : '',
 			'years'    => ( $private || $hide_dates ) ? '' : self::lifespan( $p->birth_date, $p->death_date ),

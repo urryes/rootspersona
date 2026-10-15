@@ -248,6 +248,7 @@ class Rootspersona_Group_Sheet_Panel_Creator
                 . '</td><td class="child" colspan="3" style="' . $fill . 'border-color:' . $pframe_color . ' !important">'
                 . '<a href="' . esc_url( $options['home_url'] . '?page_id=' . (int) $children[$idx]->page ) . '" itemprop="name">'
                 . esc_html( $children[$idx]->full_name ) . '</a>'
+                . self::pedigree_mark( $children[$idx] )
                 . '<span itemprop="birth" itemscope itemtype="http://historical-data.org/HistoricalEvent" itemref="' . $ppfx . '_bdate ' . $ppfx . '_bloc"></span>'
                 . '<span itemprop="death" itemscope itemtype="http://historical-data.org/HistoricalEvent" itemref="' . $ppfx . '_ddate ' . $ppfx . '_dloc"></span>'
                 . '<span itemprop="marriages" itemscope itemtype="http://historical-data.org/HistoricalEvent" itemref="' . $ppfx . '_mdate ' . $ppfx . '_mloc"></span>'
@@ -416,5 +417,17 @@ class Rootspersona_Group_Sheet_Panel_Creator
 
         $block .= '</div></div>';
         return $block;
+    }
+
+    /**
+     * " (adopted)" / " (foster child)" after a child's name, or ''.
+     *
+     * @param Rootspersona_Persona $child
+     * @return string HTML.
+     */
+    public static function pedigree_mark($child)
+    {
+        $label = Rootspersona_Persona_Helper::pedigree_child_label(isset($child->pedigree) ? $child->pedigree : '', isset($child->gender) ? (string) $child->gender : '');
+        return '' !== $label ? ' <span class="rp_pedigree">(' . esc_html($label) . ')</span>' : '';
     }
 }
