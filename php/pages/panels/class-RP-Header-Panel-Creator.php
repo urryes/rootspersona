@@ -139,7 +139,7 @@ class Rootspersona_Header_Panel_Creator
 
         $cnt = isset($persona->notes)?count($persona->notes):0;
         $pframe_color = ((isset($options['pframe_color']) && !empty($options['pframe_color']))
-            ? ("style='border-color:" . $options['pframe_color'] . " !important;'") : '');
+            ? ("style='border-color:" . esc_attr( $options['pframe_color'] ) . " !important;'") : '');
 
         if (!isset ($options['header_style']) || $options['header_style'] == '1' || $cnt == 0) {
             $header_caption = isset($persona->piccaps[0]) ? $persona->piccaps[0] : '';

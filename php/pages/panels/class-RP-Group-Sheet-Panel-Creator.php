@@ -56,11 +56,11 @@ class Rootspersona_Group_Sheet_Panel_Creator
         $pframe_color = ((isset($options['pframe_color']) && !empty($options['pframe_color']))
             ? esc_attr( $options['pframe_color'] ) : 'brown');
         $color = ((isset($options['group_fcolor']) && !empty($options['group_fcolor']))
-            ? $options['group_fcolor'] : 'black');
+            ? esc_attr( $options['group_fcolor'] ) : 'black');
         $bcolor = ((isset($options['group_bcolor']) && !empty($options['group_bcolor']))
-            ? $options['group_bcolor'] : null);
+            ? esc_attr( $options['group_bcolor'] ) : null);
         $img = ((isset($options['group_image']) && !empty($options['group_image']))
-            ? $options['group_image'] : ROOTSPERSONA_PLUGIN_URL . 'images/familyGroupSidebar.jpg');
+            ? esc_url( $options['group_image'] ) : ROOTSPERSONA_PLUGIN_URL . 'images/familyGroupSidebar.jpg');
 
         $fill = 'color:' . esc_attr( $color ) . ';'
             . ( empty( $bcolor )
@@ -212,11 +212,11 @@ class Rootspersona_Group_Sheet_Panel_Creator
         $pframe_color = ((isset($options['pframe_color']) && !empty($options['pframe_color']))
             ? esc_attr( $options['pframe_color'] ) : 'brown');
         $color = ((isset($options['group_fcolor']) && !empty($options['group_fcolor']))
-            ? $options['group_fcolor'] : 'black');
+            ? esc_attr( $options['group_fcolor'] ) : 'black');
         $bcolor = ((isset($options['group_bcolor']) && !empty($options['group_bcolor']))
-            ? $options['group_bcolor'] : null);
+            ? esc_attr( $options['group_bcolor'] ) : null);
         $img = ((isset($options['group_image']) && !empty($options['group_image']))
-            ? $options['group_image'] : ROOTSPERSONA_PLUGIN_URL . 'images/familyGroupSidebar.jpg');
+            ? esc_url( $options['group_image'] ) : ROOTSPERSONA_PLUGIN_URL . 'images/familyGroupSidebar.jpg');
 
         $fill = 'color:' . esc_attr( $color ) . ';'
             . ( empty( $bcolor )

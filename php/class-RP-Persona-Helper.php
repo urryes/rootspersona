@@ -705,12 +705,12 @@ class Rootspersona_Persona_Helper
                 if (isset($options['banner_fcolor'])
                     && !empty($options['banner_fcolor'])
                 ) {
-                    $ban_style = ' style="color:' . $options['banner_fcolor']
+                    $ban_style = ' style="color:' . esc_attr( $options['banner_fcolor'] )
                         . ';background-image:none;background-color:'
-                        . $options['banner_bcolor'] . ';" ';
+                        . esc_attr( $options['banner_bcolor'] ) . ';" ';
                 } else {
                     $ban_style = ' style="background-image:none;background-color:'
-                        . $options['banner_bcolor'] . ';" ';
+                        . esc_attr( $options['banner_bcolor'] ) . ';" ';
                 }
             } else if (isset($options['banner_image'])
                 && !empty($options['banner_image'])
@@ -718,17 +718,17 @@ class Rootspersona_Persona_Helper
                 if (isset($options['banner_fcolor'])
                     && !empty($options['banner_fcolor'])
                 ) {
-                    $ban_style = ' style="color:' . $options['banner_fcolor']
-                        . ';background-image:url(\'' . $options['banner_image']
+                    $ban_style = ' style="color:' . esc_attr( $options['banner_fcolor'] )
+                        . ';background-image:url(\'' . esc_url( $options['banner_image'] )
                         . '\');" ';
                 } else {
                     $ban_style = ' style="background-image:none;background-color:'
-                        . $options['banner_bcolor'] . ';" ';
+                        . esc_attr( $options['banner_bcolor'] ) . ';" ';
                 }
             } elseif (isset($options['banner_fcolor'])
                 && !empty($options['banner_fcolor'])
             ) {
-                $ban_style = ' style="color:' . $options['banner_fcolor'] . ';" ';
+                $ban_style = ' style="color:' . esc_attr( $options['banner_fcolor'] ) . ';" ';
             }
 
             $banner = '<div class="rp_banner"' . $ban_style . '>'

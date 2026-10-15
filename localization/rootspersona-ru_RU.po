@@ -1849,3 +1849,111 @@ msgstr "развод %s"
 #: php/templates/class-RP-Persona-Templates.php:677
 msgid "divorced"
 msgstr "в разводе"
+
+#: settings
+msgid "Accent (links, markers, years)"
+msgstr "Акцент (ссылки, маркеры, годы)"
+
+#: settings
+msgid "Text"
+msgstr "Текст"
+
+#: settings
+msgid "Secondary text"
+msgstr "Второстепенный текст"
+
+#: settings
+msgid "Card background"
+msgstr "Фон карточки"
+
+#: settings
+msgid "Section background"
+msgstr "Фон раздела"
+
+#: settings
+msgid "Lines and borders"
+msgstr "Линии и рамки"
+
+#: settings
+msgid "Avatar of men"
+msgstr "Аватар мужчин"
+
+#: settings
+msgid "Avatar of women"
+msgstr "Аватар женщин"
+
+#: settings
+msgid "Do not set — the theme provides the colours"
+msgstr "Не задавать — цвета берёт тема"
+
+#: settings
+msgid "Sepia"
+msgstr "Сепия"
+
+#: settings
+msgid "Neutral"
+msgstr "Нейтральный"
+
+#: settings
+msgid "Dark"
+msgstr "Тёмный"
+
+#: settings
+msgid "My own colours"
+msgstr "Свои цвета"
+
+#: settings
+msgid "Colour set"
+msgstr "Набор цветов"
+
+#: settings
+msgid "Colours of the Archive card and Chronicle templates. \"Do not set\" leaves them to the theme (recommended when the theme defines --rp-* variables, e.g. with a dark mode). Choosing a set fills the colours below; changing any colour switches to \"My own colours\"."
+msgstr "Цвета шаблонов «Карточка из архива» и «Летопись». «Не задавать» оставляет их теме (рекомендуется, если тема сама задаёт переменные --rp-*, например с тёмным режимом). Выбор набора заполняет цвета ниже; изменение любого цвета переключает на «Свои цвета»."
+
+#: settings
+msgid "Colours"
+msgstr "Цвета"
+
+#: settings
+msgid "Preview (without the theme's own colours)"
+msgstr "Предпросмотр (без собственных цветов темы)"
+
+#: settings
+msgid "Peter Smith"
+msgstr "Пётр Смирнов"
+
+#: settings
+msgid "Mary Smith"
+msgstr "Мария Смирнова"
+
+#: settings
+msgid "The colours below apply to the Classic template only."
+msgstr "Цвета ниже действуют только для классического шаблона."
+
+#: settings
+msgid "Choose from Media Library"
+msgstr "Выбрать из медиатеки"
+
+#: settings
+msgid "Remove"
+msgstr "Убрать"
+
+#: settings
+msgid "Create Page or Post"
+msgstr "Создавать страницу или запись"
+
+#: settings
+msgid "Post"
+msgstr "Запись"
+
+#: settings
+msgid "Rootspersona can create a Page or Post"
+msgstr "Rootspersona может создавать страницу или запись"
+
+#: settings
+msgid "Choose image"
+msgstr "Выбор изображения"
+
+#: settings
+msgid "Use this image"
+msgstr "Использовать это изображение"

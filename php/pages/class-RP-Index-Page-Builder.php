@@ -58,7 +58,7 @@ class Rootspersona_Index_Page_Builder
             . esc_html( $xofy_start ) . ' - ' . esc_html( $xofy_end ) . "</div>";
         $hide_dates = $options['hide_dates'];
         $hdrcolor = ((isset($options['index_hdr_color']) && !empty($options['index_hdr_color']))
-            ? $options['index_hdr_color'] : '#CCCCCC');
+            ? esc_attr( $options['index_hdr_color'] ) : '#CCCCCC');
         $block = $pagination . $xofy;
         $block .= "<table id='personaIndexTable' cellpadding='0' cellspacing='0'>"
             . "<tr><th  style='background-color:" . esc_attr( $hdrcolor ) . "' class='surname'>Surname</th>"
@@ -67,9 +67,9 @@ class Rootspersona_Index_Page_Builder
             . "<th style='background-color:" . esc_attr( $hdrcolor ) . "' class='page'>Link</th></tr>";
         $evenodd = 'even';
         $evencolor = ((isset($options['index_even_color']) && !empty($options['index_even_color']))
-            ? $options['index_even_color'] : 'white');
+            ? esc_attr( $options['index_even_color'] ) : 'white');
         $oddcolor = ((isset($options['index_odd_color']) && !empty($options['index_odd_color']))
-            ? $options['index_odd_color'] : '#DDDDDD');
+            ? esc_attr( $options['index_odd_color'] ) : '#DDDDDD');
         $evenoddcolor = $evencolor;
         foreach ($index AS $persona) {
             $block .= "<tr class='" . esc_attr( $evenodd ) . "'><td style='background-color:" . esc_attr( $evenoddcolor ) . "' class='surname'>"

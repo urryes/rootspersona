@@ -257,6 +257,7 @@ require_once ROOTSPERSONA_PLUGIN_DIR . 'php/pages/class-RP-Upload-Page-Builder.p
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/pages/class-RP-Index-Page-Builder.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/pages/class-RP-Persona-Page-Builder.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/templates/class-RP-Persona-Templates.php';
+require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Template-Colors.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/pages/class-RP-Evidence-Page-Builder.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Log.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Gedcom-Loader.php';
@@ -1392,6 +1393,10 @@ if ( ! class_exists( 'Roots_Persona' ) ) {
                 $this->persona_version
             );
             wp_enqueue_style( 'rootspersona-templates' );
+            $template_colors = Rootspersona_Template_Colors::inline_css( get_option( 'rootspersona_plugin', array() ) );
+            if ( '' !== $template_colors ) {
+                wp_add_inline_style( 'rootspersona-templates', $template_colors );
+            }
             wp_register_style(
                 'jquery-ui-autocomplete-style',
                 plugins_url( 'css/jquery.ui.autocomplete.css', __FILE__ ),
@@ -1637,6 +1642,7 @@ if ( ! class_exists( 'Roots_Persona' ) ) {
                     if ( $hook_suffix === $hook ) {
                         $self->insert_persona_styles();
                         $self->insert_admin_scripts();
+                        $self->insert_settings_scripts();
                     }
                 }
             );
@@ -1660,6 +1666,38 @@ if ( ! class_exists( 'Roots_Persona' ) ) {
             );
             
             // Use standard WordPress capability checks (`manage_options`) for admin pages.
+        }
+
+        /**
+         * Colour pickers, template colour sets with live preview and Media Library pickers
+         * on the settings page.
+         */
+        function insert_settings_scripts() {
+            wp_enqueue_style( 'wp-color-picker' );
+            wp_enqueue_media();
+            wp_enqueue_script(
+                'rootspersona-settings',
+                plugins_url( 'js/rootspersona-settings.js', __FILE__ ),
+                array( 'jquery', 'wp-color-picker' ),
+                $this->persona_version,
+                true
+            );
+            wp_localize_script(
+                'rootspersona-settings',
+                'rootspersonaSettings',
+                array(
+                    'presets'     => Rootspersona_Template_Colors::presets_for_js(),
+                    'chooseImage' => __( 'Choose image', 'rootspersona' ),
+                    'useImage'    => __( 'Use this image', 'rootspersona' ),
+                )
+            );
+            wp_add_inline_style(
+                'wp-color-picker',
+                '.rp-colors-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(14rem,1fr));gap:.8rem 1.2rem}'
+                . '.rp-colors-grid.is-disabled{opacity:.45;pointer-events:none}'
+                . '.rp-colors-preview{max-width:22rem;padding:.9rem;gap:.6rem;border:1px dashed #c3c4c7;background:var(--rp-surface,#f6f1e8)}'
+                . '.rp-colors-preview__caption{margin:0;font-size:12px;color:#646970}'
+            );
         }
 
         /**
@@ -1818,6 +1856,7 @@ if ( ! class_exists( 'Roots_Persona' ) ) {
             $options['group_fcolor']        = $this->sanitize_color_option( isset( $i['group_fcolor'] ) ? $i['group_fcolor'] : null, isset( $prev['group_fcolor'] ) ? $prev['group_fcolor'] : '' );
             $options['group_image']         = isset( $i['group_image'] ) ? esc_url_raw( trim( wp_unslash( $i['group_image'] ) ) ) : ( isset( $prev['group_image'] ) ? $prev['group_image'] : '' );
             $options['pframe_color']        = $this->sanitize_color_option( isset( $i['pframe_color'] ) ? $i['pframe_color'] : null, isset( $prev['pframe_color'] ) ? $prev['pframe_color'] : '' );
+            $options = array_merge( $options, Rootspersona_Template_Colors::sanitize( $i, $prev ) );
             $options['persona_template']    = Rootspersona_Persona_Templates::sanitize(
                 isset( $i['persona_template'] ) ? wp_unslash( $i['persona_template'] ) : ( isset( $prev['persona_template'] ) ? $prev['persona_template'] : Rootspersona_Persona_Templates::DEFAULT_SLUG )
             );

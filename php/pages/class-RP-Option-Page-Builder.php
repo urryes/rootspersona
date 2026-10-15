@@ -95,7 +95,7 @@ class Rootspersona_Option_Page_Builder
         // Page shown instead of a person the visitor may not see.
         echo "<tr valign='top'>";
         echo "<td scope='row' class='left-label'><label for='rootspersona_private_page'>" . esc_html__( 'Page for private people', 'rootspersona' ) . "</label></td>";
-        echo '<td>' . wp_dropdown_pages(
+        echo '<td>' . wp_dropdown_pages( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- markup built and escaped by core.
             array(
                 'name'              => 'rootspersona_plugin[private_page]',
                 'id'                => 'rootspersona_private_page',
@@ -357,68 +357,41 @@ class Rootspersona_Option_Page_Builder
         /* translators: %s: context (e.g. persona). */
         echo esc_html( Rootspersona_I18n::sprintf( __( 'you want %s pages to be organized under in a menu structure.  0 indicates no parent page', 'rootspersona' ), 'persona' ) ) . ".</td></tr>";
 
-        echo "<tr><td colspan='3'><span class='optionsHdr'>" . esc_html__( 'Style Options', 'rootspersona') . "</span><hr class='optionsHdr'></span></td></tr>";
+        echo "<tr><td colspan='3'><span class='optionsHdr'>" . esc_html__( 'Style Options', 'rootspersona') . "</span><hr class='optionsHdr'></td></tr>";
 
-        echo "<tr valign='top'>";
-        echo "<td scope='row' class='left-label'><label for='banner_fcolor'>" . esc_html__( 'Banner Foreground Color', 'rootspersona') . "</label></td>";
-        echo "<td colspan='2'>color:<br/><input type='text' size='8' name='rootspersona_plugin[banner_fcolor]' id='banner_fcolor'";
-        echo " value='" . esc_attr( isset( $options['banner_fcolor'] ) ? $options['banner_fcolor'] : '' ) . "'/>;</td>";
-        //echo "<td>" . Rootspersona_I18n::sprintf( __( 'Overrides the default foreground color for the banners between %s panels.', 'rootspersona' ), "persona" ) . "</td></tr>";
+        // Colours of the Archive card / Chronicle templates (--rp-* custom properties).
+        echo Rootspersona_Template_Colors::render_settings_rows( $options ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- every value is escaped inside render_settings_rows().
 
-        echo "<tr valign='top'>";
-        echo "<td scope='row' class='left-label'><label for='banner_bcolor'>" . esc_html__( 'Banner Background Color', 'rootspersona') . "</label></td>";
-        echo "<td colsspan='2'>background-color:<br/><input type='text' size='8' name='rootspersona_plugin[banner_bcolor]' id='banner_bcolor'";
-        echo " value='" . esc_attr( isset( $options['banner_bcolor'] ) ? $options['banner_bcolor'] : '' ) . "'/>;</td>";
-        // echo "<td>" . Rootspersona_I18n::sprintf( __( 'Overrides the default background image for the banners between %s panels. If both color and image are provided, color will take precedence', 'rootspersona' ), "persona" ) . ".</td></tr>";
-
-        echo "<tr valign='top'>";
-        echo "<td scope='row' class='left-label'><label for='banner_image'>" . esc_html__( 'Banner Image', 'rootspersona') . "</label></td>";
-        echo "<td colspan='2'>background-image:<br/>url('<input type='text' size='65' name='rootspersona_plugin[banner_image]' id='banner_image'";
-        echo " value='" . esc_attr( isset( $options['banner_image'] ) ? $options['banner_image'] : '' ) . "'/>');</td>";
-        //echo "<td>" . Rootspersona_I18n::sprintf( __( 'Overrides the default background image for the banners between %s panels. If both color and image are provided, color will take precedence', 'rootspersona' ), "persona" ) . ".</td></tr>";
-
-
-        echo "<tr valign='top'>";
-        echo "<td scope='row' class='left-label'><label for='group_fcolor'>" . esc_html__( 'Group Foreground Color', 'rootspersona') . "</label></td>";
-        echo "<td colspan='2'>color:<br/><input type='text' size='8' name='rootspersona_plugin[group_fcolor]' id='group_fcolor'";
-        echo " value='" . esc_attr( isset( $options['group_fcolor'] ) ? $options['group_fcolor'] : '' ) . "'/>;</td>";
-        //echo "<td>" . Rootspersona_I18n::sprintf( __( 'Overrides the default foreground color for the banners between %s panels.', 'rootspersona' ), "persona" ) . "</td></tr>";
-
-        echo "<tr valign='top'>";
-        echo "<td scope='row' class='left-label'><label for='group_bcolor'>" . esc_html__( 'Group Background Color', 'rootspersona') . "</label></td>";
-        echo "<td colsspan='2'>background-color:<br/><input type='text' size='8' name='rootspersona_plugin[group_bcolor]' id='group_bcolor'";
-        echo " value='" . esc_attr( isset( $options['group_bcolor'] ) ? $options['group_bcolor'] : '' ) . "'/>;</td>";
-        // echo "<td>" . Rootspersona_I18n::sprintf( __( 'Overrides the default background image for the banners between %s panels. If both color and image are provided, color will take precedence', 'rootspersona' ), "persona" ) . ".</td></tr>";
-
-        echo "<tr valign='top'>";
-        echo "<td scope='row' class='left-label'><label for='group_image'>" . esc_html__( 'Group Image', 'rootspersona') . "</label></td>";
-        echo "<td colspan='2'>background-image:<br/>url('<input type='text' size='65' name='rootspersona_plugin[group_image]' id='group_image'";
-        echo " value='" . esc_attr( isset( $options['group_image'] ) ? $options['group_image'] : '' ) . "'/>');</td>";
-        //echo "<td>" . Rootspersona_I18n::sprintf( __( 'Overrides the default background image for the banners between %s panels. If both color and image are provided, color will take precedence', 'rootspersona' ), "persona" ) . ".</td></tr>";
-
-        echo "<tr valign='top'>";
-        echo "<td scope='row' class='left-label'><label for='pframe_color'>" . esc_html__( 'Persona Frames', 'rootspersona') . "</label></td>";
-        echo "<td colspan='2'>border-color:<br/><input type='text' size='8' name='rootspersona_plugin[pframe_color]' id='pframe_color'";
-        echo " value='" . esc_attr( isset( $options['pframe_color'] ) ? $options['pframe_color'] : '' ) . "'/>;</td>";
-        //echo "<td>" . Rootspersona_I18n::sprintf( __( 'Overrides the default background image for the banners between %s panels. If both color and image are provided, color will take precedence', 'rootspersona' ), "persona" ) . ".</td></tr>";
-
-        echo "<tr valign='top'>";
-        echo "<td scope='row' class='left-label'><label for='index_even_color'>" . esc_html__( 'Index Even Row Color', 'rootspersona') . "</label></td>";
-        echo "<td colsspan='2'>background-color:<br/><input type='text' size='8' name='rootspersona_plugin[index_even_color]' id='index_even_color'";
-        echo " value='" . esc_attr( isset( $options['index_even_color'] ) ? $options['index_even_color'] : '' ) . "'/>;</td>";
-        // echo "<td>" . Rootspersona_I18n::sprintf( __( 'Overrides the default background image for the banners between %s panels. If both color and image are provided, color will take precedence', 'rootspersona' ), "persona" ) . ".</td></tr>";
-
-        echo "<tr valign='top'>";
-        echo "<td scope='row' class='left-label'><label for='index_odd_color'>" . esc_html__( 'Index Odd Row Color', 'rootspersona') . "</label></td>";
-        echo "<td colsspan='2'>background-color:<br/><input type='text' size='8' name='rootspersona_plugin[index_odd_color]' id='index_odd_color'";
-        echo " value='" . esc_attr( isset( $options['index_odd_color'] ) ? $options['index_odd_color'] : '' ) . "'/>;</td>";
-        // echo "<td>" . Rootspersona_I18n::sprintf( __( 'Overrides the default background image for the banners between %s panels. If both color and image are provided, color will take precedence', 'rootspersona' ), "persona" ) . ".</td></tr>";
-
-        echo "<tr valign='top'>";
-        echo "<td scope='row' class='left-label'><label for='index_hdr_color'>" . esc_html__( 'Index Header Row Color', 'rootspersona') . "</label></td>";
-        echo "<td colsspan='2'>background-color:<br/><input type='text' size='8' name='rootspersona_plugin[index_hdr_color]' id='index_hdr_color'";
-        echo " value='" . esc_attr( isset( $options['index_hdr_color'] ) ? $options['index_hdr_color'] : '' ) . "'/>;</td>";
-        // echo "<td>" . Rootspersona_I18n::sprintf( __( 'Overrides the default background image for the banners between %s panels. If both color and image are provided, color will take precedence', 'rootspersona' ), "persona" ) . ".</td></tr>";
+        // Colours and images of the classic panels: only shown while the classic template is selected.
+        $classic_colors = array(
+            'banner_fcolor'    => __( 'Banner Foreground Color', 'rootspersona' ),
+            'banner_bcolor'    => __( 'Banner Background Color', 'rootspersona' ),
+            'group_fcolor'     => __( 'Group Foreground Color', 'rootspersona' ),
+            'group_bcolor'     => __( 'Group Background Color', 'rootspersona' ),
+            'pframe_color'     => __( 'Persona Frames', 'rootspersona' ),
+            'index_even_color' => __( 'Index Even Row Color', 'rootspersona' ),
+            'index_odd_color'  => __( 'Index Odd Row Color', 'rootspersona' ),
+            'index_hdr_color'  => __( 'Index Header Row Color', 'rootspersona' ),
+        );
+        echo "<tr valign='top' class='rp-classic-only'><td colspan='3'><em>" . esc_html__( 'The colours below apply to the Classic template only.', 'rootspersona' ) . '</em></td></tr>';
+        foreach ( $classic_colors as $key => $label ) {
+            echo "<tr valign='top' class='rp-classic-only'>";
+            echo "<th scope='row' class='left-label'><label for='" . esc_attr( $key ) . "'>" . esc_html( $label ) . '</label></th>';
+            echo "<td colspan='2'><input type='text' class='rp-color-field' name='rootspersona_plugin[" . esc_attr( $key ) . "]' id='" . esc_attr( $key ) . "'";
+            echo " value='" . esc_attr( isset( $options[ $key ] ) ? $options[ $key ] : '' ) . "'/></td></tr>";
+        }
+        $classic_images = array(
+            'banner_image' => __( 'Banner Image', 'rootspersona' ),
+            'group_image'  => __( 'Group Image', 'rootspersona' ),
+        );
+        foreach ( $classic_images as $key => $label ) {
+            echo "<tr valign='top' class='rp-classic-only'>";
+            echo "<th scope='row' class='left-label'><label for='" . esc_attr( $key ) . "'>" . esc_html( $label ) . '</label></th>';
+            echo "<td colspan='2'><input type='url' size='65' name='rootspersona_plugin[" . esc_attr( $key ) . "]' id='" . esc_attr( $key ) . "'";
+            echo " value='" . esc_attr( isset( $options[ $key ] ) ? $options[ $key ] : '' ) . "'/> ";
+            echo "<button type='button' class='button rp-media-pick' data-target='" . esc_attr( $key ) . "'>" . esc_html__( 'Choose from Media Library', 'rootspersona' ) . '</button> ';
+            echo "<button type='button' class='button-link rp-media-clear' data-target='" . esc_attr( $key ) . "'>" . esc_html__( 'Remove', 'rootspersona' ) . '</button></td></tr>';
+        }
 
         // Raw custom CSS input (custom_style) was removed for security. Page colours are
         // configured through the dedicated, validated colour fields above; use the
