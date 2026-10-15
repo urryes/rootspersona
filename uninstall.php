@@ -187,11 +187,11 @@ if ( ! function_exists( 'roots_persons_uninstall_blog' ) ) {
 $roots_persons_uninstall_dir = dirname( __FILE__ );
 
 if ( function_exists( 'is_multisite' ) && is_multisite() ) {
-	$site_ids = function_exists( 'get_sites' )
+	$roots_persons_site_ids = function_exists( 'get_sites' )
 		? get_sites( array( 'fields' => 'ids' ) )
 		: $wpdb->get_col( "SELECT blog_id FROM {$wpdb->blogs}" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared
-	foreach ( $site_ids as $site_id ) {
-		switch_to_blog( (int) $site_id );
+	foreach ( $roots_persons_site_ids as $roots_persons_site_id ) {
+		switch_to_blog( (int) $roots_persons_site_id );
 		roots_persons_uninstall_blog( $roots_persons_uninstall_dir );
 		restore_current_blog();
 	}

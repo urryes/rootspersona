@@ -306,11 +306,11 @@ class Rootspersona_Header_Panel_Creator
         $pictext_format_1 = isset($persona->pictext_formats[$idx0]) && $persona->pictext_formats[$idx0] === 'txt' ? 'txt' : 'html';
         $header_caption_value = isset($persona->piccaps[$idx0]) ? $persona->piccaps[$idx0] : '';
 
-        $block .= '<div class="rp_caption" style="margin-top:6px;"><label for="cap_1" style="display:block;font-size:11px;margin-bottom:2px;">' . __('Подпись (нативное описание)', 'rootspersona') . '</label>'
+        $block .= '<div class="rp_caption" style="margin-top:6px;"><label for="cap_1" style="display:block;font-size:11px;margin-bottom:2px;">' . __('Caption (native description)', 'rootspersona') . '</label>'
             . '<textarea id="cap_1" name="cap_1" cols="24" rows="2" style="width:100%;max-width:280px;box-sizing:border-box;">' . esc_textarea($header_caption_value) . '</textarea></div>'
             . '<div style="margin-top:6px;text-align:left;font-size:11px;border-top:1px solid #ddd;padding-top:4px;">'
-            . '<div style="margin-bottom:2px;"><label><input type="checkbox" name="rp_show_picdesc_1" value="1"' . ($show_desc_1 ? ' checked="checked"' : '') . ' /> ' . __('Описание', 'rootspersona') . '</label></div>'
-            . '<div style="margin-bottom:2px;"><label><input type="checkbox" name="rp_show_piccaption_1" value="1"' . ($show_cap_1 ? ' checked="checked"' : '') . ' /> ' . __('Подпись', 'rootspersona') . '</label></div>'
+            . '<div style="margin-bottom:2px;"><label><input type="checkbox" name="rp_show_picdesc_1" value="1"' . ($show_desc_1 ? ' checked="checked"' : '') . ' /> ' . __('Description', 'rootspersona') . '</label></div>'
+            . '<div style="margin-bottom:2px;"><label><input type="checkbox" name="rp_show_piccaption_1" value="1"' . ($show_cap_1 ? ' checked="checked"' : '') . ' /> ' . __('Caption', 'rootspersona') . '</label></div>'
             . '<div style="margin-top:4px;">'
             . '<label style="margin-right:4px;"><input type="radio" name="rp_pictext_format_1" value="txt"' . ($pictext_format_1 === 'txt' ? ' checked="checked"' : '') . ' /> TXT</label>'
             . '<label><input type="radio" name="rp_pictext_format_1" value="html"' . ($pictext_format_1 === 'html' ? ' checked="checked"' : '') . ' /> HTML</label>'

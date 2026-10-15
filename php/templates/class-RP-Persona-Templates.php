@@ -1,0 +1,559 @@
+<?php
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+require_once __DIR__ . '/class-RP-Persona-View.php';
+
+/**
+ * Persona page templates: choosing a template and rendering the non-classic ones.
+ *
+ * Markup only carries rp- prefixed classes; every colour, font, radius and shadow lives in
+ * css/persona-templates.css as var(--rp-*, fallback), so a theme restyles a template from
+ * outside. Templates never set the page width or the outer background.
+ *
+ * Filters:
+ * - rootspersona_persona_template      ( $slug, $atts, $options )  pick the template;
+ * - rootspersona_persona_view          ( $view, $persona, $options ) adjust the data;
+ * - rootspersona_persona_template_html ( $html, $slug, $view, $options ) replace the output.
+ */
+class Rootspersona_Persona_Templates {
+
+	const DEFAULT_SLUG = 'classic';
+
+	/**
+	 * @return array slug => label
+	 */
+	public static function available() {
+		return array(
+			'classic'   => __( 'Classic (panels)', 'rootspersona' ),
+			'archive'   => __( 'Archive card', 'rootspersona' ),
+			'chronicle' => __( 'Chronicle (line of generations)', 'rootspersona' ),
+		);
+	}
+
+	/**
+	 * @param string $slug
+	 * @return string A known slug.
+	 */
+	public static function sanitize( $slug ) {
+		$slug = sanitize_key( (string) $slug );
+		return array_key_exists( $slug, self::available() ) ? $slug : self::DEFAULT_SLUG;
+	}
+
+	/**
+	 * Template for this shortcode call: shortcode attribute, then plugin setting, then filter.
+	 *
+	 * @param array $atts
+	 * @param array $options
+	 * @return string
+	 */
+	public static function resolve( $atts, $options ) {
+		$slug = isset( $options['persona_template'] ) ? $options['persona_template'] : self::DEFAULT_SLUG;
+		if ( is_array( $atts ) && ! empty( $atts['template'] ) ) {
+			$slug = $atts['template'];
+		}
+		$slug = apply_filters( 'rootspersona_persona_template', self::sanitize( $slug ), $atts, $options );
+		return self::sanitize( $slug );
+	}
+
+	/**
+	 * The templates show family, facts and biography together, so make sure the factory
+	 * loads them even if the classic panels are switched off. Recursive descendants are
+	 * not loaded: the templates count them with a few cheap queries instead.
+	 *
+	 * @param array $options
+	 * @return array
+	 */
+	public static function loading_options( $options ) {
+		$options['hide_header']      = 0;
+		$options['hide_facts']       = 0;
+		$options['hide_ancestors']   = 0;
+		$options['hide_family_c']    = 0;
+		$options['hide_family_s']    = 0;
+		$options['hide_descendancy'] = 1;
+		$options['hide_evidence']    = 1;
+		// Biography is loaded unless the site hid it.
+		return $options;
+	}
+
+	/**
+	 * @param string               $slug
+	 * @param Rootspersona_Persona $persona
+	 * @param array                $options
+	 * @return string
+	 */
+	public static function render( $slug, $persona, $options ) {
+		$view = Rootspersona_Persona_View::build( $persona, $options );
+		if ( $view['private'] ) {
+			$html = '<article class="rp-tpl rp-tpl-' . esc_attr( $slug ) . ' rp-tpl--private"><p class="rp-private">'
+				. esc_html__( 'Information about this person is private.', 'rootspersona' ) . '</p></article>';
+		} elseif ( 'chronicle' === $slug ) {
+			$html = self::chronicle( $view );
+		} else {
+			$html = self::archive( $view );
+		}
+		return apply_filters( 'rootspersona_persona_template_html', $html, $slug, $view, $options );
+	}
+
+	/* ------------------------------------------------------------------ */
+	/* Shared pieces                                                       */
+	/* ------------------------------------------------------------------ */
+
+	private static function avatar( $view, $class ) {
+		if ( ! empty( $view['photo'] ) ) {
+			$p   = $view['photo'];
+			$alt = '' !== $p['alt'] ? $p['alt'] : $view['person']['name'];
+			$out = '<figure class="' . esc_attr( $class ) . ' rp-portrait">'
+				. '<a class="rp-portrait__link thickbox" href="' . esc_url( $p['full'] ) . '">'
+				. '<img class="rp-portrait__img" src="' . esc_url( $p['src'] ) . '" alt="' . esc_attr( $alt ) . '" loading="lazy" decoding="async"/></a>';
+			if ( '' !== $p['caption'] ) {
+				$out .= '<figcaption class="rp-portrait__caption">' . esc_html( $p['caption'] ) . '</figcaption>';
+			}
+			return $out . '</figure>';
+		}
+		return '<div class="' . esc_attr( $class ) . ' rp-monogram" aria-hidden="true"><span class="rp-monogram__letter">'
+			. esc_html( $view['person']['monogram'] ) . '</span></div>';
+	}
+
+	/**
+	 * Small person card (link when the person has a page).
+	 *
+	 * @param array|null $p      From Rootspersona_Persona_View::person().
+	 * @param string     $rel    Relationship label shown above the name (optional).
+	 * @param string     $extra  Extra modifier class.
+	 * @param string     $note   Second line under the years (optional, plain text).
+	 */
+	private static function card( $p, $rel = '', $extra = '', $note = '' ) {
+		$classes = 'rp-person' . ( '' !== $extra ? ' ' . $extra : '' );
+		if ( ! $p ) {
+			return '<div class="' . esc_attr( $classes . ' rp-person--unknown' ) . '"' . ( '' !== $rel ? ' data-rel="' . esc_attr( $rel ) . '"' : '' ) . '>'
+				. '<span class="rp-person__avatar" aria-hidden="true">?</span>'
+				. '<span class="rp-person__body"><span class="rp-person__name">' . esc_html__( 'Unknown', 'rootspersona' ) . '</span></span></div>';
+		}
+		if ( 'F' === $p['gender'] ) {
+			$classes .= ' rp-person--f';
+		} elseif ( 'M' === $p['gender'] ) {
+			$classes .= ' rp-person--m';
+		}
+		$inner = '<span class="rp-person__avatar" aria-hidden="true">' . esc_html( $p['monogram'] ) . '</span>'
+			. '<span class="rp-person__body">'
+			. ( '' !== $rel ? '<span class="rp-person__rel">' . esc_html( $rel ) . '</span>' : '' )
+			. '<span class="rp-person__name">' . esc_html( $p['name'] ) . '</span>'
+			. ( '' !== $p['years'] ? '<span class="rp-person__years">' . esc_html( $p['years'] ) . '</span>' : '' )
+			. ( '' !== $note ? '<span class="rp-person__note">' . esc_html( $note ) . '</span>' : '' )
+			. '</span>';
+		$data = '' !== $rel ? ' data-rel="' . esc_attr( $rel ) . '"' : '';
+		if ( '' !== $p['url'] ) {
+			return '<a class="' . esc_attr( $classes ) . '" href="' . esc_url( $p['url'] ) . '"' . $data . '>' . $inner . '</a>';
+		}
+		return '<div class="' . esc_attr( $classes ) . '"' . $data . '>' . $inner . '</div>';
+	}
+
+	private static function section( $key, $title, $inner ) {
+		if ( '' === trim( $inner ) ) {
+			return '';
+		}
+		return '<section class="rp-section rp-section--' . esc_attr( $key ) . '">'
+			. '<h3 class="rp-section__title">' . esc_html( $title ) . '</h3>' . $inner . '</section>';
+	}
+
+	private static function spouse_label( $p ) {
+		if ( $p && 'F' === $p['gender'] ) {
+			return __( 'Wife', 'rootspersona' );
+		}
+		if ( $p && 'M' === $p['gender'] ) {
+			return __( 'Husband', 'rootspersona' );
+		}
+		return __( 'Spouse', 'rootspersona' );
+	}
+
+	private static function join_texts( $items, $limit = 3 ) {
+		$texts = array();
+		foreach ( $items as $it ) {
+			$texts[] = $it['text'] . ( '' !== $it['date'] ? ' (' . $it['date'] . ')' : '' );
+		}
+		$more = count( $texts ) - $limit;
+		$texts = array_slice( $texts, 0, $limit );
+		return implode( '; ', $texts ) . ( $more > 0 ? '; …' : '' );
+	}
+
+	private static function date_place( $date, $place ) {
+		return trim( implode( ', ', array_filter( array( $date, $place ), 'strlen' ) ) );
+	}
+
+	/**
+	 * Facts as label/value pairs, shared by both templates.
+	 */
+	private static function facts( $view ) {
+		$out  = array();
+		$born = self::date_place( $view['born']['date'], $view['born']['place'] );
+		if ( '' !== $born ) {
+			$out[] = array( 'born', __( 'Born', 'rootspersona' ), $born );
+		}
+		$died = self::date_place( $view['died']['date'], $view['died']['place'] );
+		if ( '' !== $died ) {
+			$out[] = array( 'died', __( 'Died', 'rootspersona' ), $died );
+		}
+		if ( $view['occupations'] ) {
+			$out[] = array( 'occupation', __( 'Occupation', 'rootspersona' ), self::join_texts( $view['occupations'] ) );
+		}
+		if ( $view['residences'] ) {
+			$out[] = array( 'residence', __( 'Places of residence', 'rootspersona' ), self::join_texts( $view['residences'], 4 ) );
+		}
+		foreach ( $view['other_facts'] as $f ) {
+			$out[] = array( 'other', $f['label'], self::date_place( $f['date'], $f['text'] ) );
+		}
+		return $out;
+	}
+
+	/* ------------------------------------------------------------------ */
+	/* Template 1: Archive card                                            */
+	/* ------------------------------------------------------------------ */
+
+	private static function archive( $view ) {
+		$p    = $view['person'];
+		$html = '<article class="rp-tpl rp-tpl-archive">';
+
+		// Hero: name, years, key facts, start of the biography, portrait or monogram.
+		$meta = '';
+		$dates = self::lifespan_long( $view );
+		if ( '' !== $dates ) {
+			$meta .= '<li class="rp-hero__meta-item rp-hero__meta-item--dates">' . esc_html( $dates ) . '</li>';
+		}
+		$place = '' !== $view['born']['place'] ? $view['born']['place'] : ( $view['residences'] ? $view['residences'][0]['text'] : '' );
+		if ( '' !== $place ) {
+			$meta .= '<li class="rp-hero__meta-item rp-hero__meta-item--place">' . esc_html( $place ) . '</li>';
+		}
+		if ( $view['occupations'] ) {
+			$meta .= '<li class="rp-hero__meta-item rp-hero__meta-item--occupation">' . esc_html( $view['occupations'][0]['text'] ) . '</li>';
+		}
+		$html .= '<header class="rp-hero' . ( empty( $view['photo'] ) ? ' rp-hero--monogram' : '' ) . '">'
+			. '<div class="rp-hero__text">'
+			. '<h2 class="rp-hero__name">' . esc_html( $p['name'] ) . '</h2>'
+			. ( '' !== $p['years'] ? '<p class="rp-hero__years">' . esc_html( $p['years'] ) . '</p>' : '' )
+			. ( '' !== $meta ? '<ul class="rp-hero__meta">' . $meta . '</ul>' : '' )
+			. ( '' !== $view['bio_excerpt'] && strlen( $view['bio_excerpt'] ) < strlen( wp_strip_all_tags( $view['bio_html'] ) ) - 20
+				? '<p class="rp-hero__lead">' . esc_html( $view['bio_excerpt'] ) . '</p>' : '' )
+			. '</div>'
+			. self::avatar( $view, 'rp-hero__portrait' )
+			. '</header>';
+
+		// Fact tiles.
+		$tiles = '';
+		foreach ( self::facts( $view ) as $f ) {
+			$tiles .= '<li class="rp-fact rp-fact--' . esc_attr( $f[0] ) . '"><span class="rp-fact__label">' . esc_html( $f[1] ) . '</span>'
+				. '<span class="rp-fact__value">' . esc_html( $f[2] ) . '</span></li>';
+		}
+		foreach ( $view['marriages'] as $m ) {
+			if ( $m['spouse'] ) {
+				$tiles .= '<li class="rp-fact rp-fact--spouse"><span class="rp-fact__label">' . esc_html( self::spouse_label( $m['spouse'] ) ) . '</span>'
+					. '<span class="rp-fact__value">' . esc_html( $m['spouse']['name'] ) . '</span></li>';
+			}
+		}
+		if ( $view['counts']['children'] > 0 ) {
+			$tiles .= '<li class="rp-fact rp-fact--children"><span class="rp-fact__label">' . esc_html__( 'Children', 'rootspersona' ) . '</span>'
+				. '<span class="rp-fact__value">' . (int) $view['counts']['children'] . '</span></li>';
+		}
+		if ( '' !== $tiles ) {
+			$html .= '<ul class="rp-facts">' . $tiles . '</ul>';
+		}
+
+		// Biography.
+		if ( '' !== $view['bio_html'] ) {
+			$html .= self::section( 'bio', __( 'Biography', 'rootspersona' ), '<div class="rp-bio">' . $view['bio_html'] . '</div>' );
+		}
+
+		// Family cards.
+		$cards  = '';
+		$parents = array_filter( $view['parents'] );
+		if ( $parents ) {
+			$list = '';
+			foreach ( $view['parents'] as $i => $par ) {
+				if ( $par ) {
+					$list .= '<li>' . self::card( $par, 2 === $i ? __( 'Father', 'rootspersona' ) : __( 'Mother', 'rootspersona' ) ) . '</li>';
+				}
+			}
+			$cards .= self::family_card( 'parents', __( 'Parents', 'rootspersona' ), $list );
+		}
+		$spouses = '';
+		foreach ( $view['marriages'] as $m ) {
+			if ( $m['spouse'] ) {
+				$married = self::date_place( $m['date'], $m['place'] );
+				$spouses .= '<li>' . self::card( $m['spouse'], self::spouse_label( $m['spouse'] ), '', '' !== $married ? sprintf(
+					/* translators: %s: marriage date and/or place. */
+					__( 'Married: %s', 'rootspersona' ),
+					$married
+				) : '' ) . '</li>';
+			}
+		}
+		if ( '' !== $spouses ) {
+			$cards .= self::family_card( 'spouses', count( $view['marriages'] ) > 1 ? __( 'Spouses', 'rootspersona' ) : __( 'Spouse', 'rootspersona' ), $spouses );
+		}
+		if ( $view['children'] ) {
+			$list = '';
+			foreach ( $view['children'] as $c ) {
+				$list .= '<li>' . self::card( $c ) . '</li>';
+			}
+			$cards .= self::family_card( 'children', __( 'Children', 'rootspersona' ), $list );
+		}
+		if ( $view['siblings'] ) {
+			$list = '';
+			foreach ( $view['siblings'] as $s ) {
+				$list .= '<li>' . self::card( $s ) . '</li>';
+			}
+			$cards .= self::family_card( 'siblings', __( 'Brothers and sisters', 'rootspersona' ), $list );
+		}
+		if ( '' !== $cards ) {
+			$html .= self::section( 'family', __( 'Family', 'rootspersona' ), '<div class="rp-family">' . $cards . '</div>' );
+		}
+
+		// Place in the family tree (3 generations up, 1 down).
+		$html .= self::section( 'tree', __( 'Place in the family tree', 'rootspersona' ), self::chart( $view ) );
+
+		// Descendants.
+		$html .= self::section( 'descendants', __( 'Descendants', 'rootspersona' ), self::descendant_tiles( $view ) );
+
+		// Further photos.
+		$html .= self::section( 'photos', __( 'Photos', 'rootspersona' ), self::gallery( $view ) );
+
+		return $html . '</article>';
+	}
+
+	private static function lifespan_long( $view ) {
+		$b = $view['born']['date'];
+		$d = $view['died']['date'];
+		if ( '' === $b && '' === $d ) {
+			return '';
+		}
+		if ( '' === $d ) {
+			return $view['died']['known'] ? $b . ' — ?' : $b;
+		}
+		return ( '' !== $b ? $b : '?' ) . ' — ' . $d;
+	}
+
+	private static function family_card( $key, $title, $list ) {
+		return '<div class="rp-family__card rp-family__card--' . esc_attr( $key ) . '">'
+			. '<h4 class="rp-family__title">' . esc_html( $title ) . '</h4>'
+			. '<ul class="rp-family__list">' . $list . '</ul></div>';
+	}
+
+	/**
+	 * Three-generation chart: grandparents → parents → person → children.
+	 * Unknown slots stay as placeholders so the connector geometry holds.
+	 */
+	private static function chart( $view ) {
+		$gp       = $view['grandparents'];
+		$has_gp   = (bool) array_filter( $gp );
+		$has_par  = (bool) array_filter( $view['parents'] );
+		$has_kids = ! empty( $view['children'] );
+		if ( ! $has_par && ! $has_kids ) {
+			return '';
+		}
+		$mods = ( $has_gp ? '' : ' rp-chart--no-gp' ) . ( $has_par ? '' : ' rp-chart--no-parents' ) . ( $has_kids ? '' : ' rp-chart--no-kids' );
+		$out  = '<div class="rp-chart' . $mods . '">';
+		if ( $has_gp ) {
+			$labels = array(
+				4 => __( 'Grandfather', 'rootspersona' ),
+				5 => __( 'Grandmother', 'rootspersona' ),
+				6 => __( 'Grandfather', 'rootspersona' ),
+				7 => __( 'Grandmother', 'rootspersona' ),
+			);
+			foreach ( array( 4, 5, 6, 7 ) as $i ) {
+				$out .= self::card( $gp[ $i ], $labels[ $i ], 'rp-chart__node rp-chart__gp rp-chart__gp--' . $i );
+			}
+			$out .= '<span class="rp-chart__join rp-chart__join--pat" aria-hidden="true"></span>'
+				. '<span class="rp-chart__join rp-chart__join--mat" aria-hidden="true"></span>';
+		}
+		if ( $has_par ) {
+			$out .= self::card( $view['parents'][2], __( 'Father', 'rootspersona' ), 'rp-chart__node rp-chart__father' )
+				. self::card( $view['parents'][3], __( 'Mother', 'rootspersona' ), 'rp-chart__node rp-chart__mother' )
+				. '<span class="rp-chart__join rp-chart__join--par" aria-hidden="true"></span>';
+		}
+		$spouse = '';
+		foreach ( $view['marriages'] as $m ) {
+			if ( $m['spouse'] ) {
+				$spouse = $m['spouse']['name'];
+				break;
+			}
+		}
+		$self          = $view['person'];
+		$self['url']   = '';
+		$out          .= self::card( $self, '', 'rp-chart__node rp-chart__self', '' !== $spouse ? '∞ ' . $spouse : '' );
+		if ( $has_kids ) {
+			$kids = '';
+			foreach ( $view['children'] as $c ) {
+				$kids .= '<li class="rp-chart__kid">' . self::card( $c, __( 'Child', 'rootspersona' ), 'rp-chart__node' ) . '</li>';
+			}
+			$out .= '<span class="rp-chart__join rp-chart__join--kids" aria-hidden="true"></span>'
+				. '<ul class="rp-chart__kids">' . $kids . '</ul>';
+		}
+		return $out . '</div>';
+	}
+
+	private static function descendant_tiles( $view ) {
+		$c = $view['counts'];
+		if ( $c['grandchildren'] < 1 && $c['great_grandchildren'] < 1 ) {
+			return '';
+		}
+		$tiles = array(
+			array( 'children', __( 'Children', 'rootspersona' ), $c['children'] ),
+			array( 'grandchildren', __( 'Grandchildren', 'rootspersona' ), $c['grandchildren'] ),
+			array( 'great-grandchildren', __( 'Great-grandchildren', 'rootspersona' ), $c['great_grandchildren'] ),
+		);
+		$out = '<ul class="rp-stats">';
+		foreach ( $tiles as $t ) {
+			if ( $t[2] > 0 ) {
+				$out .= '<li class="rp-stat rp-stat--' . esc_attr( $t[0] ) . '"><span class="rp-stat__value">' . (int) $t[2] . '</span>'
+					. '<span class="rp-stat__label">' . esc_html( $t[1] ) . '</span></li>';
+			}
+		}
+		return $out . '</ul>';
+	}
+
+	private static function gallery( $view ) {
+		if ( empty( $view['photos'] ) ) {
+			return '';
+		}
+		$out = '<ul class="rp-gallery">';
+		foreach ( $view['photos'] as $ph ) {
+			$alt  = '' !== $ph['alt'] ? $ph['alt'] : ( '' !== $ph['caption'] ? $ph['caption'] : $view['person']['name'] );
+			$out .= '<li class="rp-gallery__item"><figure class="rp-gallery__figure">'
+				. '<a class="rp-gallery__link thickbox" rel="rp-gallery" href="' . esc_url( $ph['full'] ) . '">'
+				. '<img class="rp-gallery__img" src="' . esc_url( $ph['src'] ) . '" alt="' . esc_attr( $alt ) . '" loading="lazy" decoding="async"/></a>'
+				. ( '' !== $ph['caption'] ? '<figcaption class="rp-gallery__caption">' . esc_html( $ph['caption'] ) . '</figcaption>' : '' )
+				. '</figure></li>';
+		}
+		return $out . '</ul>';
+	}
+
+	/* ------------------------------------------------------------------ */
+	/* Template 2: Chronicle (line of generations)                         */
+	/* ------------------------------------------------------------------ */
+
+	private static function chronicle( $view ) {
+		$p    = $view['person'];
+		$html = '<article class="rp-tpl rp-tpl-chronicle">'
+			. '<header class="rp-chron__head">'
+			. self::avatar( $view, 'rp-chron__portrait' )
+			. '<div class="rp-chron__title">'
+			. '<h2 class="rp-chron__name">' . esc_html( $p['name'] ) . '</h2>'
+			. ( '' !== $p['years'] ? '<p class="rp-chron__years">' . esc_html( $p['years'] ) . '</p>' : '' )
+			. ( $view['occupations'] ? '<p class="rp-chron__subtitle">' . esc_html( $view['occupations'][0]['text'] ) . '</p>' : '' )
+			. '</div></header>';
+
+		$gens = '';
+
+		// Grandparents and parents.
+		$gp = array_filter( $view['grandparents'] );
+		if ( $gp ) {
+			$cards = '';
+			foreach ( $view['grandparents'] as $i => $g ) {
+				if ( $g ) {
+					$rel    = in_array( $i, array( 4, 6 ), true ) ? __( 'Grandfather', 'rootspersona' ) : __( 'Grandmother', 'rootspersona' );
+					$cards .= '<li>' . self::card( $g, $rel ) . '</li>';
+				}
+			}
+			$gens .= self::generation( 'grandparents', __( 'Grandparents', 'rootspersona' ), '<ul class="rp-people">' . $cards . '</ul>' );
+		}
+		if ( array_filter( $view['parents'] ) ) {
+			$cards = '';
+			foreach ( $view['parents'] as $i => $par ) {
+				if ( $par ) {
+					$cards .= '<li>' . self::card( $par, 2 === $i ? __( 'Father', 'rootspersona' ) : __( 'Mother', 'rootspersona' ) ) . '</li>';
+				}
+			}
+			$gens .= self::generation( 'parents', __( 'Parents', 'rootspersona' ), '<ul class="rp-people">' . $cards . '</ul>' );
+		}
+
+		// The person: facts, marriages, siblings, biography.
+		$self  = '';
+		$facts = self::facts( $view );
+		if ( $facts ) {
+			$self .= '<dl class="rp-chron__facts">';
+			foreach ( $facts as $f ) {
+				$self .= '<div class="rp-chron__fact rp-chron__fact--' . esc_attr( $f[0] ) . '"><dt>' . esc_html( $f[1] ) . '</dt><dd>' . esc_html( $f[2] ) . '</dd></div>';
+			}
+			$self .= '</dl>';
+		}
+		foreach ( $view['marriages'] as $m ) {
+			if ( ! $m['spouse'] ) {
+				continue;
+			}
+			$married = self::date_place( $m['date'], $m['place'] );
+			$self   .= '<div class="rp-chron__marriage">'
+				. self::card( $m['spouse'], self::spouse_label( $m['spouse'] ), 'rp-person--wide', '' !== $married ? sprintf(
+					/* translators: %s: marriage date and/or place. */
+					__( 'Married: %s', 'rootspersona' ),
+					$married
+				) : '' )
+				. '</div>';
+		}
+		if ( $view['siblings'] ) {
+			$sib = '';
+			foreach ( $view['siblings'] as $s ) {
+				$sib .= '<li>' . self::card( $s ) . '</li>';
+			}
+			$self .= '<div class="rp-chron__siblings"><h4 class="rp-chron__subhead">' . esc_html__( 'Brothers and sisters', 'rootspersona' ) . '</h4>'
+				. '<ul class="rp-people rp-people--compact">' . $sib . '</ul></div>';
+		}
+		if ( '' !== $view['bio_html'] ) {
+			$self .= '<div class="rp-chron__bio"><h4 class="rp-chron__subhead">' . esc_html__( 'Biography', 'rootspersona' ) . '</h4>'
+				. '<div class="rp-bio">' . $view['bio_html'] . '</div></div>';
+		}
+		$gallery = self::gallery( $view );
+		if ( '' !== $gallery ) {
+			$self .= '<div class="rp-chron__photos"><h4 class="rp-chron__subhead">' . esc_html__( 'Photos', 'rootspersona' ) . '</h4>' . $gallery . '</div>';
+		}
+		$gens .= self::generation( 'self', $p['name'], '' !== $self ? $self : '<p class="rp-chron__empty">' . esc_html__( 'No further details are recorded yet.', 'rootspersona' ) . '</p>', true );
+
+		// Children, grouped by marriage when there is more than one.
+		if ( $view['children'] ) {
+			$inner    = '';
+			$grouped  = count( array_filter( $view['marriages'], function ( $m ) {
+				return ! empty( $m['children'] );
+			} ) ) > 1;
+			foreach ( $view['marriages'] as $m ) {
+				if ( empty( $m['children'] ) ) {
+					continue;
+				}
+				$cards = '';
+				foreach ( $m['children'] as $c ) {
+					$cards .= '<li>' . self::card( $c ) . '</li>';
+				}
+				if ( $grouped && $m['spouse'] ) {
+					$inner .= '<p class="rp-chron__with">' . esc_html( sprintf(
+						/* translators: %s: name of the other parent. */
+						__( 'With %s', 'rootspersona' ),
+						$m['spouse']['name']
+					) ) . '</p>';
+				}
+				$inner .= '<ul class="rp-people">' . $cards . '</ul>';
+			}
+			$gens .= self::generation( 'children', __( 'Children', 'rootspersona' ), $inner );
+		}
+
+		// Further descendants as counts.
+		$c = $view['counts'];
+		if ( $c['grandchildren'] > 0 || $c['great_grandchildren'] > 0 ) {
+			$parts = array();
+			if ( $c['grandchildren'] > 0 ) {
+				/* translators: %d: number of grandchildren. */
+				$parts[] = sprintf( _n( '%d grandchild', '%d grandchildren', $c['grandchildren'], 'rootspersona' ), $c['grandchildren'] );
+			}
+			if ( $c['great_grandchildren'] > 0 ) {
+				/* translators: %d: number of great-grandchildren. */
+				$parts[] = sprintf( _n( '%d great-grandchild', '%d great-grandchildren', $c['great_grandchildren'], 'rootspersona' ), $c['great_grandchildren'] );
+			}
+			$gens .= self::generation( 'descendants', __( 'Descendants', 'rootspersona' ), '<p class="rp-chron__counts">' . esc_html( implode( ' · ', $parts ) ) . '</p>' );
+		}
+
+		return $html . '<ol class="rp-line">' . $gens . '</ol></article>';
+	}
+
+	private static function generation( $key, $label, $inner, $current = false ) {
+		return '<li class="rp-line__gen rp-line__gen--' . esc_attr( $key ) . ( $current ? ' is-current' : '' ) . '"' . ( $current ? ' aria-current="true"' : '' ) . '>'
+			. '<h3 class="rp-line__label">' . esc_html( $label ) . '</h3>'
+			. '<div class="rp-line__body">' . $inner . '</div></li>';
+	}
+}

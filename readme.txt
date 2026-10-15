@@ -103,6 +103,10 @@ You may also delete pages and data using the <i>Tools->Rootspersona->Delete Page
 
 Currently you will lose any links to pictures if you do that.
 
+= How can I help translate RootsPersona or correct a translation? =
+
+RootsPersona is translated by the community at [translate.wordpress.org](https://translate.wordpress.org/projects/wp-plugins/rootspersona/). Open your language there and suggest or correct a string. Once the language team approves it, WordPress delivers it to all sites automatically - no plugin update is needed.
+
 == Screenshots ==
 
 1. Formatted persona screen

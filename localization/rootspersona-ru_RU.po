@@ -2,7 +2,7 @@
 # This file is distributed under the same license as the Plugins - Rootspersona - Stable (latest release) package.
 msgid ""
 msgstr ""
-"PO-Revision-Date: 2026-01-24 18:38+0300\n"
+"PO-Revision-Date: 2026-10-14 20:00+0300\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -124,6 +124,10 @@ msgstr "Свой Стиль"
 #: php/pages/panels/class-RP-Group-Sheet-Panel-Creator.php:245
 msgid "Death"
 msgstr "Дата ухода из жизни"
+
+#: php/pages/class-RP-Option-Page-Builder.php:441
+msgid "Debug Mode"
+msgstr "Режим отладки"
 
 #: php/pages/class-RP-Option-Page-Builder.php:57
 msgid "Default Privacy Setting"
@@ -523,6 +527,7 @@ msgid "allowing an admin to manage the display of those pages"
 msgstr "позволяет администратору управлять отображением этих страниц"
 
 #: php/pages/panels/class-RP-Group-Sheet-Panel-Creator.php:168
+msgctxt "marriage: before place"
 msgid "at"
 msgstr "при"
 
@@ -535,8 +540,9 @@ msgid "source page(s) added for batchId %s"
 msgstr "страница (ы) источника добавленные для batchId %s"
 
 #: php/pages/panels/class-RP-Group-Sheet-Panel-Creator.php:157
+msgctxt "marriage: before spouse name"
 msgid "to"
-msgstr "c"
+msgstr "с"
 
 #: php/pages/class-RP-Upload-Page-Builder.php:71
 msgid "version"
@@ -728,6 +734,10 @@ msgstr "Страница будет удалена, также как и дан�
 msgid "Custom Page Shortcodes"
 msgstr "Шоткоды страницы пользователя"
 
+#: php/pages/class-RP-Option-Page-Builder.php:454
+msgid "Provide debug information in wp-content/debug.log"
+msgstr "Обеспечивает запись отладочной информации в файл wp-content/debug.log"
+
 #: php/pages/class-RP-Option-Page-Builder.php:437
 msgid "Yes indicates data may be entered from this website. Editing data from this website AND importing GEDCOM data is NOT recommended."
 msgstr " \"Да\" - разрешает редактирование данных на сайте. Однако одновременное редактирование данных на сайте и импорт GEDCOM - данных не рекомендуются. На Ваш выбор, не забывайте о бэкапах. "
@@ -913,3 +923,555 @@ msgstr "Нет связи"
 #: php/pages/class-RP-Option-Page-Builder.php:15
 msgid "Accessing outside of a %s page will result in an invalid personId error."
 msgstr "Доступ за пределами страницы %s приведет к ошибке неверного идентифмкатора персоны."
+
+msgid "Yuriy Fisenko"
+msgstr "Юрий Фисенко"
+
+msgid "https://urryes.ru/"
+msgstr "https://urryes.ru/"
+
+msgid "SVG Tree Export"
+msgstr "Экспорт дерева в SVG"
+
+msgid "SVG Export"
+msgstr "Экспорт SVG"
+
+msgid "Clearing..."
+msgstr "Очистка..."
+
+msgid "✓ Cache cleared."
+msgstr "✓ Кэш очищен."
+
+msgid "✗ Error clearing cache."
+msgstr "✗ Ошибка очистки кэша."
+
+msgid "✗ Network error."
+msgstr "✗ Ошибка сети."
+
+msgid "You do not have sufficient permissions."
+msgstr "У вас недостаточно прав."
+
+msgid "Rootspersona SVG Tree Export"
+msgstr "Экспорт дерева РутсПерсоны в SVG"
+
+msgid "Batch"
+msgstr "Группа (Batch)"
+
+msgid "GEDCOM batches — choose the tree you want to export."
+msgstr "Группы GEDCOM — выберите дерево для экспорта."
+
+msgid "Root Person"
+msgstr "Корневая персона"
+
+msgid "— Select a person —"
+msgstr "— Выберите персону —"
+
+msgid "No persons found for batch \"%s\". Please upload a GEDCOM first."
+msgstr "В группе «%s» персоны не найдены. Сначала загрузите GEDCOM-файл."
+
+msgid "Options"
+msgstr "Настройки"
+
+msgid "Include photos (fallback to gendered avatar if missing)"
+msgstr "Включать фотографии (если фото нет, используется аватар по полу)"
+
+msgid "Vertical tree (ancestor > person > descendant)"
+msgstr "Вертикальное дерево (предок > персона > потомок)"
+
+msgid "Large trees (>300 people) may take time. Results are cached for 24 hours."
+msgstr "Большие деревья (более 300 человек) могут строиться долго. Результаты кэшируются на 24 часа."
+
+msgid "Generate & Download SVG"
+msgstr "Создать и скачать SVG"
+
+msgid "Preview"
+msgstr "Предпросмотр"
+
+msgid "Select a person above and click \"Generate & Download SVG\" to see the tree. For preview, use the shortcode on a page."
+msgstr "Выберите персону выше и нажмите «Создать и скачать SVG», чтобы увидеть дерево. Для предпросмотра используйте шоткод на странице."
+
+msgid "Cache Management"
+msgstr "Управление кэшем"
+
+msgid "Clear SVG Cache"
+msgstr "Очистить кэш SVG"
+
+msgid "Access denied. Insufficient permissions."
+msgstr "Доступ запрещён. Недостаточно прав."
+
+msgid "Access denied. Security check failed."
+msgstr "Доступ запрещён. Проверка безопасности не пройдена."
+
+msgid "Please select a person."
+msgstr "Выберите персону."
+
+msgid "SVG generator file not found."
+msgstr "Файл генератора SVG не найден."
+
+msgid "Failed to generate SVG. Check person ID and batch data."
+msgstr "Не удалось создать SVG. Проверьте ID персоны и данные группы."
+
+msgid "An error occurred while generating SVG. Please check the error logs."
+msgstr "При создании SVG произошла ошибка. Проверьте журналы ошибок."
+
+msgid "SVG Generation Error"
+msgstr "Ошибка создания SVG"
+
+msgid "Failed to create SVG directory."
+msgstr "Не удалось создать каталог для SVG."
+
+msgid "Failed to write SVG file."
+msgstr "Не удалось записать файл SVG."
+
+msgid "Insufficient permissions."
+msgstr "Недостаточно прав."
+
+msgid "%d transient deleted."
+msgid_plural "%d transients deleted."
+msgstr[0] "Удалена %d временная запись."
+msgstr[1] "Удалено %d временные записи."
+msgstr[2] "Удалено %d временных записей."
+
+msgid "SVG Tree Settings"
+msgstr "Настройки SVG-дерева"
+
+msgid "SVG Settings"
+msgstr "Настройки SVG"
+
+msgid "Rootspersona SVG Tree Settings"
+msgstr "Настройки SVG-дерева РутсПерсоны"
+
+msgid "Male Color"
+msgstr "Цвет мужчин"
+
+msgid "Background color for male persons"
+msgstr "Цвет фона для персон мужского пола"
+
+msgid "Female Color"
+msgstr "Цвет женщин"
+
+msgid "Background color for female persons"
+msgstr "Цвет фона для персон женского пола"
+
+msgid "Line Color"
+msgstr "Цвет линий"
+
+msgid "Color for connection lines"
+msgstr "Цвет соединительных линий"
+
+msgid "Node Width"
+msgstr "Ширина блока"
+
+msgid "Width of person nodes in pixels"
+msgstr "Ширина блока персоны в пикселях"
+
+msgid "Node Height"
+msgstr "Высота блока"
+
+msgid "Height of person nodes in pixels"
+msgstr "Высота блока персоны в пикселях"
+
+msgid "Generation Spacing"
+msgstr "Расстояние между поколениями"
+
+msgid "Distance between generations in pixels"
+msgstr "Расстояние между поколениями в пикселях"
+
+msgid "Sibling Spacing"
+msgstr "Расстояние между братьями и сёстрами"
+
+msgid "Distance between siblings in pixels"
+msgstr "Расстояние между братьями и сёстрами в пикселях"
+
+msgid "Spouse Spacing"
+msgstr "Расстояние между супругами"
+
+msgid "Distance between spouses in pixels"
+msgstr "Расстояние между супругами в пикселях"
+
+msgid "Font Family"
+msgstr "Шрифт"
+
+msgid "Font family for text (e.g., Tahoma, Arial, sans-serif)"
+msgstr "Шрифт текста (например, Tahoma, Arial, sans-serif)"
+
+msgid "Font Size"
+msgstr "Размер шрифта"
+
+msgid "Font size for person names in pixels"
+msgstr "Размер шрифта имён персон в пикселях"
+
+msgid "Title Font Size"
+msgstr "Размер шрифта заголовка"
+
+msgid "Font size for tree title in pixels"
+msgstr "Размер шрифта заголовка дерева в пикселях"
+
+msgid "Line Width"
+msgstr "Толщина линий"
+
+msgid "Width of connection lines in pixels"
+msgstr "Толщина соединительных линий в пикселях"
+
+msgid "Imagick extension is not available."
+msgstr "Расширение Imagick недоступно."
+
+msgid "Failed to export PNG: "
+msgstr "Не удалось экспортировать PNG: "
+
+msgid "Failed to export PDF: "
+msgstr "Не удалось экспортировать PDF: "
+
+msgid "Please specify person_id parameter."
+msgstr "Укажите параметр person_id."
+
+msgid "Loading family tree..."
+msgstr "Загрузка родословного дерева..."
+
+msgid "SVG generator not found."
+msgstr "Генератор SVG не найден."
+
+msgid "Failed to generate SVG tree."
+msgstr "Не удалось создать SVG-дерево."
+
+msgid "An error occurred while generating the tree."
+msgstr "При построении дерева произошла ошибка."
+
+msgid "Could not store the uploaded GEDCOM file for processing."
+msgstr "Не удалось сохранить загруженный GEDCOM-файл для обработки."
+
+msgid "Import session expired or not found. Please upload the file again."
+msgstr "Сеанс импорта истёк или не найден. Загрузите файл заново."
+
+msgid "Details were saved to the RootsPersona log: open the Upload GEDCOM File page and use \"Download log\"."
+msgstr "Подробности сохранены в журнале РутсПерсоны: откройте страницу «Загрузить GEDCOM-файл» и нажмите «Скачать журнал»."
+
+msgid "Import log"
+msgstr "Журнал импорта"
+
+msgid "If an import fails, download this file and send it to the plugin developer. It records each step and the exact database error."
+msgstr "Если импорт завершился ошибкой, скачайте этот файл и отправьте его разработчику плагина. В нём записан каждый шаг и точная ошибка базы данных."
+
+msgid "File:"
+msgstr "Файл:"
+
+msgid "Download log"
+msgstr "Скачать журнал"
+
+msgid "Clear log"
+msgstr "Очистить журнал"
+
+msgid "The log is empty — nothing has gone wrong yet."
+msgstr "Журнал пуст — ничего плохого пока не случилось."
+
+msgid "The log may contain short fragments of your family data (names, notes). Send it only to the developer."
+msgstr "Журнал может содержать короткие фрагменты данных вашей семьи (имена, заметки). Отправляйте его только разработчику."
+
+msgid "You do not have permission to perform this action."
+msgstr "У вас нет прав на это действие."
+
+msgid "The log is empty."
+msgstr "Журнал пуст."
+
+msgid "Deleted orphaned page with no reference in rootspersona_source."
+msgstr "Удалена потерянная страница без связи в rootspersona_source."
+
+msgid "No reference in rootspersona_source."
+msgstr "Нет связи в rootspersona_source."
+
+msgid "Page %1$s: %2$s"
+msgstr "Страница %1$s: %2$s"
+
+msgid "Sync page titles from database"
+msgstr "Обновить заголовки страниц из базы данных"
+
+msgid "This updates each persona page title and the expected_name meta field to match the primary name currently stored in the genealogy database (for example after re-uploading a GEDCOM with the same Batch Id). It does not change shortcode attributes (e.g. picfile links)."
+msgstr "Обновляет заголовок каждой страницы персоны и мета-поле expected_name в соответствии с основным именем, сохранённым сейчас в генеалогической базе данных (например, после повторной загрузки GEDCOM с тем же Batch Id). Атрибуты шоткода (например, ссылки picfile) не изменяются."
+
+msgid "No persons with linked pages found for this batch."
+msgstr "Для этой группы персоны со связанными страницами не найдены."
+
+msgid "Return to Tools"
+msgstr "Вернуться в «Инструменты»"
+
+msgid "Updated page %1$d: \"%2$s\" → \"%3$s\"."
+msgstr "Обновлена страница %1$d: «%2$s» → «%3$s»."
+
+msgid "Finished. Updated: %1$d. Unchanged: %2$d."
+msgstr "Готово. Обновлено: %1$d. Без изменений: %2$d."
+
+msgid "WordPress database layer is not available."
+msgstr "Слой базы данных WordPress недоступен."
+
+msgid "No one is waiting for a new page."
+msgstr "Нет персон, ожидающих новой страницы."
+
+msgid "This list only shows people without a linked WordPress page. If you re-uploaded a GEDCOM, the database was still updated for the same Batch Id — use Tools → Sync page titles from database to refresh page titles."
+msgstr "В этом списке только персоны без связанной страницы WordPress. Если вы повторно загрузили GEDCOM, база данных для того же Batch Id всё равно обновлена — чтобы обновить заголовки страниц, используйте Инструменты → «Обновить заголовки страниц из базы данных»."
+
+msgid "Open sync now"
+msgstr "Открыть обновление"
+
+msgid "View"
+msgstr "Просмотр"
+
+msgid "Donate"
+msgstr "Поддержать"
+
+msgid "Upload or re-upload a GEDCOM file. Use the same Batch Id as your existing tree so records are merged into the database (duplicates update). After a re-upload, open “Sync page titles from database” if page titles are out of date."
+msgstr "Загрузите или повторно загрузите GEDCOM-файл. Используйте тот же Batch Id, что и у существующего дерева, — тогда записи будут объединены в базе данных (дубликаты обновляются). После повторной загрузки откройте «Обновить заголовки страниц из базы данных», если заголовки страниц устарели."
+
+msgid "Lists only people who do not have a WordPress page yet. If everyone already has a page, the list is empty — that is normal. Re-uploading GEDCOM still updates the database; use “Sync page titles from database” to refresh titles."
+msgstr "Показывает только персон, у которых ещё нет страницы WordPress. Если у всех уже есть страницы, список пуст — это нормально. Повторная загрузка GEDCOM по-прежнему обновляет базу данных; чтобы обновить заголовки, используйте «Обновить заголовки страниц из базы данных»."
+
+msgid "Run after re-uploading a GEDCOM (same Batch Id): updates each persona page title and expected_name meta from the genealogy database. Choose batch via “Process” if not 1."
+msgstr "Запускайте после повторной загрузки GEDCOM (тот же Batch Id): обновляет заголовок каждой страницы персоны и мета-поле expected_name из генеалогической базы данных. Если группа не 1, выберите её через «Process»."
+
+msgid "Identify orphaned {{1}} pages. Includes all pages with {{2}} shortcode and no reference in the database, or reference in the database with no corresponding page."
+msgstr "Найти потерянные страницы {{1}}. Включает все страницы с шоткодом {{2}} без связи в базе данных, а также связи в базе данных без соответствующей страницы."
+
+msgid "Perform a bulk deletion of all {{1}} and evidence pages. You will be prompted before the data is deleted."
+msgstr "Массовое удаление всех страниц {{1}} и страниц данных. Перед удалением будет запрошено подтверждение."
+
+msgid "Step time (sec):"
+msgstr "Время шага (сек):"
+
+msgid "The file is processed in short bursts of this many seconds each, so large files no longer time out. Lower it on slower hosting, raise it to finish faster."
+msgstr "Файл обрабатывается короткими порциями по указанному числу секунд, поэтому большие файлы больше не вызывают тайм-аут. Уменьшите значение на медленном хостинге, увеличьте — чтобы закончить быстрее."
+
+msgid "Uploading and processing your GEDCOM file in short steps so the page never times out."
+msgstr "Загрузка и обработка GEDCOM-файла выполняется короткими шагами, чтобы страница не прерывалась по тайм-ауту."
+
+msgid "Starting…"
+msgstr "Запуск…"
+
+msgid "Step time: %d sec."
+msgstr "Время шага: %d сек."
+
+msgid "Caption (native description)"
+msgstr "Подпись (нативное описание)"
+
+msgid "Description"
+msgstr "Описание"
+
+msgid "Caption"
+msgstr "Подпись"
+
+msgid "This RootsPersona file was not loaded: another copy of RootsPersona already loaded the same PHP code. Deactivate the other plugin, then enable only one."
+msgstr "Этот файл РутсПерсоны не загружен: другая копия РутсПерсоны уже загрузила тот же PHP-код. Отключите другой плагин и оставьте включённым только один."
+
+msgid "This RootsPersona file was not loaded: another copy already loaded the same PHP code. Deactivate the other plugin."
+msgstr "Этот файл РутсПерсоны не загружен: другая копия уже загрузила тот же PHP-код. Отключите другой плагин."
+
+msgid "Security check failed. Please refresh and try again."
+msgstr "Проверка безопасности не пройдена. Обновите страницу и повторите попытку."
+
+msgid "Missing personId: %s"
+msgstr "Отсутствует personId: %s"
+
+msgid "Unknown or unsupported action. Nothing was saved."
+msgstr "Неизвестное или неподдерживаемое действие. Ничего не сохранено."
+
+msgid "GEDCOM uploaded: new or changed records were merged into the database for this batch."
+msgstr "GEDCOM-файл загружен: новые и изменённые записи объединены с базой данных для этой группы."
+
+msgid "The list below only adds WordPress pages for people who do not have one yet; it may be empty if everyone already has a page."
+msgstr "Список ниже добавляет страницы WordPress только для персон, у которых их ещё нет; он может быть пустым, если у всех уже есть страницы."
+
+msgid "To refresh page titles from the updated database, use"
+msgstr "Чтобы обновить заголовки страниц из обновлённой базы данных, используйте"
+
+msgid "Tools menu"
+msgstr "меню «Инструменты»"
+
+msgid "Security check failed. Please refresh the Tools page and try again."
+msgstr "Проверка безопасности не пройдена. Обновите страницу «Инструменты» и повторите попытку."
+
+msgid "Action %s not supported."
+msgstr "Действие %s не поддерживается."
+
+msgid "You must be logged in to view this content."
+msgstr "Чтобы просмотреть этот материал, нужно войти в систему."
+
+msgid "Person ID is required."
+msgstr "Требуется ID персоны."
+
+msgid "The RootsPersona SVG tree is disabled (experimental feature). To enable it, set the ROOTSPERSONA_ENABLE_SVG constant to true in wp-config.php."
+msgstr "SVG-дерево РутсПерсоны отключено (экспериментальная функция). Чтобы включить его, задайте константе ROOTSPERSONA_ENABLE_SVG значение true в wp-config.php."
+
+msgid "? Network error."
+msgstr "? Ошибка сети."
+
+msgid "? Error clearing cache."
+msgstr "? Ошибка очистки кэша."
+
+msgid "? Cache cleared."
+msgstr "? Кэш очищен."
+
+msgid "Подпись"
+msgstr "Подпись"
+
+msgid "Описание"
+msgstr "Описание"
+
+msgid "Подпись (нативное описание)"
+msgstr "Подпись (нативное описание)"
+
+msgid "Persona page template"
+msgstr "Шаблон страницы персоны"
+
+msgid "Layout of the persona page. Archive card and Chronicle take their colours and fonts from the theme (--rp-* CSS variables) and hide sections that have no data. A page can override it with the template attribute of the shortcode."
+msgstr "Раскладка страницы персоны. «Карточка из архива» и «Летопись» берут цвета и шрифты из темы (CSS-переменные --rp-*) и скрывают разделы, для которых нет данных. Для отдельной страницы шаблон можно задать атрибутом template шорткода."
+
+msgid "Classic (panels)"
+msgstr "Классический (панели)"
+
+msgid "Archive card"
+msgstr "Карточка из архива"
+
+msgid "Chronicle (line of generations)"
+msgstr "Летопись (линия поколений)"
+
+msgid "Information about this person is private."
+msgstr "Сведения об этом человеке скрыты."
+
+msgid "Unknown"
+msgstr "Неизвестно"
+
+msgid "Wife"
+msgstr "Жена"
+
+msgid "Husband"
+msgstr "Муж"
+
+msgid "Spouse"
+msgstr "Супруг(а)"
+
+msgid "Born"
+msgstr "Родился(-ась)"
+
+msgid "Died"
+msgstr "Умер(ла)"
+
+msgid "Occupation"
+msgstr "Род занятий"
+
+msgid "Places of residence"
+msgstr "Места проживания"
+
+msgid "Children"
+msgstr "Дети"
+
+msgid "Parents"
+msgstr "Родители"
+
+msgid "Married: %s"
+msgstr "Брак: %s"
+
+msgid "Spouses"
+msgstr "Супруги"
+
+msgid "Brothers and sisters"
+msgstr "Братья и сёстры"
+
+msgid "Family"
+msgstr "Семья"
+
+msgid "Place in the family tree"
+msgstr "Место в родословной"
+
+msgid "Descendants"
+msgstr "Потомки"
+
+msgid "Photos"
+msgstr "Фотографии"
+
+msgid "Grandfather"
+msgstr "Дедушка"
+
+msgid "Grandmother"
+msgstr "Бабушка"
+
+msgid "Child"
+msgstr "Ребёнок"
+
+msgid "Grandchildren"
+msgstr "Внуки"
+
+msgid "Great-grandchildren"
+msgstr "Правнуки"
+
+msgid "Grandparents"
+msgstr "Бабушки и дедушки"
+
+msgid "No further details are recorded yet."
+msgstr "Других сведений пока нет."
+
+msgid "With %s"
+msgstr "С %s"
+
+msgid "Private"
+msgstr "Скрыто"
+
+msgid "between %1$s and %2$s"
+msgstr "между %1$s и %2$s"
+
+msgid "from %1$s to %2$s"
+msgstr "с %1$s по %2$s"
+
+msgid "about %s"
+msgstr "около %s"
+
+msgid "before %s"
+msgstr "до %s"
+
+msgid "after %s"
+msgstr "после %s"
+
+msgid "Burial"
+msgstr "Погребение"
+
+msgid "Baptism"
+msgstr "Крещение"
+
+msgid "Education"
+msgstr "Образование"
+
+msgid "Adoption"
+msgstr "Усыновление"
+
+msgid "Emigration"
+msgstr "Эмиграция"
+
+msgid "Immigration"
+msgstr "Иммиграция"
+
+msgid "Military service"
+msgstr "Военная служба"
+
+msgid "Religion"
+msgstr "Вероисповедание"
+
+msgid "%d grandchild"
+msgid_plural "%d grandchildren"
+msgstr[0] "%d внук"
+msgstr[1] "%d внука"
+msgstr[2] "%d внуков"
+
+msgid "%d great-grandchild"
+msgid_plural "%d great-grandchildren"
+msgstr[0] "%d правнук"
+msgstr[1] "%d правнука"
+msgstr[2] "%d правнуков"
+
+msgid "« first"
+msgstr "« первая"
+
+msgid "‹ prev"
+msgstr "‹ назад"
+
+msgid "next ›"
+msgstr "вперёд ›"
+
+msgid "last »"
+msgstr "последняя »"

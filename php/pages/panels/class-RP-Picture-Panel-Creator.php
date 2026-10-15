@@ -224,8 +224,8 @@ class Rootspersona_Picture_Panel_Creator
                 . (isset($persona->piccaps[$idx]) ? esc_textarea($persona->piccaps[$idx]) : '&#160;')
                 . '</textarea></div>'
                 . '<div style="margin-top:6px;text-align:left;font-size:11px;border-top:1px solid #ddd;padding-top:4px;">'
-                . '<div style="margin-bottom:2px;"><label><input type="checkbox" name="rp_show_picdesc_' . $i . '" value="1"' . ($show_desc ? ' checked="checked"' : '') . ' /> ' . __('Описание', 'rootspersona') . '</label></div>'
-                . '<div style="margin-bottom:2px;"><label><input type="checkbox" name="rp_show_piccaption_' . $i . '" value="1"' . ($show_cap ? ' checked="checked"' : '') . ' /> ' . __('Подпись', 'rootspersona') . '</label></div>'
+                . '<div style="margin-bottom:2px;"><label><input type="checkbox" name="rp_show_picdesc_' . $i . '" value="1"' . ($show_desc ? ' checked="checked"' : '') . ' /> ' . __('Description', 'rootspersona') . '</label></div>'
+                . '<div style="margin-bottom:2px;"><label><input type="checkbox" name="rp_show_piccaption_' . $i . '" value="1"' . ($show_cap ? ' checked="checked"' : '') . ' /> ' . __('Caption', 'rootspersona') . '</label></div>'
                 . '<div style="margin-top:4px;">'
                 . '<label style="margin-right:4px;"><input type="radio" name="rp_pictext_format_' . $i . '" value="txt"' . ($pictext_format === 'txt' ? ' checked="checked"' : '') . ' /> TXT</label>'
                 . '<label><input type="radio" name="rp_pictext_format_' . $i . '" value="html"' . ($pictext_format === 'html' ? ' checked="checked"' : '') . ' /> HTML</label>'

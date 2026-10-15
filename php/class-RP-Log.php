@@ -288,16 +288,14 @@ class Rootspersona_Log {
 	public static function purge() {
 		$dir = self::dir();
 		if ( is_dir( $dir ) ) {
-			$files = glob( $dir . '/{,.}*', GLOB_BRACE );
-			if ( is_array( $files ) ) {
-				foreach ( $files as $file ) {
-					if ( is_file( $file ) ) {
-						wp_delete_file( $file );
-					}
-				}
+			global $wp_filesystem;
+			if ( empty( $wp_filesystem ) ) {
+				require_once ABSPATH . 'wp-admin/includes/file.php';
+				WP_Filesystem();
 			}
-			// phpcs:ignore WordPress.WP.AlternativeFunctions.rmdir_rmdir -- removing the plugin's own empty log directory.
-			rmdir( $dir );
+			if ( ! empty( $wp_filesystem ) ) {
+				$wp_filesystem->delete( $dir, true );
+			}
 		}
 		delete_option( self::KEY_OPTION );
 	}

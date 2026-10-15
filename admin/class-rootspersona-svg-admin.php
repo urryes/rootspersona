@@ -61,9 +61,9 @@ class Rootspersona_SVG_Admin {
                 array(
                     'nonce'   => wp_create_nonce( 'rootspersona_clear_svg_cache' ),
                     'loading' => __( 'Clearing...', 'rootspersona' ),
-                    'success' => __( '? Cache cleared.', 'rootspersona' ),
-                    'error'   => __( '? Error clearing cache.', 'rootspersona' ),
-                    'network' => __( '? Network error.', 'rootspersona' ),
+                    'success' => __( '✓ Cache cleared.', 'rootspersona' ),
+                    'error'   => __( '✗ Error clearing cache.', 'rootspersona' ),
+                    'network' => __( '✗ Network error.', 'rootspersona' ),
                 )
             ) . ';
             jQuery(function($) {
