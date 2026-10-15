@@ -36,8 +36,8 @@ class Rootspersona_Index_Page_Builder
             $block .= "<option value='" . esc_attr( $entry->page ) . "'>"
                 . esc_html( $entry->surname ) . ', ' . esc_html( $entry->given )
                 . ($hide_dates == 1 ? ' ' : ('&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;('
-                        . esc_html( $entry->birth_date ) . ' - '
-                        . esc_html( $entry->death_date )) . ')')
+                        . esc_html( Rootspersona_Date::format( $entry->birth_date ) ) . ' - '
+                        . esc_html( Rootspersona_Date::format( $entry->death_date ) )) . ')')
                 . "</option>";
         }
 
@@ -75,8 +75,8 @@ class Rootspersona_Index_Page_Builder
             $block .= "<tr class='" . esc_attr( $evenodd ) . "'><td style='background-color:" . esc_attr( $evenoddcolor ) . "' class='surname'>"
                 . esc_html( $persona->surname ) . "</td><td style='background-color:" . esc_attr( $evenoddcolor ) . "' class='given'>"
                 . esc_html( $persona->given ) . "</td><td style='background-color:" . esc_attr( $evenoddcolor ) . "' class='rp_dates'>"
-                . ($hide_dates == 1 ? ' ' : (esc_html( $persona->birth_date ) . ' - '
-                    . esc_html( $persona->death_date )))
+                . ($hide_dates == 1 ? ' ' : (esc_html( Rootspersona_Date::format( $persona->birth_date ) ) . ' - '
+                    . esc_html( Rootspersona_Date::format( $persona->death_date ) )))
                 . "</td><td style='background-color:" . esc_attr( $evenoddcolor ) . "' class='page'><a href='" . esc_url( $home_url . "?page_id="
                 . $persona->page ) . "'>" . esc_html( $persona->page ) . "</a>"
                 . "</td></tr>";

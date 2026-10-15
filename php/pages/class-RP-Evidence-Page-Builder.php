@@ -38,8 +38,8 @@ class Rootspersona_Evidence_Page_Builder
                     . '?page_id=' . $p->page ) . '">'
                     . esc_html( $p->surname . ', ' . $p->given )
                     . ' <span style="font-size:smaller">'
-                    . ($options['hide_dates'] == 1 ? ' ' : esc_html( '(' . $p->birth_date . ' - '
-                        . $p->death_date . ')' ))
+                    . ($options['hide_dates'] == 1 ? ' ' : esc_html( '(' . Rootspersona_Date::format( $p->birth_date ) . ' - '
+                        . Rootspersona_Date::format( $p->death_date ) . ')' ))
                     . '</span></a></li>';
             }
             $block .= '</ul>';

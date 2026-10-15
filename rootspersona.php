@@ -245,6 +245,7 @@ add_action(
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/dao/dao/class-RP-DAO-Factory.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Persona-Helper.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-I18n.php';
+require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Date.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Persona-Installer.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Persona-Site-Mender.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/pages/class-RP-Option-Page-Builder.php';

@@ -68,9 +68,9 @@ class Rootspersona_Group_Sheet_Panel_Creator
                 : 'background-image:none;background-color:' . esc_attr( $bcolor ) . ' !important;' );
 
         $row_span = 4 + (isset($parent->marriages) ? count($parent->marriages) : 0);
-        $birth_date = isset($parent->birth_date) ? preg_replace('/@.*@(.*)/Us', '$1', $parent->birth_date) : ''; // Modified by Horacio (lower case s)
+        $birth_date = isset($parent->birth_date) ? Rootspersona_Date::format( $parent->birth_date ) : '';
         $birth_place = isset($parent->birth_place) ? $parent->birth_place : '';
-        $death_date = isset($parent->death_date) ? preg_replace('/@.*@(.*)/Us', '$1', $parent->death_date) : ''; // Modified by Horacio (lower case s)
+        $death_date = isset($parent->death_date) ? Rootspersona_Date::format( $parent->death_date ) : '';
         $death_place = isset($parent->death_place) ? $parent->death_place : '';
 
         $ppfx = $pfx . $parent->id;
@@ -186,7 +186,7 @@ class Rootspersona_Group_Sheet_Panel_Creator
             $block .= '<tr id="' . $ppfx . '_marriage"><td class="label" style="border-color:'
                 . $pframe_color . ' !important">' . esc_html__( 'Marriage', 'rootspersona' )
                 . '</td><td id="' . $ppfx . '_mdate" class="rp_date" style="border-color:' . $pframe_color . ' !important" itemprop="startDate">'
-                . ($options['hide_dates'] == 1 ? '' : esc_html( $marriage['date'] ))
+                . ($options['hide_dates'] == 1 ? '' : esc_html( Rootspersona_Date::format( $marriage['date'] ) ))
                 . '</td><td class="notes" style="border-color:' . $pframe_color . ' !important">'
                 . $spouse . '<span  id="' . $ppfx . '_mloc" itemprop="location" itemscope itemtype="http://schema.org/Place">'
                 . '<span itemprop="name">' . $place . '</span></span></td></tr>';
@@ -229,9 +229,9 @@ class Rootspersona_Group_Sheet_Panel_Creator
         $cnt = isset($children)?count($children):0;
         for ($idx = 0; $idx < $cnt; $idx++) {
             $ppfx = $pfx . $idx . $children[$idx]->id;
-            $birth_date = isset($children[$idx]->birth_date) ? preg_replace('/@.*@(.*)/Us', '$1', $children[$idx]->birth_date) : ''; // Modified by Horacio (lower case s)
+            $birth_date = isset($children[$idx]->birth_date) ? Rootspersona_Date::format( $children[$idx]->birth_date ) : '';
             $birth_place = isset($children[$idx]->birth_place) ? $children[$idx]->birth_place : '';
-            $death_date = isset($children[$idx]->death_date) ? preg_replace('/@.*@(.*)/Us', '$1', $children[$idx]->death_date) : ''; // Modified by Horacio (lower case s)
+            $death_date = isset($children[$idx]->death_date) ? Rootspersona_Date::format( $children[$idx]->death_date ) : '';
             $death_place = isset($children[$idx]->death_place) ? $children[$idx]->death_place : '';
 
             $row_span = 2 + (empty($children[$idx]->marriages)?0: count($children[$idx]->marriages));

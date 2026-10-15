@@ -247,57 +247,10 @@ class Rootspersona_Persona_View {
 	}
 
 	/**
-	 * Human date in the site language from a GEDCOM date, keeping ABT/BEF/AFT/BET qualifiers.
+	 * Human date in the site language from a GEDCOM date (see Rootspersona_Date).
 	 */
 	public static function format_date( $raw ) {
-		$raw = trim( preg_replace( '/\s+/', ' ', preg_replace( '/@[^@]*@/', '', (string) $raw ) ) );
-		if ( '' === $raw ) {
-			return '';
-		}
-		if ( preg_match( '/^BET (.+) AND (.+)$/i', $raw, $m ) ) {
-			/* translators: 1: earliest date, 2: latest date. */
-			return sprintf( __( 'between %1$s and %2$s', 'rootspersona' ), self::format_simple_date( $m[1] ), self::format_simple_date( $m[2] ) );
-		}
-		if ( preg_match( '/^FROM (.+) TO (.+)$/i', $raw, $m ) ) {
-			/* translators: 1: start date, 2: end date. */
-			return sprintf( __( 'from %1$s to %2$s', 'rootspersona' ), self::format_simple_date( $m[1] ), self::format_simple_date( $m[2] ) );
-		}
-		if ( preg_match( '/^(ABT|ABOUT|EST|CAL|CIRCA)\.? (.+)$/i', $raw, $m ) ) {
-			/* translators: %s: approximate date. */
-			return sprintf( __( 'about %s', 'rootspersona' ), self::format_simple_date( $m[2] ) );
-		}
-		if ( preg_match( '/^BEF\.? (.+)$/i', $raw, $m ) ) {
-			/* translators: %s: date. */
-			return sprintf( __( 'before %s', 'rootspersona' ), self::format_simple_date( $m[1] ) );
-		}
-		if ( preg_match( '/^AFT\.? (.+)$/i', $raw, $m ) ) {
-			/* translators: %s: date. */
-			return sprintf( __( 'after %s', 'rootspersona' ), self::format_simple_date( $m[1] ) );
-		}
-		return self::format_simple_date( $raw );
-	}
-
-	/**
-	 * "10 AUG 1923" -> "10 August 1923" (localised, month declined where WordPress does it).
-	 */
-	private static function format_simple_date( $raw ) {
-		$raw    = trim( $raw );
-		$months = array( 'JAN' => 1, 'FEB' => 2, 'MAR' => 3, 'APR' => 4, 'MAY' => 5, 'JUN' => 6, 'JUL' => 7, 'AUG' => 8, 'SEP' => 9, 'OCT' => 10, 'NOV' => 11, 'DEC' => 12 );
-		if ( ! preg_match( '/^(?:(\d{1,2}) )?(?:([A-Za-z]{3}) )?(\d{3,4})$/', $raw, $m ) ) {
-			return $raw;
-		}
-		$day   = isset( $m[1] ) ? (int) $m[1] : 0;
-		$month = isset( $m[2] ) && '' !== $m[2] ? ( isset( $months[ strtoupper( $m[2] ) ] ) ? $months[ strtoupper( $m[2] ) ] : 0 ) : 0;
-		$year  = (int) $m[3];
-		if ( ! $month ) {
-			return (string) $year;
-		}
-		$tz = new DateTimeZone( 'UTC' );
-		$dt = DateTimeImmutable::createFromFormat( '!Y-n-j', $year . '-' . $month . '-' . ( $day ? $day : 1 ), $tz );
-		if ( ! $dt ) {
-			return $raw;
-		}
-		return $day ? wp_date( 'j F Y', $dt->getTimestamp(), $tz ) : wp_date( 'F Y', $dt->getTimestamp(), $tz );
+		return Rootspersona_Date::format( $raw );
 	}
 
 	/**

@@ -36,14 +36,18 @@ class Rootspersona_Facts_Panel_Creator
                 && isset($facts[$idx]['date'])
                 && !empty($facts[$idx]['date'])
             ) {
-                $block .= esc_html( preg_replace('/@.*@(.*)/Us', '$1', $facts[$idx]['date']) ) . ' - '; // Modified by Horacio (lower case s)
+                $block .= esc_html( Rootspersona_Date::format( $facts[$idx]['date'] ) ) . ' - ';
             }
-            $block .= esc_html( $facts[$idx]['type'] ) . ' - ' . esc_html( $facts[$idx]['classification'] ) . ' ' . esc_html( $facts[$idx]['cause'] );
+            $block .= esc_html( $facts[$idx]['type'] );
+            $details = trim( ( isset( $facts[$idx]['classification'] ) ? $facts[$idx]['classification'] : '' ) . ' ' . ( isset( $facts[$idx]['cause'] ) ? $facts[$idx]['cause'] : '' ) );
+            if ( '' !== $details ) {
+                $block .= ' - ' . esc_html( $details );
+            }
             if (!$options['hide_places']
                 && isset($facts[$idx]['place'])
                 && !empty($facts[$idx]['place'])
             ) {
-                $block .= '; <span class="rp_place">' . esc_html( $facts[$idx]['place'] ) . '</span>';
+                $block .= ', <span class="rp_place">' . esc_html( $facts[$idx]['place'] ) . '</span>';
             }
             $p = $facts[$idx]['associated_person'];
             if (isset($p)
@@ -84,7 +88,8 @@ class Rootspersona_Facts_Panel_Creator
             if (isset($facts[$idx]['date'])
                 && !empty($facts[$idx]['date'])
             ) {
-                $block .= esc_attr( preg_replace('/@.*@(.*)/Us', '$1', $facts[$idx]['date']) ); // Modified by Horacio (lower case s)
+                // Raw GEDCOM date: stripping the calendar escape here lost it on save.
+                $block .= esc_attr( $facts[$idx]['date'] );
             }
             $block .= '"/></td>';
             //Place

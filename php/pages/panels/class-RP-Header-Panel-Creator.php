@@ -186,7 +186,7 @@ class Rootspersona_Header_Panel_Creator
                 $year = preg_replace("/.*([0-9][0-9][0-9][0-9]).*/i", '$1', (string) $d);
                 $tmpDate = '<span itemprop="birth" itemscope itemtype="http://historical-data.org/HistoricalEvent.html">'
                     . (strlen($year) == 4 ? '<span itemprop="startDate" content="' . $year . '">' : '')
-                    . preg_replace('/@.*@(.*)/Us', '$1', $bd) // Modified by Horacio (lower case s)
+                    . esc_html( Rootspersona_Date::format( $bd ) )
                     . (strlen($year) == 4 ? '</span>' : '')
                     . '</span>';
 
@@ -196,7 +196,7 @@ class Rootspersona_Header_Panel_Creator
                 $year = preg_replace("/.*([0-9][0-9][0-9][0-9]).*/i", '$1', (string) $d);
                 $tmpDate = '<span itemprop="death" itemscope itemtype="http://historical-data.org/HistoricalEvent.html">'
                     . (strlen($year) == 4 ? '<span itemprop="startDate" content="' . $year . '">' : '')
-                    . preg_replace('/@.*@(.*)/Us', '$1', $dd) // Modified by Horacio (lower case s)
+                    . esc_html( Rootspersona_Date::format( $dd ) )
                     . (strlen($year) == 4 ? '</span>' : '')
                     . '</span>';
 
@@ -244,7 +244,7 @@ class Rootspersona_Header_Panel_Creator
                 $year = preg_replace("/.*([0-9][0-9][0-9][0-9]).*/i", '$1', (string) $d);
                 $tmpDate = '<span itemprop="birth" itemscope itemtype="http://historical-data.org/HistoricalEvent.html">'
                     . (strlen($year) == 4 ? '<span itemprop="startDate" content="' . $year . '">' : '')
-                    . preg_replace('/@.*@(.*)/Us', '$1', $bd) // Modified by Horacio (lower case s)
+                    . esc_html( Rootspersona_Date::format( $bd ) )
                     . (strlen($year) == 4 ? '</span>' : '')
                     . '</span>';
 
@@ -254,7 +254,7 @@ class Rootspersona_Header_Panel_Creator
                 $year = preg_replace("/.*([0-9][0-9][0-9][0-9]).*/i", '$1', (string) $d);
                 $tmpDate = '<span itemprop="death" itemscope itemtype="http://historical-data.org/HistoricalEvent.html">'
                     . (strlen($year) == 4 ? '<span itemprop="startDate" content="' . $year . '">' : '')
-                    . preg_replace('/@.*@(.*)/Us', '$1', $dd) // Modified by Horacio (lower case s)
+                    . esc_html( Rootspersona_Date::format( $dd ) )
                     . (strlen($year) == 4 ? '</span>' : '')
                     . '</span>';
 
