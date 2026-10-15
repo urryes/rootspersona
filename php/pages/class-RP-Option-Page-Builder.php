@@ -222,7 +222,7 @@ class Rootspersona_Option_Page_Builder
 		$this->show_checkbox( $options, 'hide_places', __( 'Show places', 'rootspersona' ) );
 		echo '</fieldset>';
 		/* translators: %s: context (e.g. persona). */
-		$this->row_end( Rootspersona_I18n::sprintf( __( 'Untick to hide them on all %s pages, for example for privacy.', 'rootspersona' ), 'persona' ) );
+		$this->row_end( __( 'Untick to hide them on all persona pages, for example for privacy.', 'rootspersona' ) );
 	}
 
 	private function display_rows( $options ) {
@@ -310,7 +310,7 @@ class Rootspersona_Option_Page_Builder
 			echo " <a href='" . esc_url( get_permalink( $parent ) ) . "'>" . esc_html__( 'View page', 'rootspersona' ) . '</a>';
 		}
 		/* translators: %s: context (e.g. persona). */
-		$this->row_end( Rootspersona_I18n::sprintf( __( 'New %s pages are created as sub-pages of this page. They are kept out of menus and page lists.', 'rootspersona' ), 'persona' ) );
+		$this->row_end( __( 'New persona pages are created as sub-pages of this page. They are kept out of menus and page lists.', 'rootspersona' ) );
 
 		$this->row_start( __( 'Entries Per Page', 'rootspersona' ), 'per_page' );
 		echo "<input type='number' min='1' max='500' class='small-text' name='rootspersona_plugin[per_page]' id='per_page' value='" . esc_attr( isset( $options['per_page'] ) ? $options['per_page'] : 25 ) . "'/>";

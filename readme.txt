@@ -4,7 +4,7 @@ Tags: roots, genealogy, GEDCOM, ancestors, family
 Requires at least: 6.0
 Requires PHP: 7.4
 Tested up to: 7.1
-Stable tag: 4.2.2
+Stable tag: 4.2.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -118,6 +118,23 @@ RootsPersona is translated by the community at [translate.wordpress.org](https:/
 == Changelog ==
 
 
+ = 4.2.4 =
+* New: two persona page templates besides the classic layout, "Archive card" and "Chronicle", with colour sets (Sepia, Neutral, Dark or the theme's colours), colour pickers and a live preview. A template page can be printed in parts with [rootsPersona part="intro|family|photos"], so your own content (contents, memoirs, galleries) can sit between them.
+* New: dates are shown in the site language instead of raw GEDCOM: "15 March 1822", "about 1890", "between 1852 and 1854", "from 1846 to 1890". Julian (Old Style) dates show the New Style in brackets, e.g. "15 (27) March 1822". The edit form keeps the raw date, so saving no longer drops the Old Style mark.
+* New: divorce, other names (birth name, married name, also known as), nickname and the cited page of each source are now shown.
+* New: "Page for private people" option — visitors who may not see a person are redirected to a page you choose (for example "Closed. Private access.").
+* New: "People without dates" option. A person without a birth year is now judged by their other events and by their parents, spouses and children (a child born in 1850 means the parent is deceased; a spouse born in 1990 means living). With no clue at all the option decides; the default is "living" (such people used to be public). A burial without a death date now means deceased.
+* New: the Settings page is organised in tabs, with "Show …" checkboxes and page dropdowns.
+* Privacy: persona pages are no longer listed in automatic page lists and menus (block theme navigation, Pages widget), which showed thousands of entries — including names of living people — on every page.
+* Privacy: pages of living/private people get "Private" as page, browser and Yoast / Rank Math title, a noindex tag, and are left out of the WordPress and Yoast XML sitemaps.
+* Fix: "Add Uploaded Persons" works for any number of people. Selecting more than about 1000 at once used to create nothing (PHP max_input_vars); pages are now created in chunks with a progress line. Entries show years and the GEDCOM id, so namesakes can be told apart.
+* Fix: every residence was stored and shown twice. Pages show it once now; reloading the GEDCOM cleans the database.
+* Fix: families with events but no marriage date no longer disappear from the person page.
+* Fix: "@#DJULIAN@" no longer shows in marriage dates; stray " - ;" in the facts list removed; the empty "Family Group Sheet - Child" table of "?" is not shown for people without parents.
+* Performance: public pages load only the scripts they need (about 40 fewer files per page); the jQuery UI widgets stay on admin screens.
+* Fix: PHP 8.1+ deprecation notices during GEDCOM import.
+* The experimental SVG tree module is off by default (enable with the ROOTSPERSONA_ENABLE_SVG constant).
+* Russian translation completed.
  = 4.2.2 =
 * Fix: the Settings page and plugin activation no longer stop with a PHP 8 fatal error ("Unknown format specifier" / "ArgumentCountError" in sprintf) when a translation has a damaged placeholder such as "% pages" instead of "%s pages". Translated messages are now built through a safe formatter that repairs or neutralises a broken format instead of failing.
 * Fix: repaired the damaged placeholders in the French and Dutch translations (thanks to lucv59 for the report).

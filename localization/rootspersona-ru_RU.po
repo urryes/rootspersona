@@ -1999,7 +1999,7 @@ msgid "Show places"
 msgstr "Показывать места"
 
 #: settings
-msgid "Untick to hide them on all %s pages, for example for privacy."
+msgid "Untick to hide them on all persona pages, for example for privacy."
 msgstr "Снимите галочку, чтобы скрыть их на всех страницах персон, например ради приватности."
 
 #: settings
@@ -2055,7 +2055,7 @@ msgid "View page"
 msgstr "Открыть страницу"
 
 #: settings
-msgid "New %s pages are created as sub-pages of this page. They are kept out of menus and page lists."
+msgid "New persona pages are created as sub-pages of this page. They are kept out of menus and page lists."
 msgstr "Новые страницы персон создаются как дочерние этой страницы. В меню и списки страниц они не попадают."
 
 #: settings

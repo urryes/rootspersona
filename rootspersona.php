@@ -2,7 +2,7 @@
 /*
  Plugin Name: RootsPersona
  Description: Build one or more family history pages from a Gedcom file.
- Version: 4.2.2
+ Version: 4.2.4
  Author: Yuriy Fisenko
  Author URI: https://urryes.ru/
 Text Domain: rootspersona
@@ -98,7 +98,7 @@ if ( ! defined( 'ROOTSPERSONA_PLUGIN_URL' ) ) {
 	define( 'ROOTSPERSONA_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 }
 if ( ! defined( 'ROOTSPERSONA_VERSION' ) ) {
-	define( 'ROOTSPERSONA_VERSION', '4.2.2' );
+	define( 'ROOTSPERSONA_VERSION', '4.2.4' );
 }
 if ( ! defined( 'ROOTS_PERSONA_UNINSTALL_MODE_OPTION' ) ) {
 	define( 'ROOTS_PERSONA_UNINSTALL_MODE_OPTION', 'roots_persons_uninstall_mode' );
@@ -279,7 +279,7 @@ if ( ! class_exists( 'Roots_Persona' ) ) {
          *
          * @var string
          */
-        var $persona_version = '4.2.2';
+        var $persona_version = '4.2.4';
 
         /**
          *
@@ -1830,6 +1830,25 @@ if ( ! class_exists( 'Roots_Persona' ) ) {
         }
 
         /**
+         * A yes/no option as 1 or 0. The settings form sends "true"/"false"; the plugin
+         * itself saves the stored options back (plugin upgrade) with 1/0 — both count.
+         * A key the input does not carry keeps its previous value: only reading "true"
+         * used to switch stored flags off on every upgrade (system of record, editors).
+         *
+         * @param array  $i    Submitted options.
+         * @param array  $prev Stored options.
+         * @param string $key
+         * @return int
+         */
+        private function flag_option( $i, $prev, $key ) {
+            $on = array( 1, '1', true, 'true', 'on' );
+            if ( array_key_exists( $key, $i ) ) {
+                return in_array( $i[ $key ], $on, true ) ? 1 : 0;
+            }
+            return ( isset( $prev[ $key ] ) && in_array( $prev[ $key ], $on, true ) ) ? 1 : 0;
+        }
+
+        /**
          * Sanitize and validate input. Accepts an array, return a sanitized array.
          *
          * @param array $input
@@ -1846,9 +1865,7 @@ if ( ! class_exists( 'Roots_Persona' ) ) {
             $options['version']             = trim( esc_attr( $this->persona_version ) );
             $options['parent_page']         = isset( $i['parent_page'] ) ? intval( $i['parent_page'] ) : ( isset( $prev['parent_page'] ) ? intval( $prev['parent_page'] ) : 0 );
             $options['per_page']            = isset( $i['per_page'] ) ? intval( $i['per_page'] ) : ( isset( $prev['per_page'] ) ? intval( $prev['per_page'] ) : 25 );
-            $options['is_system_of_record'] = isset( $i['is_system_of_record'] )
-                ? ( $i['is_system_of_record'] === 'true' ? 1 : 0 )
-                : ( isset( $prev['is_system_of_record'] ) ? (int) $prev['is_system_of_record'] : 0 );
+            $options['is_system_of_record'] = $this->flag_option( $i, $prev, 'is_system_of_record' );
             // Colours: store as validated hex colours (sanitize_hex_color), never via esc_attr (an output-escaping function).
             $options['index_even_color']    = $this->sanitize_color_option( isset( $i['index_even_color'] ) ? $i['index_even_color'] : null, isset( $prev['index_even_color'] ) ? $prev['index_even_color'] : '' );
             $options['index_odd_color']     = $this->sanitize_color_option( isset( $i['index_odd_color'] ) ? $i['index_odd_color'] : null, isset( $prev['index_odd_color'] ) ? $prev['index_odd_color'] : '' );
@@ -1879,9 +1896,9 @@ if ( ! class_exists( 'Roots_Persona' ) ) {
             $options['hide_undef_pics']     = isset( $i['hide_undef_pics'] ) ? ( (int) $i['hide_undef_pics'] === 1 ? 1 : 0 ) : ( isset( $prev['hide_undef_pics'] ) ? (int) $prev['hide_undef_pics'] : 0 );
             $options['hide_dates']          = isset( $i['hide_dates'] ) ? ( (int) $i['hide_dates'] === 1 ? 1 : 0 ) : ( isset( $prev['hide_dates'] ) ? (int) $prev['hide_dates'] : 0 );
             $options['hide_places']         = isset( $i['hide_places'] ) ? ( (int) $i['hide_places'] === 1 ? 1 : 0 ) : ( isset( $prev['hide_places'] ) ? (int) $prev['hide_places'] : 0 );
-            $options['hide_donation']       = ( ! empty( $i['hide_donation'] ) && ( $i['hide_donation'] === 'true' || $i['hide_donation'] === true ) ) ? 1 : 0;
-            $options['is_editor']           = ( ! empty( $i['is_editor'] ) && ( $i['is_editor'] === 'true' || $i['is_editor'] === true ) ) ? 1 : 0;
-            $options['post_page']           = ( ! empty( $i['post_page'] ) && ( $i['post_page'] === 'true' || $i['post_page'] === true ) ) ? 1 : 0;
+            $options['hide_donation']       = $this->flag_option( $i, $prev, 'hide_donation' );
+            $options['is_editor']           = $this->flag_option( $i, $prev, 'is_editor' );
+            $options['post_page']           = $this->flag_option( $i, $prev, 'post_page' );
             $options['privacy_default']     = ( isset( $i['privacy_default'] ) && in_array( $i['privacy_default'], array( 'Pub', 'Pvt', 'Mbr' ), true ) )
                 ? $i['privacy_default']
                 : ( isset( $prev['privacy_default'] ) ? $prev['privacy_default'] : 'Pub' );
