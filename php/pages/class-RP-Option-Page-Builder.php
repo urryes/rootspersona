@@ -82,6 +82,31 @@ class Rootspersona_Option_Page_Builder
         echo "<option value='Mbr' " . esc_attr( $mbr ) . ">" . esc_html__( 'Members Only', 'rootspersona' ) . "</option>";
         echo "<option value='Pub' " . esc_attr( $pub ) . ">" . esc_html__( 'Public', 'rootspersona' ) . "</option></select></td>";
         echo "<td>" . esc_html__( 'Privacy Setting to use when nothing else applies', 'rootspersona' ) . ".</td></tr>";
+
+        // People with no dates at all (and no telling dates in close family).
+        $unknown = ( isset( $options['living_unknown'] ) && $options['living_unknown'] === 'dead' ) ? 'dead' : 'living';
+        echo "<tr valign='top'>";
+        echo "<td scope='row' class='left-label'><label for='rootspersona_plugin[living_unknown]'>" . esc_html__( 'People without dates', 'rootspersona' ) . "</label></td>";
+        echo "<td><select id='rootspersona_plugin[living_unknown]' name='rootspersona_plugin[living_unknown]'>"
+            . "<option value='living' " . selected( $unknown, 'living', false ) . ">" . esc_html__( 'Treat as living', 'rootspersona' ) . "</option>"
+            . "<option value='dead' " . selected( $unknown, 'dead', false ) . ">" . esc_html__( 'Treat as deceased', 'rootspersona' ) . "</option></select></td>";
+        echo "<td>" . esc_html__( 'When neither the person nor the parents, spouses or children have dates that settle it. "Treat as living" is the safe choice: living relatives are often entered without dates.', 'rootspersona' ) . "</td></tr>";
+
+        // Page shown instead of a person the visitor may not see.
+        echo "<tr valign='top'>";
+        echo "<td scope='row' class='left-label'><label for='rootspersona_private_page'>" . esc_html__( 'Page for private people', 'rootspersona' ) . "</label></td>";
+        echo '<td>' . wp_dropdown_pages(
+            array(
+                'name'              => 'rootspersona_plugin[private_page]',
+                'id'                => 'rootspersona_private_page',
+                'selected'          => isset( $options['private_page'] ) ? (int) $options['private_page'] : 0,
+                'show_option_none'  => esc_html__( '— none: show "Private" on the person\'s page —', 'rootspersona' ),
+                'option_none_value' => '0',
+                'exclude_tree'      => isset( $options['parent_page'] ) ? (int) $options['parent_page'] : '',
+                'echo'              => 0,
+            )
+        ) . '</td>';
+        echo "<td>" . esc_html__( 'Visitors who may not see a person are sent to this page, for example a page saying "Closed. Private access."', 'rootspersona' ) . "</td></tr>";
         echo "<tr valign='top' class='left-label'>";
         echo "<td scope='row' class='left=label' ><label for='rootspersona_plugin[hide_dates]'>" . esc_html__( 'Hide Dates', 'rootspersona' ) . "?</label></td>";
         $yes = $options['hide_dates'];
@@ -95,7 +120,7 @@ class Rootspersona_Option_Page_Builder
         echo "<td><input type='radio' id='rootspersona_plugin[hide_dates]' name='rootspersona_plugin[hide_dates]' value='1' " . esc_attr( $yes ) . ">" . esc_html__( 'Yes', 'rootspersona' );
         echo "&#160;<input type='radio' name='rootspersona_plugin[hide_dates]' value='0' " . esc_attr( $no ) . ">" . esc_html__( 'No', 'rootspersona' ) . "</td>";
         /* translators: %s: context (e.g. persona). */
-        echo "<td>" . Rootspersona_I18n::sprintf( esc_html__( 'Some people may want to hide dates for privacy purposes.  This is a global flag (impacts all %s pages).', 'rootspersona' ), 'persona' ) . "</td></tr>";
+        echo "<td>" . esc_html( Rootspersona_I18n::sprintf( __( 'Some people may want to hide dates for privacy purposes.  This is a global flag (impacts all %s pages).', 'rootspersona' ), 'persona' ) ) . "</td></tr>";
         echo "<tr valign='top' class='left-label'>";
         echo "<td scope='row' class='left=label' ><label for='rootspersona_plugin[hide_places]'>" . esc_html__( 'Hide Locations', 'rootspersona' ) . "?</label></td>";
         $yes = $options['hide_places'];
@@ -109,8 +134,19 @@ class Rootspersona_Option_Page_Builder
         echo "<td><input type='radio' id='rootspersona_plugin[hide_places]' name='rootspersona_plugin[hide_places]' value='1' " . esc_attr( $yes ) . ">" . esc_html__( 'Yes', 'rootspersona' );
         echo "&#160;<input type='radio' name='rootspersona_plugin[hide_places]' value='0' " . esc_attr( $no ) . ">" . esc_html__( 'No', 'rootspersona' ) . "</td>";
         /* translators: %s: context (e.g. persona). */
-        echo "<td>" . Rootspersona_I18n::sprintf( esc_html__( 'Some people may want to hide locations for privacy purposes.  This is a global flag (impacts all %s pages).', 'rootspersona' ), 'persona' ) . "</td></tr>";
+        echo "<td>" . esc_html( Rootspersona_I18n::sprintf( __( 'Some people may want to hide locations for privacy purposes.  This is a global flag (impacts all %s pages).', 'rootspersona' ), 'persona' ) ) . "</td></tr>";
         echo "<tr><td colspan='3'><span class='optionsHdr'>" . esc_html__( 'Display Options', 'rootspersona' ) . "</span><hr class='optionsHdr'></span></td></tr>";
+
+        // Persona page template
+        echo "<tr valign='top' class='left-label'>";
+        echo "<td scope='row' class='left-label'><label for='rootspersona_plugin_persona_template'>" . esc_html__( 'Persona page template', 'rootspersona' ) . "</label></td>";
+        $current_template = Rootspersona_Persona_Templates::sanitize( isset( $options['persona_template'] ) ? $options['persona_template'] : '' );
+        echo "<td><select id='rootspersona_plugin_persona_template' name='rootspersona_plugin[persona_template]'>";
+        foreach ( Rootspersona_Persona_Templates::available() as $slug => $label ) {
+            echo "<option value='" . esc_attr( $slug ) . "'" . selected( $current_template, $slug, false ) . '>' . esc_html( $label ) . '</option>';
+        }
+        echo '</select></td>';
+        echo '<td>' . esc_html__( 'Layout of the persona page. Archive card and Chronicle take their colours and fonts from the theme (--rp-* CSS variables) and hide sections that have no data. A page can override it with the template attribute of the shortcode.', 'rootspersona' ) . '</td></tr>';
 
         // Header Style
         echo "<tr valign='top' class='left-label'>";
@@ -260,7 +296,7 @@ class Rootspersona_Option_Page_Builder
         echo "<td><input type='radio' id='rootspersona_plugin[hide_pictures]' name='rootspersona_plugin[hide_pictures]' value='1' " . esc_attr( $yes ) . ">" . esc_html__( 'Yes', 'rootspersona');
         echo "&#160;<input type='radio' name='rootspersona_plugin[hide_pictures]' value='0' " . esc_attr( $no ) . ">" . esc_html__( 'No', 'rootspersona') . "</td>";
         /* translators: %s: context (e.g. persona). */
-        echo "<td>" . Rootspersona_I18n::sprintf( esc_html__( 'Skip the pictures panel on %s pages. Still displays the image in the Header panel', 'rootspersona' ), 'persona' ) . ".</td></tr>";
+        echo "<td>" . esc_html( Rootspersona_I18n::sprintf( __( 'Skip the pictures panel on %s pages. Still displays the image in the Header panel', 'rootspersona' ), 'persona' ) ) . ".</td></tr>";
         echo "<tr valign='top'>";
         echo "<td scope='row' class='left-label'><label for='rootspersona_plugin[hide_evidence]'>" . esc_html__( 'Hide Evidence', 'rootspersona') . "?</label></td>";
         $yes = $options['hide_evidence'];
@@ -292,7 +328,7 @@ class Rootspersona_Option_Page_Builder
         echo "<td><input type='radio' id='rootspersona_plugin[hide_edit_links]' name='rootspersona_plugin[hide_edit_links]' value='1' " . esc_attr( $yes ) . ">" . esc_html__( 'Yes', 'rootspersona');
         echo "&#160;<input type='radio' name='rootspersona_plugin[hide_edit_links]' value='0' " . esc_attr( $no ) . ">" . esc_html__( 'No', 'rootspersona') . "</td>";
         /* translators: %s: context (e.g. persona). */
-        echo "<td>" . Rootspersona_I18n::sprintf( esc_html__( 'Some people may want to hide the edit links at the bottom of the %s page', 'rootspersona' ), 'persona' ) . ".</td></tr>";
+        echo "<td>" . esc_html( Rootspersona_I18n::sprintf( __( 'Some people may want to hide the edit links at the bottom of the %s page', 'rootspersona' ), 'persona' ) ) . ".</td></tr>";
 
         echo "<tr valign='top'>";
         echo "<td scope='row' class='left-label'><label for='rootspersona_plugin[hide_undef_pics]'>" . esc_html__( 'Hide Silhouettes', 'rootspersona') . "?</label></td>";
@@ -319,7 +355,7 @@ class Rootspersona_Option_Page_Builder
         echo " value='" . esc_attr( isset( $options['parent_page'] ) ? $options['parent_page'] : '0' ) . "'/></td>";
         echo "<td><a href='" . esc_url( $options['home_url'] . '?page_id=' . $options['parent_page'] ) . "'>" . esc_html__( 'Page', 'rootspersona' ) . "</a> ";
         /* translators: %s: context (e.g. persona). */
-        echo Rootspersona_I18n::sprintf( esc_html__( 'you want %s pages to be organized under in a menu structure.  0 indicates no parent page', 'rootspersona' ), 'persona' ) . ".</td></tr>";
+        echo esc_html( Rootspersona_I18n::sprintf( __( 'you want %s pages to be organized under in a menu structure.  0 indicates no parent page', 'rootspersona' ), 'persona' ) ) . ".</td></tr>";
 
         echo "<tr><td colspan='3'><span class='optionsHdr'>" . esc_html__( 'Style Options', 'rootspersona') . "</span><hr class='optionsHdr'></span></td></tr>";
 

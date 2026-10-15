@@ -21,14 +21,14 @@ class Rootspersona_Add_Page_Builder
         $s = count($batch_ids) <= 1 ? '2' : '4';
 
         $block = "<div style='overflow:hidden;width:60%;margin:40px;'><div class='personBanner'>&#160;</div>";
-        if (count($persons) == 0) {
+        if (count($persons) == 0 && $msg === '') {
             $sync_url = esc_url( admin_url( 'tools.php?page=rootsPersona_tools&rootspage=util&utilityAction=syncPersonaDbToPages&batch_id=' . rawurlencode( (string) $default ) ) );
             $block   .= "<br/><div style='text-align:left;padding:12px;border:1px solid #c3c4c7;background:#f6f7f7;max-width:42em;margin:0 auto;'>"
                 . '<strong>' . esc_html__( 'No one is waiting for a new page.', 'rootspersona' ) . '</strong> '
                 . esc_html__( 'This list only shows people without a linked WordPress page. If you re-uploaded a GEDCOM, the database was still updated for the same Batch Id — use Tools → Sync page titles from database to refresh page titles.', 'rootspersona' )
                 . ' <a href="' . $sync_url . '">' . esc_html__( 'Open sync now', 'rootspersona' ) . '</a>.</div>';
         }
-        $block .= "<form  action='" . esc_url( $action ) . "' method='POST'>"
+        $block .= "<form id='rp-add-pages-form' action='" . esc_url( $action ) . "' method='POST'>"
             . wp_nonce_field('rootspersona_add_page_nonce', '_wpnonce', true, false)
             . "<div style='overflow:hidden;margin:10px;'>"
             . "<label class='label4' for='batch_id'>Batch Id:</label>"
@@ -62,8 +62,8 @@ class Rootspersona_Add_Page_Builder
         }
         $block .= "</select></td>"
             . "</tr><tr><td>"
-            . "<div style='text-align:center;color:red;font-weight:bold'>"
-            . esc_html( $msg ) . "</div>"
+            . "<div id='rp-add-pages-msg' style='text-align:left;max-height:20em;overflow:auto;'>"
+            . wp_kses( $msg, array( 'br' => array() ) ) . "</div>"
             . "<br/><input type='submit' class='js-rp-submit-loading' name='submitAddPageForm' value='"
             . __('Add', 'rootspersona') . "'/>"
             . "&#160;&#160;<input type='reset' name='reset' value='"

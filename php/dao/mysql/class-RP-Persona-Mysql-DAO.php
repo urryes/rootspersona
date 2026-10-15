@@ -274,7 +274,9 @@ class Rootspersona_Persona_Mysql_Dao extends Rootspersona_Mysql_DAO
         $sql_query->set($privacy == 'Exc' ? $name : '');
         $sql_query->set($privacy);
         $sql_query->set($privacy == 'Exc' ? $name : '');
-        return $this->execute_update($sql_query);
+        $result = $this->execute_update($sql_query);
+        delete_transient(Rootspersona_Persona_Helper::GUEST_PRIVATE_PAGES);
+        return $result;
     }
 
     /**
@@ -667,6 +669,115 @@ class Rootspersona_Persona_Mysql_Dao extends Rootspersona_Mysql_DAO
         $sql_query->set($id);
         $sql_query->set_number($batch_id);
         return Rootspersona_Query_Executor::execute($sql_query);
+    }
+
+    /**
+     * Dated events that tell whether a person without own dates can still be alive:
+     * the person's own events, events of the families they head (marriage...),
+     * and the events of spouses, children and parents.
+     *
+     * @param string     $id
+     * @param int|string $batch_id
+     * @return array[] rows: [rel (self|fam|spouse|child|parent), event_type, event_date]
+     */
+    public function get_living_clues($id, $batch_id)
+    {
+        $sql = "SELECT 'self' AS rel, red.event_type AS event_type, red.event_date AS event_date"
+            . " FROM rootspersona_indi_event rie"
+            . " JOIN rootspersona_event_detail red ON red.id = rie.event_id"
+            . " WHERE rie.indi_id = ? AND rie.indi_batch_id = ?"
+            . " UNION ALL"
+            . " SELECT 'fam', red.event_type, red.event_date"
+            . " FROM rootspersona_fam f"
+            . " JOIN rootspersona_fam_event fe ON fe.fam_id = f.id AND fe.fam_batch_id = f.batch_id"
+            . " JOIN rootspersona_event_detail red ON red.id = fe.event_id"
+            . " WHERE f.batch_id = ? AND (f.spouse1 = ? OR f.spouse2 = ?)"
+            . " UNION ALL"
+            . " SELECT 'spouse', red.event_type, red.event_date"
+            . " FROM rootspersona_fam f"
+            . " JOIN rootspersona_indi_event rie ON rie.indi_batch_id = f.batch_id"
+            . " AND rie.indi_id = CASE WHEN f.spouse1 = ? THEN f.spouse2 ELSE f.spouse1 END"
+            . " JOIN rootspersona_event_detail red ON red.id = rie.event_id"
+            . " WHERE f.batch_id = ? AND (f.spouse1 = ? OR f.spouse2 = ?)"
+            . " UNION ALL"
+            . " SELECT 'child', red.event_type, red.event_date"
+            . " FROM rootspersona_fam f"
+            . " JOIN rootspersona_fam_child fc ON fc.fam_id = f.id AND fc.fam_batch_id = f.batch_id"
+            . " JOIN rootspersona_indi_event rie ON rie.indi_id = fc.child_id AND rie.indi_batch_id = fc.indi_batch_id"
+            . " JOIN rootspersona_event_detail red ON red.id = rie.event_id"
+            . " WHERE f.batch_id = ? AND (f.spouse1 = ? OR f.spouse2 = ?)"
+            . " UNION ALL"
+            . " SELECT 'parent', red.event_type, red.event_date"
+            . " FROM rootspersona_fam_child fc"
+            . " JOIN rootspersona_fam f ON f.id = fc.fam_id AND f.batch_id = fc.fam_batch_id"
+            . " JOIN rootspersona_indi_event rie ON rie.indi_batch_id = f.batch_id"
+            . " AND (rie.indi_id = f.spouse1 OR rie.indi_id = f.spouse2)"
+            . " JOIN rootspersona_event_detail red ON red.id = rie.event_id"
+            . " WHERE fc.child_id = ? AND fc.indi_batch_id = ?";
+        $sql_query = new Rootspersona_Sql_Query($sql);
+        // self
+        $sql_query->set($id);
+        $sql_query->set_number($batch_id);
+        // fam
+        $sql_query->set_number($batch_id);
+        $sql_query->set($id);
+        $sql_query->set($id);
+        // spouse
+        $sql_query->set($id);
+        $sql_query->set_number($batch_id);
+        $sql_query->set($id);
+        $sql_query->set($id);
+        // child
+        $sql_query->set_number($batch_id);
+        $sql_query->set($id);
+        $sql_query->set($id);
+        // parent
+        $sql_query->set($id);
+        $sql_query->set_number($batch_id);
+        return Rootspersona_Query_Executor::execute($sql_query);
+    }
+
+    /**
+     * Every person that has a WordPress page, with what privacy scoring needs
+     * (privacy code, birth and death dates) — in two queries instead of one per person.
+     *
+     * @return Rootspersona_Persona[]
+     */
+    public function get_paged_personas_for_privacy()
+    {
+        $sql = "SELECT ri.id AS id, ri.batch_id AS batch_id, ri.wp_page_id AS page,"
+            . " IFNULL(rio.privacy_code,'Def') AS privacy"
+            . " FROM rootspersona_indi ri"
+            . " LEFT OUTER JOIN rootspersona_indi_option rio ON rio.indi_id = ri.id AND rio.indi_batch_id = ri.batch_id"
+            . " WHERE ri.wp_page_id IS NOT NULL AND ri.wp_page_id <> '' AND ri.wp_page_id <> '0'";
+        $rows = Rootspersona_Query_Executor::execute(new Rootspersona_Sql_Query($sql));
+
+        $sql = "SELECT rie.indi_id AS id, rie.indi_batch_id AS batch_id, red.event_type AS event_type, red.event_date AS event_date"
+            . " FROM rootspersona_indi_event rie"
+            . " JOIN rootspersona_event_detail red ON red.id = rie.event_id"
+            . " WHERE UPPER(red.event_type) LIKE 'BIRT%' OR UPPER(red.event_type) LIKE 'DEAT%'";
+        $dates = array();
+        foreach (Rootspersona_Query_Executor::execute(new Rootspersona_Sql_Query($sql)) as $d) {
+            $key  = $d['batch_id'] . '|' . $d['id'];
+            $kind = strpos(strtoupper($d['event_type']), 'DEAT') === 0 ? 'death_date' : 'birth_date';
+            if (empty($dates[$key][$kind])) {
+                $dates[$key][$kind] = (string) $d['event_date'];
+            }
+        }
+
+        $personas = array();
+        foreach ($rows as $r) {
+            $p             = new Rootspersona_Persona();
+            $p->id         = $r['id'];
+            $p->batch_id   = $r['batch_id'];
+            $p->page       = $r['page'];
+            $p->privacy    = $r['privacy'];
+            $key           = $r['batch_id'] . '|' . $r['id'];
+            $p->birth_date = isset($dates[$key]['birth_date']) ? $dates[$key]['birth_date'] : '';
+            $p->death_date = isset($dates[$key]['death_date']) ? $dates[$key]['death_date'] : '';
+            $personas[]    = $p;
+        }
+        return $personas;
     }
 
     /**

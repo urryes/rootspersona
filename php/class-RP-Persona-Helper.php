@@ -108,30 +108,152 @@ class Rootspersona_Persona_Helper
      */
     public static function is_living($persona)
     {
-        $is_living = false;
         if (isset($persona->is_living)) {
-            $is_living = $persona->is_living;
-        } else {
-            if (!isset($persona->death_date)
-                || empty($persona->death_date)
-            ) {
-                if (isset($persona->birth_date)
-                    && !empty($persona->birth_date)
-                ) {
-                    $matches = array();
-                    $cnt = preg_match_all('/.*?([1-2][0-9][0-9][0-9]).*?/Us', $persona->birth_date, $matches); // Modified by Horacio (lower case s)
-                    if ($cnt > 0) {
-                        $birth_year = $matches[1][$cnt - 1];
-                        $test_year = ((int)$birth_year) + 110;
-                        $curr_year = gmdate( 'Y' );
-                        if ($test_year >= $curr_year) {
-                            $is_living = true;
-                        }
+            return $persona->is_living;
+        }
+        if (!empty($persona->death_date)) {
+            return false;
+        }
+        $birth_year = self::year_of(isset($persona->birth_date) ? $persona->birth_date : '');
+        if ($birth_year) {
+            if ($birth_year + self::MAX_AGE < (int) gmdate('Y')) {
+                return false;
+            }
+            // Young enough to be alive, unless a burial or similar says otherwise.
+            return self::family_says_living($persona, true);
+        }
+        // No birth year: the person's other events and close family decide.
+        return self::family_says_living($persona, false);
+    }
+
+    /** People older than this are taken as deceased (years). */
+    const MAX_AGE = 110;
+
+    /**
+     * Last four-digit year in a GEDCOM date ("ABT 1890", "BET 1852 AND 1854" -> 1854).
+     *
+     * @param string $date
+     * @return int 0 when there is no year.
+     */
+    public static function year_of($date)
+    {
+        if (!is_string($date) || $date === '') {
+            return 0;
+        }
+        $cnt = preg_match_all('/([1-2][0-9][0-9][0-9])/', $date, $matches);
+        return $cnt > 0 ? (int) $matches[1][$cnt - 1] : 0;
+    }
+
+    /**
+     * Living status from the person's own events and close family, for people
+     * without a birth year (or to catch a burial recorded without a death).
+     *
+     * Deceased when: an own death/burial/cremation/probate event; an own event more
+     * than MAX_AGE years ago; a marriage or a child's birth more than MAX_AGE-15
+     * years ago; a spouse born more than MAX_AGE+20 years ago; a parent born more
+     * than MAX_AGE+50 years ago. Living when recent dates point that way. With no
+     * clue at all, the "People without dates" setting decides (living by default).
+     *
+     * @param Rootspersona_Persona $persona
+     * @param bool                 $has_birth_year Birth year already says "alive".
+     * @return bool
+     */
+    protected static function family_says_living($persona, $has_birth_year)
+    {
+        static $cache = array();
+
+        if (empty($persona->id) || $persona->id == '0') {
+            return $has_birth_year || self::unknown_dates_are_living();
+        }
+        $batch_id = isset($persona->batch_id) && $persona->batch_id !== '' ? $persona->batch_id : '1';
+        $key      = $batch_id . '|' . $persona->id;
+        if (isset($cache[$key])) {
+            return $cache[$key];
+        }
+
+        $now     = (int) gmdate('Y');
+        $dead    = false;
+        $alive   = false;
+        $rows    = Rootspersona_Dao_Factory::get_rp_persona_dao()->get_living_clues($persona->id, $batch_id);
+        foreach ($rows as $row) {
+            $type = strtoupper((string) $row['event_type']);
+            $year = self::year_of((string) $row['event_date']);
+            $died = (bool) preg_match('/^(DEAT|BURI|CREM|PROB)/', $type);
+            $born = strpos($type, 'BIRT') === 0;
+            switch ($row['rel']) {
+                case 'self':
+                    if ($died) {
+                        $dead = true;
+                    } elseif ($year && $year < $now - self::MAX_AGE) {
+                        $dead = true;
+                    } elseif ($year && $year >= $now - 90) {
+                        $alive = true;
                     }
-                }
+                    break;
+                case 'fam':
+                    if ($year && $year < $now - self::MAX_AGE + 15) {
+                        $dead = true;
+                    } elseif ($year && $year >= $now - 60) {
+                        $alive = true;
+                    }
+                    break;
+                case 'child':
+                    if ($born && $year && $year < $now - self::MAX_AGE + 15) {
+                        $dead = true;
+                    } elseif ($born && $year && $year >= $now - 60) {
+                        $alive = true;
+                    }
+                    break;
+                case 'spouse':
+                    if ($born && $year && $year < $now - self::MAX_AGE - 20) {
+                        $dead = true;
+                    } elseif ($born && $year && $year >= $now - 80) {
+                        $alive = true;
+                    }
+                    break;
+                case 'parent':
+                    if ($born && $year && $year < $now - self::MAX_AGE - 50) {
+                        $dead = true;
+                    } elseif ($born && $year && $year >= $now - 80) {
+                        $alive = true;
+                    }
+                    break;
+            }
+            if ($dead) {
+                break;
             }
         }
-        return $is_living;
+
+        if ($has_birth_year) {
+            // Only an explicit death-type event overrides a young birth year.
+            $living = true;
+            foreach ($rows as $row) {
+                if ($row['rel'] === 'self' && preg_match('/^(DEAT|BURI|CREM|PROB)/', strtoupper((string) $row['event_type']))) {
+                    $living = false;
+                    break;
+                }
+            }
+        } elseif ($dead) {
+            $living = false;
+        } elseif ($alive) {
+            $living = true;
+        } else {
+            $living = self::unknown_dates_are_living();
+        }
+
+        $cache[$key] = $living;
+        return $living;
+    }
+
+    /**
+     * "People without dates" setting: true = treat as living (default, safer for privacy).
+     *
+     * @return bool
+     */
+    public static function unknown_dates_are_living()
+    {
+        $options = get_option('rootspersona_plugin');
+        return !(is_array($options) && isset($options['living_unknown']) && $options['living_unknown'] === 'dead');
     }
 
     /**
@@ -198,6 +320,88 @@ class Rootspersona_Persona_Helper
             }
         }
         return '';
+    }
+
+    /**
+     * Whether the current visitor may NOT see the person embedded in this persona page.
+     *
+     * Uses the same scoring as the persona panels, so a page shown as "Private"
+     * also gets a private title (page title, document title, menus, lists).
+     *
+     * @param WP_Post|int $post Post object or ID.
+     * @return bool
+     */
+    public static function is_persona_post_restricted( $post ) {
+        static $cache = array();
+
+        $post = get_post( $post );
+        if ( ! $post || ! is_string( $post->post_content ) || stripos( $post->post_content, '[rootsPersona' ) === false ) {
+            return false;
+        }
+        if ( isset( $cache[ $post->ID ] ) ) {
+            return $cache[ $post->ID ];
+        }
+
+        $restricted = false;
+        if ( preg_match( '/\[rootsPersona\s[^\]]*personId\s*=\s*["\']([^"\']+)["\'][^\]]*\]/i', $post->post_content, $m ) ) {
+            $batch_id = '1';
+            if ( preg_match( '/batchId\s*=\s*["\']\D*(\d+)/i', $m[0], $bm ) ) {
+                $batch_id = $bm[1];
+            }
+            $persona = Rootspersona_Dao_Factory::get_rp_persona_dao()->get_persona( $m[1], $batch_id );
+            if ( $persona && isset( $persona->id ) && $persona->id != '0' ) {
+                $options = get_option( 'rootspersona_plugin' );
+                $options = is_array( $options ) ? $options : array();
+                $options += array(
+                    'privacy_living'  => false,
+                    'privacy_default' => false,
+                );
+                $pscore     = isset( $persona->pscore ) ? $persona->pscore : self::score_persona( $persona, $options );
+                $restricted = self::is_restricted( self::score_user(), $pscore );
+            }
+        }
+
+        $cache[ $post->ID ] = $restricted;
+        return $restricted;
+    }
+
+    /** Transient with the IDs of persona pages an anonymous visitor may not see. */
+    const GUEST_PRIVATE_PAGES = 'rootspersona_guest_private_pages';
+
+    /**
+     * IDs of persona pages an anonymous visitor may not see (living or private people).
+     * Used to keep those pages, and the names in their URLs, out of XML sitemaps.
+     * Cached for a few hours; cleared when pages are created or settings change.
+     *
+     * @return int[]
+     */
+    public static function get_guest_private_page_ids()
+    {
+        $ids = get_transient(self::GUEST_PRIVATE_PAGES);
+        if (is_array($ids)) {
+            return $ids;
+        }
+
+        $options = get_option('rootspersona_plugin');
+        $options = is_array($options) ? $options : array();
+        $options += array(
+            'privacy_living'  => false,
+            'privacy_default' => false,
+        );
+        $ids = array();
+        try {
+            foreach (Rootspersona_Dao_Factory::get_rp_persona_dao()->get_paged_personas_for_privacy() as $persona) {
+                $restricted = $persona->privacy === self::EXC
+                    || self::is_restricted(self::GUEST, self::score_persona($persona, $options));
+                if ($restricted && (int) $persona->page > 0) {
+                    $ids[] = (int) $persona->page;
+                }
+            }
+        } catch (Exception $e) {
+            return array();
+        }
+        set_transient(self::GUEST_PRIVATE_PAGES, $ids, 6 * HOUR_IN_SECONDS);
+        return $ids;
     }
 
     /**
@@ -514,42 +718,37 @@ class Rootspersona_Persona_Helper
             $finish = $lastpage;
         }
 
-        $pagination = "<div class='pagination'>";
-
-        if ($curr_page != 1) {
-            $pagination .= "<a href='"
-                . $targetpage . "page=1'>&lt;&lt; first</a>";
-        } else {
-            $pagination .= "<span class='disabled'>&lt;&lt; first</span>";
-        }
-
-        if ($curr_page > 1) {
-            $pagination .= "<a href='"
-                . $targetpage . "&rootsvar=$prev'>&lt; prev</a>";
-        } else {
-            $pagination .= "<span class='disabled'>&lt; prev</span>";
-        }
-
-        for ($p = $start; $p <= $finish; $p++) {
-            if ($p == $curr_page) {
-                $pagination .= "<span class='current'>$p</span>";
-            } else {
-                $pagination .= "<a href='" . $targetpage
-                    . "&rootsvar=" . $p . "'>" . $p . "</a>";
+        // Link to the page's permalink (not "?page_id=", which redirects and may drop the page
+        // number) and build every URL with add_query_arg() so it is always well formed.
+        $base = (string) $targetpage;
+        if ( preg_match( '/[?&]page_id=(\d+)/', $base, $m ) ) {
+            $permalink = get_permalink( (int) $m[1] );
+            if ( $permalink ) {
+                $base = $permalink;
             }
         }
-        if ($curr_page != $finish) {
-            $pagination .= "<a href='" . $targetpage
-                . "&rootsvar=" . $next . "'>next &gt;</a>";
-        } else {
-            $pagination .= "<span class='disabled'>next &gt;</span>";
+        $base = remove_query_arg( 'rootsvar', $base );
+        $link = function ( $page, $label ) use ( $base ) {
+            $url = ( $page > 1 ) ? add_query_arg( 'rootsvar', (int) $page, $base ) : $base;
+            return "<a href='" . esc_url( $url ) . "'>" . esc_html( $label ) . '</a>';
+        };
+        $span = function ( $class, $label ) {
+            return "<span class='" . esc_attr( $class ) . "'>" . esc_html( $label ) . '</span>';
+        };
+
+        $first_label = __( '« first', 'rootspersona' );
+        $prev_label  = __( '‹ prev', 'rootspersona' );
+        $next_label  = __( 'next ›', 'rootspersona' );
+        $last_label  = __( 'last »', 'rootspersona' );
+
+        $pagination = "<div class='pagination'>";
+        $pagination .= ( $curr_page > 1 ) ? $link( 1, $first_label ) : $span( 'disabled', $first_label );
+        $pagination .= ( $curr_page > 1 ) ? $link( $prev, $prev_label ) : $span( 'disabled', $prev_label );
+        for ( $p = $start; $p <= $finish; $p++ ) {
+            $pagination .= ( $p == $curr_page ) ? $span( 'current', (string) $p ) : $link( $p, (string) $p );
         }
-        if ($curr_page != $lastpage) {
-            $pagination .= "<a href='" . $targetpage
-                . "&rootsvar=" . $lastpage . "'>last &gt;&gt;</a>";
-        } else {
-            $pagination .= "<span class='disabled'>last &gt;&gt;</span>";
-        }
+        $pagination .= ( $curr_page < $lastpage ) ? $link( $next, $next_label ) : $span( 'disabled', $next_label );
+        $pagination .= ( $curr_page < $lastpage ) ? $link( $lastpage, $last_label ) : $span( 'disabled', $last_label );
         $pagination .= "</div>";
         return $pagination;
     }

@@ -660,7 +660,11 @@ jQuery(document).ready(function() {
         "Will"
 	];
 
+    // jQuery UI autocomplete is loaded only on admin screens (edit form).
+    var rpHasAutocomplete = typeof jQuery.fn.autocomplete === 'function';
+
     jQuery('.claimType').each(function(index) {
+            if (!rpHasAutocomplete) { return; }
             jQuery(this).autocomplete({
                 source: claimTypes
             });
@@ -716,9 +720,11 @@ jQuery(document).ready(function() {
             jQuery('#facts > tbody').each(function(index) {
                 jQuery(this).append(newRow);
             });
-            jQuery('#newclaim').autocomplete({
-                source: claimTypes
-            });
+            if (rpHasAutocomplete) {
+                jQuery('#newclaim').autocomplete({
+                    source: claimTypes
+                });
+            }
             jQuery('#newclaim').focus();
             jQuery('#newclassification').blur(addFactsRow);
         }
@@ -958,17 +964,19 @@ jQuery(document).ready(function() {
         });
     }
 
-    jQuery('#parental_text').autocomplete({
-        source: rp_autoCompleteParental,
-        select: rp_autoSelectPerson,
-        minLength: 1
-    });
+    if (rpHasAutocomplete) {
+        jQuery('#parental_text').autocomplete({
+            source: rp_autoCompleteParental,
+            select: rp_autoSelectPerson,
+            minLength: 1
+        });
 
-    jQuery('#spousal_text').autocomplete({
-        source: rp_autoCompleteSpousal,
-        select: rp_autoSelectPerson,
-        minLength: 1
-    });
+        jQuery('#spousal_text').autocomplete({
+            source: rp_autoCompleteSpousal,
+            select: rp_autoSelectPerson,
+            minLength: 1
+        });
+    }
 
     document.body.style.cursor = "default";
 
