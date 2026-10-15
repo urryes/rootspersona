@@ -154,6 +154,7 @@ class Rootspersona_Header_Panel_Creator
                 . '<div class="rp_headerbox">'
                 . '<span class="rp_headerbox" id="hdr_name" itemprop="name">'
                 . esc_html( $persona->full_name ) . '</span>'
+                . self::other_names_html( $persona )
                 . '<span class="rp_headerbox" style="padding-left:15px;text-align:right;color:#EBDDE2;display:none;">'
                 . esc_html( $persona->id ) . '</span>';
 
@@ -216,7 +217,7 @@ class Rootspersona_Header_Panel_Creator
                 . '<img class="rp_headerbox rp_biopic" ' . $pframe_color
                 . ' src="'
                 . esc_url($thumb) . '"/></a><span class="rp_headerbox"  itemprop="name" style="margin-bottom:5px !important;">'
-                . esc_html( $persona->full_name ) . '</span><br/>';
+                . esc_html( $persona->full_name ) . '</span>' . self::other_names_html( $persona ) . '<br/>';
             if (!$options['hide_dates']) {
                 $bd = (string) ( $persona->birth_date ?? '' );
                 $dd = (string) ( $persona->death_date ?? '' );
@@ -389,5 +390,16 @@ class Rootspersona_Header_Panel_Creator
 
         return $block;
     }
-}
 
+    /**
+     * "née Sokolova · nickname “Petrusha”" under the name, or ''.
+     *
+     * @param Rootspersona_Persona $persona
+     * @return string HTML.
+     */
+    protected static function other_names_html($persona)
+    {
+        $names = Rootspersona_Persona_Helper::other_names_text($persona);
+        return $names ? '<br/><span class="rp_headerbox rp_other_names">' . esc_html( implode( ' · ', $names ) ) . '</span>' : '';
+    }
+}

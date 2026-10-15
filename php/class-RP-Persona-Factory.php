@@ -64,6 +64,10 @@ class Rootspersona_Persona_Factory
                 }
             }
 
+            // Married name, birth name, also known as.
+            $persona->other_names = Rootspersona_Dao_Factory::get_rp_persona_dao()
+                ->get_other_names($id, $batch_id);
+
             // do I need fact data?
             if ($options['hide_facts'] == 0) {
                 $persona->facts = Rootspersona_Dao_Factory::get_rp_persona_dao()

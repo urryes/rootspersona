@@ -24,8 +24,8 @@ msgstr "У вас нет прав на загрузку файлов."
 
 #: php/pages/panels/class-RP-Bio-Panel-Creator.php:47
 #: php/pages/panels/class-RP-Bio-Panel-Creator.php:65
-#: php/templates/class-RP-Persona-Templates.php:329
-#: php/templates/class-RP-Persona-Templates.php:580
+#: php/templates/class-RP-Persona-Templates.php:330
+#: php/templates/class-RP-Persona-Templates.php:574
 msgid "Biography"
 msgstr "Биография"
 
@@ -88,11 +88,11 @@ msgid "Bio"
 msgstr "Био"
 
 #: php/pages/panels/class-RP-Group-Sheet-Panel-Creator.php:107
-#: php/pages/panels/class-RP-Group-Sheet-Panel-Creator.php:253
+#: php/pages/panels/class-RP-Group-Sheet-Panel-Creator.php:260
 msgid "Birth"
 msgstr "Дата рождения"
 
-#: php/pages/panels/class-RP-Group-Sheet-Panel-Creator.php:228
+#: php/pages/panels/class-RP-Group-Sheet-Panel-Creator.php:235
 msgid "CHILDREN"
 msgstr "ДЕТИ"
 
@@ -105,7 +105,7 @@ msgid "Citations"
 msgstr "Цитирование"
 
 #: php/pages/panels/class-RP-Group-Sheet-Panel-Creator.php:116
-#: php/pages/panels/class-RP-Group-Sheet-Panel-Creator.php:262
+#: php/pages/panels/class-RP-Group-Sheet-Panel-Creator.php:269
 msgid "Death"
 msgstr "Дата ухода из жизни"
 
@@ -156,9 +156,9 @@ msgid "Facts"
 msgstr "Факты"
 
 #: php/pages/panels/class-RP-Group-Sheet-Panel-Creator.php:129
-#: php/templates/class-RP-Persona-Templates.php:342
-#: php/templates/class-RP-Persona-Templates.php:439
-#: php/templates/class-RP-Persona-Templates.php:537
+#: php/templates/class-RP-Persona-Templates.php:343
+#: php/templates/class-RP-Persona-Templates.php:436
+#: php/templates/class-RP-Persona-Templates.php:535
 msgid "Father"
 msgstr "Отец"
 
@@ -280,9 +280,9 @@ msgid "Misc Options"
 msgstr "Разное"
 
 #: php/pages/panels/class-RP-Group-Sheet-Panel-Creator.php:137
-#: php/templates/class-RP-Persona-Templates.php:342
-#: php/templates/class-RP-Persona-Templates.php:440
-#: php/templates/class-RP-Persona-Templates.php:537
+#: php/templates/class-RP-Persona-Templates.php:343
+#: php/templates/class-RP-Persona-Templates.php:437
+#: php/templates/class-RP-Persona-Templates.php:535
 msgid "Mother"
 msgstr "Мать"
 
@@ -543,23 +543,23 @@ msgstr "Сколько"
 msgid "Surname Widget"
 msgstr "Виджет Фамилий"
 
-#: php/pages/panels/class-RP-Group-Sheet-Panel-Creator.php:397
+#: php/pages/panels/class-RP-Group-Sheet-Panel-Creator.php:404
 msgid "Link to a Spouse"
 msgstr "Связать с Супругом"
 
-#: php/pages/panels/class-RP-Group-Sheet-Panel-Creator.php:379
+#: php/pages/panels/class-RP-Group-Sheet-Panel-Creator.php:386
 msgid "Unlink from this Spouse"
 msgstr "Удалить связь с Супругом"
 
-#: php/pages/panels/class-RP-Group-Sheet-Panel-Creator.php:340
+#: php/pages/panels/class-RP-Group-Sheet-Panel-Creator.php:347
 msgid "Link to a Father"
 msgstr "Связать с Отцом"
 
-#: php/pages/panels/class-RP-Group-Sheet-Panel-Creator.php:342
+#: php/pages/panels/class-RP-Group-Sheet-Panel-Creator.php:349
 msgid "Link to a Mother"
 msgstr "Связать с Матерью"
 
-#: php/pages/panels/class-RP-Group-Sheet-Panel-Creator.php:338
+#: php/pages/panels/class-RP-Group-Sheet-Panel-Creator.php:345
 msgid "Unlink from Parents"
 msgstr "Удалить связь с Родителями"
 
@@ -683,7 +683,7 @@ msgstr "В результате импорта GEDCOM-файла могут бы
 msgid "Evidence Index"
 msgstr "Индекс Данных"
 
-#: php/pages/panels/class-RP-Group-Sheet-Panel-Creator.php:285
+#: php/pages/panels/class-RP-Group-Sheet-Panel-Creator.php:292
 msgid "Family Group Sheet - Spouse"
 msgstr "Семья Персоны (Персона здесь - Родитель)"
 
@@ -691,7 +691,7 @@ msgstr "Семья Персоны (Персона здесь - Родитель)
 msgid "Evidence"
 msgstr "Данные"
 
-#: php/pages/panels/class-RP-Evidence-Panel-Creator.php:31
+#: php/pages/panels/class-RP-Evidence-Panel-Creator.php:30
 msgid "Evidence page has not yet been created for this source"
 msgstr "Страница данных не была создана для данного источника"
 
@@ -1369,16 +1369,16 @@ msgstr "Запуск…"
 msgid "Step time: %d sec."
 msgstr "Время шага: %d сек."
 
-#: php/pages/panels/class-RP-Header-Panel-Creator.php:309
+#: php/pages/panels/class-RP-Header-Panel-Creator.php:310
 msgid "Caption (native description)"
 msgstr "Подпись (нативное описание)"
 
-#: php/pages/panels/class-RP-Header-Panel-Creator.php:312
+#: php/pages/panels/class-RP-Header-Panel-Creator.php:313
 #: php/pages/panels/class-RP-Picture-Panel-Creator.php:227
 msgid "Description"
 msgstr "Описание"
 
-#: php/pages/panels/class-RP-Header-Panel-Creator.php:313
+#: php/pages/panels/class-RP-Header-Panel-Creator.php:314
 #: php/pages/panels/class-RP-Picture-Panel-Creator.php:228
 msgid "Caption"
 msgstr "Подпись"
@@ -1485,7 +1485,7 @@ msgid "Husband"
 msgstr "Муж"
 
 #: php/templates/class-RP-Persona-Templates.php:203
-#: php/templates/class-RP-Persona-Templates.php:359
+#: php/templates/class-RP-Persona-Templates.php:356
 msgid "Spouse"
 msgstr "Супруг(а)"
 
@@ -1505,91 +1505,90 @@ msgstr "Род занятий"
 msgid "Places of residence"
 msgstr "Места проживания"
 
-#: php/templates/class-RP-Persona-Templates.php:320
-#: php/templates/class-RP-Persona-Templates.php:366
-#: php/templates/class-RP-Persona-Templates.php:470
-#: php/templates/class-RP-Persona-Templates.php:625
+#: php/templates/class-RP-Persona-Templates.php:321
+#: php/templates/class-RP-Persona-Templates.php:363
+#: php/templates/class-RP-Persona-Templates.php:467
+#: php/templates/class-RP-Persona-Templates.php:619
 msgid "Children"
 msgstr "Дети"
 
-#: php/templates/class-RP-Persona-Templates.php:345
-#: php/templates/class-RP-Persona-Templates.php:540
+#: php/templates/class-RP-Persona-Templates.php:346
+#: php/templates/class-RP-Persona-Templates.php:538
 msgid "Parents"
 msgstr "Родители"
 
 #. translators: %s: marriage date and/or place.
-#: php/templates/class-RP-Persona-Templates.php:353
-#: php/templates/class-RP-Persona-Templates.php:566
+#: php/templates/class-RP-Persona-Templates.php:671
 #, php-format
 msgid "Married: %s"
 msgstr "Брак: %s"
 
-#: php/templates/class-RP-Persona-Templates.php:359
+#: php/templates/class-RP-Persona-Templates.php:356
 msgid "Spouses"
 msgstr "Супруги"
 
-#: php/templates/class-RP-Persona-Templates.php:373
-#: php/templates/class-RP-Persona-Templates.php:576
+#: php/templates/class-RP-Persona-Templates.php:370
+#: php/templates/class-RP-Persona-Templates.php:570
 msgid "Brothers and sisters"
 msgstr "Братья и сёстры"
 
-#: php/templates/class-RP-Persona-Templates.php:376
+#: php/templates/class-RP-Persona-Templates.php:373
 msgid "Family"
 msgstr "Семья"
 
-#: php/templates/class-RP-Persona-Templates.php:380
+#: php/templates/class-RP-Persona-Templates.php:377
 msgid "Place in the family tree"
 msgstr "Место в родословной"
 
-#: php/templates/class-RP-Persona-Templates.php:383
-#: php/templates/class-RP-Persona-Templates.php:640
+#: php/templates/class-RP-Persona-Templates.php:380
+#: php/templates/class-RP-Persona-Templates.php:634
 msgid "Descendants"
 msgstr "Потомки"
 
-#: php/templates/class-RP-Persona-Templates.php:388
-#: php/templates/class-RP-Persona-Templates.php:591
+#: php/templates/class-RP-Persona-Templates.php:385
+#: php/templates/class-RP-Persona-Templates.php:585
 msgid "Photos"
 msgstr "Фотографии"
 
-#: php/templates/class-RP-Persona-Templates.php:427
-#: php/templates/class-RP-Persona-Templates.php:429
-#: php/templates/class-RP-Persona-Templates.php:527
+#: php/templates/class-RP-Persona-Templates.php:424
+#: php/templates/class-RP-Persona-Templates.php:426
+#: php/templates/class-RP-Persona-Templates.php:525
 msgid "Grandfather"
 msgstr "Дедушка"
 
-#: php/templates/class-RP-Persona-Templates.php:428
-#: php/templates/class-RP-Persona-Templates.php:430
-#: php/templates/class-RP-Persona-Templates.php:527
+#: php/templates/class-RP-Persona-Templates.php:425
+#: php/templates/class-RP-Persona-Templates.php:427
+#: php/templates/class-RP-Persona-Templates.php:525
 msgid "Grandmother"
 msgstr "Бабушка"
 
-#: php/templates/class-RP-Persona-Templates.php:456
+#: php/templates/class-RP-Persona-Templates.php:453
 msgid "Child"
 msgstr "Ребёнок"
 
-#: php/templates/class-RP-Persona-Templates.php:471
+#: php/templates/class-RP-Persona-Templates.php:468
 msgid "Grandchildren"
 msgstr "Внуки"
 
-#: php/templates/class-RP-Persona-Templates.php:472
+#: php/templates/class-RP-Persona-Templates.php:469
 msgid "Great-grandchildren"
 msgstr "Правнуки"
 
-#: php/templates/class-RP-Persona-Templates.php:531
+#: php/templates/class-RP-Persona-Templates.php:529
 msgid "Grandparents"
 msgstr "Бабушки и дедушки"
 
-#: php/templates/class-RP-Persona-Templates.php:598
+#: php/templates/class-RP-Persona-Templates.php:592
 msgid "No further details are recorded yet."
 msgstr "Других сведений пока нет."
 
 #. translators: %s: name of the other parent.
-#: php/templates/class-RP-Persona-Templates.php:619
+#: php/templates/class-RP-Persona-Templates.php:613
 #, php-format
 msgid "With %s"
 msgstr "С %s"
 
-#: php/templates/class-RP-Persona-View.php:197
+#: php/templates/class-RP-Persona-View.php:201
 #: rootspersona.php:1148
 #: rootspersona.php:1173
 msgid "Private"
@@ -1625,42 +1624,42 @@ msgstr "до %s"
 msgid "after %s"
 msgstr "после %s"
 
-#: php/templates/class-RP-Persona-View.php:261
-#: php/templates/class-RP-Persona-View.php:262
+#: php/templates/class-RP-Persona-View.php:265
+#: php/templates/class-RP-Persona-View.php:266
 msgid "Burial"
 msgstr "Погребение"
 
-#: php/templates/class-RP-Persona-View.php:263
-#: php/templates/class-RP-Persona-View.php:264
+#: php/templates/class-RP-Persona-View.php:267
+#: php/templates/class-RP-Persona-View.php:268
 msgid "Baptism"
 msgstr "Крещение"
 
-#: php/templates/class-RP-Persona-View.php:265
+#: php/templates/class-RP-Persona-View.php:269
 msgid "Education"
 msgstr "Образование"
 
-#: php/templates/class-RP-Persona-View.php:266
+#: php/templates/class-RP-Persona-View.php:270
 msgid "Adoption"
 msgstr "Усыновление"
 
-#: php/templates/class-RP-Persona-View.php:267
+#: php/templates/class-RP-Persona-View.php:271
 msgid "Emigration"
 msgstr "Эмиграция"
 
-#: php/templates/class-RP-Persona-View.php:268
+#: php/templates/class-RP-Persona-View.php:272
 msgid "Immigration"
 msgstr "Иммиграция"
 
-#: php/templates/class-RP-Persona-View.php:269
+#: php/templates/class-RP-Persona-View.php:273
 msgid "Military service"
 msgstr "Военная служба"
 
-#: php/templates/class-RP-Persona-View.php:270
+#: php/templates/class-RP-Persona-View.php:274
 msgid "Religion"
 msgstr "Вероисповедание"
 
 #. translators: %d: number of grandchildren.
-#: php/templates/class-RP-Persona-Templates.php:634
+#: php/templates/class-RP-Persona-Templates.php:628
 #, php-format
 msgid "%d grandchild"
 msgid_plural "%d grandchildren"
@@ -1669,7 +1668,7 @@ msgstr[1] "%d внука"
 msgstr[2] "%d внуков"
 
 #. translators: %d: number of great-grandchildren.
-#: php/templates/class-RP-Persona-Templates.php:638
+#: php/templates/class-RP-Persona-Templates.php:632
 #, php-format
 msgid "%d great-grandchild"
 msgid_plural "%d great-grandchildren"
@@ -1677,19 +1676,19 @@ msgstr[0] "%d правнук"
 msgstr[1] "%d правнука"
 msgstr[2] "%d правнуков"
 
-#: php/class-RP-Persona-Helper.php:739
+#: php/class-RP-Persona-Helper.php:784
 msgid "« first"
 msgstr "« первая"
 
-#: php/class-RP-Persona-Helper.php:740
+#: php/class-RP-Persona-Helper.php:785
 msgid "‹ prev"
 msgstr "‹ назад"
 
-#: php/class-RP-Persona-Helper.php:741
+#: php/class-RP-Persona-Helper.php:786
 msgid "next ›"
 msgstr "вперёд ›"
 
-#: php/class-RP-Persona-Helper.php:742
+#: php/class-RP-Persona-Helper.php:787
 msgid "last »"
 msgstr "последняя »"
 
@@ -1799,16 +1798,54 @@ msgstr "до н. э."
 
 #: php/pages/panels/class-RP-Descendancy-Panel-Creator.php:52
 #: php/pages/panels/class-RP-Descendancy-Panel-Creator.php:98
-#: php/pages/panels/class-RP-Header-Panel-Creator.php:193
-#: php/pages/panels/class-RP-Header-Panel-Creator.php:251
+#: php/pages/panels/class-RP-Header-Panel-Creator.php:194
+#: php/pages/panels/class-RP-Header-Panel-Creator.php:252
 msgctxt "born: short label before a date"
 msgid "b:"
 msgstr "р."
 
 #: php/pages/panels/class-RP-Descendancy-Panel-Creator.php:63
 #: php/pages/panels/class-RP-Descendancy-Panel-Creator.php:109
-#: php/pages/panels/class-RP-Header-Panel-Creator.php:203
-#: php/pages/panels/class-RP-Header-Panel-Creator.php:261
+#: php/pages/panels/class-RP-Header-Panel-Creator.php:204
+#: php/pages/panels/class-RP-Header-Panel-Creator.php:262
 msgctxt "died: short label before a date"
 msgid "d:"
 msgstr "ум."
+
+#. translators: %s: surname or full name taken at marriage.
+#: php/class-RP-Persona-Helper.php:393
+#, php-format
+msgid "married name %s"
+msgstr "в браке %s"
+
+#. translators: %s: surname or full name at birth.
+#: php/class-RP-Persona-Helper.php:398
+#, php-format
+msgid "née %s"
+msgstr "урожд. %s"
+
+#. translators: %s: another name of the person.
+#: php/class-RP-Persona-Helper.php:402
+#, php-format
+msgid "also known as %s"
+msgstr "также %s"
+
+#. translators: %s: nickname.
+#: php/class-RP-Persona-Helper.php:408
+#, php-format
+msgid "nickname “%s”"
+msgstr "прозвище «%s»"
+
+#: php/pages/panels/class-RP-Group-Sheet-Panel-Creator.php:195
+msgid "Divorce"
+msgstr "Развод"
+
+#. translators: %s: divorce date.
+#: php/templates/class-RP-Persona-Templates.php:676
+#, php-format
+msgid "divorced %s"
+msgstr "развод %s"
+
+#: php/templates/class-RP-Persona-Templates.php:677
+msgid "divorced"
+msgstr "в разводе"

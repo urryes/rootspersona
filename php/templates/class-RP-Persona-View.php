@@ -39,10 +39,12 @@ class Rootspersona_Persona_View {
 			'marriages'   => array(),
 			'children'    => array(),
 			'counts'      => array( 'children' => 0, 'grandchildren' => 0, 'great_grandchildren' => 0 ),
+			'other_names' => array(),
 		);
 		if ( $view['private'] ) {
 			return $view;
 		}
+		$view['other_names'] = Rootspersona_Persona_Helper::other_names_text( $persona );
 
 		if ( ! $hide_dates ) {
 			$view['born']['date'] = self::format_date( $persona->birth_date );
@@ -167,6 +169,8 @@ class Rootspersona_Persona_View {
 					'spouse'   => $spouse ? self::person( $spouse, $options ) : null,
 					'date'     => $hide_dates ? '' : self::format_date( isset( $m['date'] ) ? $m['date'] : '' ),
 					'place'    => $hide_places ? '' : trim( (string) ( isset( $m['place'] ) ? $m['place'] : '' ) ),
+					'divorced' => ! empty( $m['divorced'] ),
+					'divorce'  => ( $hide_dates || empty( $m['divorce_date'] ) ) ? '' : self::format_date( $m['divorce_date'] ),
 					'children' => $kids,
 				);
 				$view['children'] = array_merge( $view['children'], $kids );

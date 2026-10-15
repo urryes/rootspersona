@@ -190,6 +190,13 @@ class Rootspersona_Group_Sheet_Panel_Creator
                 . '</td><td class="notes" style="border-color:' . $pframe_color . ' !important">'
                 . $spouse . '<span  id="' . $ppfx . '_mloc" itemprop="location" itemscope itemtype="http://schema.org/Place">'
                 . '<span itemprop="name">' . $place . '</span></span></td></tr>';
+            if (!empty($marriage['divorced'])) {
+                $block .= '<tr id="' . $ppfx . '_divorce"><td class="label" style="border-color:'
+                    . $pframe_color . ' !important">' . esc_html__( 'Divorce', 'rootspersona' )
+                    . '</td><td class="rp_date" style="border-color:' . $pframe_color . ' !important">'
+                    . ($options['hide_dates'] == 1 ? '' : esc_html( Rootspersona_Date::format( $marriage['divorce_date'] ) ))
+                    . '</td><td class="notes" style="border-color:' . $pframe_color . ' !important"></td></tr>';
+            }
         }
         return $block;
     }

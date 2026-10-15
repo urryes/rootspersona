@@ -24,9 +24,8 @@ class Rootspersona_Evidence_Panel_Creator
             if (isset($persona->sources[$idx]['page_id'])
                 && !empty($persona->sources[$idx]['page_id'])
             ) {
-                $link = '<a href="' . $options['home_url'] . "?page_id="
-                    . $persona->sources[$idx]['page_id'] . '">'
-                    . '[' . $persona->sources[$idx]['src_id'] . ']</a>';
+                $link = '<a href="' . esc_url( $options['home_url'] . '?page_id=' . (int) $persona->sources[$idx]['page_id'] ) . '">'
+                    . '[' . esc_html( $persona->sources[$idx]['src_id'] ) . ']</a>';
             } else {
                 $win1 = Rootspersona_I18n::sprintf(__('Evidence page has not yet been created for this source',
                         'rootspersona'), 'persona')
@@ -40,7 +39,10 @@ class Rootspersona_Evidence_Panel_Creator
             $block .= '<tr><td valign="top"><sup>'
                 . $link
                 . '</sup></td><td><span style="padding-left:10px;display:inline-block;">'
-                . $persona->sources[$idx]['src_title']
+                . esc_html( $persona->sources[$idx]['src_title'] )
+                . ( ! empty( $persona->sources[$idx]['src_pages'] )
+                    ? ' <span class="rp_cite_page">(' . esc_html( implode( '; ', $persona->sources[$idx]['src_pages'] ) ) . ')</span>'
+                    : '' )
                 . '</span></td></tr>';
         }
         $block .= '</table></div></section>';

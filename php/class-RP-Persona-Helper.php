@@ -365,6 +365,51 @@ class Rootspersona_Persona_Helper
         return $restricted;
     }
 
+    /**
+     * Other names of a person as short phrases: "née Sokolova", "married name Petrova",
+     * "also known as ...", "nickname «Petrusha»". Shared by the classic header and templates.
+     *
+     * @param Rootspersona_Persona $persona
+     * @return string[] Plain text.
+     */
+    public static function other_names_text($persona)
+    {
+        $out   = array();
+        $given = isset($persona->given) ? trim((string) $persona->given) : '';
+        $names = isset($persona->other_names) && is_array($persona->other_names) ? $persona->other_names : array();
+        foreach ($names as $n) {
+            $n_given   = trim((string) $n['given']);
+            $n_surname = trim((string) $n['surname']);
+            // Same given name: the surname alone says it ("née Sokolova").
+            $text = ($n_given === $given && $n_surname !== '')
+                ? $n_surname
+                : trim(preg_replace('/\s+/', ' ', str_replace('/', ' ', (string) $n['personal_name'])));
+            if ($text === '') {
+                continue;
+            }
+            switch (strtolower(trim((string) $n['name_type']))) {
+                case 'married':
+                    /* translators: %s: surname or full name taken at marriage. */
+                    $out[] = Rootspersona_I18n::sprintf(__('married name %s', 'rootspersona'), $text);
+                    break;
+                case 'birth':
+                case 'maiden':
+                    /* translators: %s: surname or full name at birth. */
+                    $out[] = Rootspersona_I18n::sprintf(__('née %s', 'rootspersona'), $text);
+                    break;
+                default:
+                    /* translators: %s: another name of the person. */
+                    $out[] = Rootspersona_I18n::sprintf(__('also known as %s', 'rootspersona'), $text);
+            }
+        }
+        $nick = isset($persona->nickname) ? trim((string) $persona->nickname) : '';
+        if ($nick !== '') {
+            /* translators: %s: nickname. */
+            $out[] = Rootspersona_I18n::sprintf(__('nickname “%s”', 'rootspersona'), $nick);
+        }
+        return $out;
+    }
+
     /** Transient with the IDs of persona pages an anonymous visitor may not see. */
     const GUEST_PRIVATE_PAGES = 'rootspersona_guest_private_pages';
 

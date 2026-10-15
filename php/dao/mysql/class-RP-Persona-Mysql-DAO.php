@@ -859,21 +859,17 @@ class Rootspersona_Persona_Mysql_Dao extends Rootspersona_Mysql_DAO
         ) {
             $families = &self::$_fcache[$batch_id][$id];
         } else {
-            $sql = "SELECT rf.id as id, rf.spouse1 AS s1, rf.spouse2 AS s2,"
-                . "red.event_date AS event_date, red.place AS place"
+            // Every family of the person. (Joining the events here and keeping only
+            // "Marriage" rows dropped families whose only event was e.g. a divorce.)
+            $sql = "SELECT rf.id as id, rf.spouse1 AS s1, rf.spouse2 AS s2"
                 . " FROM rootspersona_fam rf"
-                . " LEFT OUTER JOIN rootspersona_fam_event rfe ON rf.id = rfe.fam_id"
-                . " AND rf.batch_id = rfe.fam_batch_id"
-                . " LEFT OUTER JOIN rootspersona_event_detail red ON red.id = rfe.event_id"
                 . " WHERE ((rf.spouse1 = ? AND rf.indi_batch_id_1 = ?)"
-                . " OR (rf.spouse2 = ? AND rf.indi_batch_id_2 = ?))"
-                . " AND (red.event_type = ? OR red.event_type IS null)";
+                . " OR (rf.spouse2 = ? AND rf.indi_batch_id_2 = ?))";
             $sql_query = new Rootspersona_Sql_Query($sql);
             $sql_query->set($id);
             $sql_query->set_number($batch_id);
             $sql_query->set($id);
             $sql_query->set_number($batch_id);
-            $sql_query->set('Marriage');
             $rows = Rootspersona_Query_Executor::execute($sql_query);
             $cnt = count($rows);
             $families = null;
@@ -885,8 +881,22 @@ class Rootspersona_Persona_Mysql_Dao extends Rootspersona_Mysql_DAO
                     $event = array();
                     $event['fams'] = $rows[$idx]['id'];
                     $event['type'] = 'Marriage';
-                    $event['date'] = $rows[$idx]['event_date'];
-                    $event['place'] = $rows[$idx]['place'];
+                    $event['date'] = null;
+                    $event['place'] = null;
+                    $event['divorced'] = false;
+                    $event['divorce_date'] = '';
+                    foreach ($this->get_family_events($rows[$idx]['id'], $batch_id) as $fe) {
+                        $type = strtoupper((string) $fe['event_type']);
+                        if ($type === 'MARRIAGE' && $event['date'] === null) {
+                            $event['date'] = $fe['event_date'];
+                            $event['place'] = $fe['place'];
+                        } elseif (strpos($type, 'DIVORCE') === 0 || $type === 'ANNULMENT') {
+                            $event['divorced'] = true;
+                            if ('' === $event['divorce_date']) {
+                                $event['divorce_date'] = (string) $fe['event_date'];
+                            }
+                        }
+                    }
                     $id1 = $rows[$idx]['s1'];
                     $id2 = $rows[$idx]['s2'];
                     if ($id1 == $persona->id) {
@@ -904,6 +914,46 @@ class Rootspersona_Persona_Mysql_Dao extends Rootspersona_Mysql_DAO
             }
         }
         return $families;
+    }
+
+    /**
+     * Marriage / divorce events of one family.
+     *
+     * @param string     $fam_id
+     * @param int|string $batch_id
+     * @return array[] rows: [event_type, event_date, place]
+     */
+    public function get_family_events($fam_id, $batch_id)
+    {
+        $sql = "SELECT red.event_type AS event_type, red.event_date AS event_date, red.place AS place"
+            . " FROM rootspersona_fam_event rfe"
+            . " JOIN rootspersona_event_detail red ON red.id = rfe.event_id"
+            . " WHERE rfe.fam_id = ? AND rfe.fam_batch_id = ?";
+        $sql_query = new Rootspersona_Sql_Query($sql);
+        $sql_query->set($fam_id);
+        $sql_query->set_number($batch_id);
+        return Rootspersona_Query_Executor::execute($sql_query);
+    }
+
+    /**
+     * Names after the first one (married name, birth name, also known as).
+     *
+     * @param string     $id
+     * @param int|string $batch_id
+     * @return array[] rows: [name_type, given, surname, personal_name]
+     */
+    public function get_other_names($id, $batch_id)
+    {
+        $sql = "SELECT rnp.name_type AS name_type, rnp.given AS given, rnp.surname AS surname,"
+            . " rnp.personal_name AS personal_name"
+            . " FROM rootspersona_indi_name rip"
+            . " JOIN rootspersona_name_personal rnp ON rip.name_id = rnp.id"
+            . " WHERE rip.indi_id = ? AND rip.indi_batch_id = ? AND rip.seq_nbr > 1"
+            . " ORDER BY rip.seq_nbr";
+        $sql_query = new Rootspersona_Sql_Query($sql);
+        $sql_query->set($id);
+        $sql_query->set_number($batch_id);
+        return Rootspersona_Query_Executor::execute($sql_query);
     }
 
     /**
@@ -942,28 +992,28 @@ class Rootspersona_Persona_Mysql_Dao extends Rootspersona_Mysql_DAO
      */
     public function get_persona_sources($id, $batch_id)
     {
-        $sql = 'SELECT DISTINCT id,page,title,abbr FROM'
-            . ' (SELECT rs.id AS id, rs.wp_page_id AS page,rs.source_title AS title,rs.abbr AS abbr'
+        $sql = 'SELECT DISTINCT id,page,title,abbr,cite_page FROM'
+            . ' (SELECT rs.id AS id, rs.wp_page_id AS page,rs.source_title AS title,rs.abbr AS abbr,rsc.source_page AS cite_page'
             . ' FROM rootspersona_indi_cite ric'
             . ' JOIN rootspersona_source_cite rsc ON ric.cite_id = rsc.id'
             . ' JOIN rootspersona_source rs ON rs.id = rsc.source_id AND rs.batch_id = rsc.source_batch_id'
             . ' WHERE ric.indi_id = ? AND ric.indi_batch_id = ?'
             . ' UNION'
-            . ' SELECT rs.id AS id, rs.wp_page_id AS page,rs.source_title AS title,rs.abbr AS abbr'
+            . ' SELECT rs.id AS id, rs.wp_page_id AS page,rs.source_title AS title,rs.abbr AS abbr,rsc.source_page AS cite_page'
             . ' FROM rootspersona_indi_event rie'
             . ' JOIN rootspersona_event_cite rec ON rie.event_id = rec.event_id'
             . ' JOIN rootspersona_source_cite rsc ON rsc.id = rec.cite_id'
             . ' JOIN rootspersona_source rs ON rs.id = rsc.source_id AND rs.batch_id = rsc.source_batch_id'
             . ' WHERE rie.indi_id = ? AND rie.indi_batch_id = ?'
             . ' UNION'
-            . ' SELECT rs.id AS id, rs.wp_page_id AS page,rs.source_title AS title,rs.abbr AS abbr'
+            . ' SELECT rs.id AS id, rs.wp_page_id AS page,rs.source_title AS title,rs.abbr AS abbr,rsc.source_page AS cite_page'
             . ' FROM rootspersona_indi_fam rif'
             . ' JOIN rootspersona_fam_cite rfc ON rfc.fam_id = rif.fam_id AND rfc.fam_batch_id = rif.fam_batch_id'
             . ' JOIN rootspersona_source_cite rsc ON rsc.id = rfc.cite_id'
             . ' JOIN rootspersona_source rs ON rs.id = rsc.source_id AND rs.batch_id = rsc.source_batch_id'
             . ' WHERE rif.indi_id = ? AND rif.indi_batch_id = ?'
             . ' UNION'
-            . ' SELECT rs.id AS id, rs.wp_page_id AS page,rs.source_title AS title,rs.abbr AS abbr'
+            . ' SELECT rs.id AS id, rs.wp_page_id AS page,rs.source_title AS title,rs.abbr AS abbr,rsc.source_page AS cite_page'
             . ' FROM rootspersona_indi_name rin'
             . ' JOIN rootspersona_name_cite rnc ON rnc.name_id = rin.name_id'
             . ' JOIN rootspersona_source_cite rsc ON rsc.id = rnc.cite_id'
@@ -982,17 +1032,27 @@ class Rootspersona_Persona_Mysql_Dao extends Rootspersona_Mysql_DAO
         $cnt = count($rows);
         $sources = null;
         if ($cnt > 0) {
-            $sources = array();
+            // One entry per source; the cited pages ("Folio 12, entry 34") collected under it.
+            $by_id = array();
             for ($idx = 0;
                  $idx < $cnt;
                  $idx++) {
-                $src = array();
-                $src['src_id'] = $rows[$idx]['id'];
-                $src['src_title'] = $rows[$idx]['title'];
-                $src['src_abbr'] = $rows[$idx]['abbr'];
-                $src['page_id'] = $rows[$idx]['page'];
-                $sources[$idx] = $src;
+                $sid = $rows[$idx]['id'];
+                if (!isset($by_id[$sid])) {
+                    $by_id[$sid] = array(
+                        'src_id'    => $sid,
+                        'src_title' => $rows[$idx]['title'],
+                        'src_abbr'  => $rows[$idx]['abbr'],
+                        'page_id'   => $rows[$idx]['page'],
+                        'src_pages' => array(),
+                    );
+                }
+                $cite_page = trim((string) $rows[$idx]['cite_page']);
+                if ($cite_page !== '' && !in_array($cite_page, $by_id[$sid]['src_pages'], true)) {
+                    $by_id[$sid]['src_pages'][] = $cite_page;
+                }
             }
+            $sources = array_values($by_id);
         }
         return $sources;
     }

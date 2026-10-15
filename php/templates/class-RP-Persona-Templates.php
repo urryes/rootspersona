@@ -297,6 +297,7 @@ class Rootspersona_Persona_Templates {
 		$html .= '<header class="rp-hero' . ( empty( $view['photo'] ) ? ' rp-hero--monogram' : '' ) . '">'
 			. '<div class="rp-hero__text">'
 			. '<h2 class="rp-hero__name">' . esc_html( $p['name'] ) . '</h2>'
+			. self::other_names( $view, 'rp-hero__aka' )
 			. ( '' !== $p['years'] ? '<p class="rp-hero__years">' . esc_html( $p['years'] ) . '</p>' : '' )
 			. ( '' !== $meta ? '<ul class="rp-hero__meta">' . $meta . '</ul>' : '' )
 			. ( $short_bio ? '<div class="rp-hero__lead rp-bio">' . $view['bio_html'] . '</div>' : '' )
@@ -348,11 +349,7 @@ class Rootspersona_Persona_Templates {
 		foreach ( $view['marriages'] as $m ) {
 			if ( $m['spouse'] ) {
 				$married = self::date_place( $m['date'], $m['place'] );
-				$spouses .= '<li>' . self::card( $m['spouse'], self::spouse_label( $m['spouse'] ), '', '' !== $married ? sprintf(
-					/* translators: %s: marriage date and/or place. */
-					__( 'Married: %s', 'rootspersona' ),
-					$married
-				) : '' ) . '</li>';
+				$spouses .= '<li>' . self::card( $m['spouse'], self::spouse_label( $m['spouse'] ), '', self::marriage_note( $m ) ) . '</li>';
 			}
 		}
 		if ( '' !== $spouses ) {
@@ -512,6 +509,7 @@ class Rootspersona_Persona_Templates {
 			. self::avatar( $view, 'rp-chron__portrait' )
 			. '<div class="rp-chron__title">'
 			. '<h2 class="rp-chron__name">' . esc_html( $p['name'] ) . '</h2>'
+			. self::other_names( $view, 'rp-chron__aka' )
 			. ( '' !== $p['years'] ? '<p class="rp-chron__years">' . esc_html( $p['years'] ) . '</p>' : '' )
 			. ( $view['occupations'] ? '<p class="rp-chron__subtitle">' . esc_html( $view['occupations'][0]['text'] ) . '</p>' : '' )
 			. '</div></header>';
@@ -561,11 +559,7 @@ class Rootspersona_Persona_Templates {
 			}
 			$married = self::date_place( $m['date'], $m['place'] );
 			$self   .= '<div class="rp-chron__marriage">'
-				. self::card( $m['spouse'], self::spouse_label( $m['spouse'] ), 'rp-person--wide', '' !== $married ? sprintf(
-					/* translators: %s: marriage date and/or place. */
-					__( 'Married: %s', 'rootspersona' ),
-					$married
-				) : '' )
+				. self::card( $m['spouse'], self::spouse_label( $m['spouse'] ), 'rp-person--wide', self::marriage_note( $m ) )
 				. '</div>';
 		}
 		if ( $view['siblings'] ) {
@@ -654,5 +648,34 @@ class Rootspersona_Persona_Templates {
 		return '<li class="rp-line__gen rp-line__gen--' . esc_attr( $key ) . ( $current ? ' is-current' : '' ) . '"' . ( $current ? ' aria-current="true"' : '' ) . '>'
 			. '<h3 class="rp-line__label">' . esc_html( $label ) . '</h3>'
 			. ( '' !== trim( $inner ) ? '<div class="rp-line__body">' . $inner . '</div>' : '' ) . '</li>';
+	}
+
+	/**
+	 * "née Sokolova · nickname “Petrusha”" under the name, or ''.
+	 */
+	private static function other_names( $view, $class ) {
+		if ( empty( $view['other_names'] ) ) {
+			return '';
+		}
+		return '<p class="rp-aka ' . esc_attr( $class ) . '">' . esc_html( implode( ' · ', $view['other_names'] ) ) . '</p>';
+	}
+
+	/**
+	 * Note under a spouse card: "Married: 1878 · divorced 1885".
+	 */
+	private static function marriage_note( $m ) {
+		$parts   = array();
+		$married = self::date_place( $m['date'], $m['place'] );
+		if ( '' !== $married ) {
+			/* translators: %s: marriage date and/or place. */
+			$parts[] = sprintf( __( 'Married: %s', 'rootspersona' ), $married );
+		}
+		if ( ! empty( $m['divorced'] ) ) {
+			$parts[] = '' !== $m['divorce']
+				/* translators: %s: divorce date. */
+				? sprintf( __( 'divorced %s', 'rootspersona' ), $m['divorce'] )
+				: __( 'divorced', 'rootspersona' );
+		}
+		return implode( ' · ', $parts );
 	}
 }
