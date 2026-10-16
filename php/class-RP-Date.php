@@ -222,6 +222,52 @@ class Rootspersona_Date {
 	}
 
 	/**
+	 * ISO 8601 form of an exact GEDCOM date, for machine-readable markup:
+	 * "15 MAR 1822" -> "1822-03-15", "MAR 1822" -> "1822-03", "1822" -> "1822".
+	 * Julian dates are converted to Gregorian. Approximate or ranged dates
+	 * (ABT, BEF, BET...), phrases and other calendars give ''.
+	 *
+	 * @param string|null $raw
+	 * @return string
+	 */
+	public static function to_iso( $raw ) {
+		$raw = trim( (string) $raw );
+		$julian = false;
+		if ( preg_match( '/^@#D([A-Z ]+)@\s*(.*)$/is', $raw, $m ) ) {
+			$cal = strtoupper( trim( $m[1] ) );
+			if ( 'JULIAN' === $cal ) {
+				$julian = true;
+			} elseif ( 'GREGORIAN' !== $cal ) {
+				return '';
+			}
+			$raw = $m[2];
+		}
+		if ( ! preg_match( '/^(?:(\d{1,2})\s+)?(?:([A-Za-z]{3})\s+)?(\d{3,4})$/', $raw, $m ) ) {
+			return '';
+		}
+		$day   = '' !== $m[1] ? (int) $m[1] : 0;
+		$mon   = '' !== $m[2] ? strtoupper( $m[2] ) : '';
+		$year  = (int) $m[3];
+		$month = ( '' !== $mon && isset( self::MONTHS[ $mon ] ) ) ? self::MONTHS[ $mon ] : 0;
+		if ( ( '' !== $mon && ! $month ) || ( $day && ! $month ) ) {
+			return '';
+		}
+		if ( $day && ! checkdate( $month, $day, $year ) && ! $julian ) {
+			return '';
+		}
+		if ( $julian ) {
+			if ( ! $day ) {
+				return ''; // a Julian month or year does not map to one Gregorian one
+			}
+			list( $year, $month, $day ) = self::julian_to_gregorian( $year, $month, $day );
+		}
+		if ( $day ) {
+			return sprintf( '%04d-%02d-%02d', $year, $month, $day );
+		}
+		return $month ? sprintf( '%04d-%02d', $year, $month ) : sprintf( '%04d', $year );
+	}
+
+	/**
 	 * Julian calendar date to Gregorian (via the Julian Day Number).
 	 *
 	 * @return int[] [year, month, day]

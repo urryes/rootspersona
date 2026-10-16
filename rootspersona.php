@@ -246,6 +246,7 @@ require_once ROOTSPERSONA_PLUGIN_DIR . 'php/dao/dao/class-RP-DAO-Factory.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Persona-Helper.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-I18n.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Date.php';
+require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Schema.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Persona-Installer.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Persona-Site-Mender.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/pages/class-RP-Option-Page-Builder.php';
@@ -1994,6 +1995,7 @@ if ( isset( $rootspersona_plugin ) ) {
     add_filter( 'the_title', array( $rootspersona_plugin, 'filter_persona_title' ), 10, 2 );
     add_filter( 'single_post_title', array( $rootspersona_plugin, 'filter_persona_document_title' ), 10, 2 );
     add_filter( 'wp_robots', array( $rootspersona_plugin, 'filter_persona_robots' ) );
+    add_action( 'wp_head', array( 'Rootspersona_Schema', 'print_markup' ), 20 );
     foreach ( array( 'wpseo_title', 'wpseo_opengraph_title', 'wpseo_twitter_title', 'rank_math/frontend/title' ) as $rootspersona_seo_hook ) {
         add_filter( $rootspersona_seo_hook, array( $rootspersona_plugin, 'filter_persona_seo_title' ) );
     }
