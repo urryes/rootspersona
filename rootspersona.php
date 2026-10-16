@@ -265,6 +265,7 @@ require_once ROOTSPERSONA_PLUGIN_DIR . 'php/pages/class-RP-Evidence-Page-Builder
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Log.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Gedcom-Loader.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Gedcom-Export.php';
+require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Db-Upgrade.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Gedcom-Import-Session.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Persona-Factory.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Index-Factory.php';
@@ -2004,6 +2005,7 @@ if ( isset( $rootspersona_plugin ) ) {
     Rootspersona_Search::init();
     Rootspersona_Search_Index::init();
     Rootspersona_Gedcom_Export::init();
+    Rootspersona_Db_Upgrade::init();
     foreach ( array( 'wpseo_title', 'wpseo_opengraph_title', 'wpseo_twitter_title', 'rank_math/frontend/title' ) as $rootspersona_seo_hook ) {
         add_filter( $rootspersona_seo_hook, array( $rootspersona_plugin, 'filter_persona_seo_title' ) );
     }

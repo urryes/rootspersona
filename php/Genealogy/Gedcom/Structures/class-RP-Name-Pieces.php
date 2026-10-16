@@ -221,13 +221,15 @@ class Rootspersona_Name_Pieces extends Rootspersona_Entity_Abstract
         $off = 0;
         while (($i1 = parent::find_tag($tree, Rp_Tags::NOTE, $off)) !== false) {
             $tmp = new Rootspersona_Note();
-            $this->notes[] = $tmp->parse_tree(array($tree[$i1]), $ver);
+            $tmp->parse_tree(array($tree[$i1]), $ver);
+            $this->notes[] = $tmp;
             $off = $i1 + 1;
         }
         $off = 0;
         while (($i1 = parent::find_tag($tree, Rp_Tags::CITE, $off)) !== false) {
             $tmp = new Rootspersona_Citation();
-            $this->citations[] = $tmp->parse_tree(array($tree[$i1]), $ver);
+            $tmp->parse_tree(array($tree[$i1]), $ver);
+            $this->citations[] = $tmp;
             $off = $i1 + 1;
         }
     }

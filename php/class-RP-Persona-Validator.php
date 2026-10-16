@@ -128,7 +128,10 @@ class Rootspersona_Persona_Validator
                     if ($fact->tag !== false) {
                         $fact->type = $ev->type;
                         $ev = $fact;
-                    } else continue;
+                    } else {
+                        // A type of its own ("Military service"): kept as a custom event instead of being dropped.
+                        $ev->tag = 'EVEN';
+                    }
                 }
                 $is_update = true;
             }
@@ -155,6 +158,9 @@ class Rootspersona_Persona_Validator
             if (strpos($fields[$i], 'newclaim') === false) continue;
             $ev = new Rootspersona_Event();
             $ev->type = trim(esc_attr($form['newclaim']));
+            if ($ev->type === '') {
+                continue;
+            }
             $ev->tag = $this->my_array_val_search($ev->type, $ev->_TYPES);
             if ($ev->tag === false) {
                 $fact = new Rootspersona_Fact();
@@ -162,7 +168,9 @@ class Rootspersona_Persona_Validator
                 if ($fact->tag !== false) {
                     $fact->type = $ev->type;
                     $ev = $fact;
-                } else continue;
+                } else {
+                    $ev->tag = 'EVEN';
+                }
             }
             if (isset($form['newdate']) && !empty($form['newdate'])) {
                 $ev->date = trim(esc_attr($form['newdate']));

@@ -56,7 +56,8 @@ class Rootspersona_Indi_Note_Mysql_Dao extends Rootspersona_Mysql_DAO
                 ) {
                     $rec = Rootspersona_Dao_Factory::get_rp_note_dao()
                         ->load($note->note_rec_id, $batch_id);
-                    $note->note = $rec->submitter_text;
+                    // Missing when two trees used the same note id (fixed in the 4.2.5 tables).
+                    $note->note = $rec ? $rec->submitter_text : '';
                 }
             }
         }

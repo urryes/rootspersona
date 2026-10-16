@@ -24,6 +24,7 @@ CREATE TABLE IF NOT EXISTS rootspersona_address (
   fax1 varchar(60) DEFAULT null,
   fax2 varchar(60) DEFAULT null,
   fax3 varchar(60) DEFAULT null,
+  addr longtext,
   update_datetime datetime NOT null,
   PRIMARY KEY (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 AUTO_INCREMENT=1 ;
@@ -40,15 +41,18 @@ CREATE TABLE IF NOT EXISTS rootspersona_event_cite (
 DROP TABLE IF EXISTS rootspersona_event_detail;
 CREATE TABLE IF NOT EXISTS rootspersona_event_detail (
   id int(11) NOT null AUTO_INCREMENT,
-  event_type varchar(22) NOT null,
-  classification varchar(90) DEFAULT null,
+  event_type varchar(90) NOT null,
+  classification varchar(255) DEFAULT null,
   event_date varchar(35) DEFAULT null,
-  place varchar(120) DEFAULT null,
+  place varchar(255) DEFAULT null,
+  place_lat varchar(12) DEFAULT null,
+  place_long varchar(12) DEFAULT null,
+  age varchar(13) DEFAULT null,
   addr_id int(11) DEFAULT null,
   resp_agency varchar(120) DEFAULT null,
   religious_aff varchar(90) DEFAULT null,
   cause varchar(90) DEFAULT null,
-  restriction_notice varchar(7) DEFAULT null,
+  restriction_notice varchar(12) DEFAULT null,
   update_datetime datetime NOT null,
   PRIMARY KEY (id)
 ) ENGINE=InnoDB  DEFAULT CHARSET=utf8 AUTO_INCREMENT=1550 ;
@@ -68,7 +72,7 @@ DROP TABLE IF EXISTS rootspersona_fam;
 CREATE TABLE IF NOT EXISTS rootspersona_fam (
   id varchar(22) NOT null DEFAULT '',
   batch_id tinyint(4) NOT null DEFAULT '1',
-  restriction_notice varchar(7) DEFAULT null,
+  restriction_notice varchar(12) DEFAULT null,
   spouse1 varchar(22) DEFAULT null,
   indi_batch_id_1 tinyint(4) DEFAULT null,
   spouse2 varchar(22) DEFAULT null,
@@ -157,7 +161,7 @@ CREATE TABLE IF NOT EXISTS rootspersona_indi (
   id varchar(22) NOT null,
   batch_id tinyint(4) NOT null DEFAULT '1',
   wp_page_id int(11) DEFAULT null,
-  restriction_notice varchar(7) DEFAULT null,
+  restriction_notice varchar(12) DEFAULT null,
   gender char(1) DEFAULT null,
   perm_rec_file_nbr varchar(90) DEFAULT null,
   anc_rec_file_nbr varchar(12) DEFAULT null,
@@ -252,7 +256,7 @@ DROP TABLE IF EXISTS rootspersona_name_note;
 CREATE TABLE IF NOT EXISTS rootspersona_name_note (
   id int(11) NOT null AUTO_INCREMENT,
   name_id int(11) NOT null,
-  note_rec_id int(11),
+  note_rec_id varchar(22),
   note longtext NOT null,
   update_datetime datetime NOT null,
   PRIMARY KEY (id),
@@ -283,7 +287,7 @@ CREATE TABLE IF NOT EXISTS rootspersona_note (
   ged_change_date varchar(11) DEFAULT null,
   update_datetime datetime NOT null,
   submitter_text longtext NOT null,
-  PRIMARY KEY (id)
+  PRIMARY KEY (id,batch_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 AUTO_INCREMENT=1 ;
 
 DROP TABLE IF EXISTS rootspersona_repo;
@@ -336,6 +340,7 @@ CREATE TABLE IF NOT EXISTS rootspersona_source_cite (
   event_role varchar(15) DEFAULT null,
   quay char(1) DEFAULT null,
   source_description longtext,
+  notes longtext,
   update_datetime datetime NOT null,
   PRIMARY KEY (id)
 ) ENGINE=InnoDB  DEFAULT CHARSET=utf8 AUTO_INCREMENT=337 ;
@@ -379,6 +384,45 @@ CREATE TABLE IF NOT EXISTS rootspersona_submitter_note (
   PRIMARY KEY (id),
   KEY submitter_id (submitter_id,submitter_batch_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 AUTO_INCREMENT=1 ;
+
+DROP TABLE IF EXISTS rootspersona_source_repo;
+CREATE TABLE IF NOT EXISTS rootspersona_source_repo (
+  source_id varchar(22) NOT null,
+  source_batch_id tinyint(4) NOT null,
+  seq_nbr int(11) NOT null,
+  repo_id varchar(22) DEFAULT null,
+  call_number varchar(120) DEFAULT null,
+  media_type varchar(15) DEFAULT null,
+  notes longtext,
+  update_datetime datetime NOT null,
+  PRIMARY KEY (source_id,source_batch_id,seq_nbr)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+
+DROP TABLE IF EXISTS rootspersona_media_file;
+CREATE TABLE IF NOT EXISTS rootspersona_media_file (
+  media_id varchar(22) NOT null,
+  batch_id tinyint(4) NOT null,
+  seq_nbr int(11) NOT null,
+  file_ref text NOT null,
+  form varchar(20) DEFAULT null,
+  media_type varchar(15) DEFAULT null,
+  title varchar(255) DEFAULT null,
+  notes longtext,
+  update_datetime datetime NOT null,
+  PRIMARY KEY (media_id,batch_id,seq_nbr)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+
+DROP TABLE IF EXISTS rootspersona_media_link;
+CREATE TABLE IF NOT EXISTS rootspersona_media_link (
+  owner_type char(1) NOT null,
+  owner_id varchar(22) NOT null,
+  batch_id tinyint(4) NOT null,
+  seq_nbr int(11) NOT null,
+  media_id varchar(22) NOT null,
+  update_datetime datetime NOT null,
+  PRIMARY KEY (owner_type,owner_id,batch_id,seq_nbr),
+  KEY media_id (media_id,batch_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 
 ALTER TABLE rootspersona_fam ADD UNIQUE( `id`, `batch_id`, `spouse1`, `indi_batch_id_1`, `spouse2`, `indi_batch_id_2`);
 

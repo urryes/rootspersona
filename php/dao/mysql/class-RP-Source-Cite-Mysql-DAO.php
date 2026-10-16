@@ -20,7 +20,10 @@ class Rootspersona_Source_Cite_Mysql_Dao extends Rootspersona_Mysql_DAO
      */
     public function delete_orphans()
     {
-        $sql = 'DELETE FROM rootspersona_source_cite WHERE id NOT IN (SELECT cite_id FROM rootspersona_event_cite)';
+        $sql = 'DELETE FROM rootspersona_source_cite WHERE id NOT IN (SELECT cite_id FROM rootspersona_event_cite)'
+            . ' AND id NOT IN (SELECT cite_id FROM rootspersona_indi_cite)'
+            . ' AND id NOT IN (SELECT cite_id FROM rootspersona_fam_cite)'
+            . ' AND id NOT IN (SELECT cite_id FROM rootspersona_name_cite)';
         $sql_query = new Rootspersona_Sql_Query($sql);
         return $this->execute_update($sql_query);
     }

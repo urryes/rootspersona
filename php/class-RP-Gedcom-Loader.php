@@ -57,6 +57,9 @@ foreach ( array(
 
 class Rootspersona_Gedcom_Loader
 {
+    /** Id prefix of media written inside a record instead of as an OBJE record. */
+    const EMBEDDED = 'EMB';
+
     /**
      *
      * @var Rootspersona_Gedcom_Manager
@@ -76,6 +79,7 @@ class Rootspersona_Gedcom_Loader
     function load_tables($gedcom_file, $batch_id)
     {
         $this->batch_id = $batch_id;
+        Rootspersona_Db_Upgrade::maybe_upgrade();
         $this->ged = new Rootspersona_Gedcom_Manager();
         $this->ged->parse($gedcom_file, $this);
     }
@@ -96,6 +100,7 @@ class Rootspersona_Gedcom_Loader
     function load_tables_chunk($gedcom_file, $batch_id, $resume_state, $time_budget_seconds)
     {
         $this->batch_id = $batch_id;
+        Rootspersona_Db_Upgrade::maybe_upgrade();
         $this->ged = new Rootspersona_Gedcom_Manager();
         return $this->ged->parse_with_budget($gedcom_file, $this, $resume_state, $time_budget_seconds);
     }
@@ -132,6 +137,33 @@ class Rootspersona_Gedcom_Loader
      */
     function add_hdr($rec)
     {
+        global $wpdb;
+        $sys = $rec->source_system;
+        // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+        $this->delete_addresses($wpdb->get_col($wpdb->prepare("SELECT corp_addr_id FROM {$this->t('header')} WHERE batch_id = %d", $this->batch_id)));
+        $wpdb->delete($this->t('header'), array('batch_id' => $this->batch_id));
+        $wpdb->insert($this->t('header'), array(
+            'batch_id'           => $this->batch_id,
+            'src_system_id'      => $this->cut(isset($sys->system_id) ? $sys->system_id : '', 20),
+            'src_system_version' => $this->cut(isset($sys->ver_nbr) ? $sys->ver_nbr : '', 15),
+            'product_name'       => $this->cut(isset($sys->product_name) ? $sys->product_name : '', 90),
+            'corp_name'          => $this->cut(isset($sys->corporation->name) ? $sys->corporation->name : '', 90),
+            'corp_addr_id'       => isset($sys->corporation->address) ? $this->insert_address($sys->corporation->address) : null,
+            'receiving_sys_name' => $this->cut($rec->destination_system, 90),
+            'transmission_date'  => $this->cut($rec->transmission_date_time, 11),
+            'submitter_id'       => $this->cut($rec->submitter_id, 22),
+            'submitter_batch_id' => $this->batch_id,
+            'file_name'          => $this->cut($rec->filename, 120),
+            'copyright_ged_file' => $this->cut($rec->copyright, 90),
+            'lang'               => $this->cut($rec->language, 15),
+            'gedc_version'       => $this->cut(isset($rec->ged_c->ver_nbr) ? $rec->ged_c->ver_nbr : '', 15),
+            'gedc_form'          => $this->cut(isset($rec->ged_c->form) ? $rec->ged_c->form : '', 20),
+            'char_set'           => $this->cut(isset($rec->character_set->character_set) ? $rec->character_set->character_set : '', 8),
+            'place_hierarchy'    => $this->cut($rec->place_form, 120),
+            'ged_content_description' => isset($rec->note->text) ? $this->cut($rec->note->text) : null,
+            'update_datetime'    => current_time('mysql'),
+        ));
+        // phpcs:enable
     }
 
 
@@ -191,6 +223,7 @@ class Rootspersona_Gedcom_Loader
         $this->update_children($family, $options);
         if (!isset($options['editMode'])) {
             $this->update_fam_events($family);
+            $this->update_fam_details($family);
         }
 
         return $famid;
@@ -225,21 +258,17 @@ class Rootspersona_Gedcom_Loader
      */
     function update_fam_events($family)
     {
-        $old_events = Rootspersona_Dao_Factory::get_rp_fam_event_dao()->load_list($family->id, $this->batch_id);
-        if ($old_events != null && count($old_events) > 0) {
-            foreach ($old_events as $eve) {
-                Rootspersona_Dao_Factory::get_rp_event_detail_dao()->delete($eve->event_id);
-                Rootspersona_Dao_Factory::get_rp_event_cite_dao()->delete_by_event_id($eve->event_id);
-                Rootspersona_Dao_Factory::get_rp_source_cite_dao()->delete_orphans();
-            }
+        $old_events = $this->old_events('fam_event', 'fam_id', $family->id);
+        if ($old_events) {
+            $this->delete_events(wp_list_pluck($old_events, 'id'));
             Rootspersona_Dao_Factory::get_rp_fam_event_dao()->delete_by_fam($family->id, $this->batch_id);
         }
 
         foreach ($family->events as $p_event) {
             $event = new Rootspersona_Event_Detail();
             $event->event_type =
-	            mb_substr((string) ($p_event->tag === 'EVEN' ? $p_event->type : $p_event->_TYPES[$p_event->tag]),0,22);
-            $event->classification = mb_substr((string) $p_event->descr,0,89);
+	            mb_substr((string) ($p_event->tag === 'EVEN' ? $p_event->type : $p_event->_TYPES[$p_event->tag]),0,90);
+            $event->classification = mb_substr((string) $p_event->descr,0,255);
             $event->event_date = $p_event->date;
             $event->place = $p_event->place->name;
             $event->resp_agency = $p_event->resp_agency;
@@ -262,7 +291,24 @@ class Rootspersona_Gedcom_Loader
                 throw $e;
             }
             $this->update_event_citations($id, $this->batch_id, $p_event->citations);
+            $this->add_event_details($id, $p_event);
         }
+    }
+
+    /**
+     * Notes, citations and media of the family record itself.
+     *
+     * @param Rootspersona_Family_Record $family
+     */
+    function update_fam_details($family)
+    {
+        global $wpdb;
+        $wpdb->delete($this->t('fam_note'), array('fam_id' => $family->id, 'fam_batch_id' => $this->batch_id)); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+        foreach ((array) $family->notes as $note) {
+            $this->insert_note_row('fam_note', array('fam_id' => $family->id, 'fam_batch_id' => $this->batch_id), $note);
+        }
+        $this->replace_cites('fam_cite', array('fam_id' => $family->id, 'fam_batch_id' => $this->batch_id), $family->citations);
+        $this->store_media_links('F', $family->id, $family->media_links);
     }
 
     /**
@@ -274,17 +320,9 @@ class Rootspersona_Gedcom_Loader
     function update_event_citations($event_id, $batch_id, $citations)
     {
         foreach ($citations as $citation) {
-            $cite = new Rootspersona_Source_Cite();
-            $cite->source_id = $citation->source_id;
-            $cite->source_batch_id = $batch_id;
-            $cite->source_page = $citation->page;
-            $cite->event_type = mb_substr((string) $citation->event_type,0,22);
-            $cite->event_role = $citation->role_in_event;
-            $cite->quay = $citation->quay;
-            try {
-                $id = Rootspersona_Dao_Factory::get_rp_source_cite_dao()->insert($cite);
-            } catch (Exception $e) {
-                throw $e;
+            $id = $this->insert_cite($citation);
+            if (!$id) {
+                continue;
             }
             $event_cite = new Rootspersona_Event_Cite();
             $event_cite->event_id = $event_id;
@@ -318,6 +356,11 @@ class Rootspersona_Gedcom_Loader
         $indi->id = $person->id;
         $indi->batch_id = $this->batch_id;
         $indi->restriction_notice = $person->restriction;
+        if (isset($options['editMode']) && trim((string) $person->restriction) === '') {
+            // The edit form has no RESN field: keep what the import stored.
+            global $wpdb;
+            $indi->restriction_notice = $wpdb->get_var($wpdb->prepare("SELECT restriction_notice FROM {$this->t('indi')} WHERE id = %s AND batch_id = %d", $person->id, $this->batch_id)); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+        }
         $indi->gender = $person->gender;
         $indi->perm_rec_file_nbr = $person->perm_rec_file_nbr;
         $indi->anc_rec_file_nbr = $person->anc_file_nbr;
@@ -341,10 +384,16 @@ class Rootspersona_Gedcom_Loader
                 throw $e;
             }
         }
-        $this->update_names($person);
-        $this->update_indi_events($person);
+        $this->update_names($person, $options);
+        $this->update_indi_events($person, $options);
         $this->update_family_links($person, $options);
         $this->update_notes($person);
+        if (!isset($options['editMode'])) {
+            // The edit form does not carry these: only a GEDCOM import replaces them.
+            $this->replace_cites('indi_cite', array('indi_id' => $person->id, 'indi_batch_id' => $this->batch_id), $person->citations);
+            $this->store_media_links('I', $person->id, $person->media_links);
+            $this->apply_restriction($person);
+        }
         if (isset($person->offspring_id) && !empty($person->offspring_id)) {
             // special case for when rootsperson isSOR
             $this->manageNewParent($person, $options);
@@ -355,15 +404,33 @@ class Rootspersona_Gedcom_Loader
     /**
      *
      * @param Rootspersona_Individual_Record $person
+     * @param array $options
      */
-    function update_names($person)
+    function update_names($person, $options = array())
     {
+        global $wpdb;
+        $edit = isset($options['editMode']);
+        // Citations and notes of the names: replaced by an import; kept (by position) when the person is edited.
+        $kept = array();
         $old_names = Rootspersona_Dao_Factory::get_rp_indi_name_dao()->load_list($person->id, $this->batch_id);
         if ($old_names != null && count($old_names) > 0) {
             foreach ($old_names as $name) {
+                // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+                if ($edit) {
+                    if ((int) $name->seq_nbr > count($person->names)) {
+                        // The edit form holds only the main name: other names (birth name, also known as) stay.
+                        continue;
+                    }
+                    $kept[(int) $name->seq_nbr] = (int) $name->name_id;
+                } else {
+                    $this->delete_cites($wpdb->get_col($wpdb->prepare("SELECT cite_id FROM {$this->t('name_cite')} WHERE name_id = %d", $name->name_id)));
+                    $wpdb->delete($this->t('name_cite'), array('name_id' => $name->name_id));
+                    $wpdb->delete($this->t('name_note'), array('name_id' => $name->name_id));
+                }
+                $wpdb->delete($this->t('indi_name'), array('indi_id' => $person->id, 'indi_batch_id' => $this->batch_id, 'name_id' => $name->name_id));
+                // phpcs:enable
                 Rootspersona_Dao_Factory::get_rp_name_personal_dao()->delete($name->name_id);
             }
-            Rootspersona_Dao_Factory::get_rp_indi_name_dao()->delete_by_indi_id($person->id, $this->batch_id);
         }
         $seq = 1;
         foreach ($person->names as $p_name) {
@@ -398,39 +465,67 @@ class Rootspersona_Gedcom_Loader
             $indi_name->indi_id = $person->id;
             $indi_name->indi_batch_id = $this->batch_id;
             $indi_name->name_id = $id;
-            $indi_name->seq_nbr = $seq++;
+            $indi_name->seq_nbr = $seq;
             try {
                 Rootspersona_Dao_Factory::get_rp_indi_name_dao()->insert($indi_name);
             } catch (Exception $e) {
                 throw $e;
             }
+            // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+            if ($edit) {
+                if (isset($kept[$seq])) {
+                    $wpdb->update($this->t('name_cite'), array('name_id' => $id), array('name_id' => $kept[$seq]));
+                    $wpdb->update($this->t('name_note'), array('name_id' => $id), array('name_id' => $kept[$seq]));
+                    unset($kept[$seq]);
+                }
+            } else {
+                $pieces = $p_name->rp_name->pieces;
+                foreach ((array) $pieces->notes as $note) {
+                    $this->insert_note_row('name_note', array('name_id' => $id), $note);
+                }
+                foreach ((array) $pieces->citations as $citation) {
+                    $cid = $this->insert_cite($citation);
+                    if ($cid) {
+                        $wpdb->insert($this->t('name_cite'), array('name_id' => $id, 'cite_id' => $cid, 'update_datetime' => current_time('mysql')));
+                    }
+                }
+            }
+            // phpcs:enable
+            $seq++;
+        }
+        // Names removed in the form: their citations and notes go with them.
+        foreach ($kept as $old_id) {
+            // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+            $this->delete_cites($wpdb->get_col($wpdb->prepare("SELECT cite_id FROM {$this->t('name_cite')} WHERE name_id = %d", $old_id)));
+            $wpdb->delete($this->t('name_cite'), array('name_id' => $old_id));
+            $wpdb->delete($this->t('name_note'), array('name_id' => $old_id));
+            // phpcs:enable
         }
     }
 
     /**
      *
      * @param Rootspersona_Individual_Record $person
+     * @param array $options
      */
-    function update_indi_events($person)
+    function update_indi_events($person, $options = array())
     {
-        $old_events = Rootspersona_Dao_Factory::get_rp_indi_event_dao()->load_list($person->id, $this->batch_id);
-        if ($old_events != null && count($old_events) > 0) {
-            foreach ($old_events as $eve) {
-                Rootspersona_Dao_Factory::get_rp_event_detail_dao()->delete($eve->event_id);
-                Rootspersona_Dao_Factory::get_rp_event_cite_dao()->delete_by_event_id($eve->event_id);
-                Rootspersona_Dao_Factory::get_rp_source_cite_dao()->delete_orphans();
-            }
+        $edit       = isset($options['editMode']);
+        $old_events = $this->old_events('indi_event', 'indi_id', $person->id);
+        if ($old_events) {
             Rootspersona_Dao_Factory::get_rp_indi_event_dao()->delete_by_indi_id($person->id, $this->batch_id);
         }
+        $used    = array();
+        $created = array();
 
-        foreach ($person->events as $p_event) {
+        foreach (array_merge((array) $person->events, (array) $person->attributes) as $p_event) {
+            $custom = ($p_event instanceof Rootspersona_Fact) ? 'FACT' : 'EVEN';
             $event = new Rootspersona_Event_Detail();
             $event->event_type =
-	            mb_substr((string) ($p_event->tag === 'EVEN' ? $p_event->type : $p_event->_TYPES[$p_event->tag]),0,22);
-            $event->classification = mb_substr((string) $p_event->descr,0,89);
+	            mb_substr((string) ($p_event->tag === $custom ? $p_event->type : $p_event->_TYPES[$p_event->tag]),0,90);
+            $event->classification = mb_substr((string) $p_event->descr,0,255);
             $event->event_date = $p_event->date;
             $event->place = $p_event->place->name;
-            //$event->addrId;
             $event->resp_agency = $p_event->resp_agency;
             $event->religious_aff = $p_event->religious_affiliation;
             $event->cause = $p_event->cause;
@@ -450,38 +545,33 @@ class Rootspersona_Gedcom_Loader
             } catch (Exception $e) {
                 throw $e;
             }
-            $this->update_event_citations($id, $this->batch_id, $p_event->citations);
+            if ($edit) {
+                $created[] = array($id, $event);
+            } else {
+                $this->update_event_citations($id, $this->batch_id, $p_event->citations);
+                $this->add_event_details($id, $p_event);
+            }
+        }
+        // Edited person: first events left as they were, then the same kind of
+        // event with a corrected date or place.
+        foreach (array(true, false) as $exact) {
+            foreach ($created as $k => $c) {
+                $before = count($used);
+                $this->take_over_event($old_events, $c[0], $c[1], $used, $exact);
+                if (count($used) > $before) {
+                    unset($created[$k]);
+                }
+            }
         }
 
-        foreach ($person->attributes as $p_event) {
-            $event = new Rootspersona_Event_Detail();
-            $event->event_type =
-	            mb_substr((string) ($p_event->tag === 'FACT' ? $p_event->type : $p_event->_TYPES[$p_event->tag]),0,22);
-            $event->classification = mb_substr((string) $p_event->descr,0,89);
-            $event->event_date = $p_event->date;
-            $event->place = $p_event->place->name;
-            //$event->addrId;
-            $event->resp_agency = $p_event->resp_agency;
-            $event->religious_aff = $p_event->religious_affiliation;
-            $event->cause = $p_event->cause;
-            $event->restriction_notice = $p_event->restriction;
-            $id = null;
-            try {
-                $id = Rootspersona_Dao_Factory::get_rp_event_detail_dao()->insert($event);
-            } catch (Exception $e) {
-                throw $e;
+        // Old events not carried over (all of them on an import).
+        $gone = array();
+        foreach ($old_events as $row) {
+            if (!isset($used[$row['id']])) {
+                $gone[] = $row['id'];
             }
-            $indi_event = new Rootspersona_Indi_Event();
-            $indi_event->indi_id = $person->id;
-            $indi_event->indi_batch_id = $this->batch_id;
-            $indi_event->event_id = $id;
-            try {
-                Rootspersona_Dao_Factory::get_rp_indi_event_dao()->insert($indi_event);
-            } catch (Exception $e) {
-                throw $e;
-            }
-            $this->update_event_citations($id, $this->batch_id, $p_event->citations);
         }
+        $this->delete_events($gone);
     }
 
     function update_family_links($person, $options)
@@ -639,6 +729,8 @@ class Rootspersona_Gedcom_Loader
      */
     function process_media($rec)
     {
+        // The file itself stays where the GEDCOM points (a path on the author's computer or a web address).
+        $this->store_media_files($rec->id, $rec->media_files, '', $rec->notes);
     }
 
     /**
@@ -690,6 +782,22 @@ class Rootspersona_Gedcom_Loader
      */
     function process_repository($rec)
     {
+        global $wpdb;
+        // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+        $this->delete_addresses($wpdb->get_col($wpdb->prepare("SELECT addr_id FROM {$this->t('repo')} WHERE id = %s AND batch_id = %d", $rec->id, $this->batch_id)));
+        $wpdb->replace($this->t('repo'), array(
+            'id'              => mb_substr((string) $rec->id, 0, 22),
+            'batch_id'        => $this->batch_id,
+            'repo_name'       => $this->cut($rec->name, 90),
+            'addr_id'         => $this->insert_address($rec->address),
+            'auto_rec_id'     => $this->cut($rec->auto_rec_id, 12),
+            'update_datetime' => current_time('mysql'),
+        ));
+        $wpdb->delete($this->t('repo_note'), array('repo_id' => $rec->id, 'repo_batch_id' => $this->batch_id));
+        // phpcs:enable
+        foreach ((array) $rec->notes as $note) {
+            $this->insert_note_row('repo_note', array('repo_id' => $rec->id, 'repo_batch_id' => $this->batch_id), $note);
+        }
     }
 
     /**
@@ -735,6 +843,41 @@ class Rootspersona_Gedcom_Loader
             }
         }
         $this->update_src_notes($source);
+        $this->update_src_repos($source);
+        $this->store_media_links('S', $source->id, $source->media_links);
+    }
+
+    /**
+     * Where the source is kept: repository and call numbers (REPO / CALN).
+     *
+     * @param Rootspersona_Source_Record $source
+     */
+    function update_src_repos($source)
+    {
+        global $wpdb;
+        $wpdb->delete($this->t('source_repo'), array('source_id' => $source->id, 'source_batch_id' => $this->batch_id)); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+        $seq = 1;
+        foreach ((array) $source->repository_citations as $rc) {
+            $calls = array();
+            foreach ((array) $rc->call_nbrs as $call) {
+                $calls[] = is_array($call) ? $call : array('Nbr' => $call);
+            }
+            if (!$calls) {
+                $calls[] = array('Nbr' => '');
+            }
+            foreach ($calls as $i => $call) {
+                $wpdb->insert($this->t('source_repo'), array( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
+                    'source_id'       => $source->id,
+                    'source_batch_id' => $this->batch_id,
+                    'seq_nbr'         => $seq++,
+                    'repo_id'         => $this->cut($rc->repository_id, 22),
+                    'call_number'     => $this->cut(isset($call['Nbr']) ? $call['Nbr'] : '', 120),
+                    'media_type'      => $this->cut(isset($call['Media']) ? $call['Media'] : '', 15),
+                    'notes'           => 0 === $i ? $this->notes_json($rc->notes) : null,
+                    'update_datetime' => current_time('mysql'),
+                ));
+            }
+        }
     }
 
     /**
@@ -773,5 +916,469 @@ class Rootspersona_Gedcom_Loader
      */
     function add_subm($rec)
     {
+        global $wpdb;
+        $table = $this->t('submitter');
+        // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+        $this->delete_addresses($wpdb->get_col($wpdb->prepare("SELECT addr_id FROM {$table} WHERE id = %s AND batch_id = %d", $rec->id, $this->batch_id)));
+        $langs = is_array($rec->language) ? array_values($rec->language) : array($rec->language);
+        $wpdb->replace($table, array(
+            'id'              => $this->cut($rec->id, 22),
+            'batch_id'        => $this->batch_id,
+            'submitter_name'  => $this->cut($rec->name, 60),
+            'addr_id'         => $this->insert_address($rec->address),
+            'lang1'           => $this->cut(isset($langs[0]) ? $langs[0] : '', 90),
+            'lang2'           => $this->cut(isset($langs[1]) ? $langs[1] : '', 90),
+            'lang3'           => $this->cut(isset($langs[2]) ? $langs[2] : '', 90),
+            'registered_rfn'  => $this->cut($rec->submitter_ref_nbr, 30),
+            'auto_rec_id'     => $this->cut($rec->auto_rec_id, 12),
+            'update_datetime' => current_time('mysql'),
+        ));
+        $wpdb->delete($this->t('submitter_note'), array('submitter_id' => $rec->id, 'submitter_batch_id' => $this->batch_id));
+        // phpcs:enable
+        foreach ((array) $rec->notes as $note) {
+            $this->insert_note_row('submitter_note', array('submitter_id' => $rec->id, 'submitter_batch_id' => $this->batch_id), $note);
+        }
     }
+
+    /* ------------------------------------------------------------------ */
+    /* Details the original importer dropped: addresses, coordinates,     */
+    /* citation texts and notes, notes and media of events, families,     */
+    /* names, sources; repositories; media records.                       */
+    /* ------------------------------------------------------------------ */
+
+    // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared -- import writes; table names from $wpdb->prefix.
+
+    /**
+     * Full table name.
+     */
+    private function t($name)
+    {
+        global $wpdb;
+        return $wpdb->prefix . 'rootspersona_' . $name;
+    }
+
+    /**
+     * Trimmed text cut to a column size in characters; null when empty.
+     */
+    private function cut($value, $length = 0)
+    {
+        if (is_array($value) || is_object($value)) {
+            return null;
+        }
+        $value = trim((string) $value);
+        if ($value === '') {
+            return null;
+        }
+        return $length > 0 ? mb_substr($value, 0, $length) : $value;
+    }
+
+    /**
+     * Notes as JSON [{"id":"N1"} | {"text":"…"}] for columns that keep them inline.
+     *
+     * @param Rootspersona_Note[] $notes
+     * @return string|null
+     */
+    private function notes_json($notes)
+    {
+        $out = array();
+        foreach ((array) $notes as $note) {
+            $id   = isset($note->id) ? trim((string) $note->id) : '';
+            $text = isset($note->text) ? trim((string) $note->text) : '';
+            if ($id !== '') {
+                $out[] = array('id' => $id);
+            } elseif ($text !== '') {
+                $out[] = array('text' => $text);
+            }
+        }
+        return $out ? wp_json_encode($out, JSON_UNESCAPED_UNICODE) : null;
+    }
+
+    /**
+     * One row in a *_note table: pointer to a shared note or the text itself.
+     */
+    private function insert_note_row($table, $keys, $note)
+    {
+        global $wpdb;
+        $id   = isset($note->id) ? trim((string) $note->id) : '';
+        $text = isset($note->text) ? trim((string) $note->text) : '';
+        if ($id === '' && $text === '') {
+            return;
+        }
+        $wpdb->insert($this->t($table), array_merge($keys, array(
+            'note_rec_id'     => $id !== '' ? mb_substr($id, 0, 22) : null,
+            'note'            => $id !== '' ? '' : $text,
+            'update_datetime' => current_time('mysql'),
+        )));
+    }
+
+    /**
+     * @param Rootspersona_Address|null $a
+     * @return int|null Address row id.
+     */
+    private function insert_address($a)
+    {
+        global $wpdb;
+        if (!is_object($a)) {
+            return null;
+        }
+        $row = array(
+            'addr'           => $this->cut($a->address),
+            'line1'          => $this->cut($a->address_line1, 60),
+            'line2'          => $this->cut($a->address_line2, 60),
+            'line3'          => $this->cut($a->address_line3, 60),
+            'city'           => $this->cut($a->city, 60),
+            'ctry_subentity' => $this->cut($a->state, 60),
+            'ctry'           => $this->cut($a->country, 60),
+            'postal_code'    => $this->cut($a->postal_code, 10),
+            'phone1'         => $this->cut($a->phone, 25),
+            'email1'         => $this->cut($a->email, 120),
+            'fax1'           => $this->cut($a->fax, 60),
+            'www1'           => $this->cut($a->www, 120),
+        );
+        if (!array_filter($row)) {
+            return null;
+        }
+        $row['update_datetime'] = current_time('mysql');
+        $wpdb->insert($this->t('address'), $row);
+        return $wpdb->insert_id ? (int) $wpdb->insert_id : null;
+    }
+
+    /**
+     * @param array $ids Address row ids (empty values ignored).
+     */
+    private function delete_addresses($ids)
+    {
+        global $wpdb;
+        $ids = array_filter(array_map('intval', (array) $ids));
+        if ($ids) {
+            $wpdb->query("DELETE FROM {$this->t('address')} WHERE id IN (" . implode(',', $ids) . ')');
+        }
+    }
+
+    /**
+     * A source citation row (page, quality, event, role, quoted text, notes) and its media.
+     *
+     * @param Rootspersona_Citation $citation
+     * @return int Citation row id (0 when the citation has no source).
+     */
+    private function insert_cite($citation)
+    {
+        global $wpdb;
+        if (!is_object($citation) || trim((string) $citation->source_id) === '') {
+            return 0;
+        }
+        $texts = array();
+        foreach ((array) $citation->texts as $text) {
+            $text = trim((string) $text);
+            if ($text !== '') {
+                $texts[] = $text;
+            }
+        }
+        $wpdb->insert($this->t('source_cite'), array(
+            'source_id'          => mb_substr(trim((string) $citation->source_id), 0, 22),
+            'source_batch_id'    => $this->batch_id,
+            'source_page'        => (string) $this->cut($citation->page, 248),
+            'event_type'         => $this->cut($citation->event_type, 15),
+            'event_role'         => $this->cut($citation->role_in_event, 15),
+            'quay'               => $this->cut($citation->quay, 1),
+            'source_description' => $texts ? implode("\n", $texts) : null,
+            'notes'              => $this->notes_json($citation->notes),
+            'update_datetime'    => current_time('mysql'),
+        ));
+        $id = (int) $wpdb->insert_id;
+        if ($id && !empty($citation->media_links)) {
+            $this->store_media_links('C', $id, $citation->media_links);
+        }
+        return $id;
+    }
+
+    /**
+     * Replace the citations of an individual, family or name.
+     *
+     * @param string $table   indi_cite | fam_cite | name_cite
+     * @param array  $keys    Owner columns, e.g. array('indi_id' => 'I1', 'indi_batch_id' => 1)
+     * @param array  $citations
+     */
+    private function replace_cites($table, $keys, $citations)
+    {
+        global $wpdb;
+        $where = array();
+        foreach ($keys as $col => $val) {
+            $where[] = $wpdb->prepare("`{$col}` = %s", $val);
+        }
+        $old = $wpdb->get_col("SELECT cite_id FROM {$this->t($table)} WHERE " . implode(' AND ', $where));
+        if ($old) {
+            $wpdb->delete($this->t($table), $keys);
+            $this->delete_cites($old);
+        }
+        foreach ((array) $citations as $citation) {
+            $cid = $this->insert_cite($citation);
+            if ($cid) {
+                $wpdb->insert($this->t($table), array_merge($keys, array('cite_id' => $cid, 'update_datetime' => current_time('mysql'))));
+            }
+        }
+    }
+
+    /**
+     * Citation rows and their media links.
+     */
+    private function delete_cites($ids)
+    {
+        global $wpdb;
+        $ids = array_filter(array_map('intval', (array) $ids));
+        if (!$ids) {
+            return;
+        }
+        $wpdb->query("DELETE FROM {$this->t('source_cite')} WHERE id IN (" . implode(',', $ids) . ')');
+        $this->delete_media_links('C', $ids);
+    }
+
+    /**
+     * Replace the media links (OBJE) of an owner. Linked records keep their id;
+     * media written inside the owner get an id of their own.
+     *
+     * @param string $type I individual, F family, S source, E event, C citation
+     * @param string $owner
+     * @param Rootspersona_Media_Link[] $links
+     */
+    private function store_media_links($type, $owner, $links)
+    {
+        global $wpdb;
+        $owner = (string) $owner;
+        $old   = $this->delete_media_links($type, array($owner), false);
+        $new   = array();
+        $seq   = 1;
+        foreach ((array) $links as $link) {
+            if (!is_object($link)) {
+                continue;
+            }
+            $media_id = trim((string) $link->id);
+            if ($media_id === '') {
+                if (empty($link->media_files)) {
+                    continue;
+                }
+                // The same files get the same id on every import (events get new row ids).
+                // Letters and digits only: the GEDCOM reader accepts nothing else in a pointer.
+                $media_id = self::EMBEDDED . substr(md5(wp_json_encode(array($link->title, $link->media_files))), 0, 12);
+                $this->store_media_files($media_id, $link->media_files, $link->title, array());
+            }
+            $new[] = $media_id;
+            $wpdb->insert($this->t('media_link'), array(
+                'owner_type'      => $type,
+                'owner_id'        => mb_substr($owner, 0, 22),
+                'batch_id'        => $this->batch_id,
+                'seq_nbr'         => $seq++,
+                'media_id'        => mb_substr($media_id, 0, 22),
+                'update_datetime' => current_time('mysql'),
+            ));
+        }
+        $this->gc_media(array_diff($old, $new));
+    }
+
+    /**
+     * Remove the media links of owners.
+     *
+     * @param string $type
+     * @param array  $owners
+     * @param bool   $gc     Also drop media that were written inside them and are linked nowhere else.
+     * @return string[] Media ids the links pointed to.
+     */
+    private function delete_media_links($type, $owners, $gc = true)
+    {
+        global $wpdb;
+        $owners = array_filter(array_map('strval', (array) $owners), 'strlen');
+        if (!$owners) {
+            return array();
+        }
+        $in  = "'" . implode("','", array_map('esc_sql', $owners)) . "'";
+        $ids = $wpdb->get_col($wpdb->prepare("SELECT media_id FROM {$this->t('media_link')} WHERE owner_type = %s AND batch_id = %d AND owner_id IN ({$in})", $type, $this->batch_id));
+        if ($ids) {
+            $wpdb->query($wpdb->prepare("DELETE FROM {$this->t('media_link')} WHERE owner_type = %s AND batch_id = %d AND owner_id IN ({$in})", $type, $this->batch_id));
+            if ($gc) {
+                $this->gc_media($ids);
+            }
+        }
+        return $ids;
+    }
+
+    /**
+     * Drop media written inside a record (not OBJE records of the file) once nothing links to them.
+     */
+    private function gc_media($ids)
+    {
+        global $wpdb;
+        foreach (array_unique((array) $ids) as $id) {
+            if (0 !== strpos((string) $id, self::EMBEDDED)) {
+                continue;
+            }
+            $used = $wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM {$this->t('media_link')} WHERE batch_id = %d AND media_id = %s", $this->batch_id, $id));
+            if (!(int) $used) {
+                $wpdb->delete($this->t('media_file'), array('media_id' => $id, 'batch_id' => $this->batch_id));
+            }
+        }
+    }
+
+    /**
+     * @param string                    $media_id
+     * @param Rootspersona_Media_File[] $files
+     * @param string                    $title Title of the link or record (used when a file has none).
+     * @param Rootspersona_Note[]       $notes
+     */
+    private function store_media_files($media_id, $files, $title, $notes)
+    {
+        global $wpdb;
+        $wpdb->delete($this->t('media_file'), array('media_id' => $media_id, 'batch_id' => $this->batch_id));
+        $seq = 1;
+        foreach ((array) $files as $file) {
+            if (!is_object($file) || trim((string) $file->ref_nbr) === '') {
+                continue;
+            }
+            $wpdb->insert($this->t('media_file'), array(
+                'media_id'        => mb_substr($media_id, 0, 22),
+                'batch_id'        => $this->batch_id,
+                'seq_nbr'         => $seq,
+                'file_ref'        => trim((string) $file->ref_nbr),
+                'form'            => $this->cut($file->format, 20),
+                'media_type'      => $this->cut($file->format_type, 15),
+                'title'           => $this->cut(trim((string) $file->title) !== '' ? $file->title : $title, 255),
+                'notes'           => 1 === $seq ? $this->notes_json($notes) : null,
+                'update_datetime' => current_time('mysql'),
+            ));
+            $seq++;
+        }
+    }
+
+    /**
+     * What the event table itself did not keep: age, coordinates, address,
+     * notes, media.
+     *
+     * @param int $event_id
+     * @param Rootspersona_Fact_Detail $p_event
+     */
+    private function add_event_details($event_id, $p_event)
+    {
+        global $wpdb;
+        $coords = isset($p_event->place->coordinates) && is_array($p_event->place->coordinates) ? $p_event->place->coordinates : array();
+        $set = array_filter(array(
+            'age'        => $this->cut($p_event->age, 13),
+            'place_lat'  => $this->cut(isset($coords['Latitude']) ? $coords['Latitude'] : '', 12),
+            'place_long' => $this->cut(isset($coords['Longitude']) ? $coords['Longitude'] : '', 12),
+            'addr_id'    => $this->insert_address($p_event->address),
+        ));
+        if ($set) {
+            $wpdb->update($this->t('event_detail'), $set, array('id' => $event_id));
+        }
+        foreach ((array) $p_event->notes as $note) {
+            $this->insert_note_row('event_note', array('event_id' => $event_id), $note);
+        }
+        if (!empty($p_event->media_links)) {
+            $this->store_media_links('E', $event_id, $p_event->media_links);
+        }
+    }
+
+    /**
+     * Delete events with everything attached to them.
+     *
+     * @param int[] $ids
+     */
+    private function delete_events($ids)
+    {
+        global $wpdb;
+        $ids = array_filter(array_map('intval', (array) $ids));
+        if (!$ids) {
+            return;
+        }
+        $in = implode(',', $ids);
+        $this->delete_addresses($wpdb->get_col("SELECT addr_id FROM {$this->t('event_detail')} WHERE id IN ({$in})"));
+        $this->delete_cites($wpdb->get_col("SELECT cite_id FROM {$this->t('event_cite')} WHERE event_id IN ({$in})"));
+        $this->delete_media_links('E', $ids);
+        $wpdb->query("DELETE FROM {$this->t('event_cite')} WHERE event_id IN ({$in})");
+        $wpdb->query("DELETE FROM {$this->t('event_note')} WHERE event_id IN ({$in})");
+        $wpdb->query("DELETE FROM {$this->t('event_detail')} WHERE id IN ({$in})");
+    }
+
+    /**
+     * Old event rows of an individual or family.
+     *
+     * @param string $link  indi_event | fam_event
+     * @param string $col   indi_id | fam_id
+     * @param string $owner
+     * @return array[]
+     */
+    private function old_events($link, $col, $owner)
+    {
+        global $wpdb;
+        $bcol = 'indi_event' === $link ? 'indi_batch_id' : 'fam_batch_id';
+        return $wpdb->get_results($wpdb->prepare(
+            "SELECT red.* FROM {$this->t($link)} l JOIN {$this->t('event_detail')} red ON red.id = l.event_id WHERE l.{$col} = %s AND l.{$bcol} = %d",
+            $owner,
+            $this->batch_id
+        ), ARRAY_A);
+    }
+
+    /**
+     * Editing a person on the site rebuilds the events from the form, which
+     * only holds type, date and place: citations, notes, address, coordinates
+     * and media of an unchanged event move to its new row instead of being lost.
+     *
+     * @param array $old_rows Old event rows.
+     * @param int   $new_id
+     * @param Rootspersona_Event_Detail $event New event.
+     * @param array $used     Old ids already taken over.
+     */
+    private function take_over_event($old_rows, $new_id, $event, &$used, $exact = true)
+    {
+        global $wpdb;
+        $norm = function ($type, $date, $place) use ($exact) {
+            return mb_strtolower(trim((string) $type) . ($exact ? '|' . trim((string) $date) . '|' . trim((string) $place) : ''));
+        };
+        $key = $norm($event->event_type, $event->event_date, $event->place);
+        foreach ($old_rows as $row) {
+            if (isset($used[$row['id']])) {
+                continue;
+            }
+            if ($norm($row['event_type'], $row['event_date'], $row['place']) !== $key) {
+                continue;
+            }
+            $used[$row['id']] = true;
+            $old = (int) $row['id'];
+            // Coordinates belong to the place: kept only while the place is the same.
+            $same_place = mb_strtolower(trim((string) $row['place'])) === mb_strtolower(trim((string) $event->place));
+            $wpdb->update($this->t('event_detail'), array(
+                'classification' => '' !== trim((string) $event->classification) ? $event->classification : $row['classification'],
+                'age'            => $row['age'],
+                'place_lat'      => $same_place ? $row['place_lat'] : null,
+                'place_long'     => $same_place ? $row['place_long'] : null,
+                'addr_id'        => $row['addr_id'],
+            ), array('id' => $new_id));
+            $wpdb->update($this->t('event_detail'), array('addr_id' => null), array('id' => $old));
+            $wpdb->update($this->t('event_cite'), array('event_id' => $new_id), array('event_id' => $old));
+            $wpdb->update($this->t('event_note'), array('event_id' => $new_id), array('event_id' => $old));
+            $wpdb->update($this->t('media_link'), array('owner_id' => (string) $new_id), array('owner_type' => 'E', 'owner_id' => (string) $old, 'batch_id' => $this->batch_id));
+            return;
+        }
+    }
+
+    /**
+     * RESN privacy / confidential in the file: the person is private on the
+     * site, unless the site already has a privacy setting for them.
+     */
+    private function apply_restriction($person)
+    {
+        global $wpdb;
+        $resn = strtolower(trim((string) $person->restriction));
+        if ($resn !== 'privacy' && $resn !== 'confidential') {
+            return;
+        }
+        $has = $wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM {$this->t('indi_option')} WHERE indi_id = %s AND indi_batch_id = %d", $person->id, $this->batch_id));
+        if (!(int) $has) {
+            $wpdb->insert($this->t('indi_option'), array(
+                'indi_id'         => $person->id,
+                'indi_batch_id'   => $this->batch_id,
+                'privacy_code'    => Rootspersona_Persona_Helper::PVT,
+                'update_datetime' => current_time('mysql'),
+            ));
+        }
+    }
+    // phpcs:enable
 }

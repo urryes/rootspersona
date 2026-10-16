@@ -166,7 +166,7 @@ abstract class Rootspersona_Entity_Abstract
         if ($str == $tree[0]) {
             $str = '';
         }
-        return $str;
+        return str_replace('@@', '@', $str);
     }
 
     /**
@@ -235,7 +235,7 @@ abstract class Rootspersona_Entity_Abstract
                 }
             }
         }
-        return $str;
+        return str_replace('@@', '@', $str);
     }
 
     /**

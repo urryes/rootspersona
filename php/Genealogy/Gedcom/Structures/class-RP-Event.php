@@ -28,7 +28,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 class Rootspersona_Event extends Rootspersona_Fact_Detail
 {
-    var $_TYPES = array('ADOP' => 'Adoption', 'BIRT' => 'Birth', 'BAPM' => 'Baptism', 'BARM' => 'Bar Mitzvah', 'BASM' => 'Bas Mitzvah', 'BLES' => 'Blessing', 'BURI' => 'Burial', 'CENS' => 'Census', 'CHR' => 'Christening', 'CHRA' => 'Adult Christening', 'CONF' => 'Confirmation', 'CREM' => 'Cremation', 'DEAT' => 'Death', 'EMIG' => 'Emmigration', 'FCOM' => 'First Communion', 'GRAD' => 'Graduation', 'IMMI' => 'Immigration', 'NATU' => 'Naturalization', 'ORDN' => 'Ordnance', 'RETI' => 'Retirement', 'PROB' => 'Probate', 'WILL' => 'Will', 'ANUL' => 'Annulment', 'DIV' => 'Divorce', 'DIVF' => 'Divorce Filed', 'ENG' => 'Engagement', 'MARB' => 'Marriage Bann', 'MARC' => 'Marriage Constract', 'MARR' => 'Marriage', 'MARL' => 'Marriage License', 'MARS' => 'Marriage Settlement', 'RESI' => 'Residence', 'EVEN' => 'Event');
+    var $_TYPES = array('ADOP' => 'Adoption', 'BIRT' => 'Birth', 'BAPM' => 'Baptism', 'BARM' => 'Bar Mitzvah', 'BASM' => 'Bas Mitzvah', 'BLES' => 'Blessing', 'BURI' => 'Burial', 'CENS' => 'Census', 'CHR' => 'Christening', 'CHRA' => 'Adult Christening', 'CONF' => 'Confirmation', 'CREM' => 'Cremation', 'DEAT' => 'Death', 'EMIG' => 'Emmigration', 'FCOM' => 'First Communion', 'GRAD' => 'Graduation', 'IMMI' => 'Immigration', 'NATU' => 'Naturalization', 'ORDN' => 'Ordnance', 'RETI' => 'Retirement', 'PROB' => 'Probate', 'WILL' => 'Will', 'ANUL' => 'Annulment', 'DIV' => 'Divorce', 'DIVF' => 'Divorce Filed', 'ENGA' => 'Engagement', 'MARB' => 'Marriage Bann', 'MARC' => 'Marriage Constract', 'MARR' => 'Marriage', 'MARL' => 'Marriage License', 'MARS' => 'Marriage Settlement', 'RESI' => 'Residence', 'EVEN' => 'Event');
 
     /**
      * constructor

@@ -101,6 +101,7 @@ class Rootspersona_Persona_Installer
             'name_note', 'name_personal', 'note', 'repo', 'repo_note',
             'source', 'source_cite', 'source_note', 'submitter',
             'submitter_note', 'indi_seq', 'fam_seq',
+            'source_repo', 'media_file', 'media_link',
         );
     }
 

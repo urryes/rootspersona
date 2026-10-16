@@ -1,0 +1,182 @@
+<?php
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * Brings the plugin tables of an existing site up to the structure in
+ * sql/create_tables.sql (which only runs on a fresh install). Every step checks
+ * what is already there, so it is safe to run again; it runs once per
+ * structure version, on admin pages and before a GEDCOM import.
+ *
+ * Version 2: what the GEDCOM import used to drop is now kept — coordinates,
+ * age and address of events, citation notes, repositories of sources, media
+ * (OBJE); longer event types, descriptions and places; shared notes keyed by
+ * id and batch, so two trees with the same note ids no longer collide.
+ */
+class Rootspersona_Db_Upgrade {
+
+	const VERSION = 2;
+	const OPTION  = 'rootspersona_db_version';
+
+	public static function init() {
+		add_action( 'admin_init', array( __CLASS__, 'maybe_upgrade' ) );
+	}
+
+	/**
+	 * @return bool True when the tables are current.
+	 */
+	public static function maybe_upgrade() {
+		if ( (int) get_option( self::OPTION, 0 ) >= self::VERSION ) {
+			return true;
+		}
+		global $wpdb;
+		$p = $wpdb->prefix . 'rootspersona_';
+		if ( ! self::table_exists( $p . 'indi' ) ) {
+			return false; // Not installed yet: create_tables.sql builds the current structure.
+		}
+		$ok = self::upgrade_2( $p );
+		if ( $ok ) {
+			update_option( self::OPTION, self::VERSION, false );
+		}
+		return $ok;
+	}
+
+	/**
+	 * @param string $p Table name prefix (wp_rootspersona_).
+	 * @return bool
+	 */
+	private static function upgrade_2( $p ) {
+		$ok = true;
+
+		$ok = self::add_column( $p . 'event_detail', 'place_lat', 'varchar(12) DEFAULT NULL' ) && $ok;
+		$ok = self::add_column( $p . 'event_detail', 'place_long', 'varchar(12) DEFAULT NULL' ) && $ok;
+		$ok = self::add_column( $p . 'event_detail', 'age', 'varchar(13) DEFAULT NULL' ) && $ok;
+		$ok = self::widen( $p . 'event_detail', 'event_type', 90, 'varchar(90) NOT NULL' ) && $ok;
+		$ok = self::widen( $p . 'event_detail', 'classification', 255, 'varchar(255) DEFAULT NULL' ) && $ok;
+		$ok = self::widen( $p . 'event_detail', 'place', 255, 'varchar(255) DEFAULT NULL' ) && $ok;
+		foreach ( array( 'indi', 'fam', 'event_detail' ) as $t ) {
+			// RESN "confidential" did not fit.
+			$ok = self::widen( $p . $t, 'restriction_notice', 12, 'varchar(12) DEFAULT NULL' ) && $ok;
+		}
+		$ok = self::add_column( $p . 'address', 'addr', 'longtext' ) && $ok;
+		$ok = self::add_column( $p . 'source_cite', 'notes', 'longtext' ) && $ok;
+		if ( 'int' === self::column_type( $p . 'name_note', 'note_rec_id' ) ) {
+			$ok = self::query( "ALTER TABLE `{$p}name_note` MODIFY note_rec_id varchar(22) DEFAULT NULL" ) && $ok;
+		}
+		if ( array( 'id' ) === self::primary_key( $p . 'note' ) ) {
+			$ok = self::query( "ALTER TABLE `{$p}note` DROP PRIMARY KEY, ADD PRIMARY KEY (id, batch_id)" ) && $ok;
+		}
+
+		$ok = self::query(
+			"CREATE TABLE IF NOT EXISTS `{$p}source_repo` (
+				source_id varchar(22) NOT NULL,
+				source_batch_id tinyint(4) NOT NULL,
+				seq_nbr int(11) NOT NULL,
+				repo_id varchar(22) DEFAULT NULL,
+				call_number varchar(120) DEFAULT NULL,
+				media_type varchar(15) DEFAULT NULL,
+				notes longtext,
+				update_datetime datetime NOT NULL,
+				PRIMARY KEY (source_id,source_batch_id,seq_nbr)
+			) ENGINE=InnoDB DEFAULT CHARSET=utf8"
+		) && $ok;
+		$ok = self::query(
+			"CREATE TABLE IF NOT EXISTS `{$p}media_file` (
+				media_id varchar(22) NOT NULL,
+				batch_id tinyint(4) NOT NULL,
+				seq_nbr int(11) NOT NULL,
+				file_ref text NOT NULL,
+				form varchar(20) DEFAULT NULL,
+				media_type varchar(15) DEFAULT NULL,
+				title varchar(255) DEFAULT NULL,
+				notes longtext,
+				update_datetime datetime NOT NULL,
+				PRIMARY KEY (media_id,batch_id,seq_nbr)
+			) ENGINE=InnoDB DEFAULT CHARSET=utf8"
+		) && $ok;
+		$ok = self::query(
+			"CREATE TABLE IF NOT EXISTS `{$p}media_link` (
+				owner_type char(1) NOT NULL,
+				owner_id varchar(22) NOT NULL,
+				batch_id tinyint(4) NOT NULL,
+				seq_nbr int(11) NOT NULL,
+				media_id varchar(22) NOT NULL,
+				update_datetime datetime NOT NULL,
+				PRIMARY KEY (owner_type,owner_id,batch_id,seq_nbr),
+				KEY media_id (media_id,batch_id)
+			) ENGINE=InnoDB DEFAULT CHARSET=utf8"
+		) && $ok;
+		return $ok;
+	}
+
+	/* ------------------------------------------------------------------ */
+
+	// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- schema upgrade; identifiers built from $wpdb->prefix and fixed names only.
+
+	private static function query( $sql ) {
+		global $wpdb;
+		$r = $wpdb->query( $sql );
+		if ( false === $r && class_exists( 'Rootspersona_Log' ) && method_exists( 'Rootspersona_Log', 'error' ) ) {
+			Rootspersona_Log::error( 'Table upgrade failed: ' . $wpdb->last_error );
+		}
+		return false !== $r;
+	}
+
+	private static function table_exists( $table ) {
+		global $wpdb;
+		return $table === $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $table ) ) );
+	}
+
+	/**
+	 * @return array|null Column info (Type, Null, …) or null.
+	 */
+	private static function column( $table, $column ) {
+		global $wpdb;
+		return $wpdb->get_row( $wpdb->prepare( "SHOW COLUMNS FROM `{$table}` LIKE %s", $column ), ARRAY_A );
+	}
+
+	/**
+	 * @return string Base type ("int", "varchar", …) or '' when missing.
+	 */
+	private static function column_type( $table, $column ) {
+		$c = self::column( $table, $column );
+		return $c ? strtolower( preg_replace( '/\W.*$/', '', $c['Type'] ) ) : '';
+	}
+
+	private static function add_column( $table, $column, $definition ) {
+		if ( self::column( $table, $column ) ) {
+			return true;
+		}
+		return self::query( "ALTER TABLE `{$table}` ADD COLUMN `{$column}` {$definition}" );
+	}
+
+	/**
+	 * Make a varchar column at least $length characters long.
+	 */
+	private static function widen( $table, $column, $length, $definition ) {
+		$c = self::column( $table, $column );
+		if ( ! $c ) {
+			return true;
+		}
+		if ( preg_match( '/^varchar\((\d+)\)/i', $c['Type'], $m ) && (int) $m[1] >= $length ) {
+			return true;
+		}
+		return self::query( "ALTER TABLE `{$table}` MODIFY `{$column}` {$definition}" );
+	}
+
+	/**
+	 * @return string[] Column names of the primary key, in order.
+	 */
+	private static function primary_key( $table ) {
+		global $wpdb;
+		$rows = $wpdb->get_results( "SHOW INDEX FROM `{$table}` WHERE Key_name = 'PRIMARY'", ARRAY_A );
+		$cols = array();
+		foreach ( (array) $rows as $r ) {
+			$cols[ (int) $r['Seq_in_index'] ] = $r['Column_name'];
+		}
+		ksort( $cols );
+		return array_values( $cols );
+	}
+	// phpcs:enable
+}

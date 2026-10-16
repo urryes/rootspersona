@@ -211,6 +211,16 @@ class Rootspersona_Persona_Mysql_Dao extends Rootspersona_Mysql_DAO
     public function delete_all($batch_id)
     {
         $sql_array = Array(
+            // Addresses, media and repositories kept by imports since 4.2.5.
+            "DELETE FROM rootspersona_address WHERE id IN (SELECT addr_id FROM rootspersona_event_detail WHERE id IN (SELECT event_id FROM rootspersona_indi_event WHERE indi_batch_id = ?))",
+            "DELETE FROM rootspersona_address WHERE id IN (SELECT addr_id FROM rootspersona_event_detail WHERE id IN (SELECT event_id FROM rootspersona_fam_event WHERE fam_batch_id = ?))",
+            "DELETE FROM rootspersona_address WHERE id IN (SELECT addr_id FROM rootspersona_repo WHERE batch_id = ?)",
+            "DELETE FROM rootspersona_address WHERE id IN (SELECT addr_id FROM rootspersona_submitter WHERE batch_id = ?)",
+            "DELETE FROM rootspersona_media_link WHERE batch_id = ?",
+            "DELETE FROM rootspersona_media_file WHERE batch_id = ?",
+            "DELETE FROM rootspersona_source_repo WHERE source_batch_id = ?",
+            "DELETE FROM rootspersona_name_cite WHERE name_id IN (SELECT name_id FROM rootspersona_indi_name WHERE indi_batch_id = ?)",
+            "DELETE FROM rootspersona_name_note WHERE name_id IN (SELECT name_id FROM rootspersona_indi_name WHERE indi_batch_id = ?)",
             "DELETE FROM rootspersona_name_personal WHERE id IN (SELECT name_id FROM rootspersona_indi_name WHERE indi_batch_id = ?)",
             "DELETE FROM rootspersona_name_cite WHERE name_id NOT IN (SELECT id FROM rootspersona_name_personal)",
             "DELETE FROM rootspersona_name_name WHERE name_id NOT IN (SELECT id FROM rootspersona_name_personal)",

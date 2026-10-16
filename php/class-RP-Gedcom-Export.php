@@ -46,6 +46,18 @@ class Rootspersona_Gedcom_Export {
 	/** @var array Shared note texts "id" => text. */
 	protected $shared = array();
 
+	/** @var array Address rows "id" => row. */
+	protected $addresses = array();
+
+	/** @var array Media links "type|owner" => media ids. */
+	protected $media_links = array();
+
+	/** @var array Media ids referenced by written records "id" => true. */
+	protected $media_used = array();
+
+	/** @var array Repository ids referenced by written sources "id" => true. */
+	protected $repos_used = array();
+
 	public static function init() {
 		add_action( 'admin_post_' . self::ACTION, array( __CLASS__, 'handle_download' ) );
 	}
@@ -86,7 +98,7 @@ class Rootspersona_Gedcom_Export {
 			. '</td></tr></table>'
 			. '<p class="submit"><input type="submit" class="button button-primary" value="' . esc_attr__( 'Download GEDCOM', 'rootspersona' ) . '"/></p>'
 			. '</form>'
-			. '<p class="description">' . esc_html__( 'Exported: individuals with all names, sex, events (date, place, cause), notes and source citations; families with spouses, children and events; adoption; sources and shared notes. Details the import does not keep, such as citation text, addresses or media files, are not in the file.', 'rootspersona' ) . '</p>'
+			. '<p class="description">' . esc_html__( 'Exported: individuals with all names, sex, events (date, place with coordinates, address, age, cause), notes, source citations with quoted text, and media links; families with spouses, children and events; adoption; sources with their repositories; shared notes; media records (file paths or web addresses, not the files themselves).', 'rootspersona' ) . '</p>'
 			. '</div>';
 		return $html;
 	}
@@ -129,10 +141,13 @@ class Rootspersona_Gedcom_Export {
 		$batch = (int) $batch;
 		$this->out        = array();
 		$this->notes_used = array();
+		$this->media_used = array();
+		$this->repos_used = array();
+		Rootspersona_Db_Upgrade::maybe_upgrade();
 		$this->excluded   = $exclude_private ? $this->private_ids( $batch ) : array();
 
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- bulk export; table names from $wpdb->prefix.
-		$indis = $wpdb->get_results( $wpdb->prepare( "SELECT ri.id, ri.gender, IFNULL(rio.privacy_code,'') AS privacy FROM {$p}indi ri LEFT JOIN {$p}indi_option rio ON rio.indi_id = ri.id AND rio.indi_batch_id = ri.batch_id WHERE ri.batch_id = %d ORDER BY ri.id", $batch ), ARRAY_A );
+		$indis = $wpdb->get_results( $wpdb->prepare( "SELECT ri.id, ri.gender, ri.restriction_notice, IFNULL(rio.privacy_code,'') AS privacy FROM {$p}indi ri LEFT JOIN {$p}indi_option rio ON rio.indi_id = ri.id AND rio.indi_batch_id = ri.batch_id WHERE ri.batch_id = %d ORDER BY ri.id", $batch ), ARRAY_A );
 		$names = $this->group( $wpdb->get_results( $wpdb->prepare( "SELECT rip.indi_id AS owner, rnp.* FROM {$p}indi_name rip JOIN {$p}name_personal rnp ON rnp.id = rip.name_id WHERE rip.indi_batch_id = %d ORDER BY rip.seq_nbr", $batch ), ARRAY_A ) );
 		$name_cites = $this->group( $wpdb->get_results( $wpdb->prepare( "SELECT rnc.name_id AS owner, rsc.* FROM {$p}name_cite rnc JOIN {$p}source_cite rsc ON rsc.id = rnc.cite_id WHERE rsc.source_batch_id = %d", $batch ), ARRAY_A ) );
 		$name_notes = $this->group( $wpdb->get_results( "SELECT name_id AS owner, note_rec_id, note FROM {$p}name_note", ARRAY_A ) );
@@ -153,8 +168,35 @@ class Rootspersona_Gedcom_Export {
 		// Shared notes are keyed by their GEDCOM id only, so a second tree with the same
 		// ids shares the rows: any batch is used, this batch's text wins.
 		$shared     = $wpdb->get_results( $wpdb->prepare( "SELECT id, submitter_text AS text FROM {$p}note ORDER BY ( batch_id = %d ), id", $batch ), ARRAY_A );
-		$submitter  = $wpdb->get_row( $wpdb->prepare( "SELECT id, submitter_name FROM {$p}submitter WHERE batch_id = %d LIMIT 1", $batch ), ARRAY_A );
-		$header     = $wpdb->get_row( $wpdb->prepare( "SELECT lang FROM {$p}header WHERE batch_id = %d LIMIT 1", $batch ), ARRAY_A );
+		$header     = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$p}header WHERE batch_id = %d LIMIT 1", $batch ), ARRAY_A );
+		$submitter  = null;
+		if ( $header && '' !== (string) $header['submitter_id'] ) {
+			$submitter = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$p}submitter WHERE batch_id = %d AND id = %s", $batch, $header['submitter_id'] ), ARRAY_A );
+		}
+		if ( ! $submitter ) {
+			$submitter = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$p}submitter WHERE batch_id = %d LIMIT 1", $batch ), ARRAY_A );
+		}
+		$repo_notes = $this->group( $wpdb->get_results( $wpdb->prepare( "SELECT repo_id AS owner, note_rec_id, note FROM {$p}repo_note WHERE repo_batch_id = %d ORDER BY id", $batch ), ARRAY_A ) );
+		$src_repos  = $this->group( $wpdb->get_results( $wpdb->prepare( "SELECT source_id AS owner, repo_id, call_number, media_type, notes FROM {$p}source_repo WHERE source_batch_id = %d ORDER BY seq_nbr", $batch ), ARRAY_A ) );
+		$media      = $this->group( $wpdb->get_results( $wpdb->prepare( "SELECT media_id AS owner, file_ref, form, media_type, title, notes FROM {$p}media_file WHERE batch_id = %d ORDER BY media_id, seq_nbr", $batch ), ARRAY_A ) );
+		$this->media_links = array();
+		foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT owner_type, owner_id, media_id FROM {$p}media_link WHERE batch_id = %d ORDER BY seq_nbr", $batch ), ARRAY_A ) as $ml ) {
+			$this->media_links[ $ml['owner_type'] . '|' . $ml['owner_id'] ][] = $ml['media_id'];
+		}
+		// Addresses of events, repositories, the submitter and the header.
+		$this->addresses = array();
+		$addr_ids = array_merge(
+			$wpdb->get_col( $wpdb->prepare( "SELECT red.addr_id FROM {$p}indi_event l JOIN {$p}event_detail red ON red.id = l.event_id WHERE l.indi_batch_id = %d AND red.addr_id IS NOT NULL", $batch ) ),
+			$wpdb->get_col( $wpdb->prepare( "SELECT red.addr_id FROM {$p}fam_event l JOIN {$p}event_detail red ON red.id = l.event_id WHERE l.fam_batch_id = %d AND red.addr_id IS NOT NULL", $batch ) ),
+			wp_list_pluck( $repos, 'addr_id' ),
+			$submitter ? array( $submitter['addr_id'] ) : array()
+		);
+		$addr_ids = array_filter( array_map( 'intval', $addr_ids ) );
+		if ( $addr_ids ) {
+			foreach ( (array) $wpdb->get_results( "SELECT * FROM {$p}address WHERE id IN (" . implode( ',', $addr_ids ) . ')', ARRAY_A ) as $a ) {
+				$this->addresses[ (int) $a['id'] ] = $a;
+			}
+		}
 		// phpcs:enable
 
 		$this->shared = array();
@@ -214,8 +256,29 @@ class Rootspersona_Gedcom_Export {
 		if ( $header && '' !== trim( (string) $header['lang'] ) ) {
 			$this->line( 1, 'LANG', trim( $header['lang'] ) );
 		}
+		if ( $header && '' !== trim( (string) $header['copyright_ged_file'] ) ) {
+			$this->text( 1, 'COPR', trim( $header['copyright_ged_file'] ) );
+		}
+		if ( $header && '' !== trim( (string) $header['place_hierarchy'] ) ) {
+			$this->line( 1, 'PLAC' );
+			$this->text( 2, 'FORM', trim( $header['place_hierarchy'] ) );
+		}
+		if ( $header && '' !== trim( (string) $header['ged_content_description'] ) ) {
+			$this->text( 1, 'NOTE', trim( $header['ged_content_description'] ) );
+		}
 		$this->line( 0, '@' . $subm_id . '@ SUBM' );
-		$this->line( 1, 'NAME', $submitter && '' !== trim( (string) $submitter['submitter_name'] ) ? trim( $submitter['submitter_name'] ) : get_bloginfo( 'name' ) );
+		$this->text( 1, 'NAME', $submitter && '' !== trim( (string) $submitter['submitter_name'] ) ? trim( $submitter['submitter_name'] ) : get_bloginfo( 'name' ) );
+		if ( $submitter ) {
+			$this->address( 1, $submitter['addr_id'] );
+			foreach ( array( 'lang1', 'lang2', 'lang3' ) as $col ) {
+				if ( '' !== trim( (string) $submitter[ $col ] ) ) {
+					$this->line( 1, 'LANG', trim( $submitter[ $col ] ) );
+				}
+			}
+			if ( '' !== trim( (string) $submitter['registered_rfn'] ) ) {
+				$this->line( 1, 'RFN', trim( $submitter['registered_rfn'] ) );
+			}
+		}
 
 		/* INDI */
 		foreach ( $indis as $i ) {
@@ -224,7 +287,9 @@ class Rootspersona_Gedcom_Export {
 				continue;
 			}
 			$this->line( 0, '@' . $id . '@ INDI' );
-			if ( in_array( $i['privacy'], array( 'Pvt', 'Exc' ), true ) ) {
+			if ( '' !== trim( (string) $i['restriction_notice'] ) ) {
+				$this->line( 1, 'RESN', strtolower( trim( $i['restriction_notice'] ) ) );
+			} elseif ( in_array( $i['privacy'], array( 'Pvt', 'Exc' ), true ) ) {
 				$this->line( 1, 'RESN', 'privacy' );
 			}
 			foreach ( isset( $names[ $id ] ) ? $names[ $id ] : array() as $n ) {
@@ -254,6 +319,7 @@ class Rootspersona_Gedcom_Export {
 			}
 			$this->notes( 1, isset( $i_notes[ $id ] ) ? $i_notes[ $id ] : array() );
 			$this->cites( 1, isset( $i_cites[ $id ] ) ? $i_cites[ $id ] : array() );
+			$this->media( 1, 'I', $id );
 		}
 
 		/* FAM */
@@ -281,6 +347,7 @@ class Rootspersona_Gedcom_Export {
 			}
 			$this->notes( 1, isset( $f_notes[ $f['id'] ] ) ? $f_notes[ $f['id'] ] : array() );
 			$this->cites( 1, isset( $f_cites[ $f['id'] ] ) ? $f_cites[ $f['id'] ] : array() );
+			$this->media( 1, 'F', $f['id'] );
 		}
 
 		/* SOUR */
@@ -297,12 +364,35 @@ class Rootspersona_Gedcom_Export {
 				}
 			}
 			$this->notes( 1, isset( $src_notes[ $s['id'] ] ) ? $src_notes[ $s['id'] ] : array() );
+			$this->source_repos( isset( $src_repos[ $s['id'] ] ) ? $src_repos[ $s['id'] ] : array() );
+			$this->media( 1, 'S', $s['id'] );
 		}
 
 		/* REPO */
 		foreach ( $repos as $r ) {
 			$this->line( 0, '@' . $r['id'] . '@ REPO' );
 			$this->text( 1, 'NAME', trim( (string) $r['repo_name'] ) );
+			$this->address( 1, $r['addr_id'] );
+			$this->notes( 1, isset( $repo_notes[ $r['id'] ] ) ? $repo_notes[ $r['id'] ] : array() );
+		}
+
+		/* OBJE records still referenced */
+		foreach ( array_keys( $this->media_used ) as $mid ) {
+			if ( empty( $media[ $mid ] ) ) {
+				continue;
+			}
+			$this->line( 0, '@' . $mid . '@ OBJE' );
+			foreach ( $media[ $mid ] as $m ) {
+				$this->text( 1, 'FILE', trim( (string) $m['file_ref'] ) );
+				$this->line( 2, 'FORM', '' !== trim( (string) $m['form'] ) ? trim( $m['form'] ) : strtolower( pathinfo( wp_parse_url( (string) $m['file_ref'], PHP_URL_PATH ), PATHINFO_EXTENSION ) ) );
+				if ( '' !== trim( (string) $m['media_type'] ) ) {
+					$this->line( 3, 'TYPE', trim( $m['media_type'] ) );
+				}
+				if ( '' !== trim( (string) $m['title'] ) ) {
+					$this->text( 2, 'TITL', trim( $m['title'] ) );
+				}
+			}
+			$this->json_notes( 1, $media[ $mid ][0]['notes'] );
 		}
 
 		/* Shared NOTE records still referenced */
@@ -334,14 +424,29 @@ class Rootspersona_Gedcom_Export {
 				$this->text( 2, 'TYPE', $label );
 			}
 		}
-		foreach ( array( 'event_date' => 'DATE', 'place' => 'PLAC', 'cause' => 'CAUS', 'resp_agency' => 'AGNC', 'religious_aff' => 'RELI', 'restriction_notice' => 'RESN' ) as $col => $tag ) {
+		if ( '' !== trim( (string) $e['event_date'] ) ) {
+			// Written as stored, including the calendar escape (@#DJULIAN@).
+			$this->line( 2, 'DATE', trim( $e['event_date'] ) );
+		}
+		$lat = isset( $e['place_lat'] ) ? trim( (string) $e['place_lat'] ) : '';
+		$lon = isset( $e['place_long'] ) ? trim( (string) $e['place_long'] ) : '';
+		if ( '' !== trim( (string) $e['place'] ) || '' !== $lat ) {
+			$this->text( 2, 'PLAC', trim( (string) $e['place'] ) );
+			if ( '' !== $lat && '' !== $lon ) {
+				$this->line( 3, 'MAP' );
+				$this->line( 4, 'LATI', $lat );
+				$this->line( 4, 'LONG', $lon );
+			}
+		}
+		$this->address( 2, isset( $e['addr_id'] ) ? $e['addr_id'] : 0 );
+		foreach ( array( 'age' => 'AGE', 'cause' => 'CAUS', 'resp_agency' => 'AGNC', 'religious_aff' => 'RELI', 'restriction_notice' => 'RESN' ) as $col => $tag ) {
 			if ( isset( $e[ $col ] ) && '' !== trim( (string) $e[ $col ] ) ) {
-				// Dates are written as stored, including the calendar escape (@#DJULIAN@).
-				'DATE' === $tag ? $this->line( 2, $tag, trim( $e[ $col ] ) ) : $this->text( 2, $tag, trim( (string) $e[ $col ] ) );
+				$this->text( 2, $tag, trim( (string) $e[ $col ] ) );
 			}
 		}
 		$this->notes( 2, isset( $ev_notes[ $e['id'] ] ) ? $ev_notes[ $e['id'] ] : array() );
 		$this->cites( 2, isset( $ev_cites[ $e['id'] ] ) ? $ev_cites[ $e['id'] ] : array() );
+		$this->media( 2, 'E', $e['id'] );
 	}
 
 	/**
@@ -367,7 +472,108 @@ class Rootspersona_Gedcom_Export {
 			}
 			if ( '' !== trim( (string) $c['source_description'] ) ) {
 				$this->line( $level + 1, 'DATA' );
-				$this->text( $level + 2, 'TEXT', trim( $c['source_description'] ) );
+				foreach ( explode( "\n", str_replace( "\r", '', trim( $c['source_description'] ) ) ) as $quote ) {
+					if ( '' !== trim( $quote ) ) {
+						$this->text( $level + 2, 'TEXT', trim( $quote ) );
+					}
+				}
+			}
+			$this->media( $level + 1, 'C', $c['id'] );
+			$this->json_notes( $level + 1, isset( $c['notes'] ) ? $c['notes'] : '' );
+		}
+	}
+
+	/**
+	 * Notes kept inline as JSON [{"id":…} | {"text":…}].
+	 */
+	protected function json_notes( $level, $json ) {
+		$list = '' !== (string) $json ? json_decode( (string) $json, true ) : null;
+		if ( ! is_array( $list ) ) {
+			return;
+		}
+		$rows = array();
+		foreach ( $list as $item ) {
+			$rows[] = array(
+				'note_rec_id' => isset( $item['id'] ) ? $item['id'] : '',
+				'note'        => isset( $item['text'] ) ? $item['text'] : '',
+			);
+		}
+		$this->notes( $level, $rows );
+	}
+
+	/**
+	 * Media links (OBJE pointers) of an owner.
+	 *
+	 * @param int    $level
+	 * @param string $type I, F, S, E, C
+	 * @param string $owner
+	 */
+	protected function media( $level, $type, $owner ) {
+		$key = $type . '|' . $owner;
+		if ( empty( $this->media_links[ $key ] ) ) {
+			return;
+		}
+		foreach ( $this->media_links[ $key ] as $mid ) {
+			$this->line( $level, 'OBJE', '@' . $mid . '@' );
+			$this->media_used[ $mid ] = true;
+		}
+	}
+
+	/**
+	 * Address structure (ADDR with its parts) and the phone, e-mail, fax and
+	 * web lines that go beside it.
+	 *
+	 * @param int $level
+	 * @param int $id Address row id.
+	 */
+	protected function address( $level, $id ) {
+		$id = (int) $id;
+		if ( ! $id || ! isset( $this->addresses[ $id ] ) ) {
+			return;
+		}
+		$a    = $this->addresses[ $id ];
+		$full = trim( (string) $a['addr'] );
+		$parts = array( 'line1' => 'ADR1', 'line2' => 'ADR2', 'line3' => 'ADR3', 'city' => 'CITY', 'ctry_subentity' => 'STAE', 'postal_code' => 'POST', 'ctry' => 'CTRY' );
+		$has_parts = false;
+		foreach ( $parts as $col => $tag ) {
+			$has_parts = $has_parts || '' !== trim( (string) $a[ $col ] );
+		}
+		if ( '' !== $full || $has_parts ) {
+			$this->text( $level, 'ADDR', $full );
+			foreach ( $parts as $col => $tag ) {
+				if ( '' !== trim( (string) $a[ $col ] ) ) {
+					$this->text( $level + 1, $tag, trim( $a[ $col ] ) );
+				}
+			}
+		}
+		foreach ( array( 'phone' => 'PHON', 'email' => 'EMAIL', 'fax' => 'FAX', 'www' => 'WWW' ) as $col => $tag ) {
+			foreach ( array( 1, 2, 3 ) as $k ) {
+				if ( isset( $a[ $col . $k ] ) && '' !== trim( (string) $a[ $col . $k ] ) ) {
+					$this->text( $level, $tag, trim( $a[ $col . $k ] ) );
+				}
+			}
+		}
+	}
+
+	/**
+	 * Where a source is kept: REPO pointer with call numbers and notes.
+	 *
+	 * @param array $rows source_repo rows.
+	 */
+	protected function source_repos( $rows ) {
+		$last = null;
+		foreach ( $rows as $r ) {
+			$repo = trim( (string) $r['repo_id'] );
+			if ( $repo !== $last ) {
+				$this->line( 1, 'REPO', '' !== $repo ? '@' . $repo . '@' : '' );
+				$this->json_notes( 2, $r['notes'] );
+				$last = $repo;
+			}
+			if ( '' !== trim( (string) $r['call_number'] ) ) {
+				$this->text( 2, 'CALN', trim( $r['call_number'] ) );
+				if ( '' !== trim( (string) $r['media_type'] ) ) {
+					$this->line( 3, 'MEDI', trim( $r['media_type'] ) );
+				}
 			}
 		}
 	}
@@ -423,12 +629,14 @@ class Rootspersona_Gedcom_Export {
 	}
 
 	/**
-	 * A text value: "@" doubled, new lines as CONT, long lines split with CONC
+	 * A text value: a leading "@" doubled, new lines as CONT, long lines split with CONC
 	 * between two non-space characters (so no space is lost).
 	 */
 	protected function text( $level, $tag, $value ) {
 		$value = str_replace( array( "\r\n", "\r" ), "\n", (string) $value );
-		$value = str_replace( '@', '@@', $value );
+		// A value starting with "@" would read as a pointer: doubled there. Elsewhere (e-mail
+		// addresses) a single "@" is what genealogy programs write and expect.
+		$value = preg_replace( '/^@/m', '@@', $value );
 		$parts = explode( "\n", $value );
 		foreach ( $parts as $i => $part ) {
 			$chunks = $this->split( $part, 200 );

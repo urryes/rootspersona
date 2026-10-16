@@ -27,5 +27,8 @@ DROP TABLE IF EXISTS rootspersona_source_cite;
 DROP TABLE IF EXISTS rootspersona_source_note;
 DROP TABLE IF EXISTS rootspersona_submitter;
 DROP TABLE IF EXISTS rootspersona_submitter_note;
+DROP TABLE IF EXISTS rootspersona_source_repo;
+DROP TABLE IF EXISTS rootspersona_media_file;
+DROP TABLE IF EXISTS rootspersona_media_link;
 DROP TABLE IF EXISTS rootspersona_indi_seq;
 DROP TABLE IF EXISTS rootspersona_fam_seq;
