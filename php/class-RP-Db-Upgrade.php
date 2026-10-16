@@ -16,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 class Rootspersona_Db_Upgrade {
 
-	const VERSION = 2;
+	const VERSION = 3;
 	const OPTION  = 'rootspersona_db_version';
 
 	public static function init() {
@@ -36,6 +36,8 @@ class Rootspersona_Db_Upgrade {
 			return false; // Not installed yet: create_tables.sql builds the current structure.
 		}
 		$ok = self::upgrade_2( $p );
+		// Version 3: the WordPress attachment a media file was uploaded as.
+		$ok = self::add_column( $p . 'media_file', 'wp_attachment_id', 'bigint(20) unsigned DEFAULT NULL' ) && $ok;
 		if ( $ok ) {
 			update_option( self::OPTION, self::VERSION, false );
 		}

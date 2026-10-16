@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-10-16T07:32:15+00:00\n"
+"POT-Creation-Date: 2026-10-16T08:49:43+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: rootspersona\n"
@@ -162,7 +162,7 @@ msgid "Failed to write SVG file."
 msgstr ""
 
 #: admin/class-rootspersona-svg-admin.php:541
-#: rootspersona.php:2094
+#: rootspersona.php:2117
 msgid "Insufficient permissions."
 msgstr ""
 
@@ -308,12 +308,12 @@ msgid "SVG generator not found."
 msgstr ""
 
 #: includes/class-rootspersona-svg-shortcode.php:147
-#: rootspersona.php:2133
+#: rootspersona.php:2156
 msgid "Failed to generate SVG tree."
 msgstr ""
 
 #: includes/class-rootspersona-svg-shortcode.php:172
-#: rootspersona.php:2144
+#: rootspersona.php:2167
 msgid "An error occurred while generating the tree."
 msgstr ""
 
@@ -382,7 +382,7 @@ msgid "BC"
 msgstr ""
 
 #: php/class-RP-Gedcom-Export.php:80
-#: php/pages/class-RP-Tools-Page-Builder.php:71
+#: php/pages/class-RP-Tools-Page-Builder.php:83
 msgid "Export GEDCOM"
 msgstr ""
 
@@ -395,6 +395,7 @@ msgid "No family tree has been imported yet."
 msgstr ""
 
 #: php/class-RP-Gedcom-Export.php:88
+#: php/class-RP-Media-Import.php:514
 msgid "Batch Id"
 msgstr ""
 
@@ -422,12 +423,13 @@ msgstr ""
 #: php/class-RP-Gedcom-Export.php:111
 #: php/class-RP-Log.php:250
 #: php/class-RP-Log.php:275
-#: rootspersona.php:518
-#: rootspersona.php:650
-#: rootspersona.php:811
-#: rootspersona.php:837
-#: rootspersona.php:920
-#: rootspersona.php:976
+#: php/class-RP-Media-Import.php:160
+#: rootspersona.php:519
+#: rootspersona.php:651
+#: rootspersona.php:814
+#: rootspersona.php:840
+#: rootspersona.php:933
+#: rootspersona.php:989
 msgid "You do not have permission to perform this action."
 msgstr ""
 
@@ -473,6 +475,129 @@ msgstr ""
 
 #: php/class-RP-Log.php:255
 msgid "The log is empty."
+msgstr ""
+
+#: php/class-RP-Media-Import.php:167
+msgid "No file received."
+msgstr ""
+
+#: php/class-RP-Media-Import.php:217
+msgid "The family tree does not refer to this file."
+msgstr ""
+
+#. translators: %s: person's name
+#: php/class-RP-Media-Import.php:323
+#, php-format
+msgid "%s: no page yet — the photo is added when the page is created."
+msgstr ""
+
+#. translators: %s: person's name
+#: php/class-RP-Media-Import.php:326
+#, php-format
+msgid "%s: the page is built with Elementor — add the photo there."
+msgstr ""
+
+#. translators: 1: person's name, 2: number of photos
+#: php/class-RP-Media-Import.php:329
+#, php-format
+msgid "%1$s: the page already has %2$d photos."
+msgstr ""
+
+#: php/class-RP-Media-Import.php:512
+#: php/pages/class-RP-Tools-Page-Builder.php:72
+msgid "Upload photos"
+msgstr ""
+
+#: php/class-RP-Media-Import.php:522
+msgid "The family tree file has no photos stored on the author’s computer. If your genealogy program links photos to people, upload the GEDCOM file again after linking them."
+msgstr ""
+
+#. translators: 1: number of photos in the tree, 2: number already on the site
+#: php/class-RP-Media-Import.php:529
+#, php-format
+msgid "The family tree refers to %1$d photos kept on your computer; %2$d of them are already on the site."
+msgstr ""
+
+#: php/class-RP-Media-Import.php:534
+msgid "Choose the folder with these photos. Only the files the tree refers to are sent, one at a time; each goes to the media library and onto the pages of its people. Running it again is safe: photos already on the site are skipped."
+msgstr ""
+
+#: php/class-RP-Media-Import.php:536
+msgid "Drop the photo folder here"
+msgstr ""
+
+#: php/class-RP-Media-Import.php:537
+msgid "Choose folder"
+msgstr ""
+
+#: php/class-RP-Media-Import.php:539
+msgid "Choose files"
+msgstr ""
+
+#: php/class-RP-Media-Import.php:543
+msgid "Make the photo from the tree the portrait even when the page already has one (the old portrait moves to the gallery)"
+msgstr ""
+
+#. translators: %d: number of files
+#: php/class-RP-Media-Import.php:550
+#, php-format
+msgid "Files that are not pictures (documents, scans in TIFF and the like) are not uploaded: %d."
+msgstr ""
+
+#. translators: %d: number of web addresses
+#: php/class-RP-Media-Import.php:554
+#, php-format
+msgid "Photos given as web addresses stay where they are: %d."
+msgstr ""
+
+#. translators: 1: files done, 2: files to send
+#: php/class-RP-Media-Import.php:580
+#, php-format
+msgid "Uploading %1$d of %2$d…"
+msgstr ""
+
+#. translators: %d: number of photos
+#: php/class-RP-Media-Import.php:582
+#, php-format
+msgid "Photos uploaded: %d."
+msgstr ""
+
+#. translators: %d: number of pages
+#: php/class-RP-Media-Import.php:584
+#, php-format
+msgid "Pages with new photos: %d."
+msgstr ""
+
+#. translators: %d: number of files
+#: php/class-RP-Media-Import.php:586
+#, php-format
+msgid "Already on the site: %d."
+msgstr ""
+
+#: php/class-RP-Media-Import.php:587
+msgid "None of the chosen files is a photo of the tree. Choose the folder your genealogy program takes the photos from."
+msgstr ""
+
+#. translators: %d: number of photos
+#: php/class-RP-Media-Import.php:589
+#, php-format
+msgid "Not in the chosen folder (%d):"
+msgstr ""
+
+#: php/class-RP-Media-Import.php:590
+msgid "Not uploaded:"
+msgstr ""
+
+#: php/class-RP-Media-Import.php:591
+msgid "Not put on a page:"
+msgstr ""
+
+#: php/class-RP-Media-Import.php:592
+msgid "Done."
+msgstr ""
+
+#: php/class-RP-Media-Import.php:593
+msgid "Network error. Choose the folder again to continue: photos already uploaded are skipped."
 msgstr ""
 
 #. translators: %s: surname or full name taken at marriage.
@@ -770,8 +895,8 @@ msgid "source page(s) added for batchId %s"
 msgstr ""
 
 #: php/class-RP-Persona-Site-Mender.php:435
-#: php/pages/class-RP-Tools-Page-Builder.php:102
-#: rootspersona.php:892
+#: php/pages/class-RP-Tools-Page-Builder.php:114
+#: rootspersona.php:895
 msgid "Sync page titles from database"
 msgstr ""
 
@@ -1355,73 +1480,77 @@ msgstr ""
 msgid "Delete Person"
 msgstr ""
 
-#: php/pages/class-RP-Tools-Page-Builder.php:59
+#: php/pages/class-RP-Tools-Page-Builder.php:60
 msgid "Upload GEDCOM"
 msgstr ""
 
-#: php/pages/class-RP-Tools-Page-Builder.php:61
+#: php/pages/class-RP-Tools-Page-Builder.php:62
 msgid "Upload or re-upload a GEDCOM file. Use the same Batch Id as your existing tree so records are merged into the database (duplicates update). After a re-upload, open “Sync page titles from database” if page titles are out of date."
 msgstr ""
 
-#: php/pages/class-RP-Tools-Page-Builder.php:73
+#: php/pages/class-RP-Tools-Page-Builder.php:74
+msgid "Choose the folder with the photos your genealogy program links to people: they go to the media library and onto the persona pages."
+msgstr ""
+
+#: php/pages/class-RP-Tools-Page-Builder.php:85
 msgid "Download the tree as a GEDCOM file: a backup, or a copy for relatives and other genealogy programs (optionally without living and private people)."
 msgstr ""
 
-#: php/pages/class-RP-Tools-Page-Builder.php:83
+#: php/pages/class-RP-Tools-Page-Builder.php:95
 msgid "Add Uploaded Persons"
 msgstr ""
 
-#: php/pages/class-RP-Tools-Page-Builder.php:86
+#: php/pages/class-RP-Tools-Page-Builder.php:98
 msgid "Lists only people who do not have a WordPress page yet. If everyone already has a page, the list is empty — that is normal. Re-uploading GEDCOM still updates the database; use “Sync page titles from database” to refresh titles."
 msgstr ""
 
-#: php/pages/class-RP-Tools-Page-Builder.php:105
+#: php/pages/class-RP-Tools-Page-Builder.php:117
 msgid "Run after re-uploading a GEDCOM (same Batch Id): updates each persona page title and expected_name meta from the genealogy database. Choose batch via “Process” if not 1."
 msgstr ""
 
-#: php/pages/class-RP-Tools-Page-Builder.php:119
+#: php/pages/class-RP-Tools-Page-Builder.php:131
 msgid "Add Individual"
 msgstr ""
 
-#: php/pages/class-RP-Tools-Page-Builder.php:122
+#: php/pages/class-RP-Tools-Page-Builder.php:134
 msgid "If rootspersona is set as the System of record, this screenallows you to add a  new individual from scratch."
 msgstr ""
 
-#: php/pages/class-RP-Tools-Page-Builder.php:137
+#: php/pages/class-RP-Tools-Page-Builder.php:149
 msgid "Add Evidence Pages"
 msgstr ""
 
-#: php/pages/class-RP-Tools-Page-Builder.php:140
+#: php/pages/class-RP-Tools-Page-Builder.php:152
 msgid "Add missing evidence pages."
 msgstr ""
 
-#: php/pages/class-RP-Tools-Page-Builder.php:152
+#: php/pages/class-RP-Tools-Page-Builder.php:164
 msgid "Review Excluded Persons"
 msgstr ""
 
-#: php/pages/class-RP-Tools-Page-Builder.php:156
+#: php/pages/class-RP-Tools-Page-Builder.php:168
 msgid "Review people you have previous excluded, and include the ones you select."
 msgstr ""
 
-#: php/pages/class-RP-Tools-Page-Builder.php:171
+#: php/pages/class-RP-Tools-Page-Builder.php:183
 msgid "Validate persona Pages"
 msgstr ""
 
 #. translators: 1: context (e.g. persona), 2: shortcode name. Keep {{1}} and {{2}} as-is in translations.
-#: php/pages/class-RP-Tools-Page-Builder.php:176
+#: php/pages/class-RP-Tools-Page-Builder.php:188
 msgid "Identify orphaned {{1}} pages. Includes all pages with {{2}} shortcode and no reference in the database, or reference in the database with no corresponding page."
 msgstr ""
 
-#: php/pages/class-RP-Tools-Page-Builder.php:178
+#: php/pages/class-RP-Tools-Page-Builder.php:190
 msgid "Will also identify/sync pages with the wrong parent page assigned."
 msgstr ""
 
-#: php/pages/class-RP-Tools-Page-Builder.php:193
+#: php/pages/class-RP-Tools-Page-Builder.php:205
 msgid "Delete persona Pages"
 msgstr ""
 
 #. translators: Keep {{1}} in translation; it is replaced with plugin name.
-#: php/pages/class-RP-Tools-Page-Builder.php:198
+#: php/pages/class-RP-Tools-Page-Builder.php:210
 msgid "Perform a bulk deletion of all {{1}} and evidence pages. You will be prompted before the data is deleted."
 msgstr ""
 
@@ -1793,8 +1922,8 @@ msgid "Sources"
 msgstr ""
 
 #: php/templates/class-RP-Persona-View.php:212
-#: rootspersona.php:1154
-#: rootspersona.php:1179
+#: rootspersona.php:1167
+#: rootspersona.php:1192
 msgid "Private"
 msgstr ""
 
@@ -1840,131 +1969,147 @@ msgstr ""
 msgid "This RootsPersona file was not loaded: another copy already loaded the same PHP code. Deactivate the other plugin."
 msgstr ""
 
-#: rootspersona.php:415
+#: rootspersona.php:416
 msgid "Invalid person id."
 msgstr ""
 
-#: rootspersona.php:553
-#: rootspersona.php:593
-#: rootspersona.php:665
-#: rootspersona.php:847
-#: rootspersona.php:932
-#: rootspersona.php:1054
+#: rootspersona.php:554
+#: rootspersona.php:594
+#: rootspersona.php:666
+#: rootspersona.php:850
+#: rootspersona.php:945
+#: rootspersona.php:1067
 msgid "Security check failed. Please refresh and try again."
 msgstr ""
 
 #. translators: %s: missing personId.
-#: rootspersona.php:634
+#: rootspersona.php:635
 #, php-format
 msgid "Missing personId: %s"
 msgstr ""
 
-#: rootspersona.php:749
+#: rootspersona.php:750
 msgid "Unknown or unsupported action. Nothing was saved."
 msgstr ""
 
 #. translators: %s: page ID created by RootsPersona.
-#: rootspersona.php:789
+#: rootspersona.php:790
 #, php-format
 msgid "Page %s created for"
 msgstr ""
 
-#: rootspersona.php:793
+#: rootspersona.php:794
 msgid "Error creating page for"
 msgstr ""
 
-#: rootspersona.php:822
-#: rootspersona.php:861
-#: rootspersona.php:948
+#: rootspersona.php:825
+#: rootspersona.php:864
+#: rootspersona.php:961
 msgid "No people selected."
 msgstr ""
 
-#: rootspersona.php:887
+#: rootspersona.php:890
 msgid "GEDCOM uploaded: new or changed records were merged into the database for this batch."
 msgstr ""
 
-#: rootspersona.php:889
+#: rootspersona.php:892
 msgid "The list below only adds WordPress pages for people who do not have one yet; it may be empty if everyone already has a page."
 msgstr ""
 
-#: rootspersona.php:891
+#: rootspersona.php:894
 msgid "To refresh page titles from the updated database, use"
 msgstr ""
 
-#: rootspersona.php:893
+#: rootspersona.php:896
 msgid "Tools menu"
 msgstr ""
 
-#: rootspersona.php:982
+#. translators: %d: number of photos
+#: rootspersona.php:901
+#, php-format
+msgid "The tree refers to %d photo on your computer."
+msgid_plural "The tree refers to %d photos on your computer."
+msgstr[0] ""
+msgstr[1] ""
+
+#: rootspersona.php:903
+msgid "After creating the pages,"
+msgstr ""
+
+#: rootspersona.php:904
+msgid "upload the photo folder"
+msgstr ""
+
+#: rootspersona.php:995
 msgid "Security check failed. Please refresh the Tools page and try again."
 msgstr ""
 
 #. translators: %s: unsupported action name.
-#: rootspersona.php:1020
+#: rootspersona.php:1033
 #, php-format
 msgid "Action %s not supported."
 msgstr ""
 
-#: rootspersona.php:1023
+#: rootspersona.php:1036
 msgid "For internal use only"
 msgstr ""
 
-#: rootspersona.php:1037
+#: rootspersona.php:1050
 msgid "You do not have permission to upload files."
 msgstr ""
 
-#: rootspersona.php:1064
-#: rootspersona.php:1067
+#: rootspersona.php:1077
+#: rootspersona.php:1080
 msgid "Error Uploading File."
 msgstr ""
 
-#: rootspersona.php:1070
+#: rootspersona.php:1083
 msgid "Empty File."
 msgstr ""
 
-#: rootspersona.php:1119
+#: rootspersona.php:1132
 msgid "Content reserved for registered members."
 msgstr ""
 
 #. translators: 1: pages processed so far, 2: people selected.
-#: rootspersona.php:1486
+#: rootspersona.php:1499
 #, php-format
 msgid "Creating pages: %1$s of %2$s…"
 msgstr ""
 
 #. translators: 1: pages created, 2: errors.
-#: rootspersona.php:1488
+#: rootspersona.php:1501
 #, php-format
 msgid "Done. Pages created: %1$s, errors: %2$s."
 msgstr ""
 
 #. translators: 1: pages created, 2: people selected.
-#: rootspersona.php:1490
+#: rootspersona.php:1503
 #, php-format
 msgid "Stopped after %1$s of %2$s pages."
 msgstr ""
 
-#: rootspersona.php:1491
+#: rootspersona.php:1504
 msgid "The server did not answer. Check the import log."
 msgstr ""
 
-#: rootspersona.php:1695
+#: rootspersona.php:1715
 msgid "Choose image"
 msgstr ""
 
-#: rootspersona.php:1696
+#: rootspersona.php:1716
 msgid "Use this image"
 msgstr ""
 
-#: rootspersona.php:2047
+#: rootspersona.php:2070
 msgid "The RootsPersona SVG tree is disabled (experimental feature). To enable it, set the ROOTSPERSONA_ENABLE_SVG constant to true in wp-config.php."
 msgstr ""
 
-#: rootspersona.php:2091
+#: rootspersona.php:2114
 msgid "You must be logged in to view this content."
 msgstr ""
 
-#: rootspersona.php:2121
+#: rootspersona.php:2144
 msgid "Person ID is required."
 msgstr ""
 

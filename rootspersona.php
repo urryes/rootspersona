@@ -266,6 +266,7 @@ require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Log.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Gedcom-Loader.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Gedcom-Export.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Db-Upgrade.php';
+require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Media-Import.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Gedcom-Import-Session.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Persona-Factory.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Index-Factory.php';
@@ -797,6 +798,8 @@ if ( ! class_exists( 'Roots_Persona' ) ) {
             }
             if ( $result['created'] > 0 ) {
                 delete_transient( Rootspersona_Persona_Helper::GUEST_PRIVATE_PAGES );
+                // Photos uploaded before these pages existed.
+                Rootspersona_Media_Import::apply_all( (int) $batch_id );
             }
             return $result;
         }
@@ -890,7 +893,17 @@ if ( ! class_exists( 'Roots_Persona' ) ) {
                         . ' '
                         . esc_html__( 'To refresh page titles from the updated database, use', 'rootspersona' )
                         . ' <a href="' . esc_url( $sync_url ) . '">' . esc_html__( 'Sync page titles from database', 'rootspersona' ) . '</a>'
-                        . ' (' . esc_html__( 'Tools menu', 'rootspersona' ) . ').</div>';
+                        . ' (' . esc_html__( 'Tools menu', 'rootspersona' ) . ').';
+                    $photos_left = Rootspersona_Media_Import::pending( (int) ( $batch_ids[0] ?? 1 ) );
+                    if ( $photos_left > 0 ) {
+                        $gedcom_upload_notice .= '<br/><strong>' . esc_html( sprintf(
+                            /* translators: %d: number of photos */
+                            _n( 'The tree refers to %d photo on your computer.', 'The tree refers to %d photos on your computer.', $photos_left, 'rootspersona' ),
+                            $photos_left
+                        ) ) . '</strong> ' . esc_html__( 'After creating the pages,', 'rootspersona' )
+                            . ' <a href="' . esc_url( admin_url( 'tools.php?page=rootsPersona_tools&rootspage=photos&batch_id=' . rawurlencode( (string) ( $batch_ids[0] ?? '1' ) ) ) ) . '">' . esc_html__( 'upload the photo folder', 'rootspersona' ) . '</a>.';
+                    }
+                    $gedcom_upload_notice .= '</div>';
                 }
 
                 // Restore rootspersona_indi.wp_page_id if page exists but DB link was lost (e.g. after editor/repair).
@@ -1497,6 +1510,13 @@ if ( ! class_exists( 'Roots_Persona' ) ) {
             // Registered here so it's available on the Tools page; only enqueued by
             // upload_gedcom_handler() once a chunked GEDCOM import has actually started.
             wp_register_script(
+                'rootspersona-media-import',
+                plugins_url( 'js/rootspersona-media-import.js', __FILE__ ),
+                array(),
+                $this->persona_version,
+                true
+            );
+            wp_register_script(
                 'rootspersona-gedcom-import',
                 plugins_url( 'js/rootspersona-gedcom-import.js', __FILE__ ),
                 array( 'jquery', 'rootsUtilities' ),
@@ -1751,6 +1771,8 @@ if ( ! class_exists( 'Roots_Persona' ) ) {
                         echo wp_kses( (string) $this->edit_persona_page_handler(), $form_allowed );
                     } elseif ( $page === 'util' ) {
                         echo wp_kses( (string) $this->utility_page_handler(), $form_allowed );
+                    } elseif ( $page === 'photos' ) {
+                        echo Rootspersona_Media_Import::render_page(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped while built.
                     } elseif ( $page === 'export' ) {
                         echo Rootspersona_Gedcom_Export::render_page(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped while built.
                     }
@@ -2006,6 +2028,7 @@ if ( isset( $rootspersona_plugin ) ) {
     Rootspersona_Search_Index::init();
     Rootspersona_Gedcom_Export::init();
     Rootspersona_Db_Upgrade::init();
+    Rootspersona_Media_Import::init();
     foreach ( array( 'wpseo_title', 'wpseo_opengraph_title', 'wpseo_twitter_title', 'rank_math/frontend/title' ) as $rootspersona_seo_hook ) {
         add_filter( $rootspersona_seo_hook, array( $rootspersona_plugin, 'filter_persona_seo_title' ) );
     }

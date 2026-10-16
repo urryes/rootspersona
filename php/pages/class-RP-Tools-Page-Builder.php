@@ -31,6 +31,7 @@ class Rootspersona_Tools_Page_Builder
         $block .= "</div><table class='form-table'>";
 
         $block .= $this->get_upload();
+        $block .= $this->get_photos();
         $block .= $this->get_export();
         $block .= $this->get_add();
         $block .= $this->get_sync_titles_from_db();
@@ -61,6 +62,17 @@ class Rootspersona_Tools_Page_Builder
             . __( 'Upload or re-upload a GEDCOM file. Use the same Batch Id as your existing tree so records are merged into the database (duplicates update). After a re-upload, open “Sync page titles from database” if page titles are out of date.', 'rootspersona' )
             . "</td></tr>";
         return $block;
+    }
+
+    function get_photos()
+    {
+        return "<tr style='vertical-align: top'>"
+            . "<td style='width:200px;'><div class='rp_linkbutton'><a href='"
+            . esc_url( admin_url( '/tools.php?page=rootsPersona_tools&rootspage=photos' ) ) . "'>"
+            . esc_html__( 'Upload photos', 'rootspersona' ) . "</a></div></td>"
+            . "<td style='vertical-align:middle'>"
+            . esc_html__( 'Choose the folder with the photos your genealogy program links to people: they go to the media library and onto the persona pages.', 'rootspersona' )
+            . "</td></tr>";
     }
 
     function get_export()

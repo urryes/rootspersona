@@ -1227,6 +1227,11 @@ class Rootspersona_Gedcom_Loader
     private function store_media_files($media_id, $files, $title, $notes)
     {
         global $wpdb;
+        // A file already uploaded to the site stays linked to its photo after a new import.
+        $uploaded = array();
+        foreach ((array) $wpdb->get_results($wpdb->prepare("SELECT file_ref, wp_attachment_id FROM {$this->t('media_file')} WHERE media_id = %s AND batch_id = %d AND wp_attachment_id IS NOT NULL", $media_id, $this->batch_id), ARRAY_A) as $row) {
+            $uploaded[$row['file_ref']] = (int) $row['wp_attachment_id'];
+        }
         $wpdb->delete($this->t('media_file'), array('media_id' => $media_id, 'batch_id' => $this->batch_id));
         $seq = 1;
         foreach ((array) $files as $file) {
@@ -1242,6 +1247,7 @@ class Rootspersona_Gedcom_Loader
                 'media_type'      => $this->cut($file->format_type, 15),
                 'title'           => $this->cut(trim((string) $file->title) !== '' ? $file->title : $title, 255),
                 'notes'           => 1 === $seq ? $this->notes_json($notes) : null,
+                'wp_attachment_id' => isset($uploaded[trim((string) $file->ref_nbr)]) ? $uploaded[trim((string) $file->ref_nbr)] : null,
                 'update_datetime' => current_time('mysql'),
             ));
             $seq++;

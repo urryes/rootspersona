@@ -408,6 +408,7 @@ CREATE TABLE IF NOT EXISTS rootspersona_media_file (
   media_type varchar(15) DEFAULT null,
   title varchar(255) DEFAULT null,
   notes longtext,
+  wp_attachment_id bigint(20) unsigned DEFAULT null,
   update_datetime datetime NOT null,
   PRIMARY KEY (media_id,batch_id,seq_nbr)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8;

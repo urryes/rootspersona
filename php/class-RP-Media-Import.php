@@ -1,0 +1,600 @@
+<?php
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * Photos named in the GEDCOM file (OBJE): the file points to the author's
+ * computer ("f:\Family\Photos\Ivanov Ivan.jpg"), which the site cannot reach.
+ * The author picks the photo folder once on Tools → Upload photos; the browser
+ * sends only the files the tree refers to, one at a time. Each goes to the
+ * media library and onto the persona pages of the people it belongs to:
+ * the person's own first photo becomes the portrait (unless the page already
+ * has one), other photos — of events, families — join the gallery.
+ *
+ * Photos are written into the page shortcode (picfile1 = portrait,
+ * picfile2… = gallery), where every template and the edit form read them.
+ */
+class Rootspersona_Media_Import {
+
+	const UPLOAD    = 'rootspersona_media_upload';
+	const MAX_SLOTS = 27;
+
+	/** Files WordPress can show as images. */
+	const IMAGE_EXT = array( 'jpg', 'jpeg', 'jpe', 'png', 'gif', 'webp' );
+
+	public static function init() {
+		add_action( 'wp_ajax_' . self::UPLOAD, array( __CLASS__, 'ajax_upload' ) );
+	}
+
+	/* ------------------------------------------------------------------ */
+	/* What the tree refers to                                            */
+	/* ------------------------------------------------------------------ */
+
+	/**
+	 * Matching key of a file reference: its name, in lower case.
+	 *
+	 * @param string $ref Path (Windows or Unix) or web address.
+	 * @return string
+	 */
+	public static function key( $ref ) {
+		$ref   = preg_replace( '/[?#].*$/', '', trim( (string) $ref ) );
+		$parts = preg_split( '#[\\\\/]#', $ref );
+		$name  = trim( (string) end( $parts ) );
+		if ( class_exists( 'Normalizer' ) ) {
+			$name = Normalizer::normalize( $name, Normalizer::FORM_C );
+		}
+		return mb_strtolower( $name );
+	}
+
+	/**
+	 * Looser key for files renamed a little since the tree was made: "[1]" left
+	 * by a browser download, ё/е, spaces, hyphens, underscores and brackets ignored.
+	 *
+	 * @param string $ref
+	 * @return string
+	 */
+	public static function loose( $ref ) {
+		$k = str_replace( 'ё', 'е', self::key( $ref ) );
+		$k = preg_replace( '/\[\d+\](?=\.[^.]+$)/u', '', $k );
+		return preg_replace( '/[\s\-_()\[\]]+/u', '', $k );
+	}
+
+	private static function is_image( $ref ) {
+		return in_array( strtolower( pathinfo( self::key( $ref ), PATHINFO_EXTENSION ) ), self::IMAGE_EXT, true );
+	}
+
+	private static function is_web( $ref ) {
+		return (bool) preg_match( '#^https?://#i', trim( (string) $ref ) );
+	}
+
+	private static function t( $name ) {
+		global $wpdb;
+		return $wpdb->prefix . 'rootspersona_' . $name;
+	}
+
+	/**
+	 * Media files linked to people, events or families of a batch.
+	 *
+	 * @param int $batch
+	 * @return array[]
+	 */
+	private static function files( $batch ) {
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		return (array) $wpdb->get_results( $wpdb->prepare( "SELECT mf.media_id, mf.seq_nbr, mf.file_ref, mf.title, mf.wp_attachment_id FROM {$wpdb->prefix}rootspersona_media_file mf WHERE mf.batch_id = %d AND EXISTS (SELECT 1 FROM {$wpdb->prefix}rootspersona_media_link ml WHERE ml.batch_id = mf.batch_id AND ml.media_id = mf.media_id AND ml.owner_type IN ('I','E','F')) ORDER BY mf.media_id, mf.seq_nbr", $batch ), ARRAY_A );
+	}
+
+	private static function uploaded( $row ) {
+		$id = (int) $row['wp_attachment_id'];
+		return $id > 0 && 'attachment' === get_post_type( $id );
+	}
+
+	/**
+	 * What the photo page needs to know.
+	 *
+	 * @param int $batch
+	 * @return array {keys: key => {name, done}, images, other, web, done}
+	 */
+	public static function summary( $batch ) {
+		$out = array(
+			'keys'   => array(),
+			'images' => 0,
+			'other'  => 0,
+			'web'    => 0,
+			'done'   => 0,
+		);
+		foreach ( self::files( $batch ) as $row ) {
+			if ( self::is_web( $row['file_ref'] ) ) {
+				$out['web']++;
+				continue;
+			}
+			if ( ! self::is_image( $row['file_ref'] ) ) {
+				$out['other']++;
+				continue;
+			}
+			$key = self::key( $row['file_ref'] );
+			if ( '' === $key ) {
+				continue;
+			}
+			if ( ! isset( $out['keys'][ $key ] ) ) {
+				$parts = preg_split( '#[\\\\/]#', trim( $row['file_ref'] ) );
+				$out['keys'][ $key ] = array(
+					'name' => (string) end( $parts ),
+					'done' => false,
+				);
+				$out['images']++;
+			}
+			if ( self::uploaded( $row ) && ! $out['keys'][ $key ]['done'] ) {
+				$out['keys'][ $key ]['done'] = true;
+				$out['done']++;
+			}
+		}
+		return $out;
+	}
+
+	/**
+	 * How many photos of a batch are still to be uploaded (for the notice after an import).
+	 *
+	 * @param int $batch
+	 * @return int
+	 */
+	public static function pending( $batch ) {
+		if ( (int) get_option( Rootspersona_Db_Upgrade::OPTION, 0 ) < Rootspersona_Db_Upgrade::VERSION ) {
+			return 0;
+		}
+		$s = self::summary( $batch );
+		return max( 0, $s['images'] - $s['done'] );
+	}
+
+	/* ------------------------------------------------------------------ */
+	/* Upload                                                             */
+	/* ------------------------------------------------------------------ */
+
+	/**
+	 * AJAX: one photo file from the chosen folder.
+	 */
+	public static function ajax_upload() {
+		check_ajax_referer( self::UPLOAD, 'nonce' );
+		if ( ! current_user_can( 'manage_options' ) || ! current_user_can( 'upload_files' ) ) {
+			wp_send_json_error( array( 'message' => __( 'You do not have permission to perform this action.', 'rootspersona' ) ), 403 );
+		}
+		$batch   = isset( $_POST['batch_id'] ) ? absint( wp_unslash( $_POST['batch_id'] ) ) : 1;
+		$replace = ! empty( $_POST['replace'] );
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- only the name is read here; the file goes through media_handle_upload().
+		$name = isset( $_FILES['file']['name'] ) ? wp_unslash( (string) $_FILES['file']['name'] ) : '';
+		if ( '' === $name ) {
+			wp_send_json_error( array( 'message' => __( 'No file received.', 'rootspersona' ) ) );
+		}
+		$key = self::key( $name );
+		// The browser matched a slightly renamed file to this name of the tree.
+		$asked = isset( $_POST['key'] ) ? sanitize_text_field( wp_unslash( $_POST['key'] ) ) : '';
+		if ( '' !== $asked && $asked !== $key && self::loose( $asked ) === self::loose( $name ) ) {
+			$key = mb_strtolower( $asked );
+		}
+		$result = self::place_file( $batch, $key, $replace, function ( $title ) {
+			require_once ABSPATH . 'wp-admin/includes/file.php';
+			require_once ABSPATH . 'wp-admin/includes/media.php';
+			require_once ABSPATH . 'wp-admin/includes/image.php';
+			return media_handle_upload( 'file', 0, array( 'post_title' => $title ), array( 'test_form' => false, 'mimes' => self::mimes() ) );
+		} );
+		if ( is_wp_error( $result ) ) {
+			wp_send_json_error( array( 'message' => $result->get_error_message() ) );
+		}
+		wp_send_json_success( $result );
+	}
+
+	/**
+	 * Image types accepted for upload.
+	 */
+	private static function mimes() {
+		return array(
+			'jpg|jpeg|jpe' => 'image/jpeg',
+			'png'          => 'image/png',
+			'gif'          => 'image/gif',
+			'webp'         => 'image/webp',
+		);
+	}
+
+	/**
+	 * Store one photo of the tree and put it on the pages of its people.
+	 *
+	 * @param int      $batch
+	 * @param string   $key     File name key (see key()).
+	 * @param bool     $replace The person's own photo becomes the portrait even when the page has one.
+	 * @param callable $store   function( $title ): attachment id | WP_Error — saves the file in the media library.
+	 * @return array|WP_Error {key, people: string[], notes: string[]}
+	 */
+	public static function place_file( $batch, $key, $replace, $store ) {
+		global $wpdb;
+		$rows = array();
+		foreach ( self::files( $batch ) as $row ) {
+			if ( ! self::is_web( $row['file_ref'] ) && self::is_image( $row['file_ref'] ) && self::key( $row['file_ref'] ) === $key ) {
+				$rows[] = $row;
+			}
+		}
+		if ( ! $rows ) {
+			return new WP_Error( 'rootspersona_not_in_tree', __( 'The family tree does not refer to this file.', 'rootspersona' ) );
+		}
+
+		$attachment = 0;
+		$title      = '';
+		foreach ( $rows as $row ) {
+			if ( ! $attachment && self::uploaded( $row ) ) {
+				$attachment = (int) $row['wp_attachment_id'];
+			}
+			if ( '' === $title && '' !== trim( (string) $row['title'] ) ) {
+				$title = trim( $row['title'] );
+			}
+		}
+		if ( ! $attachment ) {
+			$parts = preg_split( '#[\\\\/]#', trim( $rows[0]['file_ref'] ) );
+			$id    = call_user_func( $store, '' !== $title ? $title : pathinfo( (string) end( $parts ), PATHINFO_FILENAME ) );
+			if ( is_wp_error( $id ) ) {
+				return $id;
+			}
+			$attachment = (int) $id;
+			if ( '' !== $title ) {
+				wp_update_post( array( 'ID' => $attachment, 'post_excerpt' => $title ) );
+			}
+		}
+		$media_ids = array();
+		foreach ( $rows as $row ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+			$wpdb->update(
+				self::t( 'media_file' ),
+				array( 'wp_attachment_id' => $attachment ),
+				array( 'media_id' => $row['media_id'], 'batch_id' => $batch, 'seq_nbr' => $row['seq_nbr'] )
+			);
+			$media_ids[ $row['media_id'] ] = '' !== trim( (string) $row['title'] ) ? trim( $row['title'] ) : $title;
+		}
+		return array_merge( array( 'key' => $key ), self::apply( $batch, $media_ids, $attachment, $replace ) );
+	}
+
+	/**
+	 * Put photos already in the media library on the pages that do not show
+	 * them yet — e.g. after pages were created for more people.
+	 *
+	 * @param int $batch
+	 * @return int Pages changed.
+	 */
+	public static function apply_all( $batch ) {
+		$changed = 0;
+		$done    = array();
+		foreach ( self::files( $batch ) as $row ) {
+			if ( ! self::uploaded( $row ) || isset( $done[ $row['media_id'] ] ) ) {
+				continue;
+			}
+			$done[ $row['media_id'] ] = true;
+			$r        = self::apply( $batch, array( $row['media_id'] => trim( (string) $row['title'] ) ), (int) $row['wp_attachment_id'], false );
+			$changed += count( $r['people'] );
+		}
+		return $changed;
+	}
+
+	/**
+	 * @param int   $batch
+	 * @param array $media_ids  media id => caption
+	 * @param int   $attachment
+	 * @param bool  $replace
+	 * @return array {people: string[] placed, notes: string[] not placed and why}
+	 */
+	private static function apply( $batch, $media_ids, $attachment, $replace ) {
+		global $wpdb;
+		$url = wp_get_attachment_url( $attachment );
+		$out = array(
+			'people' => array(),
+			'notes'  => array(),
+		);
+		if ( ! $url || ! $media_ids ) {
+			return $out;
+		}
+		$in = "'" . implode( "','", array_map( 'esc_sql', array_keys( $media_ids ) ) ) . "'";
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$links = $wpdb->get_results( $wpdb->prepare( "SELECT owner_type, owner_id, seq_nbr, media_id FROM {$wpdb->prefix}rootspersona_media_link WHERE batch_id = %d AND media_id IN ({$in}) ORDER BY owner_type DESC, seq_nbr", $batch ), ARRAY_A );
+		$targets = array(); // indi id => is portrait
+		foreach ( (array) $links as $l ) {
+			$caption = $media_ids[ $l['media_id'] ];
+			if ( 'I' === $l['owner_type'] ) {
+				// The person's first photo is the portrait.
+				$main = 1 === (int) $l['seq_nbr'];
+				$targets[ $l['owner_id'] ] = array( isset( $targets[ $l['owner_id'] ] ) ? ( $targets[ $l['owner_id'] ][0] || $main ) : $main, $caption );
+			} elseif ( 'E' === $l['owner_type'] ) {
+				foreach ( $wpdb->get_col( $wpdb->prepare( "SELECT indi_id FROM {$wpdb->prefix}rootspersona_indi_event WHERE event_id = %d AND indi_batch_id = %d", $l['owner_id'], $batch ) ) as $indi ) {
+					$targets += array( $indi => array( false, $caption ) );
+				}
+			} elseif ( 'F' === $l['owner_type'] ) {
+				$fam = $wpdb->get_row( $wpdb->prepare( "SELECT spouse1, spouse2 FROM {$wpdb->prefix}rootspersona_fam WHERE id = %s AND batch_id = %d", $l['owner_id'], $batch ), ARRAY_A );
+				foreach ( $fam ? array( $fam['spouse1'], $fam['spouse2'] ) : array() as $indi ) {
+					if ( '' !== (string) $indi ) {
+						$targets += array( $indi => array( false, $caption ) );
+					}
+				}
+			}
+		}
+		// phpcs:enable
+		foreach ( $targets as $indi => $t ) {
+			$status = self::place( $batch, (string) $indi, $url, $t[1], $t[0], $replace );
+			$name   = self::person_name( $indi, $batch );
+			if ( 'placed' === $status ) {
+				$out['people'][] = $name;
+			} elseif ( 'no_page' === $status ) {
+				/* translators: %s: person's name */
+				$out['notes'][] = sprintf( __( '%s: no page yet — the photo is added when the page is created.', 'rootspersona' ), $name );
+			} elseif ( 'elementor' === $status ) {
+				/* translators: %s: person's name */
+				$out['notes'][] = sprintf( __( '%s: the page is built with Elementor — add the photo there.', 'rootspersona' ), $name );
+			} elseif ( 'full' === $status ) {
+				/* translators: 1: person's name, 2: number of photos */
+				$out['notes'][] = sprintf( __( '%1$s: the page already has %2$d photos.', 'rootspersona' ), $name, self::MAX_SLOTS );
+			}
+		}
+		return $out;
+	}
+
+	private static function person_name( $indi, $batch ) {
+		$name = '';
+		try {
+			$name = (string) Rootspersona_Dao_Factory::get_rp_persona_dao()->get_fullname( $indi, $batch );
+		} catch ( Exception $e ) {
+			$name = '';
+		}
+		return '' !== trim( $name ) ? trim( $name ) : (string) $indi;
+	}
+
+	/* ------------------------------------------------------------------ */
+	/* The persona page                                                   */
+	/* ------------------------------------------------------------------ */
+
+	/**
+	 * Add a photo to a person's page.
+	 *
+	 * @return string placed | already | no_page | elementor | full
+	 */
+	private static function place( $batch, $indi, $url, $caption, $portrait, $replace ) {
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$page = (int) $wpdb->get_var( $wpdb->prepare( "SELECT wp_page_id FROM {$wpdb->prefix}rootspersona_indi WHERE id = %s AND batch_id = %d", $indi, $batch ) );
+		$post = $page > 0 ? get_post( $page ) : null;
+		if ( ! $post || 'trash' === $post->post_status ) {
+			return 'no_page';
+		}
+		if ( 'builder' === get_post_meta( $page, '_elementor_edit_mode', true ) ) {
+			return 'elementor';
+		}
+		if ( ! preg_match( '/\[rootsPersona(\s[^\]]*?)?(\/?)\]/i', $post->post_content, $m, PREG_OFFSET_CAPTURE ) ) {
+			return 'no_page';
+		}
+		$atts = self::parse_atts( isset( $m[1][0] ) ? (string) $m[1][0] : '' );
+		$atts = self::add_photo( $atts, $url, $caption, $portrait, $replace, $status );
+		if ( 'placed' !== $status ) {
+			return $status;
+		}
+		$tag = '[rootsPersona';
+		foreach ( $atts as $a ) {
+			$tag .= ' ' . $a[0] . "='" . str_replace( "'", '&#039;', $a[1] ) . "'";
+		}
+		$tag    .= ' /]';
+		$content = substr_replace( $post->post_content, $tag, $m[0][1], strlen( $m[0][0] ) );
+		wp_update_post( wp_slash( array( 'ID' => $page, 'post_content' => $content ) ) );
+		return 'placed';
+	}
+
+	/**
+	 * Shortcode attributes in their order and spelling: list of array( name, value ).
+	 *
+	 * @param string $text
+	 * @return array[]
+	 */
+	public static function parse_atts( $text ) {
+		$out = array();
+		$text = rtrim( trim( $text ), '/' );
+		if ( preg_match_all( '/([\w-]+)\s*=\s*(?:"([^"]*)"|\'([^\']*)\'|([^\s\'"]+))/', $text, $all, PREG_SET_ORDER ) ) {
+			foreach ( $all as $a ) {
+				$value = isset( $a[4] ) && '' !== $a[4] ? $a[4] : ( isset( $a[3] ) && '' !== $a[3] ? $a[3] : ( isset( $a[2] ) ? $a[2] : '' ) );
+				$out[] = array( $a[1], $value );
+			}
+		}
+		return $out;
+	}
+
+	/**
+	 * @param array[] $atts     From parse_atts().
+	 * @param string  $url
+	 * @param string  $caption
+	 * @param bool    $portrait The person's own photo (may become picfile1).
+	 * @param bool    $replace  Make it the portrait even when there is one (the old one moves to the gallery).
+	 * @param string  $status   Set to placed | already | full.
+	 * @return array[]
+	 */
+	public static function add_photo( $atts, $url, $caption, $portrait, $replace, &$status ) {
+		$get = function ( $name ) use ( &$atts ) {
+			foreach ( $atts as $a ) {
+				if ( 0 === strcasecmp( $a[0], $name ) ) {
+					return $a[1];
+				}
+			}
+			return '';
+		};
+		$set = function ( $name, $value ) use ( &$atts ) {
+			foreach ( $atts as $i => $a ) {
+				if ( 0 === strcasecmp( $a[0], $name ) ) {
+					if ( null === $value ) {
+						unset( $atts[ $i ] );
+					} else {
+						$atts[ $i ][1] = $value;
+					}
+					return;
+				}
+			}
+			if ( null !== $value ) {
+				$atts[] = array( $name, $value );
+			}
+		};
+		$path = wp_make_link_relative( $url );
+		for ( $i = 1; $i <= self::MAX_SLOTS; $i++ ) {
+			$have = trim( (string) $get( 'picfile' . $i ) );
+			if ( '' !== $have && wp_make_link_relative( html_entity_decode( $have ) ) === $path ) {
+				$status = 'already';
+				return $atts;
+			}
+		}
+		$free = 0;
+		for ( $i = 2; $i <= self::MAX_SLOTS; $i++ ) {
+			if ( '' === trim( (string) $get( 'picfile' . $i ) ) ) {
+				$free = $i;
+				break;
+			}
+		}
+		$slot = 0;
+		if ( $portrait && '' === trim( (string) $get( 'picfile1' ) ) ) {
+			$slot = 1;
+		} elseif ( $portrait && $replace ) {
+			if ( ! $free ) {
+				$status = 'full';
+				return $atts;
+			}
+			// The portrait moves to the gallery with its caption and settings.
+			foreach ( array( '', '_desc', '_caption', '_text_format', '_text' ) as $sfx ) {
+				$set( 'picfile' . $free . $sfx, null );
+				$v = $get( 'picfile1' . $sfx );
+				if ( '' !== $v ) {
+					$set( 'picfile' . $free . $sfx, $v );
+					$set( 'picfile1' . $sfx, null );
+				}
+			}
+			$set( 'piccap' . $free, '' !== $get( 'piccap1' ) ? $get( 'piccap1' ) : null );
+			$set( 'piccap1', null );
+			$slot = 1;
+		} elseif ( $free ) {
+			$slot = $free;
+		} else {
+			$status = 'full';
+			return $atts;
+		}
+		$set( 'picfile' . $slot, esc_url_raw( $url ) );
+		$set( 'piccap' . $slot, '' !== trim( (string) $caption ) ? esc_attr( trim( $caption ) ) : null );
+		$status = 'placed';
+		return array_values( $atts );
+	}
+
+	/* ------------------------------------------------------------------ */
+	/* Tools → Upload photos                                              */
+	/* ------------------------------------------------------------------ */
+
+	/**
+	 * @return string
+	 */
+	public static function render_page() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return '';
+		}
+		Rootspersona_Db_Upgrade::maybe_upgrade();
+		$batches = Rootspersona_Dao_Factory::get_rp_persona_dao()->get_batch_ids();
+		sort( $batches, SORT_NUMERIC );
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only batch selector.
+		$batch = isset( $_GET['batch_id'] ) ? absint( wp_unslash( $_GET['batch_id'] ) ) : (int) ( $batches ? $batches[0] : 1 );
+		if ( $batches && ! in_array( (string) $batch, array_map( 'strval', $batches ), true ) ) {
+			$batch = (int) $batches[0];
+		}
+		$s    = self::summary( $batch );
+		$left = $s['images'] - $s['done'];
+
+		$html = '<style>'
+			. '.rp-photos__drop{border:2px dashed #8c8f94;border-radius:8px;padding:24px;text-align:center;background:#fff;max-width:640px;margin:16px 0}'
+			. '.rp-photos__drop.is-over{border-color:#2271b1;background:#f0f6fc}'
+			. '.rp-photos__drop .button{margin:4px}'
+			. '.rp-photos__progress{max-width:640px}'
+			. '.rp-photos__bar{height:10px;background:#dcdcde;border-radius:5px;overflow:hidden}'
+			. '.rp-photos__bar span{display:block;height:100%;width:0;background:#2271b1;transition:width .2s}'
+			. '.rp-photos__result details{margin:6px 0}.rp-photos__result ul{margin:6px 0 0 20px;list-style:disc}'
+			. '</style>'
+			. '<div class="wrap rp-photos"><h1>' . esc_html__( 'Upload photos', 'rootspersona' ) . '</h1>';
+		if ( count( $batches ) > 1 ) {
+			$html .= '<p>' . esc_html__( 'Batch Id', 'rootspersona' ) . ': ';
+			foreach ( $batches as $b ) {
+				$url   = add_query_arg( array( 'page' => 'rootsPersona_tools', 'rootspage' => 'photos', 'batch_id' => (int) $b ), admin_url( 'tools.php' ) );
+				$html .= (int) $b === $batch ? '<strong>' . (int) $b . '</strong> ' : '<a href="' . esc_url( $url ) . '">' . (int) $b . '</a> ';
+			}
+			$html .= '</p>';
+		}
+		if ( ! $s['images'] ) {
+			$html .= '<p>' . esc_html__( 'The family tree file has no photos stored on the author’s computer. If your genealogy program links photos to people, upload the GEDCOM file again after linking them.', 'rootspersona' ) . '</p></div>';
+			return $html;
+		}
+		$html .= '<p class="rp-photos__lead">'
+			. esc_html(
+				sprintf(
+					/* translators: 1: number of photos in the tree, 2: number already on the site */
+					__( 'The family tree refers to %1$d photos kept on your computer; %2$d of them are already on the site.', 'rootspersona' ),
+					$s['images'],
+					$s['done']
+				)
+			) . '</p>';
+		$html .= '<p>' . esc_html__( 'Choose the folder with these photos. Only the files the tree refers to are sent, one at a time; each goes to the media library and onto the pages of its people. Running it again is safe: photos already on the site are skipped.', 'rootspersona' ) . '</p>';
+		$html .= '<div class="rp-photos__drop" id="rp-photos-drop" tabindex="0">'
+			. '<p><strong>' . esc_html__( 'Drop the photo folder here', 'rootspersona' ) . '</strong></p>'
+			. '<p><label class="button button-primary">' . esc_html__( 'Choose folder', 'rootspersona' )
+			. '<input type="file" id="rp-photos-folder" webkitdirectory directory multiple hidden></label> '
+			. '<label class="button">' . esc_html__( 'Choose files', 'rootspersona' )
+			. '<input type="file" id="rp-photos-files" accept="image/*" multiple hidden></label></p>'
+			. '</div>'
+			. '<p><label><input type="checkbox" id="rp-photos-replace" value="1"> '
+			. esc_html__( 'Make the photo from the tree the portrait even when the page already has one (the old portrait moves to the gallery)', 'rootspersona' ) . '</label></p>'
+			. '<div id="rp-photos-progress" class="rp-photos__progress" hidden><div class="rp-photos__bar"><span></span></div><p class="rp-photos__status" aria-live="polite"></p></div>'
+			. '<div id="rp-photos-result" class="rp-photos__result"></div>';
+		if ( $s['other'] || $s['web'] ) {
+			$html .= '<p class="description">';
+			if ( $s['other'] ) {
+				/* translators: %d: number of files */
+				$html .= esc_html( sprintf( __( 'Files that are not pictures (documents, scans in TIFF and the like) are not uploaded: %d.', 'rootspersona' ), $s['other'] ) ) . ' ';
+			}
+			if ( $s['web'] ) {
+				/* translators: %d: number of web addresses */
+				$html .= esc_html( sprintf( __( 'Photos given as web addresses stay where they are: %d.', 'rootspersona' ), $s['web'] ) );
+			}
+			$html .= '</p>';
+		}
+		$html .= '</div>';
+
+		$data = array(
+			'ajax'    => admin_url( 'admin-ajax.php' ),
+			'action'  => self::UPLOAD,
+			'nonce'   => wp_create_nonce( self::UPLOAD ),
+			'batch'   => $batch,
+			'keys'    => array_map(
+				function ( $k ) {
+					return $k['done'] ? 1 : 0;
+				},
+				$s['keys']
+			),
+			'names'   => array_map(
+				function ( $k ) {
+					return $k['name'];
+				},
+				$s['keys']
+			),
+			'left'    => $left,
+			'i18n'    => array(
+				/* translators: 1: files done, 2: files to send */
+				'progress'   => __( 'Uploading %1$d of %2$d…', 'rootspersona' ),
+				/* translators: %d: number of photos */
+				'placed'     => __( 'Photos uploaded: %d.', 'rootspersona' ),
+				/* translators: %d: number of pages */
+				'pages'      => __( 'Pages with new photos: %d.', 'rootspersona' ),
+				/* translators: %d: number of files */
+				'skipped'    => __( 'Already on the site: %d.', 'rootspersona' ),
+				'nothing'    => __( 'None of the chosen files is a photo of the tree. Choose the folder your genealogy program takes the photos from.', 'rootspersona' ),
+				/* translators: %d: number of photos */
+				'missing'    => __( 'Not in the chosen folder (%d):', 'rootspersona' ),
+				'failed'     => __( 'Not uploaded:', 'rootspersona' ),
+				'notes'      => __( 'Not put on a page:', 'rootspersona' ),
+				'done'       => __( 'Done.', 'rootspersona' ),
+				'network'    => __( 'Network error. Choose the folder again to continue: photos already uploaded are skipped.', 'rootspersona' ),
+			),
+		);
+		wp_enqueue_script( 'rootspersona-media-import' );
+		wp_add_inline_script( 'rootspersona-media-import', 'var rootspersonaPhotos = ' . wp_json_encode( $data ) . ';', 'before' );
+		return $html;
+	}
+}
