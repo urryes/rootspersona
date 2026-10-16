@@ -1,0 +1,295 @@
+<?php
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * Prebuilt search index for instant suggestions.
+ *
+ * A live search request would load the whole of WordPress (core, theme, every
+ * plugin) on each keystroke. Instead the people an anonymous visitor may see and
+ * the titles of the site's posts are written to a static JSON file that the
+ * browser downloads once and searches locally. Logged-in users (whose rights
+ * differ) and very large trees keep using the REST search.
+ *
+ * The file is rebuilt at the end of a request that changed something: a GEDCOM
+ * import, page creation, privacy or option changes (all of which clear the
+ * private-pages cache), or saving / deleting a public post.
+ */
+class Rootspersona_Search_Index {
+
+	const OPTION = 'rootspersona_search_index';
+
+	/** Above this many people the browser would download too much: use REST. */
+	const MAX_PEOPLE = 20000;
+
+	/** @var bool */
+	protected static $dirty = false;
+
+	public static function init() {
+		// Everything that changes who is visible clears this cache.
+		add_action( 'delete_transient_' . Rootspersona_Persona_Helper::GUEST_PRIVATE_PAGES, array( __CLASS__, 'mark_dirty' ) );
+		add_action( 'save_post', array( __CLASS__, 'post_changed' ), 10, 2 );
+		add_action( 'trashed_post', array( __CLASS__, 'mark_dirty' ) );
+		add_action( 'deleted_post', array( __CLASS__, 'mark_dirty' ) );
+		add_action( 'admin_init', array( __CLASS__, 'build_if_missing' ) );
+	}
+
+	public static function mark_dirty() {
+		if ( ! self::$dirty ) {
+			self::$dirty = true;
+			add_action( 'shutdown', array( __CLASS__, 'rebuild' ), 99 );
+		}
+	}
+
+	/**
+	 * @param int     $post_id
+	 * @param WP_Post $post
+	 */
+	public static function post_changed( $post_id, $post ) {
+		if ( ! $post || wp_is_post_revision( $post_id ) || wp_is_post_autosave( $post_id ) ) {
+			return;
+		}
+		$type = get_post_type_object( $post->post_type );
+		if ( $type && $type->public && empty( $type->exclude_from_search ) && 'attachment' !== $post->post_type ) {
+			self::mark_dirty();
+		}
+	}
+
+	public static function build_if_missing() {
+		$info = get_option( self::OPTION );
+		if ( ! is_array( $info ) || empty( $info['file'] ) || ! file_exists( $info['file'] ) ) {
+			self::mark_dirty();
+		}
+	}
+
+	/**
+	 * URL of the current index (with a version for browser caching), or ''.
+	 *
+	 * @return string
+	 */
+	public static function url() {
+		$info = get_option( self::OPTION );
+		if ( ! is_array( $info ) || empty( $info['url'] ) || empty( $info['file'] ) || ! file_exists( $info['file'] ) ) {
+			return '';
+		}
+		return add_query_arg( 'v', (int) $info['ver'], $info['url'] );
+	}
+
+	/**
+	 * Write the index file. Runs at shutdown, once per request.
+	 */
+	public static function rebuild() {
+		self::$dirty = false;
+		try {
+			// phpcs:ignore Squiz.PHP.DiscouragedFunctions.Discouraged -- large trees.
+			@set_time_limit( 120 );
+			$people = self::people();
+			$upload = wp_upload_dir();
+			$dir    = trailingslashit( $upload['basedir'] ) . 'rootspersona';
+			$file   = $dir . '/search-index.json';
+			if ( null === $people ) {
+				// Too big for the browser: suggestions come from the REST search.
+				wp_delete_file( $file );
+				delete_option( self::OPTION );
+				return;
+			}
+			$data = array(
+				'v'      => 1,
+				'people' => $people,
+				'site'   => self::site(),
+			);
+			if ( ! wp_mkdir_p( $dir ) ) {
+				return;
+			}
+			global $wp_filesystem;
+			if ( empty( $wp_filesystem ) ) {
+				require_once ABSPATH . 'wp-admin/includes/file.php';
+				WP_Filesystem();
+			}
+			if ( empty( $wp_filesystem ) || ! $wp_filesystem->put_contents( $file, wp_json_encode( $data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ), FS_CHMOD_FILE ) ) {
+				return;
+			}
+			update_option(
+				self::OPTION,
+				array(
+					'file' => $file,
+					'url'  => trailingslashit( $upload['baseurl'] ) . 'rootspersona/search-index.json',
+					'ver'  => time(),
+				),
+				false
+			);
+		} catch ( Exception $e ) {
+			return;
+		}
+	}
+
+	/**
+	 * People an anonymous visitor may see, with what the browser needs to match and rank.
+	 *
+	 * @return array[]|null null when there are too many.
+	 */
+	protected static function people() {
+		global $wpdb;
+		$p       = $wpdb->prefix;
+		$options = get_option( 'rootspersona_plugin' );
+		$options = is_array( $options ) ? $options : array();
+		$places  = empty( $options['hide_places'] );
+		$dates   = empty( $options['hide_dates'] );
+
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- bulk read at index build; table names from $wpdb->prefix.
+		$rows = $wpdb->get_results(
+			"SELECT ri.id AS i, ri.batch_id AS b, ri.wp_page_id AS pg FROM {$p}rootspersona_indi ri"
+			. " JOIN {$wpdb->posts} ps ON ps.ID = ri.wp_page_id AND ps.post_status = 'publish'"
+			. " WHERE NOT EXISTS (SELECT 1 FROM {$wpdb->postmeta} pm WHERE pm.post_id = ps.ID AND pm.meta_key = 'permissions' AND pm.meta_value = 'true')",
+			ARRAY_A
+		);
+		if ( count( $rows ) > (int) apply_filters( 'rootspersona_search_index_max_people', self::MAX_PEOPLE ) ) {
+			return null;
+		}
+		$hidden = array_flip( Rootspersona_Persona_Helper::get_private_page_ids( Rootspersona_Persona_Helper::GUEST ) );
+		$keep   = array();
+		foreach ( $rows as $r ) {
+			if ( ! isset( $hidden[ (int) $r['pg'] ] ) ) {
+				$keep[ $r['b'] . '|' . $r['i'] ] = (int) $r['pg'];
+			}
+		}
+		if ( ! $keep ) {
+			return array();
+		}
+		$names = array();
+		foreach ( $wpdb->get_results(
+			"SELECT rip.indi_batch_id AS b, rip.indi_id AS i, rnp.personal_name AS full, rnp.given AS given, rnp.surname AS surname, rnp.nickname AS nick"
+			. " FROM {$p}rootspersona_indi_name rip JOIN {$p}rootspersona_name_personal rnp ON rnp.id = rip.name_id ORDER BY rip.seq_nbr",
+			ARRAY_A
+		) as $r ) {
+			$names[ $r['b'] . '|' . $r['i'] ][] = $r;
+		}
+		$events = array();
+		foreach ( $wpdb->get_results(
+			"SELECT rie.indi_batch_id AS b, rie.indi_id AS i, red.event_type AS type, red.event_date AS dt, red.place AS place"
+			. " FROM {$p}rootspersona_indi_event rie JOIN {$p}rootspersona_event_detail red ON red.id = rie.event_id",
+			ARRAY_A
+		) as $r ) {
+			$events[ $r['b'] . '|' . $r['i'] ][] = $r;
+		}
+		// phpcs:enable
+
+		_prime_post_caches( array_values( $keep ), false, false );
+		$home = untrailingslashit( home_url() );
+		$out  = array();
+		foreach ( $keep as $key => $page ) {
+			$list    = isset( $names[ $key ] ) ? $names[ $key ] : array();
+			$primary = $list ? $list[0] : array( 'full' => '', 'given' => '', 'surname' => '', 'nick' => '' );
+			$others  = array();
+			foreach ( array_slice( $list, 1 ) as $n ) {
+				$others[] = self::clean( $n['full'] );
+			}
+			if ( '' !== trim( (string) $primary['nick'] ) ) {
+				$others[] = '«' . trim( (string) $primary['nick'] ) . '»';
+			}
+			$birth  = '';
+			$death  = '';
+			$bplace = '';
+			$plist  = array();
+			$ylist  = array();
+			foreach ( isset( $events[ $key ] ) ? $events[ $key ] : array() as $e ) {
+				$type = strtoupper( (string) $e['type'] );
+				if ( 0 === strpos( $type, 'BIRT' ) && '' === $birth ) {
+					$birth  = (string) $e['dt'];
+					$bplace = (string) $e['place'];
+				} elseif ( 0 === strpos( $type, 'DEAT' ) && '' === $death ) {
+					$death = (string) $e['dt'];
+				}
+				if ( '' !== trim( (string) $e['place'] ) ) {
+					$plist[ self::norm( $e['place'] ) ] = true;
+				}
+				if ( preg_match_all( '/\d{3,4}/', (string) $e['dt'], $m ) ) {
+					foreach ( $m[0] as $y ) {
+						$ylist[ $y ] = true;
+					}
+				}
+			}
+			$by  = Rootspersona_Persona_Helper::year_of( $birth );
+			$dy  = Rootspersona_Persona_Helper::year_of( $death );
+			$url = get_permalink( $page );
+			$out[] = array(
+				'n'  => self::clean( $primary['full'] ),
+				'y'  => ( $dates && ( $by || $dy ) ) ? ( $by ? $by : '?' ) . ' — ' . ( $dy ? $dy : '?' ) : '',
+				'p'  => $places ? trim( $bplace ) : '',
+				'o'  => implode( ', ', $others ),
+				'u'  => self::short_url( $url, $home ),
+				'sn' => self::norm( $primary['surname'] ),
+				'gn' => self::norm( $primary['given'] ),
+				'on' => self::norm( implode( ' ', $others ) . ' ' . self::clean( $primary['full'] ) ),
+				'pn' => $places ? implode( ' | ', array_keys( $plist ) ) : '',
+				'yy' => $dates ? ' ' . implode( ' ', array_keys( $ylist ) ) . ' ' : '',
+				'b'  => (int) $by,
+				'd'  => (int) $dy,
+			);
+		}
+		return $out;
+	}
+
+	/**
+	 * Published posts and pages (not persona pages): title, type, start of the text.
+	 *
+	 * @return array[]
+	 */
+	protected static function site() {
+		$options = get_option( 'rootspersona_plugin' );
+		$parent  = isset( $options['parent_page'] ) ? (int) $options['parent_page'] : 0;
+		$types   = array_values( array_diff( get_post_types( array( 'public' => true, 'exclude_from_search' => false ) ), array( 'attachment' ) ) );
+		$args    = array(
+			'post_type'              => $types,
+			'post_status'            => 'publish',
+			'posts_per_page'         => 5000,
+			'orderby'                => 'date',
+			'order'                  => 'DESC',
+			'no_found_rows'          => true,
+			'update_post_meta_cache' => false,
+			'update_post_term_cache' => false,
+			'ignore_sticky_posts'    => true,
+		);
+		if ( $parent ) {
+			$args['post_parent__not_in'] = array( $parent );
+			$args['post__not_in']        = array( $parent );
+		}
+		$home  = untrailingslashit( home_url() );
+		$out   = array();
+		$query = new WP_Query( $args );
+		foreach ( $query->posts as $post ) {
+			if ( false !== strpos( (string) $post->post_content, '[rootsPersona ' ) ) {
+				continue;
+			}
+			$type  = get_post_type_object( $post->post_type );
+			$title = html_entity_decode( get_the_title( $post ), ENT_QUOTES, 'UTF-8' );
+			$text  = wp_trim_words( wp_strip_all_tags( strip_shortcodes( has_excerpt( $post ) ? $post->post_excerpt : $post->post_content ) ), 40, '' );
+			$url   = get_permalink( $post );
+			$out[] = array(
+				't' => $title,
+				'k' => $type ? $type->labels->singular_name : '',
+				'u' => self::short_url( $url, $home ),
+				'x' => self::norm( $title . ' ' . $text ),
+			);
+		}
+		return $out;
+	}
+
+	/**
+	 * Site-relative, with readable (not percent-encoded) letters: a Cyrillic slug takes
+	 * a third of the space, and browsers accept such links.
+	 */
+	protected static function short_url( $url, $home ) {
+		$url = ( 0 === strpos( $url, $home ) ) ? substr( $url, strlen( $home ) ) : $url;
+		return rawurldecode( $url );
+	}
+
+	protected static function norm( $s ) {
+		return str_replace( 'ё', 'е', mb_strtolower( trim( (string) $s ) ) );
+	}
+
+	protected static function clean( $s ) {
+		return trim( preg_replace( '/\s+/u', ' ', str_replace( '/', ' ', (string) $s ) ) );
+	}
+}

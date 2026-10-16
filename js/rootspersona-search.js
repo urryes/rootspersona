@@ -11,6 +11,151 @@
 		return;
 	}
 
+	/* ------------------------------------------------------------------ */
+	/* Prebuilt index (visitors): searched here, no request per keystroke. */
+	/* Same rules and ranking as Rootspersona_Search on the server.        */
+	/* ------------------------------------------------------------------ */
+
+	var index = null;
+	var indexPromise = null;
+
+	function loadIndex() {
+		if (!cfg.index) {
+			return Promise.reject(new Error('no index'));
+		}
+		if (!indexPromise) {
+			indexPromise = fetch(cfg.index, { credentials: 'omit' })
+				.then(function (r) {
+					if (!r.ok) {
+						throw new Error('index ' + r.status);
+					}
+					return r.json();
+				})
+				.then(function (data) {
+					index = data;
+					return data;
+				});
+			indexPromise.catch(function () {
+				cfg.index = '';
+			});
+		}
+		return indexPromise;
+	}
+
+	function norm(s) {
+		return String(s || '').toLowerCase().replace(/ё/g, 'е').trim();
+	}
+
+	function terms(q) {
+		var out = [];
+		norm(q).split(/[\s,;]+/).forEach(function (w) {
+			w = w.replace(/^[.()"'«»]+|[.()"'«»]+$/g, '');
+			var ok = /^\d+$/.test(w) ? w.length >= 3 && w.length <= 4 : w.length >= 2;
+			if (ok && out.indexOf(w) === -1) {
+				out.push(w);
+			}
+		});
+		return out.slice(0, 5);
+	}
+
+	function startsWord(text, t) {
+		return text.indexOf(t) === 0 || text.indexOf(' ' + t) !== -1;
+	}
+
+	function rank(p, ts) {
+		var score = 0;
+		ts.forEach(function (t) {
+			if (/^\d+$/.test(t)) {
+				score += (+t === p.b || +t === p.d) ? 15 : 3;
+				return;
+			}
+			var name = 0;
+			if (p.sn === t) {
+				name += 30;
+			} else if (p.sn.indexOf(t) === 0) {
+				name += 20;
+			}
+			if (startsWord(p.gn, t)) {
+				name += p.gn.indexOf(t) === 0 ? 14 : 12;
+			}
+			if (!name && (p.sn + ' ' + p.gn).indexOf(t) !== -1) {
+				name = 8;
+			}
+			if (name) {
+				score += name;
+			} else if (p.on.indexOf(t) !== -1) {
+				score += 6;
+			} else if (p.pn.indexOf(t) !== -1) {
+				score += 4;
+			}
+		});
+		return score;
+	}
+
+	function personMatches(p, t) {
+		if (/^\d+$/.test(t)) {
+			return p.yy.indexOf(t) !== -1;
+		}
+		return p.sn.indexOf(t) !== -1 || p.gn.indexOf(t) !== -1 || p.on.indexOf(t) !== -1 || p.pn.indexOf(t) !== -1;
+	}
+
+	function resultsUrl(q) {
+		return cfg.results + (cfg.results.indexOf('?') === -1 ? '?' : '&') + cfg.param + '=' + encodeURIComponent(q);
+	}
+
+	function localSearch(q) {
+		var ts = terms(q);
+		var people = [];
+		var site = [];
+		if (ts.length) {
+			index.people.forEach(function (p) {
+				for (var i = 0; i < ts.length; i++) {
+					if (!personMatches(p, ts[i])) {
+						return;
+					}
+				}
+				people.push({ p: p, s: rank(p, ts), k: p.sn + ' ' + p.gn });
+			});
+			people.sort(function (a, b) {
+				if (a.s !== b.s) {
+					return b.s - a.s;
+				}
+				if (a.k !== b.k) {
+					return a.k < b.k ? -1 : 1;
+				}
+				return a.p.b - b.p.b;
+			});
+			var words = ts;
+			index.site.forEach(function (s, order) {
+				for (var i = 0; i < words.length; i++) {
+					if (s.x.indexOf(words[i]) === -1) {
+						return;
+					}
+				}
+				var inTitle = words.every(function (w) { return norm(s.t).indexOf(w) !== -1; });
+				site.push({ s: s, w: inTitle ? 0 : 1, o: order });
+			});
+			site.sort(function (a, b) {
+				return a.w - b.w || a.o - b.o;
+			});
+		}
+		var home = cfg.home || '';
+		function abs(u) {
+			return u.charAt(0) === '/' ? home + u : u;
+		}
+		return {
+			people: people.slice(0, 6).map(function (x) {
+				return { name: x.p.n, years: x.p.y, place: x.p.p, note: x.p.o, url: abs(x.p.u) };
+			}),
+			people_total: people.length,
+			site: site.slice(0, 5).map(function (x) {
+				return { title: x.s.t, type: x.s.k, url: abs(x.s.u) };
+			}),
+			site_total: site.length,
+			more_url: resultsUrl(q)
+		};
+	}
+
 	function el(tag, cls, text) {
 		var e = document.createElement(tag);
 		if (cls) {
@@ -118,6 +263,26 @@
 		}
 
 		function search(q) {
+			if (index) {
+				render(localSearch(q), q);
+				return;
+			}
+			if (cfg.index) {
+				loadIndex()
+					.then(function () {
+						if (q === lastQuery) {
+							render(localSearch(q), q);
+						}
+					})
+					.catch(function () {
+						remote(q);
+					});
+				return;
+			}
+			remote(q);
+		}
+
+		function remote(q) {
 			if (controller) {
 				controller.abort();
 			}
@@ -147,10 +312,11 @@
 				close();
 				return;
 			}
+			// The local index answers at once; a server request waits for a pause in typing.
 			timer = setTimeout(function () {
 				lastQuery = q;
 				search(q);
-			}, 250);
+			}, index ? 40 : 250);
 		});
 
 		input.addEventListener('keydown', function (e) {
@@ -175,6 +341,9 @@
 		});
 
 		input.addEventListener('focus', function () {
+			if (cfg.index && !index) {
+				loadIndex().catch(function () {});
+			}
 			if (panel.childNodes.length && input.value.trim().length >= 2) {
 				open();
 			}

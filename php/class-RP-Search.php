@@ -554,7 +554,12 @@ class Rootspersona_Search {
 	}
 
 	protected static function enqueue() {
-		$ver = defined( 'ROOTSPERSONA_VERSION' ) ? ROOTSPERSONA_VERSION : '1';
+		static $done = false;
+		if ( $done ) {
+			return;
+		}
+		$done = true;
+		$ver =defined( 'ROOTSPERSONA_VERSION' ) ? ROOTSPERSONA_VERSION : '1';
 		$url = plugin_dir_url( ROOTSPERSONA_PLUGIN_DIR . 'rootspersona.php' );
 		wp_enqueue_style( 'rootspersona-search', $url . 'css/rootspersona-search.css', array(), $ver );
 		wp_enqueue_script( 'rootspersona-search', $url . 'js/rootspersona-search.js', array(), $ver, true );
@@ -564,6 +569,11 @@ class Rootspersona_Search {
 			array(
 				'endpoint' => rest_url( 'rootspersona/v1/search' ),
 				'nonce'    => is_user_logged_in() ? wp_create_nonce( 'wp_rest' ) : '',
+				// Visitors search a prebuilt file in the browser: no WordPress request per keystroke.
+				'index'    => is_user_logged_in() ? '' : Rootspersona_Search_Index::url(),
+				'home'     => untrailingslashit( home_url() ),
+				'results'  => self::results_page_url(),
+				'param'    => self::PARAM,
 				'i18n'     => array(
 					'people'  => __( 'People', 'rootspersona' ),
 					'site'    => __( 'On the site', 'rootspersona' ),
