@@ -441,6 +441,15 @@ class Rootspersona_Persona_Site_Mender
             return $html;
         }
 
+        // Surnames of the tree: tell "Surname Given" titles from "Given Surname" ones.
+        $surnames = array();
+        foreach ( $persons as $p ) {
+            $s = mb_strtolower( trim( preg_replace( '/\s*\(.*$/u', '', (string) ( isset( $p['surname'] ) ? $p['surname'] : '' ) ) ) );
+            if ( '' !== $s ) {
+                $surnames[ $s ] = true;
+            }
+        }
+
         foreach ( $persons as $p ) {
             $page_id = isset( $p['page_id'] ) ? (int) $p['page_id'] : 0;
             if ( $page_id <= 0 ) {
@@ -450,13 +459,13 @@ class Rootspersona_Persona_Site_Mender
             if ( ! $post || 'trash' === $post->post_status ) {
                 continue;
             }
-            $new_title = isset( $p['name'] ) ? trim( (string) $p['name'] ) : '';
+            $old_meta  = (string) get_post_meta( $page_id, 'expected_name', true );
+            $old_title = (string) $post->post_title;
+            $new_title = self::title_like( $p, $old_title, $surnames );
             if ( $new_title === '' ) {
                 ++$skipped;
                 continue;
             }
-            $old_meta  = (string) get_post_meta( $page_id, 'expected_name', true );
-            $old_title = (string) $post->post_title;
             if ( $old_title === $new_title && $old_meta === $new_title ) {
                 ++$skipped;
                 continue;
@@ -489,5 +498,35 @@ class Rootspersona_Persona_Site_Mender
         $html .= '<p><a class="button button-primary" href="' . esc_url( admin_url( 'tools.php?page=rootsPersona_tools' ) ) . '">' . esc_html__( 'Return to Tools', 'rootspersona' ) . '</a></p>';
         $html .= '</div>';
         return $html;
+    }
+
+    /**
+     * The person's name written the way the page title already is: "Surname, Given",
+     * "Surname Given" or "Given Surname" (single spaces).
+     *
+     * @param array  $p         Row of get_persons_with_pages().
+     * @param string $old_title
+     * @param array  $surnames  Lower-case surnames of the tree.
+     * @return string
+     */
+    private static function title_like( $p, $old_title, $surnames ) {
+        $clean   = function ( $s ) {
+            return trim( preg_replace( '/\s+/u', ' ', (string) $s ) );
+        };
+        $given   = $clean( isset( $p['given'] ) ? $p['given'] : '' );
+        $surname = $clean( isset( $p['surname'] ) ? $p['surname'] : '' );
+        if ( '' === $given || '' === $surname ) {
+            return $clean( isset( $p['name'] ) ? $p['name'] : '' );
+        }
+        $old   = $clean( $old_title );
+        $words = explode( ' ', $old );
+        $first = mb_strtolower( rtrim( $words[0], ',' ) );
+        if ( false !== strpos( $old, ',' ) && isset( $surnames[ $first ] ) ) {
+            return $surname . ', ' . $given;
+        }
+        if ( isset( $surnames[ $first ] ) || ( '' !== $old && 0 === mb_stripos( $old, $surname ) ) ) {
+            return $surname . ' ' . $given;
+        }
+        return $given . ' ' . $surname;
     }
 }

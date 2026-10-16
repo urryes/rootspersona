@@ -783,6 +783,9 @@ if ( ! class_exists( 'Roots_Persona' ) ) {
                 $parts = explode( '|', $person_raw, 2 );
                 $p     = $parts[0];
                 $name  = isset( $parts[1] ) ? $parts[1] : '';
+                if ( '' === trim( $name ) ) {
+                    $name = trim( preg_replace( '/\s+/u', ' ', (string) Rootspersona_Dao_Factory::get_rp_persona_dao()->get_fullname( $p, $batch_id ) ) );
+                }
                 $page_id = Rootspersona_Persona_Helper::add_page( $p, $name, $options, $batch_id, null, null );
                 if ( $page_id != false ) {
                     Rootspersona_Dao_Factory::get_rp_indi_dao()->update_page( $p, $batch_id, $page_id );

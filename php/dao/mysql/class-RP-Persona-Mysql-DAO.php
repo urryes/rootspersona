@@ -1085,6 +1085,7 @@ class Rootspersona_Persona_Mysql_Dao extends Rootspersona_Mysql_DAO
         . ",CONCAT_WS(' ', (trim(replace(rnp.personal_name,'/',' '))), NULLIF(rnp.suffix,'')) AS full_name"
         **/
             . ",trim(replace(rnp.personal_name,'/',' ')) AS full_name"
+            . ",rnp.given AS given, rnp.surname AS surname"
             . ",ri.wp_page_id AS page"
             . " FROM rootspersona_indi ri"
             . " JOIN rootspersona_indi_name rip ON ri.id = rip.indi_id AND ri.batch_id = rip.indi_batch_id AND rip.seq_nbr = 1"
@@ -1102,6 +1103,8 @@ class Rootspersona_Persona_Mysql_Dao extends Rootspersona_Mysql_DAO
                 $p['batch_id'] = $rows[$idx]['batch_id'];
 
                 $p['name'] = $rows[$idx]['full_name'];  //AMSmith corrected fullname to full_name
+                $p['given'] = isset($rows[$idx]['given']) ? $rows[$idx]['given'] : '';
+                $p['surname'] = isset($rows[$idx]['surname']) ? $rows[$idx]['surname'] : '';
                 $p['page_id'] = $rows[$idx]['page'];
                 $persons[$idx] = $p;
             }
