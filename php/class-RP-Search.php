@@ -20,11 +20,25 @@ class Rootspersona_Search {
 
 	const PARAM = 'rp_search';
 
+	/** @var int Search boxes printed so far on this page. */
+	protected static $boxes = 0;
+
 	public static function init() {
 		add_shortcode( 'rootspersona_search', array( __CLASS__, 'box_shortcode' ) );
 		add_shortcode( 'rootspersona_search_results', array( __CLASS__, 'results_shortcode' ) );
 		add_action( 'rest_api_init', array( __CLASS__, 'register_route' ) );
 		add_action( 'save_post', array( __CLASS__, 'forget_results_page' ), 10, 2 );
+		// Yoast SEO "Remove unregistered URL parameters" redirected visitors to the
+		// results page without the search term: the parameters are ours.
+		add_filter( 'Yoast\WP\SEO\allowlist_permalink_vars', array( __CLASS__, 'allow_url_params' ) );
+	}
+
+	/**
+	 * @param array $vars
+	 * @return array
+	 */
+	public static function allow_url_params( $vars ) {
+		return array_merge( (array) $vars, array( self::PARAM, 'rp_pp', 'rp_sp' ) );
 	}
 
 	/**
@@ -489,6 +503,7 @@ class Rootspersona_Search {
 			'rootspersona_search'
 		);
 		self::enqueue();
+		self::$boxes++;
 		$action = '' !== $atts['results'] ? esc_url_raw( $atts['results'] ) : self::results_page_url();
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only search term.
 		$value = isset( $_GET[ self::PARAM ] ) ? sanitize_text_field( wp_unslash( $_GET[ self::PARAM ] ) ) : '';
@@ -509,16 +524,21 @@ class Rootspersona_Search {
 	/**
 	 * Full results page.
 	 *
+	 * @param array $atts box: auto (default) — a search box only when the page has none yet
+	 *                    (e.g. one in the site header), yes, no.
 	 * @return string
 	 */
 	public static function results_shortcode( $atts ) {
+		$atts = shortcode_atts( array( 'box' => 'auto' ), $atts, 'rootspersona_search_results' );
+		$box  = strtolower( (string) $atts['box'] );
+		$box  = 'yes' === $box || ( 'no' !== $box && 0 === self::$boxes );
 		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- read-only search and paging.
 		$q  = isset( $_GET[ self::PARAM ] ) ? sanitize_text_field( wp_unslash( $_GET[ self::PARAM ] ) ) : '';
 		$pp = isset( $_GET['rp_pp'] ) ? max( 1, absint( $_GET['rp_pp'] ) ) : 1;
 		$sp = isset( $_GET['rp_sp'] ) ? max( 1, absint( $_GET['rp_sp'] ) ) : 1;
 		// phpcs:enable
 		$html = '<div class="rp-search-results">'
-			. self::box_shortcode( array( 'results' => get_permalink() ) );
+			. ( $box ? self::box_shortcode( array( 'results' => get_permalink() ) ) : '' );
 		if ( '' === $q ) {
 			return $html . '</div>';
 		}
