@@ -107,6 +107,14 @@ Currently you will lose any links to pictures if you do that.
 
 RootsPersona is translated by the community at [translate.wordpress.org](https://translate.wordpress.org/projects/wp-plugins/rootspersona/). Open your language there and suggest or correct a string. Once the language team approves it, WordPress delivers it to all sites automatically - no plugin update is needed.
 
+= Where does the map on a persona page come from? Does it contact other servers? =
+
+When the GEDCOM file gives coordinates for a place (PLAC with MAP, LATI and LONG), the persona page shows the places of the person's life on a map. The map is drawn with [Leaflet](https://leafletjs.com/) (included in the plugin, BSD 2-Clause license) and the map images come from [OpenStreetMap](https://www.openstreetmap.org/copyright): when a visitor scrolls to the map, their browser loads the images from the OpenStreetMap servers, which see the visitor's IP address. Mention this in your privacy policy if your site needs one. The map can be switched off in Settings (Show on the page → Map of places), and developers can use another map provider with the `rootspersona_map_tiles` filter.
+
+= My genealogy program links photos to people. How do they get onto the site? =
+
+The GEDCOM file only names the photo files on your computer. Open Tools → RootsPersona → Upload photos and choose the folder with the photos: only the files the tree refers to are uploaded, and each appears on the pages of its people.
+
 == Screenshots ==
 
 1. Formatted persona screen

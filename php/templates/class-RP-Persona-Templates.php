@@ -82,8 +82,9 @@ class Rootspersona_Persona_Templates {
 	 *  intro  — header, key facts, biography;
 	 *  family — family, place in the family tree, descendants;
 	 *  photos — further photos;
+	 *  map     — places of the person's events on a map;
 	 *  sources — sources cited for the person;
-	 *  rest   — family + photos + sources;
+	 *  rest   — family + photos + map + sources;
 	 *  all    — everything (default).
 	 *
 	 * @param array $atts
@@ -91,7 +92,7 @@ class Rootspersona_Persona_Templates {
 	 */
 	public static function resolve_part( $atts ) {
 		$part = is_array( $atts ) && ! empty( $atts['part'] ) ? sanitize_key( (string) $atts['part'] ) : 'all';
-		return in_array( $part, array( 'all', 'intro', 'family', 'photos', 'sources', 'rest' ), true ) ? $part : 'all';
+		return in_array( $part, array( 'all', 'intro', 'family', 'photos', 'map', 'sources', 'rest' ), true ) ? $part : 'all';
 	}
 
 	/**
@@ -111,14 +112,16 @@ class Rootspersona_Persona_Templates {
 				. esc_html__( 'Information about this person is private.', 'rootspersona' ) . '</p></article>';
 		} else {
 			$pieces = ( 'chronicle' === $slug ) ? self::chronicle( $view, $part ) : self::archive( $view );
+			$pieces['map']     = self::section( 'map', __( 'Places on the map', 'rootspersona' ), Rootspersona_Map::html( $view['map'] ) );
 			$pieces['sources'] = self::sources( $view );
 			$keys   = array(
-				'all'     => array( 'intro', 'family', 'photos', 'sources' ),
+				'all'     => array( 'intro', 'family', 'photos', 'map', 'sources' ),
 				'intro'   => array( 'intro' ),
 				'family'  => array( 'family' ),
 				'photos'  => array( 'photos' ),
+				'map'     => array( 'map' ),
 				'sources' => array( 'sources' ),
-				'rest'    => array( 'family', 'photos', 'sources' ),
+				'rest'    => array( 'family', 'photos', 'map', 'sources' ),
 			);
 			$inner = '';
 			foreach ( $keys[ $part ] as $k ) {

@@ -41,6 +41,7 @@ class Rootspersona_Persona_View {
 			'counts'      => array( 'children' => 0, 'grandchildren' => 0, 'great_grandchildren' => 0 ),
 			'other_names' => array(),
 			'sources'     => array(),
+			'map'         => array(),
 		);
 		if ( $view['private'] ) {
 			return $view;
@@ -104,6 +105,7 @@ class Rootspersona_Persona_View {
 			$view['died']['known'] = true;
 		}
 		$view['residences'] = self::unique_by_text( $view['residences'] );
+		$view['map']        = Rootspersona_Map::points( $persona, $options );
 		$view['occupations'] = self::unique_by_text( $view['occupations'] );
 
 		// Biography.

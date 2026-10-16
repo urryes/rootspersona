@@ -7,7 +7,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Brings the plugin tables of an existing site up to the structure in
  * sql/create_tables.sql (which only runs on a fresh install). Every step checks
  * what is already there, so it is safe to run again; it runs once per
- * structure version, on admin pages and before a GEDCOM import.
+ * structure version, on the first request after an update and before a GEDCOM import.
  *
  * Version 2: what the GEDCOM import used to drop is now kept — coordinates,
  * age and address of events, citation notes, repositories of sources, media
@@ -20,7 +20,9 @@ class Rootspersona_Db_Upgrade {
 	const OPTION  = 'rootspersona_db_version';
 
 	public static function init() {
-		add_action( 'admin_init', array( __CLASS__, 'maybe_upgrade' ) );
+		// Any request: pages read the new columns, so the tables must not wait for an admin visit.
+		// The version option is autoloaded, so the check costs no query.
+		add_action( 'init', array( __CLASS__, 'maybe_upgrade' ), 1 );
 	}
 
 	/**
@@ -39,7 +41,7 @@ class Rootspersona_Db_Upgrade {
 		// Version 3: the WordPress attachment a media file was uploaded as.
 		$ok = self::add_column( $p . 'media_file', 'wp_attachment_id', 'bigint(20) unsigned DEFAULT NULL' ) && $ok;
 		if ( $ok ) {
-			update_option( self::OPTION, self::VERSION, false );
+			update_option( self::OPTION, self::VERSION, true );
 		}
 		return $ok;
 	}

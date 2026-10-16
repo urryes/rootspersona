@@ -28,6 +28,7 @@ class Rootspersona_Persona_Page_Builder
         $want_intro  = in_array( $part, array( 'all', 'intro' ), true );
         $want_family = in_array( $part, array( 'all', 'family', 'rest' ), true );
         $want_photos = in_array( $part, array( 'all', 'photos', 'rest' ), true );
+        $want_map    = in_array( $part, array( 'all', 'map', 'rest' ), true );
         if ( ! $want_intro ) {
             $options['hide_header'] = 1;
             $options['hide_bio']    = 1;
@@ -74,6 +75,12 @@ class Rootspersona_Persona_Page_Builder
         }
         if ($options['hide_pictures'] == 0 && isset($persona->picfiles) && count($persona->picfiles) > 0) {
             $block .= Rootspersona_Picture_Panel_Creator::create($persona, $options);
+        }
+        if ($want_map) {
+            $map = Rootspersona_Map::html(Rootspersona_Map::points($persona, $options));
+            if ('' !== $map) {
+                $block .= '<section class="rp_truncate">' . Rootspersona_Persona_Helper::get_banner($options, __('Places on the map', 'rootspersona')) . $map . '</section>';
+            }
         }
         if ($options['hide_evidence'] == 0 && isset($persona->sources) && count($persona->sources) > 0) {
             $block .= Rootspersona_Evidence_Panel_Creator::create($persona, $options);

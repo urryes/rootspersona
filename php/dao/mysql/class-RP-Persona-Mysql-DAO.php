@@ -690,7 +690,7 @@ class Rootspersona_Persona_Mysql_Dao extends Rootspersona_Mysql_DAO
      */
     public function get_birth_and_death_dates($batch_id, $id)
     {
-        $sql = "SELECT red.event_type AS event_type, red.event_date AS event_date, red.place AS place"
+        $sql = "SELECT red.event_type AS event_type, red.event_date AS event_date, red.place AS place, red.place_lat AS place_lat, red.place_long AS place_long"
             . " FROM rootspersona_indi_event rie"
             . " JOIN rootspersona_event_detail red ON red.id = rie.event_id"
             . " WHERE rie.indi_id = ? AND rie.indi_batch_id = ?"
@@ -822,7 +822,7 @@ class Rootspersona_Persona_Mysql_Dao extends Rootspersona_Mysql_DAO
      */
     public function get_persona_events($id, $batch_id)
     {
-        $sql = "SELECT event_type, event_date, place, classification, cause"
+        $sql = "SELECT event_type, event_date, place, classification, cause, place_lat, place_long"
             . " FROM rootspersona_indi_event rie"
             . " JOIN rootspersona_event_detail red ON red.id = rie.event_id"
             . " WHERE rie.indi_id = ? AND rie.indi_batch_id = ?";
@@ -850,6 +850,9 @@ class Rootspersona_Persona_Mysql_Dao extends Rootspersona_Mysql_DAO
                 $event['place'] = $rows[$idx]['place'];
                 $event['classification'] = $rows[$idx]['classification'];
                 $event['cause'] = $rows[$idx]['cause'];
+                // Coordinates of the place (GEDCOM PLAC/MAP), for the map.
+                $event['lat'] = isset($rows[$idx]['place_lat']) ? $rows[$idx]['place_lat'] : null;
+                $event['lng'] = isset($rows[$idx]['place_long']) ? $rows[$idx]['place_long'] : null;
                 $event['associated_person'] = null; //array('name'=>'', 'isPrivate'=> false);
                 $events[] = $event;
             }
@@ -896,6 +899,8 @@ class Rootspersona_Persona_Mysql_Dao extends Rootspersona_Mysql_DAO
                     $event['type'] = 'Marriage';
                     $event['date'] = null;
                     $event['place'] = null;
+                    $event['lat'] = null;
+                    $event['lng'] = null;
                     $event['divorced'] = false;
                     $event['divorce_date'] = '';
                     foreach ($this->get_family_events($rows[$idx]['id'], $batch_id) as $fe) {
@@ -903,6 +908,8 @@ class Rootspersona_Persona_Mysql_Dao extends Rootspersona_Mysql_DAO
                         if ($type === 'MARRIAGE' && $event['date'] === null) {
                             $event['date'] = $fe['event_date'];
                             $event['place'] = $fe['place'];
+                            $event['lat'] = isset($fe['place_lat']) ? $fe['place_lat'] : null;
+                            $event['lng'] = isset($fe['place_long']) ? $fe['place_long'] : null;
                         } elseif (strpos($type, 'DIVORCE') === 0 || $type === 'ANNULMENT') {
                             $event['divorced'] = true;
                             if ('' === $event['divorce_date']) {
@@ -938,7 +945,7 @@ class Rootspersona_Persona_Mysql_Dao extends Rootspersona_Mysql_DAO
      */
     public function get_family_events($fam_id, $batch_id)
     {
-        $sql = "SELECT red.event_type AS event_type, red.event_date AS event_date, red.place AS place"
+        $sql = "SELECT red.event_type AS event_type, red.event_date AS event_date, red.place AS place, red.place_lat AS place_lat, red.place_long AS place_long"
             . " FROM rootspersona_fam_event rfe"
             . " JOIN rootspersona_event_detail red ON red.id = rfe.event_id"
             . " WHERE rfe.fam_id = ? AND rfe.fam_batch_id = ?";

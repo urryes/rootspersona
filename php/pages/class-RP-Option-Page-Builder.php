@@ -239,6 +239,7 @@ class Rootspersona_Option_Page_Builder
 		echo '<fieldset>';
 		$this->show_checkbox( $options, 'hide_bio', __( 'Biography', 'rootspersona' ) );
 		$this->show_checkbox( $options, 'hide_pictures', __( 'Photos', 'rootspersona' ), __( 'the classic header keeps its picture', 'rootspersona' ) );
+		$this->show_checkbox( $options, 'hide_map', __( 'Map of places', 'rootspersona' ), __( 'places with coordinates from the GEDCOM file, on OpenStreetMap', 'rootspersona' ) );
 		echo '</fieldset>';
 		$this->row_end();
 

@@ -267,6 +267,7 @@ require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Gedcom-Loader.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Gedcom-Export.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Db-Upgrade.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Media-Import.php';
+require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Map.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Gedcom-Import-Session.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Persona-Factory.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Index-Factory.php';
@@ -1920,6 +1921,7 @@ if ( ! class_exists( 'Roots_Persona' ) ) {
             $options['hide_family_c']      = isset( $i['hide_family_c'] ) ? ( (int) $i['hide_family_c'] === 1 ? 1 : 0 ) : ( isset( $prev['hide_family_c'] ) ? (int) $prev['hide_family_c'] : 0 );
             $options['hide_family_s']      = isset( $i['hide_family_s'] ) ? ( (int) $i['hide_family_s'] === 1 ? 1 : 0 ) : ( isset( $prev['hide_family_s'] ) ? (int) $prev['hide_family_s'] : 0 );
             $options['hide_evidence']       = isset( $i['hide_evidence'] ) ? ( (int) $i['hide_evidence'] === 1 ? 1 : 0 ) : ( isset( $prev['hide_evidence'] ) ? (int) $prev['hide_evidence'] : 0 );
+            $options['hide_map']            = isset( $i['hide_map'] ) ? ( (int) $i['hide_map'] === 1 ? 1 : 0 ) : ( isset( $prev['hide_map'] ) ? (int) $prev['hide_map'] : 0 );
             $options['hide_pictures']       = isset( $i['hide_pictures'] ) ? ( (int) $i['hide_pictures'] === 1 ? 1 : 0 ) : ( isset( $prev['hide_pictures'] ) ? (int) $prev['hide_pictures'] : 0 );
             $options['hide_edit_links']     = isset( $i['hide_edit_links'] ) ? ( (int) $i['hide_edit_links'] === 1 ? 1 : 0 ) : ( isset( $prev['hide_edit_links'] ) ? (int) $prev['hide_edit_links'] : 0 );
             $options['hide_undef_pics']     = isset( $i['hide_undef_pics'] ) ? ( (int) $i['hide_undef_pics'] === 1 ? 1 : 0 ) : ( isset( $prev['hide_undef_pics'] ) ? (int) $prev['hide_undef_pics'] : 0 );
