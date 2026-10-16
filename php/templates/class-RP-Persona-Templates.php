@@ -72,8 +72,7 @@ class Rootspersona_Persona_Templates {
 		$options['hide_family_c']    = 0;
 		$options['hide_family_s']    = 0;
 		$options['hide_descendancy'] = 1;
-		$options['hide_evidence']    = 1;
-		// Biography is loaded unless the site hid it.
+		// Biography and sources are loaded unless the site hid them.
 		return $options;
 	}
 
@@ -83,7 +82,8 @@ class Rootspersona_Persona_Templates {
 	 *  intro  — header, key facts, biography;
 	 *  family — family, place in the family tree, descendants;
 	 *  photos — further photos;
-	 *  rest   — family + photos;
+	 *  sources — sources cited for the person;
+	 *  rest   — family + photos + sources;
 	 *  all    — everything (default).
 	 *
 	 * @param array $atts
@@ -91,7 +91,7 @@ class Rootspersona_Persona_Templates {
 	 */
 	public static function resolve_part( $atts ) {
 		$part = is_array( $atts ) && ! empty( $atts['part'] ) ? sanitize_key( (string) $atts['part'] ) : 'all';
-		return in_array( $part, array( 'all', 'intro', 'family', 'photos', 'rest' ), true ) ? $part : 'all';
+		return in_array( $part, array( 'all', 'intro', 'family', 'photos', 'sources', 'rest' ), true ) ? $part : 'all';
 	}
 
 	/**
@@ -111,12 +111,14 @@ class Rootspersona_Persona_Templates {
 				. esc_html__( 'Information about this person is private.', 'rootspersona' ) . '</p></article>';
 		} else {
 			$pieces = ( 'chronicle' === $slug ) ? self::chronicle( $view, $part ) : self::archive( $view );
+			$pieces['sources'] = self::sources( $view );
 			$keys   = array(
-				'all'    => array( 'intro', 'family', 'photos' ),
-				'intro'  => array( 'intro' ),
-				'family' => array( 'family' ),
-				'photos' => array( 'photos' ),
-				'rest'   => array( 'family', 'photos' ),
+				'all'     => array( 'intro', 'family', 'photos', 'sources' ),
+				'intro'   => array( 'intro' ),
+				'family'  => array( 'family' ),
+				'photos'  => array( 'photos' ),
+				'sources' => array( 'sources' ),
+				'rest'    => array( 'family', 'photos', 'sources' ),
 			);
 			$inner = '';
 			foreach ( $keys[ $part ] as $k ) {
@@ -696,5 +698,30 @@ class Rootspersona_Persona_Templates {
 			return $label;
 		}
 		return 2 === $i ? __( 'Father', 'rootspersona' ) : __( 'Mother', 'rootspersona' );
+	}
+
+	/**
+	 * "Sources" section: title (linked to its evidence page when there is one)
+	 * and the cited pages, e.g. "Folio 12, entry 34".
+	 */
+	private static function sources( $view ) {
+		if ( empty( $view['sources'] ) ) {
+			return '';
+		}
+		$items = '';
+		foreach ( $view['sources'] as $src ) {
+			if ( '' === $src['title'] ) {
+				continue;
+			}
+			$title  = '' !== $src['url']
+				? '<a href="' . esc_url( $src['url'] ) . '">' . esc_html( $src['title'] ) . '</a>'
+				: esc_html( $src['title'] );
+			$items .= '<li class="rp-source">' . $title
+				. ( $src['pages'] ? ' <span class="rp-source__pages">' . esc_html( implode( '; ', $src['pages'] ) ) . '</span>' : '' )
+				. '</li>';
+		}
+		return '' !== $items
+			? self::section( 'sources', __( 'Sources', 'rootspersona' ), '<ol class="rp-sources">' . $items . '</ol>' )
+			: '';
 	}
 }

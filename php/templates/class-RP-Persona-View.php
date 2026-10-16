@@ -40,11 +40,22 @@ class Rootspersona_Persona_View {
 			'children'    => array(),
 			'counts'      => array( 'children' => 0, 'grandchildren' => 0, 'great_grandchildren' => 0 ),
 			'other_names' => array(),
+			'sources'     => array(),
 		);
 		if ( $view['private'] ) {
 			return $view;
 		}
 		$view['other_names'] = Rootspersona_Persona_Helper::other_names_text( $persona );
+		if ( empty( $options['hide_evidence'] ) && ! empty( $persona->sources ) && is_array( $persona->sources ) ) {
+			foreach ( $persona->sources as $src ) {
+				$page = isset( $src['page_id'] ) ? (int) $src['page_id'] : 0;
+				$view['sources'][] = array(
+					'title' => trim( (string) ( '' !== trim( (string) $src['src_title'] ) ? $src['src_title'] : $src['src_abbr'] ) ),
+					'pages' => isset( $src['src_pages'] ) ? (array) $src['src_pages'] : array(),
+					'url'   => ( $page > 0 && 'publish' === get_post_status( $page ) ) ? get_permalink( $page ) : '',
+				);
+			}
+		}
 
 		if ( ! $hide_dates ) {
 			$view['born']['date'] = self::format_date( $persona->birth_date );

@@ -18,15 +18,15 @@ msgstr ""
 msgid "RootsPersona"
 msgstr "RootsPersona"
 
-#: rootspersona.php:1034
+#: rootspersona.php:1035
 msgid "You do not have permission to upload files."
 msgstr "У вас нет прав на загрузку файлов."
 
 #: php/pages/class-RP-Option-Page-Builder.php:240
 #: php/pages/panels/class-RP-Bio-Panel-Creator.php:47
 #: php/pages/panels/class-RP-Bio-Panel-Creator.php:65
-#: php/templates/class-RP-Persona-Templates.php:334
-#: php/templates/class-RP-Persona-Templates.php:578
+#: php/templates/class-RP-Persona-Templates.php:336
+#: php/templates/class-RP-Persona-Templates.php:580
 msgid "Biography"
 msgstr "Биография"
 
@@ -141,7 +141,7 @@ msgstr "Редактировать данные персоны"
 msgid "Entries Per Page"
 msgstr "Записей на Страницу"
 
-#: rootspersona.php:790
+#: rootspersona.php:791
 msgid "Error creating page for"
 msgstr "Ошибка создания страницы для"
 
@@ -152,11 +152,11 @@ msgstr "Факты"
 
 #: php/class-RP-Template-Colors.php:155
 #: php/pages/panels/class-RP-Group-Sheet-Panel-Creator.php:129
-#: php/templates/class-RP-Persona-Templates.php:698
+#: php/templates/class-RP-Persona-Templates.php:700
 msgid "Father"
 msgstr "Отец"
 
-#: rootspersona.php:1020
+#: rootspersona.php:1021
 msgid "For internal use only"
 msgstr "Только для внутреннего пользования"
 
@@ -188,7 +188,7 @@ msgstr "Цвет строки заголовка индекса"
 msgid "Index Odd Row Color"
 msgstr "Цвет нечетных строк индекса"
 
-#: rootspersona.php:412
+#: rootspersona.php:413
 msgid "Invalid person id."
 msgstr "Неверный ID (идентификатор) персоны"
 
@@ -218,13 +218,13 @@ msgstr "Только для Участников"
 
 #: php/class-RP-Template-Colors.php:156
 #: php/pages/panels/class-RP-Group-Sheet-Panel-Creator.php:137
-#: php/templates/class-RP-Persona-Templates.php:698
+#: php/templates/class-RP-Persona-Templates.php:700
 msgid "Mother"
 msgstr "Мать"
 
-#: rootspersona.php:819
-#: rootspersona.php:858
-#: rootspersona.php:945
+#: rootspersona.php:820
+#: rootspersona.php:859
+#: rootspersona.php:946
 msgid "No people selected."
 msgstr "Не выбрано Людей"
 
@@ -249,7 +249,7 @@ msgid "PARENT"
 msgstr "РОДИТЕЛИ"
 
 #. translators: %s: page ID created by RootsPersona.
-#: rootspersona.php:786
+#: rootspersona.php:787
 #, php-format
 msgid "Page %s created for"
 msgstr "Страница %s  создана для"
@@ -455,16 +455,16 @@ msgstr "Топ Фамилий"
 msgid "Build one or more family history pages from a Gedcom file."
 msgstr "Создает от одной и более страниц семейной истории из файла GEDCOM"
 
-#: rootspersona.php:1067
+#: rootspersona.php:1068
 msgid "Empty File."
 msgstr "Файл пуст"
 
-#: rootspersona.php:1116
+#: rootspersona.php:1117
 msgid "Content reserved for registered members."
 msgstr "Контент только для зарегистрированных пользователей."
 
-#: rootspersona.php:1061
-#: rootspersona.php:1064
+#: rootspersona.php:1062
+#: rootspersona.php:1065
 msgid "Error Uploading File."
 msgstr "Ошибка загрузки файла"
 
@@ -829,7 +829,7 @@ msgid "Failed to write SVG file."
 msgstr "Не удалось записать файл SVG."
 
 #: admin/class-rootspersona-svg-admin.php:541
-#: rootspersona.php:2086
+#: rootspersona.php:2088
 msgid "Insufficient permissions."
 msgstr "Недостаточно прав."
 
@@ -976,12 +976,12 @@ msgid "SVG generator not found."
 msgstr "Генератор SVG не найден."
 
 #: includes/class-rootspersona-svg-shortcode.php:147
-#: rootspersona.php:2125
+#: rootspersona.php:2127
 msgid "Failed to generate SVG tree."
 msgstr "Не удалось создать SVG-дерево."
 
 #: includes/class-rootspersona-svg-shortcode.php:172
-#: rootspersona.php:2136
+#: rootspersona.php:2138
 msgid "An error occurred while generating the tree."
 msgstr "При построении дерева произошла ошибка."
 
@@ -1027,12 +1027,12 @@ msgstr "Журнал может содержать короткие фрагме
 
 #: php/class-RP-Log.php:250
 #: php/class-RP-Log.php:275
-#: rootspersona.php:515
-#: rootspersona.php:647
-#: rootspersona.php:808
-#: rootspersona.php:834
-#: rootspersona.php:917
-#: rootspersona.php:973
+#: rootspersona.php:516
+#: rootspersona.php:648
+#: rootspersona.php:809
+#: rootspersona.php:835
+#: rootspersona.php:918
+#: rootspersona.php:974
 msgid "You do not have permission to perform this action."
 msgstr "У вас нет прав на это действие."
 
@@ -1058,7 +1058,7 @@ msgstr "Страница %1$s: %2$s"
 
 #: php/class-RP-Persona-Site-Mender.php:435
 #: php/pages/class-RP-Tools-Page-Builder.php:90
-#: rootspersona.php:889
+#: rootspersona.php:890
 msgid "Sync page titles from database"
 msgstr "Обновить заголовки страниц из базы данных"
 
@@ -1178,60 +1178,60 @@ msgstr "Этот файл РутсПерсоны не загружен: друг
 msgid "This RootsPersona file was not loaded: another copy already loaded the same PHP code. Deactivate the other plugin."
 msgstr "Этот файл РутсПерсоны не загружен: другая копия уже загрузила тот же PHP-код. Отключите другой плагин."
 
-#: rootspersona.php:550
-#: rootspersona.php:590
-#: rootspersona.php:662
-#: rootspersona.php:844
-#: rootspersona.php:929
-#: rootspersona.php:1051
+#: rootspersona.php:551
+#: rootspersona.php:591
+#: rootspersona.php:663
+#: rootspersona.php:845
+#: rootspersona.php:930
+#: rootspersona.php:1052
 msgid "Security check failed. Please refresh and try again."
 msgstr "Проверка безопасности не пройдена. Обновите страницу и повторите попытку."
 
 #. translators: %s: missing personId.
-#: rootspersona.php:631
+#: rootspersona.php:632
 #, php-format
 msgid "Missing personId: %s"
 msgstr "Отсутствует personId: %s"
 
-#: rootspersona.php:746
+#: rootspersona.php:747
 msgid "Unknown or unsupported action. Nothing was saved."
 msgstr "Неизвестное или неподдерживаемое действие. Ничего не сохранено."
 
-#: rootspersona.php:884
+#: rootspersona.php:885
 msgid "GEDCOM uploaded: new or changed records were merged into the database for this batch."
 msgstr "GEDCOM-файл загружен: новые и изменённые записи объединены с базой данных для этой группы."
 
-#: rootspersona.php:886
+#: rootspersona.php:887
 msgid "The list below only adds WordPress pages for people who do not have one yet; it may be empty if everyone already has a page."
 msgstr "Список ниже добавляет страницы WordPress только для персон, у которых их ещё нет; он может быть пустым, если у всех уже есть страницы."
 
-#: rootspersona.php:888
+#: rootspersona.php:889
 msgid "To refresh page titles from the updated database, use"
 msgstr "Чтобы обновить заголовки страниц из обновлённой базы данных, используйте"
 
-#: rootspersona.php:890
+#: rootspersona.php:891
 msgid "Tools menu"
 msgstr "меню «Инструменты»"
 
-#: rootspersona.php:979
+#: rootspersona.php:980
 msgid "Security check failed. Please refresh the Tools page and try again."
 msgstr "Проверка безопасности не пройдена. Обновите страницу «Инструменты» и повторите попытку."
 
 #. translators: %s: unsupported action name.
-#: rootspersona.php:1017
+#: rootspersona.php:1018
 #, php-format
 msgid "Action %s not supported."
 msgstr "Действие %s не поддерживается."
 
-#: rootspersona.php:2083
+#: rootspersona.php:2085
 msgid "You must be logged in to view this content."
 msgstr "Чтобы просмотреть этот материал, нужно войти в систему."
 
-#: rootspersona.php:2113
+#: rootspersona.php:2115
 msgid "Person ID is required."
 msgstr "Требуется ID персоны."
 
-#: rootspersona.php:2039
+#: rootspersona.php:2041
 msgid "The RootsPersona SVG tree is disabled (experimental feature). To enable it, set the ROOTSPERSONA_ENABLE_SVG constant to true in wp-config.php."
 msgstr "SVG-дерево РутсПерсоны отключено (экспериментальная функция). Чтобы включить его, задайте константе ROOTSPERSONA_ENABLE_SVG значение true в wp-config.php."
 
@@ -1259,128 +1259,128 @@ msgstr "Летопись (линия поколений)"
 msgid "Information about this person is private."
 msgstr "Сведения об этом человеке скрыты."
 
-#: php/templates/class-RP-Persona-Templates.php:167
+#: php/templates/class-RP-Persona-Templates.php:169
 msgid "Unknown"
 msgstr "Неизвестно"
 
-#: php/templates/class-RP-Persona-Templates.php:202
+#: php/templates/class-RP-Persona-Templates.php:204
 msgid "Wife"
 msgstr "Жена"
 
-#: php/templates/class-RP-Persona-Templates.php:205
+#: php/templates/class-RP-Persona-Templates.php:207
 msgid "Husband"
 msgstr "Муж"
 
-#: php/templates/class-RP-Persona-Templates.php:207
-#: php/templates/class-RP-Persona-Templates.php:360
+#: php/templates/class-RP-Persona-Templates.php:209
+#: php/templates/class-RP-Persona-Templates.php:362
 msgid "Spouse"
 msgstr "Супруг(а)"
 
 #: php/class-RP-Template-Colors.php:154
-#: php/templates/class-RP-Persona-Templates.php:237
+#: php/templates/class-RP-Persona-Templates.php:239
 msgid "Born"
 msgstr "Родился(-ась)"
 
-#: php/templates/class-RP-Persona-Templates.php:245
+#: php/templates/class-RP-Persona-Templates.php:247
 msgid "Died"
 msgstr "Ушёл(-ла) из жизни"
 
-#: php/templates/class-RP-Persona-Templates.php:262
+#: php/templates/class-RP-Persona-Templates.php:264
 msgid "Occupation"
 msgstr "Род занятий"
 
-#: php/templates/class-RP-Persona-Templates.php:265
+#: php/templates/class-RP-Persona-Templates.php:267
 msgid "Places of residence"
 msgstr "Места проживания"
 
-#: php/templates/class-RP-Persona-Templates.php:325
-#: php/templates/class-RP-Persona-Templates.php:367
-#: php/templates/class-RP-Persona-Templates.php:471
-#: php/templates/class-RP-Persona-Templates.php:623
+#: php/templates/class-RP-Persona-Templates.php:327
+#: php/templates/class-RP-Persona-Templates.php:369
+#: php/templates/class-RP-Persona-Templates.php:473
+#: php/templates/class-RP-Persona-Templates.php:625
 msgid "Children"
 msgstr "Дети"
 
-#: php/templates/class-RP-Persona-Templates.php:350
-#: php/templates/class-RP-Persona-Templates.php:542
+#: php/templates/class-RP-Persona-Templates.php:352
+#: php/templates/class-RP-Persona-Templates.php:544
 msgid "Parents"
 msgstr "Родители"
 
 #. translators: %s: marriage date and/or place.
-#: php/templates/class-RP-Persona-Templates.php:675
+#: php/templates/class-RP-Persona-Templates.php:677
 #, php-format
 msgid "Married: %s"
 msgstr "Брак: %s"
 
-#: php/templates/class-RP-Persona-Templates.php:360
+#: php/templates/class-RP-Persona-Templates.php:362
 msgid "Spouses"
 msgstr "Супруги"
 
-#: php/templates/class-RP-Persona-Templates.php:374
-#: php/templates/class-RP-Persona-Templates.php:574
+#: php/templates/class-RP-Persona-Templates.php:376
+#: php/templates/class-RP-Persona-Templates.php:576
 msgid "Brothers and sisters"
 msgstr "Братья и сёстры"
 
-#: php/templates/class-RP-Persona-Templates.php:377
+#: php/templates/class-RP-Persona-Templates.php:379
 msgid "Family"
 msgstr "Семья"
 
-#: php/templates/class-RP-Persona-Templates.php:381
+#: php/templates/class-RP-Persona-Templates.php:383
 msgid "Place in the family tree"
 msgstr "Место в родословной"
 
 #: php/pages/class-RP-Option-Page-Builder.php:257
-#: php/templates/class-RP-Persona-Templates.php:384
-#: php/templates/class-RP-Persona-Templates.php:638
+#: php/templates/class-RP-Persona-Templates.php:386
+#: php/templates/class-RP-Persona-Templates.php:640
 msgid "Descendants"
 msgstr "Потомки"
 
 #: php/pages/class-RP-Option-Page-Builder.php:241
-#: php/templates/class-RP-Persona-Templates.php:389
-#: php/templates/class-RP-Persona-Templates.php:589
+#: php/templates/class-RP-Persona-Templates.php:391
+#: php/templates/class-RP-Persona-Templates.php:591
 msgid "Photos"
 msgstr "Фотографии"
 
-#: php/templates/class-RP-Persona-Templates.php:428
 #: php/templates/class-RP-Persona-Templates.php:430
-#: php/templates/class-RP-Persona-Templates.php:529
+#: php/templates/class-RP-Persona-Templates.php:432
+#: php/templates/class-RP-Persona-Templates.php:531
 msgid "Grandfather"
 msgstr "Дедушка"
 
-#: php/templates/class-RP-Persona-Templates.php:429
 #: php/templates/class-RP-Persona-Templates.php:431
-#: php/templates/class-RP-Persona-Templates.php:529
+#: php/templates/class-RP-Persona-Templates.php:433
+#: php/templates/class-RP-Persona-Templates.php:531
 msgid "Grandmother"
 msgstr "Бабушка"
 
-#: php/templates/class-RP-Persona-Templates.php:457
+#: php/templates/class-RP-Persona-Templates.php:459
 msgid "Child"
 msgstr "Ребёнок"
 
-#: php/templates/class-RP-Persona-Templates.php:472
+#: php/templates/class-RP-Persona-Templates.php:474
 msgid "Grandchildren"
 msgstr "Внуки"
 
-#: php/templates/class-RP-Persona-Templates.php:473
+#: php/templates/class-RP-Persona-Templates.php:475
 msgid "Great-grandchildren"
 msgstr "Правнуки"
 
-#: php/templates/class-RP-Persona-Templates.php:533
+#: php/templates/class-RP-Persona-Templates.php:535
 msgid "Grandparents"
 msgstr "Бабушки и дедушки"
 
-#: php/templates/class-RP-Persona-Templates.php:596
+#: php/templates/class-RP-Persona-Templates.php:598
 msgid "No further details are recorded yet."
 msgstr "Других сведений пока нет."
 
 #. translators: %s: name of the other parent.
-#: php/templates/class-RP-Persona-Templates.php:617
+#: php/templates/class-RP-Persona-Templates.php:619
 #, php-format
 msgid "With %s"
 msgstr "С %s"
 
-#: php/templates/class-RP-Persona-View.php:201
-#: rootspersona.php:1151
-#: rootspersona.php:1176
+#: php/templates/class-RP-Persona-View.php:212
+#: rootspersona.php:1152
+#: rootspersona.php:1177
 msgid "Private"
 msgstr "Скрыто"
 
@@ -1414,42 +1414,42 @@ msgstr "до %s"
 msgid "after %s"
 msgstr "после %s"
 
-#: php/templates/class-RP-Persona-View.php:267
-#: php/templates/class-RP-Persona-View.php:268
+#: php/templates/class-RP-Persona-View.php:278
+#: php/templates/class-RP-Persona-View.php:279
 msgid "Burial"
 msgstr "Погребение"
 
-#: php/templates/class-RP-Persona-View.php:269
-#: php/templates/class-RP-Persona-View.php:270
+#: php/templates/class-RP-Persona-View.php:280
+#: php/templates/class-RP-Persona-View.php:281
 msgid "Baptism"
 msgstr "Крещение"
 
-#: php/templates/class-RP-Persona-View.php:271
+#: php/templates/class-RP-Persona-View.php:282
 msgid "Education"
 msgstr "Образование"
 
-#: php/templates/class-RP-Persona-View.php:272
+#: php/templates/class-RP-Persona-View.php:283
 msgid "Adoption"
 msgstr "Усыновление"
 
-#: php/templates/class-RP-Persona-View.php:273
+#: php/templates/class-RP-Persona-View.php:284
 msgid "Emigration"
 msgstr "Эмиграция"
 
-#: php/templates/class-RP-Persona-View.php:274
+#: php/templates/class-RP-Persona-View.php:285
 msgid "Immigration"
 msgstr "Иммиграция"
 
-#: php/templates/class-RP-Persona-View.php:275
+#: php/templates/class-RP-Persona-View.php:286
 msgid "Military service"
 msgstr "Военная служба"
 
-#: php/templates/class-RP-Persona-View.php:276
+#: php/templates/class-RP-Persona-View.php:287
 msgid "Religion"
 msgstr "Вероисповедание"
 
 #. translators: %d: number of grandchildren.
-#: php/templates/class-RP-Persona-Templates.php:632
+#: php/templates/class-RP-Persona-Templates.php:634
 #, php-format
 msgid "%d grandchild"
 msgid_plural "%d grandchildren"
@@ -1458,7 +1458,7 @@ msgstr[1] "%d внука"
 msgstr[2] "%d внуков"
 
 #. translators: %d: number of great-grandchildren.
-#: php/templates/class-RP-Persona-Templates.php:636
+#: php/templates/class-RP-Persona-Templates.php:638
 #, php-format
 msgid "%d great-grandchild"
 msgid_plural "%d great-grandchildren"
@@ -1511,43 +1511,43 @@ msgid "Visitors who may not see a person are sent to this page, for example a pa
 msgstr "Посетители, которым человек скрыт, будут перенаправлены на эту страницу — например, с текстом «Закрыто. Приватный доступ»."
 
 #. translators: 1: pages processed so far, 2: people selected.
-#: rootspersona.php:1483
+#: rootspersona.php:1484
 #, php-format
 msgid "Creating pages: %1$s of %2$s…"
 msgstr "Создание страниц: %1$s из %2$s…"
 
 #. translators: 1: pages created, 2: errors.
-#: rootspersona.php:1485
+#: rootspersona.php:1486
 #, php-format
 msgid "Done. Pages created: %1$s, errors: %2$s."
 msgstr "Готово. Создано страниц: %1$s, ошибок: %2$s."
 
 #. translators: 1: pages created, 2: people selected.
-#: rootspersona.php:1487
+#: rootspersona.php:1488
 #, php-format
 msgid "Stopped after %1$s of %2$s pages."
 msgstr "Остановлено: создано %1$s из %2$s страниц."
 
-#: rootspersona.php:1488
+#: rootspersona.php:1489
 msgid "The server did not answer. Check the import log."
 msgstr "Сервер не ответил. Проверьте журнал импорта."
 
-#: php/templates/class-RP-Persona-Templates.php:232
+#: php/templates/class-RP-Persona-Templates.php:234
 msgctxt "fact label, female person"
 msgid "Born"
 msgstr "Родилась"
 
-#: php/templates/class-RP-Persona-Templates.php:235
+#: php/templates/class-RP-Persona-Templates.php:237
 msgctxt "fact label, male person"
 msgid "Born"
 msgstr "Родился"
 
-#: php/templates/class-RP-Persona-Templates.php:240
+#: php/templates/class-RP-Persona-Templates.php:242
 msgctxt "fact label, female person"
 msgid "Died"
 msgstr "Ушла из жизни"
 
-#: php/templates/class-RP-Persona-Templates.php:243
+#: php/templates/class-RP-Persona-Templates.php:245
 msgctxt "fact label, male person"
 msgid "Died"
 msgstr "Ушёл из жизни"
@@ -1631,12 +1631,12 @@ msgid "Divorce"
 msgstr "Развод"
 
 #. translators: %s: divorce date.
-#: php/templates/class-RP-Persona-Templates.php:680
+#: php/templates/class-RP-Persona-Templates.php:682
 #, php-format
 msgid "divorced %s"
 msgstr "развод %s"
 
-#: php/templates/class-RP-Persona-Templates.php:681
+#: php/templates/class-RP-Persona-Templates.php:683
 msgid "divorced"
 msgstr "в разводе"
 
@@ -1729,11 +1729,11 @@ msgstr "Выбрать из медиатеки"
 msgid "Remove"
 msgstr "Убрать"
 
-#: rootspersona.php:1692
+#: rootspersona.php:1693
 msgid "Choose image"
 msgstr "Выбор изображения"
 
-#: rootspersona.php:1693
+#: rootspersona.php:1694
 msgid "Use this image"
 msgstr "Использовать это изображение"
 
@@ -1903,46 +1903,50 @@ msgstr "Опекунша"
 msgid "Foster father"
 msgstr "Опекун"
 
-#: php/class-RP-Search.php:456
+#: php/class-RP-Search.php:485
 msgid "Search people and the site…"
 msgstr "Поиск по людям и по сайту…"
 
-#: php/class-RP-Search.php:470
-#: php/class-RP-Search.php:473
+#: php/class-RP-Search.php:499
+#: php/class-RP-Search.php:502
 msgid "Search"
 msgstr "Найти"
 
-#: php/class-RP-Search.php:502
-#: php/class-RP-Search.php:572
+#: php/class-RP-Search.php:531
+#: php/class-RP-Search.php:614
 msgid "Nothing found."
 msgstr "Ничего не найдено."
 
 #. translators: %s: number of people found.
-#: php/class-RP-Search.php:507
+#: php/class-RP-Search.php:536
 #, php-format
 msgid "People (%s)"
 msgstr "Люди (%s)"
 
 #. translators: %s: number of posts and pages found.
-#: php/class-RP-Search.php:520
+#: php/class-RP-Search.php:549
 #, php-format
 msgid "On the site (%s)"
 msgstr "На сайте (%s)"
 
-#: php/class-RP-Search.php:568
+#: php/class-RP-Search.php:610
 msgid "People"
 msgstr "Люди"
 
-#: php/class-RP-Search.php:569
+#: php/class-RP-Search.php:611
 msgid "On the site"
 msgstr "На сайте"
 
 #. translators: %s: number of results.
-#: php/class-RP-Search.php:571
+#: php/class-RP-Search.php:613
 #, php-format
 msgid "All results (%s)"
 msgstr "Все результаты (%s)"
 
-#: php/class-RP-Search.php:573
+#: php/class-RP-Search.php:615
 msgid "Searching…"
 msgstr "Ищу…"
+
+#: php/templates/class-RP-Persona-Templates.php:724
+msgid "Sources"
+msgstr "Источники"
