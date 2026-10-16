@@ -472,31 +472,46 @@ class Rootspersona_Persona_Helper
      */
     public static function get_guest_private_page_ids()
     {
-        $ids = get_transient(self::GUEST_PRIVATE_PAGES);
-        if (is_array($ids)) {
-            return $ids;
-        }
+        return self::get_private_page_ids(self::GUEST);
+    }
 
-        $options = get_option('rootspersona_plugin');
-        $options = is_array($options) ? $options : array();
-        $options += array(
-            'privacy_living'  => false,
-            'privacy_default' => false,
-        );
-        $ids = array();
-        try {
-            foreach (Rootspersona_Dao_Factory::get_rp_persona_dao()->get_paged_personas_for_privacy() as $persona) {
-                $restricted = $persona->privacy === self::EXC
-                    || self::is_restricted(self::GUEST, self::score_persona($persona, $options));
-                if ($restricted && (int) $persona->page > 0) {
-                    $ids[] = (int) $persona->page;
+    /**
+     * IDs of persona pages a viewer with this score (GUEST, MEMBER, ADMIN) may not see.
+     * One pass computes the lists for all three scores; they share one cache.
+     *
+     * @param int $uscore See score_user().
+     * @return int[]
+     */
+    public static function get_private_page_ids($uscore)
+    {
+        $cache = get_transient(self::GUEST_PRIVATE_PAGES);
+        if (!is_array($cache) || !isset($cache['by_score'])) {
+            $options = get_option('rootspersona_plugin');
+            $options = is_array($options) ? $options : array();
+            $options += array(
+                'privacy_living'  => false,
+                'privacy_default' => false,
+            );
+            $by_score = array(self::GUEST => array(), self::MEMBER => array(), self::ADMIN => array());
+            try {
+                foreach (Rootspersona_Dao_Factory::get_rp_persona_dao()->get_paged_personas_for_privacy() as $persona) {
+                    if ((int) $persona->page <= 0) {
+                        continue;
+                    }
+                    $pscore = self::score_persona($persona, $options);
+                    foreach (array_keys($by_score) as $score) {
+                        if ($persona->privacy === self::EXC || self::is_restricted($score, $pscore)) {
+                            $by_score[$score][] = (int) $persona->page;
+                        }
+                    }
                 }
+            } catch (Exception $e) {
+                return array();
             }
-        } catch (Exception $e) {
-            return array();
+            $cache = array('by_score' => $by_score);
+            set_transient(self::GUEST_PRIVATE_PAGES, $cache, 6 * HOUR_IN_SECONDS);
         }
-        set_transient(self::GUEST_PRIVATE_PAGES, $ids, 6 * HOUR_IN_SECONDS);
-        return $ids;
+        return isset($cache['by_score'][$uscore]) ? $cache['by_score'][$uscore] : $cache['by_score'][self::GUEST];
     }
 
     /**

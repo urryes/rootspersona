@@ -1,0 +1,578 @@
+<?php
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * Live search over the family tree and the rest of the site.
+ *
+ *  [rootspersona_search]          search box with live suggestions in two groups,
+ *                                 "People" and "On the site"; Enter opens the results page.
+ *  [rootspersona_search_results]  full results (works without JavaScript).
+ *  GET /wp-json/rootspersona/v1/search?q=  data for the live suggestions.
+ *
+ * People are found in the tree data itself, not in page text (a persona page holds
+ * only a shortcode): every name (birth, married, also known as), nickname, places
+ * and years. Several words narrow the result ("Eremenko 1951"). "ё" and "е" match.
+ * Living/private people are left out for viewers who may not see them.
+ */
+class Rootspersona_Search {
+
+	const PARAM = 'rp_search';
+
+	public static function init() {
+		add_shortcode( 'rootspersona_search', array( __CLASS__, 'box_shortcode' ) );
+		add_shortcode( 'rootspersona_search_results', array( __CLASS__, 'results_shortcode' ) );
+		add_action( 'rest_api_init', array( __CLASS__, 'register_route' ) );
+		add_action( 'save_post', array( __CLASS__, 'forget_results_page' ), 10, 2 );
+	}
+
+	/**
+	 * A page with [rootspersona_search_results] was saved: find the results page again.
+	 */
+	public static function forget_results_page( $post_id, $post ) {
+		if ( $post && false !== strpos( (string) $post->post_content, 'rootspersona_search_results' ) ) {
+			delete_transient( 'rootspersona_search_page' );
+		}
+	}
+
+	public static function register_route() {
+		register_rest_route(
+			'rootspersona/v1',
+			'/search',
+			array(
+				'methods'             => 'GET',
+				'callback'            => array( __CLASS__, 'rest_search' ),
+				'permission_callback' => '__return_true',
+				'args'                => array(
+					'q' => array(
+						'type'              => 'string',
+						'required'          => true,
+						'sanitize_callback' => 'sanitize_text_field',
+					),
+				),
+			)
+		);
+	}
+
+	/**
+	 * @param WP_REST_Request $request
+	 * @return WP_REST_Response
+	 */
+	public static function rest_search( $request ) {
+		$q      = (string) $request->get_param( 'q' );
+		$people = self::people( $q, 6 );
+		$site   = self::site( $q, 5 );
+		return rest_ensure_response(
+			array(
+				'people'       => $people['items'],
+				'people_total' => $people['total'],
+				'site'         => $site['items'],
+				'site_total'   => $site['total'],
+				'more_url'     => self::results_url( $q ),
+			)
+		);
+	}
+
+	/* ------------------------------------------------------------------ */
+	/* People                                                             */
+	/* ------------------------------------------------------------------ */
+
+	/**
+	 * Lower case, "ё" -> "е", words of 2+ letters or numbers.
+	 *
+	 * @param string $q
+	 * @return string[]
+	 */
+	public static function terms( $q ) {
+		$q = mb_strtolower( trim( (string) $q ) );
+		$q = str_replace( 'ё', 'е', $q );
+		$words = preg_split( '/[\s,;]+/u', $q, -1, PREG_SPLIT_NO_EMPTY );
+		$out   = array();
+		foreach ( $words as $w ) {
+			$w = trim( $w, ".()\"'«»" );
+			// Two letters or more; numbers only as years (3-4 digits).
+			if ( ctype_digit( $w ) ? strlen( $w ) >= 3 && strlen( $w ) <= 4 : mb_strlen( $w ) >= 2 ) {
+				$out[] = $w;
+			}
+		}
+		return array_slice( array_values( array_unique( $out ) ), 0, 5 );
+	}
+
+	/**
+	 * People matching every word of the query.
+	 *
+	 * @param string $q
+	 * @param int    $limit
+	 * @param int    $offset
+	 * @return array { total: int, items: array[] }
+	 */
+	public static function people( $q, $limit, $offset = 0 ) {
+		$empty = array( 'total' => 0, 'items' => array() );
+		$terms = self::terms( $q );
+		if ( ! $terms ) {
+			return $empty;
+		}
+		$options = get_option( 'rootspersona_plugin' );
+		$options = is_array( $options ) ? $options : array();
+
+		// Pages found by every term: "batch|id" => page id.
+		$found = null;
+		foreach ( $terms as $t ) {
+			$hits  = self::match_term( $t, $options );
+			$found = ( null === $found ) ? $hits : array_intersect_key( $found, $hits );
+			if ( ! $found ) {
+				return $empty;
+			}
+		}
+
+		// Leave out people the viewer may not see.
+		$hidden = array_flip( Rootspersona_Persona_Helper::get_private_page_ids( Rootspersona_Persona_Helper::score_user() ) );
+		foreach ( $found as $key => $page ) {
+			if ( isset( $hidden[ $page ] ) ) {
+				unset( $found[ $key ] );
+			}
+		}
+		if ( ! $found ) {
+			return $empty;
+		}
+
+		$people = self::details( $found, $options );
+		foreach ( $people as &$p ) {
+			$p['score'] = self::rank( $p, $terms );
+		}
+		unset( $p );
+		usort(
+			$people,
+			function ( $a, $b ) {
+				if ( $a['score'] !== $b['score'] ) {
+					return $b['score'] - $a['score'];
+				}
+				$c = strcmp( $a['sort'], $b['sort'] );
+				return 0 !== $c ? $c : $a['birth_year'] - $b['birth_year'];
+			}
+		);
+
+		$items = array();
+		foreach ( array_slice( $people, $offset, $limit ) as $p ) {
+			$items[] = array(
+				'name'  => $p['name'],
+				'years' => $p['years'],
+				'place' => $p['place'],
+				'note'  => $p['note'],
+				'url'   => $p['url'],
+			);
+		}
+		return array( 'total' => count( $people ), 'items' => $items );
+	}
+
+	/**
+	 * Persons with a published page matching one word: by name / nickname,
+	 * by place, or by year.
+	 *
+	 * @param string $t
+	 * @param array  $options
+	 * @return array "batch|id" => page id
+	 */
+	protected static function match_term( $t, $options ) {
+		global $wpdb;
+		$p    = $wpdb->prefix;
+		$like = '%' . $wpdb->esc_like( $t ) . '%';
+		$norm = function ( $col ) {
+			return "REPLACE(REPLACE($col,'ё','е'),'Ё','Е')";
+		};
+		// Persona pages reserved for members are not offered to visitors.
+		$members = is_user_logged_in() ? '' : " AND NOT EXISTS (SELECT 1 FROM {$wpdb->postmeta} pm WHERE pm.post_id = ps.ID AND pm.meta_key = 'permissions' AND pm.meta_value = 'true')";
+		$page    = " JOIN {$p}rootspersona_indi ri ON ri.id = %ID% AND ri.batch_id = %BATCH%"
+			. " JOIN {$wpdb->posts} ps ON ps.ID = ri.wp_page_id AND ps.post_status = 'publish'";
+
+		$sql = array();
+		// Names (every NAME record) and nicknames.
+		$sql[] = $wpdb->prepare(
+			'SELECT ri.batch_id AS b, ri.id AS i, ri.wp_page_id AS pg'
+			. " FROM {$p}rootspersona_indi_name rip"
+			. " JOIN {$p}rootspersona_name_personal rnp ON rnp.id = rip.name_id"
+			. str_replace( array( '%ID%', '%BATCH%' ), array( 'rip.indi_id', 'rip.indi_batch_id' ), $page )
+			. ' WHERE (' . $norm( 'rnp.personal_name' ) . ' LIKE %s OR ' . $norm( 'rnp.nickname' ) . ' LIKE %s)' . $members,
+			$like,
+			$like
+		);
+		$event_join = " FROM {$p}rootspersona_indi_event rie"
+			. " JOIN {$p}rootspersona_event_detail red ON red.id = rie.event_id"
+			. str_replace( array( '%ID%', '%BATCH%' ), array( 'rie.indi_id', 'rie.indi_batch_id' ), $page );
+		if ( empty( $options['hide_places'] ) && ! ctype_digit( $t ) ) {
+			$sql[] = $wpdb->prepare(
+				'SELECT ri.batch_id AS b, ri.id AS i, ri.wp_page_id AS pg' . $event_join
+				. ' WHERE ' . $norm( 'red.place' ) . ' LIKE %s' . $members,
+				$like
+			);
+		}
+		if ( empty( $options['hide_dates'] ) && preg_match( '/^\d{3,4}$/', $t ) ) {
+			$sql[] = $wpdb->prepare(
+				'SELECT ri.batch_id AS b, ri.id AS i, ri.wp_page_id AS pg' . $event_join
+				. ' WHERE red.event_date LIKE %s' . $members,
+				$like
+			);
+		}
+		$hits = array();
+		foreach ( $sql as $query ) {
+			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- prepared above; live search.
+			foreach ( (array) $wpdb->get_results( $query, ARRAY_A ) as $row ) {
+				$hits[ $row['b'] . '|' . $row['i'] ] = (int) $row['pg'];
+			}
+		}
+		return $hits;
+	}
+
+	/**
+	 * Names, years and birth place of the found people, in two queries.
+	 *
+	 * @param array $found   "batch|id" => page id
+	 * @param array $options
+	 * @return array[]
+	 */
+	protected static function details( $found, $options ) {
+		global $wpdb;
+		$p        = $wpdb->prefix;
+		$by_batch = array();
+		foreach ( array_keys( $found ) as $key ) {
+			list( $b, $i ) = explode( '|', $key, 2 );
+			$by_batch[ (int) $b ][] = $i;
+		}
+		$names  = array();
+		$events = array();
+		foreach ( $by_batch as $batch => $ids ) {
+			foreach ( array_chunk( $ids, 500 ) as $chunk ) {
+				$in = implode( ',', array_fill( 0, count( $chunk ), '%s' ) );
+				// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+				$rows = $wpdb->get_results(
+					$wpdb->prepare(
+						"SELECT rip.indi_id AS i, rip.seq_nbr AS seq, rnp.personal_name AS full, rnp.given AS given, rnp.surname AS surname, rnp.nickname AS nick"
+						. " FROM {$p}rootspersona_indi_name rip JOIN {$p}rootspersona_name_personal rnp ON rnp.id = rip.name_id"
+						. " WHERE rip.indi_batch_id = %d AND rip.indi_id IN ($in) ORDER BY rip.seq_nbr",
+						array_merge( array( $batch ), $chunk )
+					),
+					ARRAY_A
+				);
+				foreach ( (array) $rows as $r ) {
+					$names[ $batch . '|' . $r['i'] ][] = $r;
+				}
+				$rows = $wpdb->get_results(
+					$wpdb->prepare(
+						"SELECT rie.indi_id AS i, red.event_type AS type, red.event_date AS dt, red.place AS place"
+						. " FROM {$p}rootspersona_indi_event rie JOIN {$p}rootspersona_event_detail red ON red.id = rie.event_id"
+						. " WHERE rie.indi_batch_id = %d AND rie.indi_id IN ($in)"
+						. " AND (UPPER(red.event_type) LIKE 'BIRT%%' OR UPPER(red.event_type) LIKE 'DEAT%%' OR UPPER(red.event_type) LIKE 'BURI%%')",
+						array_merge( array( $batch ), $chunk )
+					),
+					ARRAY_A
+				);
+				// phpcs:enable
+				foreach ( (array) $rows as $r ) {
+					$events[ $batch . '|' . $r['i'] ][] = $r;
+				}
+			}
+		}
+
+		$out = array();
+		foreach ( $found as $key => $page ) {
+			$list    = isset( $names[ $key ] ) ? $names[ $key ] : array();
+			$primary = $list ? $list[0] : array( 'full' => '', 'given' => '', 'surname' => '', 'nick' => '' );
+			$birth   = '';
+			$death   = '';
+			$place   = '';
+			foreach ( isset( $events[ $key ] ) ? $events[ $key ] : array() as $e ) {
+				$type = strtoupper( (string) $e['type'] );
+				if ( 0 === strpos( $type, 'BIRT' ) && '' === $birth ) {
+					$birth = (string) $e['dt'];
+					$place = (string) $e['place'];
+				} elseif ( 0 === strpos( $type, 'DEAT' ) && '' === $death ) {
+					$death = (string) $e['dt'];
+				}
+			}
+			$others = array();
+			foreach ( array_slice( $list, 1 ) as $n ) {
+				$others[] = self::clean_name( $n['full'] );
+			}
+			if ( '' !== trim( (string) $primary['nick'] ) ) {
+				$others[] = '«' . trim( (string) $primary['nick'] ) . '»';
+			}
+			$by = Rootspersona_Persona_Helper::year_of( $birth );
+			$dy = Rootspersona_Persona_Helper::year_of( $death );
+			$out[] = array(
+				'name'       => self::clean_name( $primary['full'] ),
+				'given'      => self::norm( $primary['given'] ),
+				'surname'    => self::norm( $primary['surname'] ),
+				'others'     => self::norm( implode( ' ', $others ) ),
+				'note'       => implode( ', ', $others ),
+				'place_norm' => self::norm( $place ),
+				'place'      => empty( $options['hide_places'] ) ? trim( $place ) : '',
+				'years'      => ( empty( $options['hide_dates'] ) && ( $by || $dy ) ) ? ( $by ? $by : '?' ) . ' — ' . ( $dy ? $dy : '?' ) : '',
+				'birth_year' => (int) $by,
+				'death_year' => (int) $dy,
+				'sort'       => self::norm( $primary['surname'] . ' ' . $primary['given'] ),
+				'url'        => get_permalink( $page ),
+			);
+		}
+		return $out;
+	}
+
+	/**
+	 * Higher for exact surname, then name starts, then other names, places, years.
+	 */
+	protected static function rank( $p, $terms ) {
+		$score = 0;
+		foreach ( $terms as $t ) {
+			if ( ctype_digit( $t ) ) {
+				$score += ( (int) $t === $p['birth_year'] || (int) $t === $p['death_year'] ) ? 15 : 3;
+				continue;
+			}
+			// A word can fit both the surname and a given name ("Петр" in "Петров" and "Пётр"):
+			// both count, so the person whose given name matches comes first.
+			$name = 0;
+			if ( $p['surname'] === $t ) {
+				$name += 30;
+			} elseif ( 0 === strpos( $p['surname'], $t ) ) {
+				$name += 20;
+			}
+			if ( preg_match( '/(^|\s)' . preg_quote( $t, '/' ) . '/u', $p['given'] ) ) {
+				$name += ( 0 === strpos( $p['given'], $t ) ) ? 14 : 12;
+			}
+			if ( ! $name && false !== strpos( $p['surname'] . ' ' . $p['given'], $t ) ) {
+				$name = 8;
+			}
+			if ( $name ) {
+				$score += $name;
+			} elseif ( false !== strpos( $p['others'], $t ) ) {
+				$score += 6;
+			} elseif ( false !== strpos( $p['place_norm'], $t ) ) {
+				$score += 4;
+			}
+		}
+		return $score;
+	}
+
+	protected static function norm( $s ) {
+		return str_replace( 'ё', 'е', mb_strtolower( trim( (string) $s ) ) );
+	}
+
+	/**
+	 * "Пётр Иванович /Петров/" -> "Пётр Иванович Петров".
+	 */
+	protected static function clean_name( $s ) {
+		return trim( preg_replace( '/\s+/u', ' ', str_replace( '/', ' ', (string) $s ) ) );
+	}
+
+	/* ------------------------------------------------------------------ */
+	/* The rest of the site                                               */
+	/* ------------------------------------------------------------------ */
+
+	/**
+	 * Posts and pages (persona pages left out: they are in "People").
+	 *
+	 * @param string $q
+	 * @param int    $limit
+	 * @param int    $paged
+	 * @return array { total: int, items: array[] }
+	 */
+	public static function site( $q, $limit, $paged = 1 ) {
+		$q = trim( (string) $q );
+		if ( mb_strlen( $q ) < 2 ) {
+			return array( 'total' => 0, 'items' => array() );
+		}
+		$options = get_option( 'rootspersona_plugin' );
+		$parent  = isset( $options['parent_page'] ) ? (int) $options['parent_page'] : 0;
+		$types   = array_values( array_diff( get_post_types( array( 'public' => true, 'exclude_from_search' => false ) ), array( 'attachment' ) ) );
+		$args    = array(
+			's'                   => $q,
+			'post_type'           => $types,
+			'post_status'         => 'publish',
+			'posts_per_page'      => $limit,
+			'paged'               => max( 1, (int) $paged ),
+			'ignore_sticky_posts' => true,
+		);
+		if ( $parent ) {
+			$args['post_parent__not_in'] = array( $parent );
+			$args['post__not_in']        = array( $parent );
+		}
+		$query = new WP_Query( $args );
+		$items = array();
+		foreach ( $query->posts as $post ) {
+			$type    = get_post_type_object( $post->post_type );
+			$items[] = array(
+				'title'   => html_entity_decode( get_the_title( $post ), ENT_QUOTES, 'UTF-8' ),
+				'url'     => get_permalink( $post ),
+				'type'    => $type ? $type->labels->singular_name : '',
+				'excerpt' => wp_trim_words( wp_strip_all_tags( strip_shortcodes( has_excerpt( $post ) ? $post->post_excerpt : $post->post_content ) ), 25, '…' ),
+			);
+		}
+		return array( 'total' => (int) $query->found_posts, 'items' => $items );
+	}
+
+	/* ------------------------------------------------------------------ */
+	/* Output                                                             */
+	/* ------------------------------------------------------------------ */
+
+	/**
+	 * Page that shows the full results: the "results" attribute, else the first published
+	 * page with [rootspersona_search_results], else the current page.
+	 *
+	 * @param string $q
+	 * @param string $page_url
+	 * @return string
+	 */
+	public static function results_url( $q, $page_url = '' ) {
+		if ( '' === $page_url ) {
+			$page_url = self::results_page_url();
+		}
+		return add_query_arg( self::PARAM, rawurlencode( $q ), $page_url );
+	}
+
+	protected static function results_page_url() {
+		$id = get_transient( 'rootspersona_search_page' );
+		if ( false === $id ) {
+			global $wpdb;
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- cached below.
+			$id = (int) $wpdb->get_var(
+				$wpdb->prepare(
+					"SELECT ID FROM {$wpdb->posts} WHERE post_status = 'publish' AND post_type IN ('page','post') AND post_content LIKE %s ORDER BY ID LIMIT 1",
+					'%' . $wpdb->esc_like( '[rootspersona_search_results' ) . '%'
+				)
+			);
+			set_transient( 'rootspersona_search_page', $id, DAY_IN_SECONDS );
+		}
+		return $id ? get_permalink( (int) $id ) : home_url( '/' );
+	}
+
+	/**
+	 * Search box.
+	 *
+	 * @param array $atts placeholder, results (URL of the results page)
+	 * @return string
+	 */
+	public static function box_shortcode( $atts ) {
+		$atts = shortcode_atts(
+			array(
+				'placeholder' => __( 'Search people and the site…', 'rootspersona' ),
+				'results'     => '',
+			),
+			$atts,
+			'rootspersona_search'
+		);
+		self::enqueue();
+		$action = '' !== $atts['results'] ? esc_url_raw( $atts['results'] ) : self::results_page_url();
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only search term.
+		$value = isset( $_GET[ self::PARAM ] ) ? sanitize_text_field( wp_unslash( $_GET[ self::PARAM ] ) ) : '';
+		static $n = 0;
+		$n++;
+		$id = 'rp-search-' . $n;
+		return '<form class="rp-search" role="search" method="get" action="' . esc_url( $action ) . '">'
+			. '<label class="screen-reader-text" for="' . esc_attr( $id ) . '">' . esc_html__( 'Search', 'rootspersona' ) . '</label>'
+			. '<input type="search" id="' . esc_attr( $id ) . '" class="rp-search__input" name="' . esc_attr( self::PARAM ) . '" value="' . esc_attr( $value ) . '"'
+			. ' placeholder="' . esc_attr( $atts['placeholder'] ) . '" autocomplete="off" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="' . esc_attr( $id ) . '-list"/>'
+			. '<button type="submit" class="rp-search__button" aria-label="' . esc_attr__( 'Search', 'rootspersona' ) . '">'
+			. '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="currentColor" d="M10 3a7 7 0 0 1 5.6 11.2l4.6 4.6-1.4 1.4-4.6-4.6A7 7 0 1 1 10 3zm0 2a5 5 0 1 0 0 10 5 5 0 0 0 0-10z"/></svg>'
+			. '</button>'
+			. '<div class="rp-search__panel" id="' . esc_attr( $id ) . '-list" role="listbox" hidden></div>'
+			. '</form>';
+	}
+
+	/**
+	 * Full results page.
+	 *
+	 * @return string
+	 */
+	public static function results_shortcode( $atts ) {
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- read-only search and paging.
+		$q  = isset( $_GET[ self::PARAM ] ) ? sanitize_text_field( wp_unslash( $_GET[ self::PARAM ] ) ) : '';
+		$pp = isset( $_GET['rp_pp'] ) ? max( 1, absint( $_GET['rp_pp'] ) ) : 1;
+		$sp = isset( $_GET['rp_sp'] ) ? max( 1, absint( $_GET['rp_sp'] ) ) : 1;
+		// phpcs:enable
+		$html = '<div class="rp-search-results">'
+			. self::box_shortcode( array( 'results' => get_permalink() ) );
+		if ( '' === $q ) {
+			return $html . '</div>';
+		}
+		$per_people = 20;
+		$per_site   = 10;
+		$people     = self::people( $q, $per_people, ( $pp - 1 ) * $per_people );
+		$site       = self::site( $q, $per_site, $sp );
+
+		if ( ! $people['total'] && ! $site['total'] ) {
+			return $html . '<p class="rp-search-results__none">' . esc_html__( 'Nothing found.', 'rootspersona' ) . '</p></div>';
+		}
+		if ( $people['total'] ) {
+			$html .= '<section class="rp-search-results__group"><h2>'
+				/* translators: %s: number of people found. */
+				. esc_html( Rootspersona_I18n::sprintf( __( 'People (%s)', 'rootspersona' ), number_format_i18n( $people['total'] ) ) ) . '</h2><ul class="rp-search-results__list">';
+			foreach ( $people['items'] as $p ) {
+				$html .= '<li class="rp-search-results__item"><a href="' . esc_url( $p['url'] ) . '">' . esc_html( $p['name'] ) . '</a>'
+					. ( '' !== $p['years'] ? ' <span class="rp-search__years">' . esc_html( $p['years'] ) . '</span>' : '' )
+					. ( '' !== $p['note'] ? '<br/><span class="rp-search__note">' . esc_html( $p['note'] ) . '</span>' : '' )
+					. ( '' !== $p['place'] ? '<br/><span class="rp-search__place">' . esc_html( $p['place'] ) . '</span>' : '' )
+					. '</li>';
+			}
+			$html .= '</ul>' . self::pager( $q, 'rp_pp', $pp, (int) ceil( $people['total'] / $per_people ), $sp ) . '</section>';
+		}
+		if ( $site['total'] ) {
+			$html .= '<section class="rp-search-results__group"><h2>'
+				/* translators: %s: number of posts and pages found. */
+				. esc_html( Rootspersona_I18n::sprintf( __( 'On the site (%s)', 'rootspersona' ), number_format_i18n( $site['total'] ) ) ) . '</h2><ul class="rp-search-results__list">';
+			foreach ( $site['items'] as $s ) {
+				$html .= '<li class="rp-search-results__item"><a href="' . esc_url( $s['url'] ) . '">' . esc_html( $s['title'] ) . '</a>'
+					. ( '' !== $s['type'] ? ' <span class="rp-search__type">' . esc_html( $s['type'] ) . '</span>' : '' )
+					. ( '' !== $s['excerpt'] ? '<br/><span class="rp-search__excerpt">' . esc_html( $s['excerpt'] ) . '</span>' : '' )
+					. '</li>';
+			}
+			$html .= '</ul>' . self::pager( $q, 'rp_sp', $sp, (int) ceil( $site['total'] / $per_site ), $pp ) . '</section>';
+		}
+		return $html . '</div>';
+	}
+
+	/**
+	 * « 1 2 3 » for one group; the other group's page is kept in the links.
+	 */
+	protected static function pager( $q, $param, $current, $pages, $other_page ) {
+		if ( $pages < 2 ) {
+			return '';
+		}
+		$other = 'rp_pp' === $param ? 'rp_sp' : 'rp_pp';
+		$base  = add_query_arg( array( self::PARAM => rawurlencode( $q ), $other => $other_page ), get_permalink() );
+		$out   = '<nav class="rp-search-results__pager">';
+		for ( $i = 1; $i <= $pages; $i++ ) {
+			if ( $pages > 9 && $i > 2 && $i < $pages - 1 && abs( $i - $current ) > 2 ) {
+				if ( 3 === $i || $pages - 2 === $i ) {
+					$out .= '<span>…</span>';
+				}
+				continue;
+			}
+			$out .= $i === $current
+				? '<span aria-current="page">' . (int) $i . '</span>'
+				: '<a href="' . esc_url( add_query_arg( $param, $i, $base ) ) . '">' . (int) $i . '</a>';
+		}
+		return $out . '</nav>';
+	}
+
+	protected static function enqueue() {
+		$ver = defined( 'ROOTSPERSONA_VERSION' ) ? ROOTSPERSONA_VERSION : '1';
+		$url = plugin_dir_url( ROOTSPERSONA_PLUGIN_DIR . 'rootspersona.php' );
+		wp_enqueue_style( 'rootspersona-search', $url . 'css/rootspersona-search.css', array(), $ver );
+		wp_enqueue_script( 'rootspersona-search', $url . 'js/rootspersona-search.js', array(), $ver, true );
+		wp_localize_script(
+			'rootspersona-search',
+			'rootspersonaSearch',
+			array(
+				'endpoint' => rest_url( 'rootspersona/v1/search' ),
+				'nonce'    => is_user_logged_in() ? wp_create_nonce( 'wp_rest' ) : '',
+				'i18n'     => array(
+					'people'  => __( 'People', 'rootspersona' ),
+					'site'    => __( 'On the site', 'rootspersona' ),
+					/* translators: %s: number of results. */
+					'all'     => __( 'All results (%s)', 'rootspersona' ),
+					'none'    => __( 'Nothing found.', 'rootspersona' ),
+					'loading' => __( 'Searching…', 'rootspersona' ),
+				),
+			)
+		);
+	}
+}
