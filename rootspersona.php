@@ -264,6 +264,7 @@ require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Template-Colors.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/pages/class-RP-Evidence-Page-Builder.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Log.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Gedcom-Loader.php';
+require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Gedcom-Export.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Gedcom-Import-Session.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Persona-Factory.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Index-Factory.php';
@@ -1749,6 +1750,8 @@ if ( ! class_exists( 'Roots_Persona' ) ) {
                         echo wp_kses( (string) $this->edit_persona_page_handler(), $form_allowed );
                     } elseif ( $page === 'util' ) {
                         echo wp_kses( (string) $this->utility_page_handler(), $form_allowed );
+                    } elseif ( $page === 'export' ) {
+                        echo Rootspersona_Gedcom_Export::render_page(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped while built.
                     }
                 } else {
                     $batch_ids = null;
@@ -2000,6 +2003,7 @@ if ( isset( $rootspersona_plugin ) ) {
     add_action( 'wp_head', array( 'Rootspersona_Schema', 'print_markup' ), 20 );
     Rootspersona_Search::init();
     Rootspersona_Search_Index::init();
+    Rootspersona_Gedcom_Export::init();
     foreach ( array( 'wpseo_title', 'wpseo_opengraph_title', 'wpseo_twitter_title', 'rank_math/frontend/title' ) as $rootspersona_seo_hook ) {
         add_filter( $rootspersona_seo_hook, array( $rootspersona_plugin, 'filter_persona_seo_title' ) );
     }

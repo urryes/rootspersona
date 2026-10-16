@@ -93,7 +93,7 @@ class Rootspersona_Event_Detail_Mysql_Dao extends Rootspersona_Mysql_DAO
         $rp_event_detail = new Rootspersona_Event_Detail();
         $rp_event_detail->id = $row['id'];
         $rp_event_detail->event_type = $row['event_type'];
-        $rp_event_detail->classification = substr($row['classification'],0,90);
+        $rp_event_detail->classification = mb_substr((string) $row['classification'],0,90);
         $rp_event_detail->event_date = $row['event_date'];
         $rp_event_detail->place = $row['place'];
         $rp_event_detail->addr_id = $row['addr_id'];

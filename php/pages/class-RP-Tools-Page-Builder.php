@@ -31,6 +31,7 @@ class Rootspersona_Tools_Page_Builder
         $block .= "</div><table class='form-table'>";
 
         $block .= $this->get_upload();
+        $block .= $this->get_export();
         $block .= $this->get_add();
         $block .= $this->get_sync_titles_from_db();
         if ($isSOR) {
@@ -60,6 +61,17 @@ class Rootspersona_Tools_Page_Builder
             . __( 'Upload or re-upload a GEDCOM file. Use the same Batch Id as your existing tree so records are merged into the database (duplicates update). After a re-upload, open “Sync page titles from database” if page titles are out of date.', 'rootspersona' )
             . "</td></tr>";
         return $block;
+    }
+
+    function get_export()
+    {
+        return "<tr style='vertical-align: top'>"
+            . "<td style='width:200px;'><div class='rp_linkbutton'><a href='"
+            . esc_url( admin_url( '/tools.php?page=rootsPersona_tools&rootspage=export' ) ) . "'>"
+            . esc_html__( 'Export GEDCOM', 'rootspersona' ) . "</a></div></td>"
+            . "<td style='vertical-align:middle'>"
+            . esc_html__( 'Download the tree as a GEDCOM file: a backup, or a copy for relatives and other genealogy programs (optionally without living and private people).', 'rootspersona' )
+            . "</td></tr>";
     }
 
     function get_add()

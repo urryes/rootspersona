@@ -1,0 +1,525 @@
+<?php
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * GEDCOM 5.5.1 export of one batch: individuals (all names, sex, events with
+ * date, place, cause, citations and notes; parental and spousal family links
+ * with pedigree), families (spouses, children, events), sources, shared notes,
+ * repositories and the submitter.
+ *
+ * What the plugin stores is what is exported: details the importer does not
+ * keep (for example citation text or addresses) cannot be written back.
+ *
+ * Tools → RootsPersona → Export GEDCOM. Administrators only. Optionally leaves
+ * out living and private people (as an anonymous visitor would not see them),
+ * for files shared with relatives.
+ */
+class Rootspersona_Gedcom_Export {
+
+	const ACTION = 'rootspersona_export_gedcom';
+
+	/** Event and attribute labels stored by the importer => GEDCOM tags. */
+	const TAGS = array(
+		'adoption' => 'ADOP', 'birth' => 'BIRT', 'baptism' => 'BAPM', 'bar mitzvah' => 'BARM', 'bas mitzvah' => 'BASM',
+		'blessing' => 'BLES', 'burial' => 'BURI', 'census' => 'CENS', 'christening' => 'CHR', 'adult christening' => 'CHRA',
+		'confirmation' => 'CONF', 'cremation' => 'CREM', 'death' => 'DEAT', 'emmigration' => 'EMIG', 'emigration' => 'EMIG',
+		'first communion' => 'FCOM', 'graduation' => 'GRAD', 'immigration' => 'IMMI', 'naturalization' => 'NATU',
+		'ordnance' => 'ORDN', 'ordination' => 'ORDN', 'retirement' => 'RETI', 'probate' => 'PROB', 'will' => 'WILL',
+		'annulment' => 'ANUL', 'divorce' => 'DIV', 'divorce filed' => 'DIVF', 'engagement' => 'ENGA',
+		'marriage bann' => 'MARB', 'marriage constract' => 'MARC', 'marriage contract' => 'MARC', 'marriage' => 'MARR',
+		'marriage license' => 'MARL', 'marriage settlement' => 'MARS', 'residence' => 'RESI',
+		'caste' => 'CAST', 'education' => 'EDUC', 'nationality' => 'NATI', 'occupation' => 'OCCU', 'possessions' => 'PROP',
+		'religion' => 'RELI', 'nobility title' => 'TITL', 'social security nbr' => 'SSN',
+	);
+
+	/** @var string[] Lines of the file being built. */
+	protected $out = array();
+
+	/** @var array Excluded individuals "id" => true. */
+	protected $excluded = array();
+
+	/** @var array Shared notes referenced by written records "id" => true. */
+	protected $notes_used = array();
+
+	/** @var array Shared note texts "id" => text. */
+	protected $shared = array();
+
+	public static function init() {
+		add_action( 'admin_post_' . self::ACTION, array( __CLASS__, 'handle_download' ) );
+	}
+
+	/* ------------------------------------------------------------------ */
+	/* Admin page and download                                            */
+	/* ------------------------------------------------------------------ */
+
+	/**
+	 * Tools → Export GEDCOM form.
+	 *
+	 * @return string
+	 */
+	public static function render_page() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return '';
+		}
+		$batches = Rootspersona_Dao_Factory::get_rp_persona_dao()->get_batch_ids();
+		sort( $batches, SORT_NUMERIC );
+		$html    = '<div class="wrap"><h1>' . esc_html__( 'Export GEDCOM', 'rootspersona' ) . '</h1>'
+			. '<p>' . esc_html__( 'Download the family tree stored on this site as a GEDCOM 5.5.1 file (UTF-8) that genealogy programs can open.', 'rootspersona' ) . '</p>';
+		if ( empty( $batches ) ) {
+			return $html . '<p>' . esc_html__( 'No family tree has been imported yet.', 'rootspersona' ) . '</p></div>';
+		}
+		$html .= '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">'
+			. '<input type="hidden" name="action" value="' . esc_attr( self::ACTION ) . '"/>'
+			. wp_nonce_field( self::ACTION, '_wpnonce', true, false )
+			. '<table class="form-table"><tr><th scope="row"><label for="rp_export_batch">' . esc_html__( 'Batch Id', 'rootspersona' ) . '</label></th><td>'
+			. '<select name="batch_id" id="rp_export_batch">';
+		foreach ( $batches as $b ) {
+			$html .= '<option value="' . esc_attr( $b ) . '">' . esc_html( $b ) . '</option>';
+		}
+		$html .= '</select></td></tr>'
+			. '<tr><th scope="row">' . esc_html__( 'Privacy', 'rootspersona' ) . '</th><td>'
+			. '<label><input type="checkbox" name="exclude_private" value="1"/> '
+			. esc_html__( 'Leave out living and private people (as visitors of the site see the tree)', 'rootspersona' ) . '</label>'
+			. '<p class="description">' . esc_html__( 'Use this for a file you share with others. Leave it unticked for a full backup.', 'rootspersona' ) . '</p>'
+			. '</td></tr></table>'
+			. '<p class="submit"><input type="submit" class="button button-primary" value="' . esc_attr__( 'Download GEDCOM', 'rootspersona' ) . '"/></p>'
+			. '</form>'
+			. '<p class="description">' . esc_html__( 'Exported: individuals with all names, sex, events (date, place, cause), notes and source citations; families with spouses, children and events; adoption; sources and shared notes. Details the import does not keep, such as citation text, addresses or media files, are not in the file.', 'rootspersona' ) . '</p>'
+			. '</div>';
+		return $html;
+	}
+
+	/**
+	 * admin-post handler: send the file.
+	 */
+	public static function handle_download() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'You do not have permission to perform this action.', 'rootspersona' ) );
+		}
+		check_admin_referer( self::ACTION );
+		$batch   = isset( $_POST['batch_id'] ) ? absint( wp_unslash( $_POST['batch_id'] ) ) : 1;
+		$private = ! empty( $_POST['exclude_private'] );
+
+		$export = new self();
+		$text   = $export->build( $batch, $private );
+		$name   = sanitize_file_name( 'rootspersona-' . wp_parse_url( home_url(), PHP_URL_HOST ) . '-batch' . $batch . ( $private ? '-public' : '' ) . '-' . gmdate( 'Y-m-d' ) . '.ged' );
+
+		nocache_headers();
+		header( 'Content-Type: text/plain; charset=utf-8' );
+		header( 'Content-Disposition: attachment; filename="' . $name . '"' );
+		header( 'Content-Length: ' . strlen( $text ) );
+		echo $text; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- GEDCOM file download, not HTML.
+		exit;
+	}
+
+	/* ------------------------------------------------------------------ */
+	/* Building the file                                                  */
+	/* ------------------------------------------------------------------ */
+
+	/**
+	 * @param int  $batch           Batch id.
+	 * @param bool $exclude_private Leave out people an anonymous visitor may not see.
+	 * @return string GEDCOM text.
+	 */
+	public function build( $batch, $exclude_private = false ) {
+		global $wpdb;
+		$p     = $wpdb->prefix . 'rootspersona_';
+		$batch = (int) $batch;
+		$this->out        = array();
+		$this->notes_used = array();
+		$this->excluded   = $exclude_private ? $this->private_ids( $batch ) : array();
+
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- bulk export; table names from $wpdb->prefix.
+		$indis = $wpdb->get_results( $wpdb->prepare( "SELECT ri.id, ri.gender, IFNULL(rio.privacy_code,'') AS privacy FROM {$p}indi ri LEFT JOIN {$p}indi_option rio ON rio.indi_id = ri.id AND rio.indi_batch_id = ri.batch_id WHERE ri.batch_id = %d ORDER BY ri.id", $batch ), ARRAY_A );
+		$names = $this->group( $wpdb->get_results( $wpdb->prepare( "SELECT rip.indi_id AS owner, rnp.* FROM {$p}indi_name rip JOIN {$p}name_personal rnp ON rnp.id = rip.name_id WHERE rip.indi_batch_id = %d ORDER BY rip.seq_nbr", $batch ), ARRAY_A ) );
+		$name_cites = $this->group( $wpdb->get_results( $wpdb->prepare( "SELECT rnc.name_id AS owner, rsc.* FROM {$p}name_cite rnc JOIN {$p}source_cite rsc ON rsc.id = rnc.cite_id WHERE rsc.source_batch_id = %d", $batch ), ARRAY_A ) );
+		$name_notes = $this->group( $wpdb->get_results( "SELECT name_id AS owner, note_rec_id, note FROM {$p}name_note", ARRAY_A ) );
+		$i_events   = $this->group( $wpdb->get_results( $wpdb->prepare( "SELECT rie.indi_id AS owner, red.* FROM {$p}indi_event rie JOIN {$p}event_detail red ON red.id = rie.event_id WHERE rie.indi_batch_id = %d ORDER BY red.id", $batch ), ARRAY_A ) );
+		$f_events   = $this->group( $wpdb->get_results( $wpdb->prepare( "SELECT rfe.fam_id AS owner, red.* FROM {$p}fam_event rfe JOIN {$p}event_detail red ON red.id = rfe.event_id WHERE rfe.fam_batch_id = %d ORDER BY red.id", $batch ), ARRAY_A ) );
+		$ev_cites   = $this->group( $wpdb->get_results( $wpdb->prepare( "SELECT rec.event_id AS owner, rsc.* FROM {$p}event_cite rec JOIN {$p}source_cite rsc ON rsc.id = rec.cite_id WHERE rsc.source_batch_id = %d", $batch ), ARRAY_A ) );
+		$ev_notes   = $this->group( $wpdb->get_results( "SELECT event_id AS owner, note_rec_id, note FROM {$p}event_note", ARRAY_A ) );
+		$i_notes    = $this->group( $wpdb->get_results( $wpdb->prepare( "SELECT indi_id AS owner, note_rec_id, note FROM {$p}indi_note WHERE indi_batch_id = %d ORDER BY id", $batch ), ARRAY_A ) );
+		$f_notes    = $this->group( $wpdb->get_results( $wpdb->prepare( "SELECT fam_id AS owner, note_rec_id, note FROM {$p}fam_note WHERE fam_batch_id = %d ORDER BY id", $batch ), ARRAY_A ) );
+		$i_cites    = $this->group( $wpdb->get_results( $wpdb->prepare( "SELECT ric.indi_id AS owner, rsc.* FROM {$p}indi_cite ric JOIN {$p}source_cite rsc ON rsc.id = ric.cite_id WHERE ric.indi_batch_id = %d", $batch ), ARRAY_A ) );
+		$f_cites    = $this->group( $wpdb->get_results( $wpdb->prepare( "SELECT rfc.fam_id AS owner, rsc.* FROM {$p}fam_cite rfc JOIN {$p}source_cite rsc ON rsc.id = rfc.cite_id WHERE rfc.fam_batch_id = %d", $batch ), ARRAY_A ) );
+		$links      = $this->group( $wpdb->get_results( $wpdb->prepare( "SELECT indi_id AS owner, fam_id, link_type, pedigree FROM {$p}indi_fam WHERE indi_batch_id = %d", $batch ), ARRAY_A ) );
+		$fams       = $wpdb->get_results( $wpdb->prepare( "SELECT id, spouse1, spouse2, restriction_notice FROM {$p}fam WHERE batch_id = %d ORDER BY id", $batch ), ARRAY_A );
+		$children   = $this->group( $wpdb->get_results( $wpdb->prepare( "SELECT fam_id AS owner, child_id FROM {$p}fam_child WHERE fam_batch_id = %d", $batch ), ARRAY_A ) );
+		$sources    = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$p}source WHERE batch_id = %d ORDER BY id", $batch ), ARRAY_A );
+		$src_notes  = $this->group( $wpdb->get_results( $wpdb->prepare( "SELECT source_id AS owner, note_rec_id, note FROM {$p}source_note WHERE source_batch_id = %d", $batch ), ARRAY_A ) );
+		$repos      = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$p}repo WHERE batch_id = %d ORDER BY id", $batch ), ARRAY_A );
+		// Shared notes are keyed by their GEDCOM id only, so a second tree with the same
+		// ids shares the rows: any batch is used, this batch's text wins.
+		$shared     = $wpdb->get_results( $wpdb->prepare( "SELECT id, submitter_text AS text FROM {$p}note ORDER BY ( batch_id = %d ), id", $batch ), ARRAY_A );
+		$submitter  = $wpdb->get_row( $wpdb->prepare( "SELECT id, submitter_name FROM {$p}submitter WHERE batch_id = %d LIMIT 1", $batch ), ARRAY_A );
+		$header     = $wpdb->get_row( $wpdb->prepare( "SELECT lang FROM {$p}header WHERE batch_id = %d LIMIT 1", $batch ), ARRAY_A );
+		// phpcs:enable
+
+		$this->shared = array();
+		foreach ( $shared as $n ) {
+			$this->shared[ $n['id'] ] = (string) $n['text'];
+		}
+
+		// Family membership from the family records too (persons added on the site).
+		$famc = array();
+		$fams_of = array();
+		$fam_ok  = array();
+		foreach ( $fams as $f ) {
+			$members = 0;
+			foreach ( array( 'spouse1', 'spouse2' ) as $k ) {
+				if ( '' !== (string) $f[ $k ] && ! isset( $this->excluded[ $f[ $k ] ] ) ) {
+					$fams_of[ $f[ $k ] ][ $f['id'] ] = true;
+					$members++;
+				}
+			}
+			foreach ( isset( $children[ $f['id'] ] ) ? $children[ $f['id'] ] : array() as $c ) {
+				if ( ! isset( $this->excluded[ $c['child_id'] ] ) ) {
+					$famc[ $c['child_id'] ][ $f['id'] ] = '';
+					$members++;
+				}
+			}
+			if ( $members ) {
+				$fam_ok[ $f['id'] ] = true;
+			}
+		}
+		foreach ( $links as $indi => $rows ) {
+			foreach ( $rows as $l ) {
+				if ( ! isset( $fam_ok[ $l['fam_id'] ] ) ) {
+					continue;
+				}
+				if ( 'C' === strtoupper( $l['link_type'] ) ) {
+					$famc[ $indi ][ $l['fam_id'] ] = (string) $l['pedigree'];
+				} elseif ( 'S' === strtoupper( $l['link_type'] ) ) {
+					$fams_of[ $indi ][ $l['fam_id'] ] = true;
+				}
+			}
+		}
+
+		/* HEAD */
+		$subm_id = $submitter ? $submitter['id'] : 'SUBM1';
+		$this->line( 0, 'HEAD' );
+		$this->line( 1, 'SOUR', 'ROOTSPERSONA' );
+		$this->line( 2, 'VERS', defined( 'ROOTSPERSONA_VERSION' ) ? ROOTSPERSONA_VERSION : '' );
+		$this->line( 2, 'NAME', 'RootsPersona' );
+		$this->line( 1, 'DEST', 'ANY' );
+		$this->line( 1, 'DATE', strtoupper( gmdate( 'j M Y' ) ) );
+		$this->line( 2, 'TIME', gmdate( 'H:i:s' ) );
+		$this->line( 1, 'SUBM', '@' . $subm_id . '@' );
+		$this->line( 1, 'GEDC' );
+		$this->line( 2, 'VERS', '5.5.1' );
+		$this->line( 2, 'FORM', 'LINEAGE-LINKED' );
+		$this->line( 1, 'CHAR', 'UTF-8' );
+		if ( $header && '' !== trim( (string) $header['lang'] ) ) {
+			$this->line( 1, 'LANG', trim( $header['lang'] ) );
+		}
+		$this->line( 0, '@' . $subm_id . '@ SUBM' );
+		$this->line( 1, 'NAME', $submitter && '' !== trim( (string) $submitter['submitter_name'] ) ? trim( $submitter['submitter_name'] ) : get_bloginfo( 'name' ) );
+
+		/* INDI */
+		foreach ( $indis as $i ) {
+			$id = $i['id'];
+			if ( isset( $this->excluded[ $id ] ) ) {
+				continue;
+			}
+			$this->line( 0, '@' . $id . '@ INDI' );
+			if ( in_array( $i['privacy'], array( 'Pvt', 'Exc' ), true ) ) {
+				$this->line( 1, 'RESN', 'privacy' );
+			}
+			foreach ( isset( $names[ $id ] ) ? $names[ $id ] : array() as $n ) {
+				$this->line( 1, 'NAME', $this->name_value( $n ) );
+				foreach ( array( 'name_type' => 'TYPE', 'prefix' => 'NPFX', 'given' => 'GIVN', 'nickname' => 'NICK', 'surname_prefix' => 'SPFX', 'surname' => 'SURN', 'suffix' => 'NSFX' ) as $col => $tag ) {
+					if ( isset( $n[ $col ] ) && '' !== trim( (string) $n[ $col ] ) ) {
+						$this->text( 2, $tag, trim( (string) $n[ $col ] ) );
+					}
+				}
+				$this->notes( 2, isset( $name_notes[ $n['id'] ] ) ? $name_notes[ $n['id'] ] : array() );
+				$this->cites( 2, isset( $name_cites[ $n['id'] ] ) ? $name_cites[ $n['id'] ] : array() );
+			}
+			if ( in_array( strtoupper( (string) $i['gender'] ), array( 'M', 'F', 'U' ), true ) ) {
+				$this->line( 1, 'SEX', strtoupper( $i['gender'] ) );
+			}
+			foreach ( isset( $i_events[ $id ] ) ? $i_events[ $id ] : array() as $e ) {
+				$this->event( $e, $ev_cites, $ev_notes );
+			}
+			foreach ( isset( $famc[ $id ] ) ? $famc[ $id ] : array() as $fid => $pedigree ) {
+				$this->line( 1, 'FAMC', '@' . $fid . '@' );
+				if ( '' !== trim( $pedigree ) ) {
+					$this->line( 2, 'PEDI', strtolower( trim( $pedigree ) ) );
+				}
+			}
+			foreach ( array_keys( isset( $fams_of[ $id ] ) ? $fams_of[ $id ] : array() ) as $fid ) {
+				$this->line( 1, 'FAMS', '@' . $fid . '@' );
+			}
+			$this->notes( 1, isset( $i_notes[ $id ] ) ? $i_notes[ $id ] : array() );
+			$this->cites( 1, isset( $i_cites[ $id ] ) ? $i_cites[ $id ] : array() );
+		}
+
+		/* FAM */
+		foreach ( $fams as $f ) {
+			if ( ! isset( $fam_ok[ $f['id'] ] ) ) {
+				continue;
+			}
+			$this->line( 0, '@' . $f['id'] . '@ FAM' );
+			if ( '' !== trim( (string) $f['restriction_notice'] ) ) {
+				$this->line( 1, 'RESN', trim( $f['restriction_notice'] ) );
+			}
+			if ( '' !== (string) $f['spouse1'] && ! isset( $this->excluded[ $f['spouse1'] ] ) ) {
+				$this->line( 1, 'HUSB', '@' . $f['spouse1'] . '@' );
+			}
+			if ( '' !== (string) $f['spouse2'] && ! isset( $this->excluded[ $f['spouse2'] ] ) ) {
+				$this->line( 1, 'WIFE', '@' . $f['spouse2'] . '@' );
+			}
+			foreach ( isset( $children[ $f['id'] ] ) ? $children[ $f['id'] ] : array() as $c ) {
+				if ( ! isset( $this->excluded[ $c['child_id'] ] ) ) {
+					$this->line( 1, 'CHIL', '@' . $c['child_id'] . '@' );
+				}
+			}
+			foreach ( isset( $f_events[ $f['id'] ] ) ? $f_events[ $f['id'] ] : array() as $e ) {
+				$this->event( $e, $ev_cites, $ev_notes );
+			}
+			$this->notes( 1, isset( $f_notes[ $f['id'] ] ) ? $f_notes[ $f['id'] ] : array() );
+			$this->cites( 1, isset( $f_cites[ $f['id'] ] ) ? $f_cites[ $f['id'] ] : array() );
+		}
+
+		/* SOUR */
+		foreach ( $sources as $s ) {
+			$this->line( 0, '@' . $s['id'] . '@ SOUR' );
+			// The import fills a missing ABBR with the start of the title: not written back.
+			$abbr = trim( $this->clean( $s['abbr'] ) );
+			if ( '' !== $abbr && 0 === strpos( $this->clean( $s['source_title'] ), $abbr ) ) {
+				$s['abbr'] = '';
+			}
+			foreach ( array( 'source_title' => 'TITL', 'originator' => 'AUTH', 'publication_facts' => 'PUBL', 'abbr' => 'ABBR', 'text' => 'TEXT' ) as $col => $tag ) {
+				if ( '' !== trim( (string) $s[ $col ] ) ) {
+					$this->text( 1, $tag, trim( (string) $s[ $col ] ) );
+				}
+			}
+			$this->notes( 1, isset( $src_notes[ $s['id'] ] ) ? $src_notes[ $s['id'] ] : array() );
+		}
+
+		/* REPO */
+		foreach ( $repos as $r ) {
+			$this->line( 0, '@' . $r['id'] . '@ REPO' );
+			$this->text( 1, 'NAME', trim( (string) $r['repo_name'] ) );
+		}
+
+		/* Shared NOTE records still referenced */
+		foreach ( array_keys( $this->notes_used ) as $nid ) {
+			$this->text( 0, '@' . $nid . '@ NOTE', trim( (string) $this->shared[ $nid ] ) );
+		}
+
+		$this->line( 0, 'TRLR' );
+		return implode( "\r\n", $this->out ) . "\r\n";
+	}
+
+	/* ------------------------------------------------------------------ */
+	/* Pieces                                                             */
+	/* ------------------------------------------------------------------ */
+
+	/**
+	 * One event or attribute with its details, citations and notes (level 1).
+	 */
+	protected function event( $e, $ev_cites, $ev_notes ) {
+		$label = trim( $this->clean( $e['event_type'] ) );
+		$key   = strtolower( $label );
+		$descr = trim( (string) $e['classification'] );
+		if ( isset( self::TAGS[ $key ] ) ) {
+			$this->text( 1, self::TAGS[ $key ], $descr );
+		} else {
+			// Custom event: "1 EVEN <detail>" + "2 TYPE <label>".
+			$this->text( 1, 'EVEN', $descr );
+			if ( '' !== $label ) {
+				$this->text( 2, 'TYPE', $label );
+			}
+		}
+		foreach ( array( 'event_date' => 'DATE', 'place' => 'PLAC', 'cause' => 'CAUS', 'resp_agency' => 'AGNC', 'religious_aff' => 'RELI', 'restriction_notice' => 'RESN' ) as $col => $tag ) {
+			if ( isset( $e[ $col ] ) && '' !== trim( (string) $e[ $col ] ) ) {
+				// Dates are written as stored, including the calendar escape (@#DJULIAN@).
+				'DATE' === $tag ? $this->line( 2, $tag, trim( $e[ $col ] ) ) : $this->text( 2, $tag, trim( (string) $e[ $col ] ) );
+			}
+		}
+		$this->notes( 2, isset( $ev_notes[ $e['id'] ] ) ? $ev_notes[ $e['id'] ] : array() );
+		$this->cites( 2, isset( $ev_cites[ $e['id'] ] ) ? $ev_cites[ $e['id'] ] : array() );
+	}
+
+	/**
+	 * Source citations at a level: SOUR pointer, PAGE, QUAY, EVEN/ROLE, DATA TEXT.
+	 */
+	protected function cites( $level, $rows ) {
+		foreach ( $rows as $c ) {
+			if ( '' === (string) $c['source_id'] ) {
+				continue;
+			}
+			$this->line( $level, 'SOUR', '@' . $c['source_id'] . '@' );
+			if ( '' !== trim( (string) $c['source_page'] ) ) {
+				$this->text( $level + 1, 'PAGE', trim( $c['source_page'] ) );
+			}
+			if ( '' !== trim( (string) $c['event_type'] ) ) {
+				$this->text( $level + 1, 'EVEN', trim( $c['event_type'] ) );
+				if ( '' !== trim( (string) $c['event_role'] ) ) {
+					$this->text( $level + 2, 'ROLE', trim( $c['event_role'] ) );
+				}
+			}
+			if ( '' !== trim( (string) $c['quay'] ) ) {
+				$this->line( $level + 1, 'QUAY', trim( $c['quay'] ) );
+			}
+			if ( '' !== trim( (string) $c['source_description'] ) ) {
+				$this->line( $level + 1, 'DATA' );
+				$this->text( $level + 2, 'TEXT', trim( $c['source_description'] ) );
+			}
+		}
+	}
+
+	/**
+	 * Notes at a level: a pointer to a shared NOTE record, or the text itself.
+	 */
+	protected function notes( $level, $rows ) {
+		foreach ( $rows as $n ) {
+			$ref = trim( (string) $n['note_rec_id'] );
+			if ( '' !== $ref && isset( $this->shared[ $ref ] ) ) {
+				$this->line( $level, 'NOTE', '@' . $ref . '@' );
+				$this->notes_used[ $ref ] = true;
+			} elseif ( '' !== trim( (string) $n['note'] ) ) {
+				$this->text( $level, 'NOTE', trim( (string) $n['note'] ) );
+			}
+		}
+	}
+
+	/**
+	 * "Given /Surname/" as GEDCOM expects; built from the parts when the stored
+	 * name has no slashes.
+	 */
+	protected function name_value( $n ) {
+		$full = trim( (string) $n['personal_name'] );
+		if ( false !== strpos( $full, '/' ) || '' === trim( (string) $n['surname'] ) ) {
+			return $full;
+		}
+		return trim( trim( (string) $n['given'] ) . ' /' . trim( (string) $n['surname'] ) . '/' );
+	}
+
+	/**
+	 * A plain line; the value is written as is (pointers, dates, codes).
+	 */
+	protected function line( $level, $tag, $value = '' ) {
+		$value       = $this->clean( $value );
+		$this->out[] = $level . ' ' . $tag . ( '' !== $value ? ' ' . $value : '' );
+	}
+
+	/**
+	 * Valid UTF-8 without the broken last letter older imports left when they
+	 * cut a value in the middle of a character.
+	 *
+	 * @param string $s
+	 * @return string
+	 */
+	protected function clean( $s ) {
+		$s = (string) $s;
+		if ( ! mb_check_encoding( $s, 'UTF-8' ) ) {
+			$s = mb_scrub( $s, 'UTF-8' );
+		}
+		return preg_replace( '/\x{FFFD}+$/u', '', $s );
+	}
+
+	/**
+	 * A text value: "@" doubled, new lines as CONT, long lines split with CONC
+	 * between two non-space characters (so no space is lost).
+	 */
+	protected function text( $level, $tag, $value ) {
+		$value = str_replace( array( "\r\n", "\r" ), "\n", (string) $value );
+		$value = str_replace( '@', '@@', $value );
+		$parts = explode( "\n", $value );
+		foreach ( $parts as $i => $part ) {
+			$chunks = $this->split( $part, 200 );
+			foreach ( $chunks as $j => $chunk ) {
+				if ( 0 === $i && 0 === $j ) {
+					$this->line( $level, $tag, $chunk );
+				} elseif ( 0 === $j ) {
+					$this->line( $level + 1, 'CONT', $chunk );
+				} else {
+					$this->line( $level + 1, 'CONC', $chunk );
+				}
+			}
+		}
+	}
+
+	/**
+	 * @param string $s
+	 * @param int    $max characters
+	 * @return string[]
+	 */
+	protected function split( $s, $max ) {
+		$out = array();
+		while ( mb_strlen( $s ) > $max ) {
+			$cut = $max;
+			// Move back while the cut would sit next to a space.
+			while ( $cut > $max - 40 && ( ' ' === mb_substr( $s, $cut - 1, 1 ) || ' ' === mb_substr( $s, $cut, 1 ) ) ) {
+				$cut--;
+			}
+			if ( $cut <= $max - 40 ) {
+				$cut = $max;
+			}
+			$out[] = mb_substr( $s, 0, $cut );
+			$s     = mb_substr( $s, $cut );
+		}
+		$out[] = $s;
+		return $out;
+	}
+
+	/**
+	 * Rows grouped by their "owner" column.
+	 */
+	protected function group( $rows ) {
+		$out = array();
+		foreach ( (array) $rows as $r ) {
+			$out[ $r['owner'] ][] = $r;
+		}
+		return $out;
+	}
+
+	/**
+	 * Individuals an anonymous visitor may not see (living, private, excluded).
+	 *
+	 * @param int $batch
+	 * @return array "id" => true
+	 */
+	protected function private_ids( $batch ) {
+		global $wpdb;
+		$p       = $wpdb->prefix . 'rootspersona_';
+		$options = get_option( 'rootspersona_plugin' );
+		$options = is_array( $options ) ? $options : array();
+		$options += array(
+			'privacy_living'  => false,
+			'privacy_default' => false,
+		);
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$rows  = $wpdb->get_results( $wpdb->prepare( "SELECT ri.id, IFNULL(rio.privacy_code,'Def') AS privacy FROM {$p}indi ri LEFT JOIN {$p}indi_option rio ON rio.indi_id = ri.id AND rio.indi_batch_id = ri.batch_id WHERE ri.batch_id = %d", $batch ), ARRAY_A );
+		// Pages the site reserves for members ("permissions" page setting).
+		$members = $wpdb->get_col( $wpdb->prepare( "SELECT ri.id FROM {$p}indi ri JOIN {$wpdb->postmeta} pm ON pm.post_id = ri.wp_page_id AND pm.meta_key = 'permissions' AND pm.meta_value = 'true' WHERE ri.batch_id = %d", $batch ) );
+		$dates = $wpdb->get_results( $wpdb->prepare( "SELECT rie.indi_id AS id, red.event_type AS t, red.event_date AS d FROM {$p}indi_event rie JOIN {$p}event_detail red ON red.id = rie.event_id WHERE rie.indi_batch_id = %d AND (UPPER(red.event_type) LIKE 'BIRT%%' OR UPPER(red.event_type) LIKE 'DEAT%%')", $batch ), ARRAY_A );
+		// phpcs:enable
+		$bd = array();
+		foreach ( $dates as $d ) {
+			$k = 0 === strpos( strtoupper( $d['t'] ), 'DEAT' ) ? 'death_date' : 'birth_date';
+			if ( empty( $bd[ $d['id'] ][ $k ] ) ) {
+				$bd[ $d['id'] ][ $k ] = (string) $d['d'];
+			}
+		}
+		$out = array_fill_keys( $members, true );
+		foreach ( $rows as $r ) {
+			$persona             = new Rootspersona_Persona();
+			$persona->id         = $r['id'];
+			$persona->batch_id   = $batch;
+			$persona->privacy    = $r['privacy'];
+			$persona->birth_date = isset( $bd[ $r['id'] ]['birth_date'] ) ? $bd[ $r['id'] ]['birth_date'] : '';
+			$persona->death_date = isset( $bd[ $r['id'] ]['death_date'] ) ? $bd[ $r['id'] ]['death_date'] : '';
+			$restricted = Rootspersona_Persona_Helper::EXC === $r['privacy']
+				|| Rootspersona_Persona_Helper::is_restricted( Rootspersona_Persona_Helper::GUEST, Rootspersona_Persona_Helper::score_persona( $persona, $options ) );
+			if ( $restricted ) {
+				$out[ $r['id'] ] = true;
+			}
+		}
+		return $out;
+	}
+}

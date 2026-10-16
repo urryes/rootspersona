@@ -56,7 +56,7 @@ class Rootspersona_Source_Mysql_Dao extends Rootspersona_Mysql_DAO
         $rp_source->source_title = trim($rp_source->source_title); //  Modified by Horacio to delete trailing space from source_title in GEDCOM file
 
         if (!isset($rp_source->abbr) || empty($rp_source->abbr)) {
-            $rp_source->abbr = substr($rp_source->source_title, 0, 60);
+            $rp_source->abbr = mb_substr((string) $rp_source->source_title, 0, 60);
         }
 
         $rp_source->abbr = trim($rp_source->abbr); //  Modified by Horacio to delete trailing space from abbr in GEDCOM file
@@ -93,7 +93,7 @@ class Rootspersona_Source_Mysql_Dao extends Rootspersona_Mysql_DAO
         $rp_source->source_title = trim($rp_source->source_title); //  Modified by Horacio to delete trailing space from source_title in GEDCOM file
 
         if (!isset($rp_source->abbr) || empty($rp_source->abbr)) {
-            $rp_source->abbr = substr($rp_source->source_title, 0, 60);
+            $rp_source->abbr = mb_substr((string) $rp_source->source_title, 0, 60);
         }
 
         $rp_source->abbr = trim($rp_source->abbr); //  Modified by Horacio to delete trailing space from abbr in GEDCOM file

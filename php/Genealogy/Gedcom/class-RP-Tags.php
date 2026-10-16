@@ -46,7 +46,7 @@ class Rootspersona_Tags
     const ASSOCIATION = 'ASSO';
     const AUTORECID = 'RIN';
     const CALLNBR = 'CALN';
-    const CAUSE = 'CAUSE';
+    const CAUSE = 'CAUS';
     const CHANGEDATE = 'CHAN';
     const CHAR = 'CHAR';
     const CHILD = 'CHIL';

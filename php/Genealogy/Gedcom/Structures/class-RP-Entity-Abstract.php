@@ -228,7 +228,8 @@ abstract class Rootspersona_Entity_Abstract
 
             for ($i = 0; $i < $cnt; $i++) {
                 if (preg_match('/^[0-9][0-9]? CONT ?(.*)/Us', $sub2[$i][0])) { // Modified by Horacio (lower case s)
-                    $str .= "\n" . preg_replace('/^[0-9][0-9]? CONT ?(.*)/Us', '$1', $sub2[$i][0], 1); // Modified by Horacio (lower case s)
+                    // Drop the tag and the one separating space (the ungreedy pattern used to keep it).
+                    $str .= "\n" . preg_replace('/^[0-9][0-9]? CONT ?/s', '', $sub2[$i][0], 1);
                 } else if (preg_match('/^[0-9][0-9]? CONC (.*)/Us', $sub2[$i][0])) { // Modified by Horacio (lower case s)
                     $str .= preg_replace('/^[0-9][0-9]? CONC (.*)/Us', '$1', $sub2[$i][0], 1); // Modified by Horacio (lower case s)
                 }
