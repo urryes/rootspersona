@@ -115,6 +115,10 @@ When the GEDCOM file gives coordinates for a place (PLAC with MAP, LATI and LONG
 
 The GEDCOM file only names the photo files on your computer. Open Tools → RootsPersona → Upload photos and choose the folder with the photos: only the files the tree refers to are uploaded, and each appears on the pages of its people.
 
+= How do I make a front page for the family tree? =
+
+Put `[rootspersona_hub]` on a page (in Elementor: the Shortcode widget). It shows the tree in numbers, faces of the older generations, remembrance days around today, ways into the tree (earliest ancestor, largest family, longest life, a random person), births per decade, the families of the tree by surname and the places with a map. Surname and place pages open on the same page. The parts also work alone, for example on the home page: `[rootspersona_faces count="12"]`, `[rootspersona_today days="7"]`, `[rootspersona_start]`, `[rootspersona_timeline]`, `[rootspersona_surnames count="30"]`, `[rootspersona_places]`. Everything is counted over the people the visitor may see; birthdays and portraits of living people are shown to logged-in users only. With several trees on one site, add `batch="2"`.
+
 == Screenshots ==
 
 1. Formatted persona screen

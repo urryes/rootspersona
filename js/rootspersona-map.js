@@ -63,21 +63,25 @@
 				maxZoom: cfg.tiles.maxZoom || 18
 			}).addTo(map);
 			var bounds = [];
+			// Hub map: pins carry the number of people instead of the order of a life.
+			var counted = points.some(function (p) {
+				return p.count;
+			});
 			points.forEach(function (p, i) {
 				var icon = L.divIcon({
 					className: 'rp-map__pin',
-					html: '<span>' + (i + 1) + '</span>',
-					iconSize: [26, 26],
-					iconAnchor: [13, 13],
+					html: '<span>' + (counted ? p.count : i + 1) + '</span>',
+					iconSize: counted ? [34, 34] : [26, 26],
+					iconAnchor: counted ? [17, 17] : [13, 13],
 					popupAnchor: [0, -12]
 				});
-				var html = '<strong>' + esc(p.events.join('; ')) + '</strong>' + (p.place ? '<br>' + esc(p.place) : '')
+				var html = (counted ? p.events.map(esc).join('<br>') : '<strong>' + esc(p.events.join('; ')) + '</strong>' + (p.place ? '<br>' + esc(p.place) : ''))
 					+ '<br><a href="https://www.openstreetmap.org/?mlat=' + p.lat + '&amp;mlon=' + p.lng + '#map=12/' + p.lat + '/' + p.lng + '" target="_blank" rel="noopener">' + esc(cfg.open) + '</a>';
 				L.marker([p.lat, p.lng], { icon: icon, title: p.events.join('; '), alt: String(i + 1) }).addTo(map).bindPopup(html);
 				bounds.push([p.lat, p.lng]);
 			});
 			if (bounds.length > 1) {
-				L.polyline(bounds, { className: 'rp-map__path', weight: 2, dashArray: '4 6' }).addTo(map);
+				if (!counted) L.polyline(bounds, { className: 'rp-map__path', weight: 2, dashArray: '4 6' }).addTo(map);
 				map.fitBounds(bounds, { padding: [30, 30], maxZoom: 10 });
 			} else {
 				map.setView(bounds[0], 9);

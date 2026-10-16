@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-10-16T08:57:45+00:00\n"
+"POT-Creation-Date: 2026-10-16T10:19:47+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: rootspersona\n"
@@ -162,7 +162,7 @@ msgid "Failed to write SVG file."
 msgstr ""
 
 #: admin/class-rootspersona-svg-admin.php:541
-#: rootspersona.php:2119
+#: rootspersona.php:2121
 msgid "Insufficient permissions."
 msgstr ""
 
@@ -308,12 +308,12 @@ msgid "SVG generator not found."
 msgstr ""
 
 #: includes/class-rootspersona-svg-shortcode.php:147
-#: rootspersona.php:2158
+#: rootspersona.php:2160
 msgid "Failed to generate SVG tree."
 msgstr ""
 
 #: includes/class-rootspersona-svg-shortcode.php:172
-#: rootspersona.php:2169
+#: rootspersona.php:2171
 msgid "An error occurred while generating the tree."
 msgstr ""
 
@@ -424,12 +424,12 @@ msgstr ""
 #: php/class-RP-Log.php:250
 #: php/class-RP-Log.php:275
 #: php/class-RP-Media-Import.php:160
-#: rootspersona.php:520
-#: rootspersona.php:652
-#: rootspersona.php:815
-#: rootspersona.php:841
-#: rootspersona.php:934
-#: rootspersona.php:990
+#: rootspersona.php:521
+#: rootspersona.php:653
+#: rootspersona.php:816
+#: rootspersona.php:842
+#: rootspersona.php:935
+#: rootspersona.php:991
 msgid "You do not have permission to perform this action."
 msgstr ""
 
@@ -443,6 +443,334 @@ msgstr ""
 
 #: php/class-RP-Gedcom-Import-Session.php:155
 msgid "Details were saved to the RootsPersona log: open the Upload GEDCOM File page and use \"Download log\"."
+msgstr ""
+
+#: php/class-RP-Hub.php:509
+msgid "The family tree has not been published yet."
+msgstr ""
+
+#: php/class-RP-Hub.php:525
+msgid "person"
+msgid_plural "people"
+msgstr[0] ""
+msgstr[1] ""
+
+#: php/class-RP-Hub.php:526
+msgid "family"
+msgid_plural "families"
+msgstr[0] ""
+msgstr[1] ""
+
+#: php/class-RP-Hub.php:527
+msgid "generation"
+msgid_plural "generations"
+msgstr[0] ""
+msgstr[1] ""
+
+#: php/class-RP-Hub.php:528
+msgid "year of history"
+msgid_plural "years of history"
+msgstr[0] ""
+msgstr[1] ""
+
+#: php/class-RP-Hub.php:529
+msgid "surname"
+msgid_plural "surnames"
+msgstr[0] ""
+msgstr[1] ""
+
+#: php/class-RP-Hub.php:530
+msgid "place"
+msgid_plural "places"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: year
+#: php/class-RP-Hub.php:539
+#, php-format
+msgid "The story of the family from %d to our days"
+msgstr ""
+
+#. translators: %s: number of portraits
+#: php/class-RP-Hub.php:543
+#, php-format
+msgid "%s portrait"
+msgid_plural "%s portraits"
+msgstr[0] ""
+msgstr[1] ""
+
+#: php/class-RP-Hub.php:556
+msgid "Find a person, a surname, a place…"
+msgstr ""
+
+#. translators: %s: number of portraits
+#: php/class-RP-Hub.php:598
+#, php-format
+msgid "All portraits (%s) →"
+msgstr ""
+
+#: php/class-RP-Hub.php:600
+msgid "The older generations first. Point at a portrait to see the name."
+msgstr ""
+
+#: php/class-RP-Hub.php:601
+#: php/class-RP-Hub.php:990
+msgid "All portraits"
+msgstr ""
+
+#: php/class-RP-Hub.php:601
+msgid "Faces of the family"
+msgstr ""
+
+#. translators: %s: names of the couple
+#: php/class-RP-Hub.php:660
+#, php-format
+msgid "%s married"
+msgstr ""
+
+#. translators: %s: names of the couple
+#: php/class-RP-Hub.php:660
+#: php/class-RP-Hub.php:713
+msgid "and"
+msgstr ""
+
+#. translators: %d: years
+#: php/class-RP-Hub.php:662
+#, php-format
+msgid "%d year since the wedding"
+msgid_plural "%d years since the wedding"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: person's name
+#: php/class-RP-Hub.php:667
+#, php-format
+msgctxt "woman"
+msgid "%s was born"
+msgstr ""
+
+#. translators: %s: person's name
+#: php/class-RP-Hub.php:667
+#, php-format
+msgctxt "man"
+msgid "%s was born"
+msgstr ""
+
+#. translators: %d: age
+#: php/class-RP-Hub.php:669
+#, php-format
+msgid "turns %d"
+msgid_plural "turns %d"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: age
+#: php/class-RP-Hub.php:669
+#, php-format
+msgid "%d year since the birth"
+msgid_plural "%d years since the birth"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: person's name
+#: php/class-RP-Hub.php:672
+#, php-format
+msgctxt "woman"
+msgid "%s passed away"
+msgstr ""
+
+#. translators: %s: person's name
+#: php/class-RP-Hub.php:672
+#, php-format
+msgctxt "man"
+msgid "%s passed away"
+msgstr ""
+
+#. translators: %d: years
+#: php/class-RP-Hub.php:674
+#, php-format
+msgid "%d year since the death"
+msgid_plural "%d years since the death"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of birthdays
+#: php/class-RP-Hub.php:683
+#, php-format
+msgid "And %d birthday of a living relative — shown to logged-in members of the family."
+msgid_plural "And %d birthdays of living relatives — shown to logged-in members of the family."
+msgstr[0] ""
+msgstr[1] ""
+
+#: php/class-RP-Hub.php:685
+msgid "On these days"
+msgstr ""
+
+#: php/class-RP-Hub.php:685
+msgid "Birthdays, wedding days and days of remembrance around today."
+msgstr ""
+
+#. translators: %d: year of birth
+#: php/class-RP-Hub.php:710
+msgid "The earliest known ancestor"
+msgstr ""
+
+#. translators: %d: year of birth
+#: php/class-RP-Hub.php:710
+#, php-format
+msgid "born %d"
+msgstr ""
+
+#. translators: %d: number of children
+#: php/class-RP-Hub.php:715
+msgid "The largest family"
+msgstr ""
+
+#. translators: %d: number of children
+#: php/class-RP-Hub.php:715
+#, php-format
+msgid "%d child"
+msgid_plural "%d children"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: 1: age, 2: years of life
+#: php/class-RP-Hub.php:719
+msgid "The longest life"
+msgstr ""
+
+#. translators: 1: age, 2: years of life
+#: php/class-RP-Hub.php:719
+#, php-format
+msgid "%1$d year (%2$s)"
+msgid_plural "%1$d years (%2$s)"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of generations
+#: php/class-RP-Hub.php:723
+#, php-format
+msgid "%d generation"
+msgid_plural "%d generations"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of generations
+#: php/class-RP-Hub.php:723
+msgid "the longest known line of ancestors"
+msgstr ""
+
+#: php/class-RP-Hub.php:727
+msgid "At random"
+msgstr ""
+
+#: php/class-RP-Hub.php:727
+msgid "A random person of the tree"
+msgstr ""
+
+#: php/class-RP-Hub.php:727
+msgid "a new story every time"
+msgstr ""
+
+#: php/class-RP-Hub.php:737
+msgid "Where to begin"
+msgstr ""
+
+#: php/class-RP-Hub.php:768
+msgid "Births per decade"
+msgstr ""
+
+#. translators: 1: average age, 2: number of people
+#: php/class-RP-Hub.php:793
+#, php-format
+msgid "Average length of life: %1$d years (over %2$d people with known dates)"
+msgstr ""
+
+#. translators: 1: number of men, 2: number of women
+#: php/class-RP-Hub.php:797
+#, php-format
+msgid "Men: %1$d, women: %2$d"
+msgstr ""
+
+#: php/class-RP-Hub.php:800
+msgid "The family through time"
+msgstr ""
+
+#: php/class-RP-Hub.php:800
+msgid "How many people of the tree were born in each decade."
+msgstr ""
+
+#. translators: %d: number of surnames
+#: php/class-RP-Hub.php:824
+#, php-format
+msgid "All surnames (%d)"
+msgstr ""
+
+#. translators: %d: number of surnames
+#: php/class-RP-Hub.php:831
+msgid "Families of the tree"
+msgstr ""
+
+#. translators: %d: number of surnames
+#: php/class-RP-Hub.php:831
+#, php-format
+msgid "The largest of %d families. Open one to see all its people."
+msgstr ""
+
+#. translators: 1: place, 2: number of people
+#: php/class-RP-Hub.php:868
+#, php-format
+msgid "%1$s — %2$d person"
+msgid_plural "%1$s — %2$d people"
+msgstr[0] ""
+msgstr[1] ""
+
+#: php/class-RP-Hub.php:873
+msgid "Places"
+msgstr ""
+
+#: php/class-RP-Hub.php:875
+msgid "Where the people of the tree were born, lived and died."
+msgstr ""
+
+#: php/class-RP-Hub.php:898
+msgid "Back to the family tree"
+msgstr ""
+
+#: php/class-RP-Hub.php:910
+msgid "Nobody with this surname is shown in the tree."
+msgstr ""
+
+#. translators: %d: number of people
+#: php/class-RP-Hub.php:913
+#, php-format
+msgid "%d person in the tree"
+msgid_plural "%d people in the tree"
+msgstr[0] ""
+msgstr[1] ""
+
+#: php/class-RP-Hub.php:919
+msgid "No people of the tree are linked to this place."
+msgstr ""
+
+#. translators: %d: number of people
+#: php/class-RP-Hub.php:943
+#, php-format
+msgid "%d person of the tree was born, lived or died here"
+msgid_plural "%d people of the tree were born, lived or died here"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: family name, e.g. "Belyaevs"
+#: php/class-RP-Hub.php:984
+#, php-format
+msgid "%s — family in the tree"
+msgstr ""
+
+#. translators: %s: place
+#: php/class-RP-Hub.php:988
+#, php-format
+msgid "%s — people of the tree"
 msgstr ""
 
 #: php/class-RP-Log.php:229
@@ -974,7 +1302,7 @@ msgstr ""
 
 #: php/class-RP-Persona-Site-Mender.php:435
 #: php/pages/class-RP-Tools-Page-Builder.php:114
-#: rootspersona.php:896
+#: rootspersona.php:897
 msgid "Sync page titles from database"
 msgstr ""
 
@@ -1011,47 +1339,47 @@ msgstr ""
 msgid "Surname and/or Given name required."
 msgstr ""
 
-#: php/class-RP-Search.php:485
+#: php/class-RP-Search.php:499
 msgid "Search people and the site…"
 msgstr ""
 
-#: php/class-RP-Search.php:499
-#: php/class-RP-Search.php:502
+#: php/class-RP-Search.php:514
+#: php/class-RP-Search.php:517
 msgid "Search"
 msgstr ""
 
-#: php/class-RP-Search.php:531
-#: php/class-RP-Search.php:614
+#: php/class-RP-Search.php:551
+#: php/class-RP-Search.php:634
 msgid "Nothing found."
 msgstr ""
 
 #. translators: %s: number of people found.
-#: php/class-RP-Search.php:536
+#: php/class-RP-Search.php:556
 #, php-format
 msgid "People (%s)"
 msgstr ""
 
 #. translators: %s: number of posts and pages found.
-#: php/class-RP-Search.php:549
+#: php/class-RP-Search.php:569
 #, php-format
 msgid "On the site (%s)"
 msgstr ""
 
-#: php/class-RP-Search.php:610
+#: php/class-RP-Search.php:630
 msgid "People"
 msgstr ""
 
-#: php/class-RP-Search.php:611
+#: php/class-RP-Search.php:631
 msgid "On the site"
 msgstr ""
 
 #. translators: %s: number of results.
-#: php/class-RP-Search.php:613
+#: php/class-RP-Search.php:633
 #, php-format
 msgid "All results (%s)"
 msgstr ""
 
-#: php/class-RP-Search.php:615
+#: php/class-RP-Search.php:635
 msgid "Searching…"
 msgstr ""
 
@@ -2008,8 +2336,8 @@ msgid "Sources"
 msgstr ""
 
 #: php/templates/class-RP-Persona-View.php:214
-#: rootspersona.php:1168
-#: rootspersona.php:1193
+#: rootspersona.php:1169
+#: rootspersona.php:1194
 msgid "Private"
 msgstr ""
 
@@ -2055,147 +2383,147 @@ msgstr ""
 msgid "This RootsPersona file was not loaded: another copy already loaded the same PHP code. Deactivate the other plugin."
 msgstr ""
 
-#: rootspersona.php:417
+#: rootspersona.php:418
 msgid "Invalid person id."
 msgstr ""
 
-#: rootspersona.php:555
-#: rootspersona.php:595
-#: rootspersona.php:667
-#: rootspersona.php:851
-#: rootspersona.php:946
-#: rootspersona.php:1068
+#: rootspersona.php:556
+#: rootspersona.php:596
+#: rootspersona.php:668
+#: rootspersona.php:852
+#: rootspersona.php:947
+#: rootspersona.php:1069
 msgid "Security check failed. Please refresh and try again."
 msgstr ""
 
 #. translators: %s: missing personId.
-#: rootspersona.php:636
+#: rootspersona.php:637
 #, php-format
 msgid "Missing personId: %s"
 msgstr ""
 
-#: rootspersona.php:751
+#: rootspersona.php:752
 msgid "Unknown or unsupported action. Nothing was saved."
 msgstr ""
 
 #. translators: %s: page ID created by RootsPersona.
-#: rootspersona.php:791
+#: rootspersona.php:792
 #, php-format
 msgid "Page %s created for"
 msgstr ""
 
-#: rootspersona.php:795
+#: rootspersona.php:796
 msgid "Error creating page for"
 msgstr ""
 
-#: rootspersona.php:826
-#: rootspersona.php:865
-#: rootspersona.php:962
+#: rootspersona.php:827
+#: rootspersona.php:866
+#: rootspersona.php:963
 msgid "No people selected."
 msgstr ""
 
-#: rootspersona.php:891
+#: rootspersona.php:892
 msgid "GEDCOM uploaded: new or changed records were merged into the database for this batch."
 msgstr ""
 
-#: rootspersona.php:893
+#: rootspersona.php:894
 msgid "The list below only adds WordPress pages for people who do not have one yet; it may be empty if everyone already has a page."
 msgstr ""
 
-#: rootspersona.php:895
+#: rootspersona.php:896
 msgid "To refresh page titles from the updated database, use"
 msgstr ""
 
-#: rootspersona.php:897
+#: rootspersona.php:898
 msgid "Tools menu"
 msgstr ""
 
 #. translators: %d: number of photos
-#: rootspersona.php:902
+#: rootspersona.php:903
 #, php-format
 msgid "The tree refers to %d photo on your computer."
 msgid_plural "The tree refers to %d photos on your computer."
 msgstr[0] ""
 msgstr[1] ""
 
-#: rootspersona.php:904
+#: rootspersona.php:905
 msgid "After creating the pages,"
 msgstr ""
 
-#: rootspersona.php:905
+#: rootspersona.php:906
 msgid "upload the photo folder"
 msgstr ""
 
-#: rootspersona.php:996
+#: rootspersona.php:997
 msgid "Security check failed. Please refresh the Tools page and try again."
 msgstr ""
 
 #. translators: %s: unsupported action name.
-#: rootspersona.php:1034
+#: rootspersona.php:1035
 #, php-format
 msgid "Action %s not supported."
 msgstr ""
 
-#: rootspersona.php:1037
+#: rootspersona.php:1038
 msgid "For internal use only"
 msgstr ""
 
-#: rootspersona.php:1051
+#: rootspersona.php:1052
 msgid "You do not have permission to upload files."
 msgstr ""
 
-#: rootspersona.php:1078
-#: rootspersona.php:1081
+#: rootspersona.php:1079
+#: rootspersona.php:1082
 msgid "Error Uploading File."
 msgstr ""
 
-#: rootspersona.php:1084
+#: rootspersona.php:1085
 msgid "Empty File."
 msgstr ""
 
-#: rootspersona.php:1133
+#: rootspersona.php:1134
 msgid "Content reserved for registered members."
 msgstr ""
 
 #. translators: 1: pages processed so far, 2: people selected.
-#: rootspersona.php:1500
+#: rootspersona.php:1501
 #, php-format
 msgid "Creating pages: %1$s of %2$s…"
 msgstr ""
 
 #. translators: 1: pages created, 2: errors.
-#: rootspersona.php:1502
+#: rootspersona.php:1503
 #, php-format
 msgid "Done. Pages created: %1$s, errors: %2$s."
 msgstr ""
 
 #. translators: 1: pages created, 2: people selected.
-#: rootspersona.php:1504
+#: rootspersona.php:1505
 #, php-format
 msgid "Stopped after %1$s of %2$s pages."
 msgstr ""
 
-#: rootspersona.php:1505
+#: rootspersona.php:1506
 msgid "The server did not answer. Check the import log."
 msgstr ""
 
-#: rootspersona.php:1716
+#: rootspersona.php:1717
 msgid "Choose image"
 msgstr ""
 
-#: rootspersona.php:1717
+#: rootspersona.php:1718
 msgid "Use this image"
 msgstr ""
 
-#: rootspersona.php:2072
+#: rootspersona.php:2074
 msgid "The RootsPersona SVG tree is disabled (experimental feature). To enable it, set the ROOTSPERSONA_ENABLE_SVG constant to true in wp-config.php."
 msgstr ""
 
-#: rootspersona.php:2116
+#: rootspersona.php:2118
 msgid "You must be logged in to view this content."
 msgstr ""
 
-#: rootspersona.php:2146
+#: rootspersona.php:2148
 msgid "Person ID is required."
 msgstr ""
 
