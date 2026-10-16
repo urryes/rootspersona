@@ -19,11 +19,78 @@
 	var index = null;
 	var indexPromise = null;
 
+	var STORE_PREFIX = 'rootspersonaSearchIndex:';
+
+	function store() {
+		try {
+			return window.sessionStorage;
+		} catch (e) {
+			return null;
+		}
+	}
+
+	// A visitor page: drop a logged-in user's copy left in this tab (after log-out).
+	if (!cfg.userIndex && store()) {
+		try {
+			for (var k = store().length - 1; k >= 0; k--) {
+				var key = store().key(k);
+				if (key && key.indexOf(STORE_PREFIX) === 0) {
+					store().removeItem(key);
+				}
+			}
+		} catch (e) {}
+	}
+
+	function hasIndex() {
+		return !!(cfg.userIndex || cfg.index);
+	}
+
 	function loadIndex() {
-		if (!cfg.index) {
+		if (!hasIndex()) {
 			return Promise.reject(new Error('no index'));
 		}
-		if (!indexPromise) {
+		if (indexPromise) {
+			return indexPromise;
+		}
+		if (cfg.userIndex) {
+			// Logged-in: what this user may see, once per browser session.
+			var storeKey = STORE_PREFIX + cfg.userKey;
+			var kept = null;
+			try {
+				kept = store() ? store().getItem(storeKey) : null;
+			} catch (e) {}
+			if (kept) {
+				try {
+					index = JSON.parse(kept);
+					indexPromise = Promise.resolve(index);
+					return indexPromise;
+				} catch (e) {}
+			}
+			indexPromise = fetch(cfg.userIndex, { credentials: 'same-origin', headers: { 'X-WP-Nonce': cfg.nonce } })
+				.then(function (r) {
+					if (!r.ok) {
+						throw new Error('index ' + r.status);
+					}
+					return r.text();
+				})
+				.then(function (text) {
+					var data = JSON.parse(text);
+					if (!data || !data.people) {
+						throw new Error('no index');
+					}
+					index = data;
+					try {
+						for (var i = store().length - 1; i >= 0; i--) {
+							var old = store().key(i);
+							if (old && old.indexOf(STORE_PREFIX) === 0) {
+								store().removeItem(old);
+							}
+						}
+						store().setItem(storeKey, text);
+					} catch (e) {}
+					return data;
+				});
+		} else {
 			indexPromise = fetch(cfg.index, { credentials: 'omit' })
 				.then(function (r) {
 					if (!r.ok) {
@@ -35,10 +102,11 @@
 					index = data;
 					return data;
 				});
-			indexPromise.catch(function () {
-				cfg.index = '';
-			});
 		}
+		indexPromise.catch(function () {
+			cfg.index = '';
+			cfg.userIndex = '';
+		});
 		return indexPromise;
 	}
 
@@ -267,7 +335,7 @@
 				render(localSearch(q), q);
 				return;
 			}
-			if (cfg.index) {
+			if (hasIndex()) {
 				loadIndex()
 					.then(function () {
 						if (q === lastQuery) {
@@ -341,7 +409,7 @@
 		});
 
 		input.addEventListener('focus', function () {
-			if (cfg.index && !index) {
+			if (hasIndex() && !index) {
 				loadIndex().catch(function () {});
 			}
 			if (panel.childNodes.length && input.value.trim().length >= 2) {

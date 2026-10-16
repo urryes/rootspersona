@@ -53,6 +53,35 @@ class Rootspersona_Search {
 				),
 			)
 		);
+		register_rest_route(
+			'rootspersona/v1',
+			'/index',
+			array(
+				'methods'             => 'GET',
+				'callback'            => array( __CLASS__, 'rest_index' ),
+				'permission_callback' => 'is_user_logged_in',
+			)
+		);
+	}
+
+	/**
+	 * GET rootspersona/v1/index — the search index for the logged-in user, with
+	 * what their rights allow (members, administrators see more than the public
+	 * file holds). Fetched once per browser session instead of a request per keystroke.
+	 *
+	 * @return WP_REST_Response
+	 */
+	public static function rest_index() {
+		$score = Rootspersona_Persona_Helper::score_user();
+		$data  = Rootspersona_Search_Index::data_for( $score );
+		$response = rest_ensure_response(
+			null === $data
+				? array( 'too_big' => true )
+				: array_merge( $data, array( 'key' => Rootspersona_Search_Index::version_key( $score ) ) )
+		);
+		// Personal data: never stored by shared caches.
+		$response->header( 'Cache-Control', 'private, no-store, max-age=0' );
+		return $response;
 	}
 
 	/**
@@ -571,6 +600,9 @@ class Rootspersona_Search {
 				'nonce'    => is_user_logged_in() ? wp_create_nonce( 'wp_rest' ) : '',
 				// Visitors search a prebuilt file in the browser: no WordPress request per keystroke.
 				'index'    => is_user_logged_in() ? '' : Rootspersona_Search_Index::url(),
+				// Logged-in users: their own index once per session, kept in sessionStorage under this key.
+				'userIndex' => is_user_logged_in() ? rest_url( 'rootspersona/v1/index' ) : '',
+				'userKey'   => is_user_logged_in() ? Rootspersona_Search_Index::version_key( Rootspersona_Persona_Helper::score_user() ) : '',
 				'home'     => untrailingslashit( home_url() ),
 				'results'  => self::results_page_url(),
 				'param'    => self::PARAM,

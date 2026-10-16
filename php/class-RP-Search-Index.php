@@ -84,7 +84,7 @@ class Rootspersona_Search_Index {
 		try {
 			// phpcs:ignore Squiz.PHP.DiscouragedFunctions.Discouraged -- large trees.
 			@set_time_limit( 120 );
-			$people = self::people();
+			$people = self::people( Rootspersona_Persona_Helper::GUEST );
 			$upload = wp_upload_dir();
 			$dir    = trailingslashit( $upload['basedir'] ) . 'rootspersona';
 			$file   = $dir . '/search-index.json';
@@ -125,11 +125,44 @@ class Rootspersona_Search_Index {
 	}
 
 	/**
-	 * People an anonymous visitor may see, with what the browser needs to match and rank.
+	 * Index data for a viewer level, built on request (logged-in users get theirs
+	 * through REST, never as a public file).
 	 *
+	 * @param int $uscore Rootspersona_Persona_Helper::GUEST / MEMBER / ADMIN.
+	 * @return array|null null when the tree is too big for the browser.
+	 */
+	public static function data_for( $uscore ) {
+		$people = self::people( $uscore );
+		if ( null === $people ) {
+			return null;
+		}
+		return array(
+			'v'      => 1,
+			'people' => $people,
+			'site'   => self::site(),
+		);
+	}
+
+	/**
+	 * Key of the data a viewer level would get now: changes whenever the index
+	 * is rebuilt, so a copy kept in the browser is replaced after any change.
+	 *
+	 * @param int $uscore
+	 * @return string
+	 */
+	public static function version_key( $uscore ) {
+		$info = get_option( self::OPTION );
+		$ver  = is_array( $info ) && ! empty( $info['ver'] ) ? (int) $info['ver'] : 0;
+		return $ver . '-' . (int) $uscore . '-' . get_current_user_id();
+	}
+
+	/**
+	 * People a viewer at this level may see, with what the browser needs to match and rank.
+	 *
+	 * @param int $uscore
 	 * @return array[]|null null when there are too many.
 	 */
-	protected static function people() {
+	protected static function people( $uscore ) {
 		global $wpdb;
 		$p       = $wpdb->prefix;
 		$options = get_option( 'rootspersona_plugin' );
@@ -138,16 +171,20 @@ class Rootspersona_Search_Index {
 		$dates   = empty( $options['hide_dates'] );
 
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- bulk read at index build; table names from $wpdb->prefix.
+		// Pages reserved for members are left out for visitors only.
+		$members = ( Rootspersona_Persona_Helper::GUEST === (int) $uscore )
+			? " WHERE NOT EXISTS (SELECT 1 FROM {$wpdb->postmeta} pm WHERE pm.post_id = ps.ID AND pm.meta_key = 'permissions' AND pm.meta_value = 'true')"
+			: '';
 		$rows = $wpdb->get_results(
 			"SELECT ri.id AS i, ri.batch_id AS b, ri.wp_page_id AS pg FROM {$p}rootspersona_indi ri"
 			. " JOIN {$wpdb->posts} ps ON ps.ID = ri.wp_page_id AND ps.post_status = 'publish'"
-			. " WHERE NOT EXISTS (SELECT 1 FROM {$wpdb->postmeta} pm WHERE pm.post_id = ps.ID AND pm.meta_key = 'permissions' AND pm.meta_value = 'true')",
+			. $members,
 			ARRAY_A
 		);
 		if ( count( $rows ) > (int) apply_filters( 'rootspersona_search_index_max_people', self::MAX_PEOPLE ) ) {
 			return null;
 		}
-		$hidden = array_flip( Rootspersona_Persona_Helper::get_private_page_ids( Rootspersona_Persona_Helper::GUEST ) );
+		$hidden = array_flip( Rootspersona_Persona_Helper::get_private_page_ids( $uscore ) );
 		$keep   = array();
 		foreach ( $rows as $r ) {
 			if ( ! isset( $hidden[ (int) $r['pg'] ] ) ) {
