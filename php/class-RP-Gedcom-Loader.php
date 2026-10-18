@@ -224,6 +224,7 @@ class Rootspersona_Gedcom_Loader
         if (!isset($options['editMode'])) {
             $this->update_fam_events($family);
             $this->update_fam_details($family);
+            $this->store_uid('fam', $family->id, $family->uid);
         }
 
         return $famid;
@@ -393,6 +394,7 @@ class Rootspersona_Gedcom_Loader
             $this->replace_cites('indi_cite', array('indi_id' => $person->id, 'indi_batch_id' => $this->batch_id), $person->citations);
             $this->store_media_links('I', $person->id, $person->media_links);
             $this->apply_restriction($person);
+            $this->store_uid('indi', $person->id, $person->uid);
         }
         if (isset($person->offspring_id) && !empty($person->offspring_id)) {
             // special case for when rootsperson isSOR
@@ -1362,6 +1364,41 @@ class Rootspersona_Gedcom_Loader
             $wpdb->update($this->t('event_note'), array('event_id' => $new_id), array('event_id' => $old));
             $wpdb->update($this->t('media_link'), array('owner_id' => (string) $new_id), array('owner_type' => 'E', 'owner_id' => (string) $old, 'batch_id' => $this->batch_id));
             return;
+        }
+    }
+
+    /**
+     * The genealogy program's code of a person or family, for the next import
+     * (see Rootspersona_Gedcom_Remap).
+     */
+    private function store_uid($table, $id, $uid)
+    {
+        global $wpdb;
+        if ('' !== trim((string) $uid) && '' !== (string) $id) {
+            $wpdb->update($this->t($table), array('uid' => mb_substr(trim((string) $uid), 0, 64)), array('id' => $id, 'batch_id' => $this->batch_id)); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+        }
+    }
+
+    /**
+     * Remove families with everything attached (the file no longer has them).
+     *
+     * @param string[] $ids
+     */
+    public function delete_families($ids)
+    {
+        global $wpdb;
+        foreach ((array) $ids as $id) {
+            $old = $this->old_events('fam_event', 'fam_id', $id);
+            $this->delete_events(wp_list_pluck($old, 'id'));
+            $keys = array('fam_id' => $id, 'fam_batch_id' => $this->batch_id);
+            $this->replace_cites('fam_cite', $keys, array());
+            $this->delete_media_links('F', array($id));
+            // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+            foreach (array('fam_event', 'fam_note', 'fam_child', 'indi_fam') as $t) {
+                $wpdb->delete($this->t($t), $keys);
+            }
+            $wpdb->delete($this->t('fam'), array('id' => $id, 'batch_id' => $this->batch_id));
+            // phpcs:enable
         }
     }
 

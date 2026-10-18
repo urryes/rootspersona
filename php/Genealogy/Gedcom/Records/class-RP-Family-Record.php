@@ -40,6 +40,12 @@ class Rootspersona_Family_Record extends Rootspersona_Record_Abstract
      * @var string
      */
     var $restriction;
+
+    /**
+     * The genealogy program's own code of the record (_UID, UID in GEDCOM 7):
+     * it does not change when the program renumbers the records.
+     */
+    var $uid = '';
     /**
      *
      * @var array
@@ -203,6 +209,11 @@ class Rootspersona_Family_Record extends Rootspersona_Record_Abstract
             $sub2 = $tree[0][1];
             if (($i1 = parent::find_tag($sub2, Rp_Tags::RESTRICTION)) !== false) {
                 $this->restriction = parent::parse_text($sub2[$i1], Rp_Tags::RESTRICTION);
+            }
+            foreach (array('_UID', 'UID') as $uid_tag) {
+                if ('' === $this->uid && ($i1 = parent::find_tag($sub2, $uid_tag)) !== false) {
+                    $this->uid = trim((string) parent::parse_text($sub2[$i1], $uid_tag));
+                }
             }
             $tmp = new Rootspersona_Event();
             $this->events = $tmp->parse_tree_to_array($sub2, $ver);

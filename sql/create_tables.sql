@@ -79,8 +79,10 @@ CREATE TABLE IF NOT EXISTS rootspersona_fam (
   indi_batch_id_2 tinyint(4) DEFAULT null,
   auto_rec_id varchar(12) DEFAULT null,
   ged_change_date varchar(11) DEFAULT null,
+  uid varchar(64) DEFAULT null,
   update_datetime datetime NOT null,
-  PRIMARY KEY (id,batch_id)
+  PRIMARY KEY (id,batch_id),
+  KEY uid (batch_id,uid)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 
 DROP TABLE IF EXISTS rootspersona_fam_child;
@@ -167,8 +169,10 @@ CREATE TABLE IF NOT EXISTS rootspersona_indi (
   anc_rec_file_nbr varchar(12) DEFAULT null,
   auto_rec_id varchar(12) DEFAULT null,
   ged_change_date varchar(11) DEFAULT null,
+  uid varchar(64) DEFAULT null,
   update_datetime datetime NOT null,
-  PRIMARY KEY (id,batch_id)
+  PRIMARY KEY (id,batch_id),
+  KEY uid (batch_id,uid)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 
 DROP TABLE IF EXISTS rootspersona_indi_option;

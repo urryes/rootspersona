@@ -265,6 +265,7 @@ require_once ROOTSPERSONA_PLUGIN_DIR . 'php/pages/class-RP-Evidence-Page-Builder
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Log.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Gedcom-Loader.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Gedcom-Export.php';
+require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Gedcom-Remap.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Db-Upgrade.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Media-Import.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Map.php';
@@ -908,6 +909,17 @@ if ( ! class_exists( 'Roots_Persona' ) ) {
                         ) ) . '</strong> ' . esc_html__( 'After creating the pages,', 'rootspersona' )
                             . ' <a href="' . esc_url( admin_url( 'tools.php?page=rootsPersona_tools&rootspage=photos&batch_id=' . rawurlencode( (string) ( $batch_ids[0] ?? '1' ) ) ) ) . '">' . esc_html__( 'upload the photo folder', 'rootspersona' ) . '</a>.';
                     }
+                    // What the renumbering check did (Rootspersona_Gedcom_Remap).
+                    $report_key = 'rootspersona_import_report_' . sanitize_key( (string) ( $batch_ids[0] ?? '1' ) );
+                    $report     = get_transient( $report_key );
+                    if ( is_array( $report ) && $report ) {
+                        $gedcom_upload_notice .= '<ul style="margin:8px 0 0 18px;list-style:disc;">';
+                        foreach ( $report as $line ) {
+                            $gedcom_upload_notice .= '<li>' . esc_html( $line ) . '</li>';
+                        }
+                        $gedcom_upload_notice .= '</ul>';
+                        delete_transient( $report_key );
+                    }
                     $gedcom_upload_notice .= '</div>';
                 }
 
@@ -1096,7 +1108,11 @@ if ( ! class_exists( 'Roots_Persona' ) ) {
                         $session  = new Rootspersona_Gedcom_Import_Session();
                         // Moves the upload into persistent temp storage and starts the chunked-import
                         // transient; the actual parsing happens later, one time-boxed AJAX chunk at a time.
-                        $import_token = $session->start( $fileName, $batch_id, $step_seconds );
+                        try {
+                            $import_token = $session->start( $fileName, $batch_id, $step_seconds, ! empty( $_POST['rp_force_numbers'] ) );
+                        } catch ( Rootspersona_Gedcom_Mismatch $e ) {
+                            $msg = $e->getMessage();
+                        }
                     }
                 }
 

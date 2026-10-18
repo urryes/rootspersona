@@ -16,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 class Rootspersona_Db_Upgrade {
 
-	const VERSION = 3;
+	const VERSION = 4;
 	const OPTION  = 'rootspersona_db_version';
 
 	public static function init() {
@@ -38,6 +38,11 @@ class Rootspersona_Db_Upgrade {
 			return false; // Not installed yet: create_tables.sql builds the current structure.
 		}
 		$ok = self::upgrade_2( $p );
+		// Version 4: codes of people and families from the genealogy program (_UID).
+		foreach ( array( 'indi', 'fam' ) as $t ) {
+			$ok = self::add_column( $p . $t, 'uid', 'varchar(64) DEFAULT NULL' ) && $ok;
+			$ok = self::add_index( $p . $t, 'uid', '(batch_id, uid)' ) && $ok;
+		}
 		// Version 3: the WordPress attachment a media file was uploaded as.
 		$ok = self::add_column( $p . 'media_file', 'wp_attachment_id', 'bigint(20) unsigned DEFAULT NULL' ) && $ok;
 		if ( $ok ) {
@@ -153,6 +158,14 @@ class Rootspersona_Db_Upgrade {
 			return true;
 		}
 		return self::query( "ALTER TABLE `{$table}` ADD COLUMN `{$column}` {$definition}" );
+	}
+
+	private static function add_index( $table, $name, $columns ) {
+		global $wpdb;
+		if ( $wpdb->get_var( $wpdb->prepare( "SHOW INDEX FROM `{$table}` WHERE Key_name = %s", $name ) ) ) {
+			return true;
+		}
+		return self::query( "ALTER TABLE `{$table}` ADD KEY `{$name}` {$columns}" );
 	}
 
 	/**

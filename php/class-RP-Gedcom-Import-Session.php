@@ -68,7 +68,7 @@ class Rootspersona_Gedcom_Import_Session {
 	 * @return string Token identifying this import; pass to process_chunk()/cancel().
 	 * @throws Exception If the uploaded file could not be moved into place.
 	 */
-	public function start( $tmp_uploaded_path, $batch_id, $time_budget_seconds ) {
+	public function start( $tmp_uploaded_path, $batch_id, $time_budget_seconds, $force = false ) {
 		self::cleanup_stale();
 		$dir = self::ensure_dir();
 
@@ -88,7 +88,17 @@ class Rootspersona_Gedcom_Import_Session {
 			throw new Exception( esc_html__( 'Could not store the uploaded GEDCOM file for processing.', 'rootspersona' ) );
 		}
 
+		// Same people under other numbers (renumbered in the genealogy program): matched by their codes.
+		Rootspersona_Db_Upgrade::maybe_upgrade();
+		try {
+			$remap = Rootspersona_Gedcom_Remap::prepare( $dest, $batch_id, $force );
+		} catch ( Exception $e ) {
+			$this->delete_file( $dest );
+			throw $e;
+		}
+
 		$state = array(
+			'remap'       => $remap,
 			'file'        => $dest,
 			'batch_id'    => $batch_id,
 			'time_budget' => $this->clamp_budget( $time_budget_seconds ),
@@ -167,6 +177,12 @@ class Rootspersona_Gedcom_Import_Session {
 					$state['batch_id']
 				)
 			);
+			if ( ! empty( $state['remap']['stale_families'] ) ) {
+				$cleaner           = new Rootspersona_Gedcom_Loader();
+				$cleaner->batch_id = $state['batch_id'];
+				$cleaner->delete_families( $state['remap']['stale_families'] );
+			}
+			set_transient( 'rootspersona_import_report_' . sanitize_key( (string) $state['batch_id'] ), isset( $state['remap']['report'] ) ? $state['remap']['report'] : array(), DAY_IN_SECONDS );
 			$this->delete_file( $state['file'] );
 			delete_transient( $key );
 			return array(

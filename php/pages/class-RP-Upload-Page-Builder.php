@@ -74,6 +74,9 @@ class Rootspersona_Upload_Page_Builder
 
             . "<div style='overflow:hidden;margin:10px;'>"
             . "<label class='label8' for='gedcom'>GEDCOM File:</label><input type='file' name='gedcomFile' size='60'/></div>"
+            . "<div style='overflow:hidden;margin:10px;'><label class='label8'>&nbsp;</label><label><input type='checkbox' name='rp_force_numbers' value='1'/> "
+            . esc_html__( 'Import even if the numbers differ', 'rootspersona' ) . "</label>"
+            . "<span style='color:#666;font-style:italic;margin-left:10px;font-size:smaller;'>" . esc_html__( 'When a new version of the tree is loaded, people renumbered by the genealogy program are recognised by its code (_UID), by name and birth year, or by their relatives, so that nobody lands on someone else\'s page. The import stops when the file looks like another tree.', 'rootspersona' ) . "</span></div>"
 
             . "<br/>&#160;&#160;<input type='submit' class='button js-rp-submit-loading' name='submitUploadGedcomForm' value='"
             . __('Upload', 'rootspersona') . "'/>"
