@@ -93,10 +93,16 @@ class Rootspersona_Gedcom_Import_Session {
 		try {
 			// Any encoding (UTF-16, ANSEL, Windows-1251 "ANSI"…) becomes UTF-8 first.
 			$encoding = Rootspersona_Gedcom_Encoding::normalize( $dest );
+			// GEDCOM 7 is read through its 5.5.1 form.
+			$v7 = Rootspersona_Gedcom7::to_551( $dest );
 			$remap    = Rootspersona_Gedcom_Remap::prepare( $dest, $batch_id, $force );
 		} catch ( Exception $e ) {
 			$this->delete_file( $dest );
 			throw $e;
+		}
+		if ( $v7 ) {
+			array_unshift( $remap['report'], __( 'The file is in GEDCOM 7; it was read with its dates, shared notes and media.', 'rootspersona' ) );
+			Rootspersona_Log::info( 'GEDCOM 7 file converted for reading.' );
 		}
 		if ( 'UTF-8' !== $encoding ) {
 			/* translators: %s: name of an encoding, e.g. Windows-1251 */

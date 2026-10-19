@@ -602,6 +602,27 @@ class Rootspersona_Gedcom_Loader
                 }
             }
         }
+        // The same family named twice (allowed by GEDCOM: "adopted, proven" and "birth,
+        // disproven"): one link each — disproven ones left out, adoption / foster
+        // preferred to birth.
+        $children = array();
+        foreach ((array) $person->child_family_links as $child) {
+            if (false !== stripos((string) $child->linkage_status, 'disproven')) {
+                continue;
+            }
+            $fid  = (string) $child->family_id;
+            $rank = in_array(strtolower(trim((string) $child->linkage_type)), array('adopted', 'foster', 'sealing'), true) ? 1 : 0;
+            if (!isset($children[$fid]) || $rank > $children[$fid][0]) {
+                $children[$fid] = array($rank, $child);
+            }
+        }
+        $person->child_family_links = array_values(wp_list_pluck($children, 1));
+        $spouses = array();
+        foreach ((array) $person->spouse_family_links as $spousal) {
+            $key = null === $spousal->family_id ? spl_object_hash($spousal) : (string) $spousal->family_id;
+            $spouses[$key] = $spousal;
+        }
+        $person->spouse_family_links = array_values($spouses);
         foreach ($person->spouse_family_links as $spousal) {
             $link = new Rootspersona_Indi_Fam();
             $link->indi_id = $person->id;
