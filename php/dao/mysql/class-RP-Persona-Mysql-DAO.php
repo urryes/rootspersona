@@ -502,7 +502,7 @@ class Rootspersona_Persona_Mysql_Dao extends Rootspersona_Mysql_DAO
     /** Modified by AMSmith to remove duplicate suffix
         $sql = "SELECT CONCAT_WS(' ', (trim(replace(rnp.personal_name,'/',' '))), NULLIF(rnp.suffix,'')) AS full_name"
         **/
-       $sql = "SELECT trim(replace(rnp.personal_name,'/',' ')) AS full_name"
+       $sql = "SELECT trim(replace(replace(rnp.personal_name,'/',' '),'  ',' ')) AS full_name"
             . " FROM rootspersona_indi ri"
             . " JOIN rootspersona_indi_name rip ON ri.id = rip.indi_id AND ri.batch_id = rip.indi_batch_id"
             . " JOIN rootspersona_name_personal rnp ON rip.name_id = rnp.id"
@@ -608,7 +608,7 @@ class Rootspersona_Persona_Mysql_Dao extends Rootspersona_Mysql_DAO
     /** Modified by AMSmith to remove duplicate suffix
         . ",CONCAT_WS(' ', (trim(replace(rnp.personal_name,'/',' '))), NULLIF(rnp.suffix,'')) AS full_name"
         **/
-                . ",trim(replace(rnp.personal_name,'/',' ')) AS full_name"
+                . ",trim(replace(replace(rnp.personal_name,'/',' '),'  ',' ')) AS full_name"
                 . ",rnp.prefix AS prefix"
                 . ",rnp.surname AS surname"
                 . ",rnp.given AS given"
@@ -1084,7 +1084,7 @@ class Rootspersona_Persona_Mysql_Dao extends Rootspersona_Mysql_DAO
             /** Modified by AMSmith to remove duplicate suffix
         . ",CONCAT_WS(' ', (trim(replace(rnp.personal_name,'/',' '))), NULLIF(rnp.suffix,'')) AS full_name"
         **/
-            . ",trim(replace(rnp.personal_name,'/',' ')) AS full_name"
+            . ",trim(replace(replace(rnp.personal_name,'/',' '),'  ',' ')) AS full_name"
             . ",rnp.given AS given, rnp.surname AS surname"
             . ",ri.wp_page_id AS page"
             . " FROM rootspersona_indi ri"
@@ -1125,7 +1125,8 @@ class Rootspersona_Persona_Mysql_Dao extends Rootspersona_Mysql_DAO
         $rp_persona->id = $row['id'] ?? null;
         $rp_persona->batch_id = $row['batch_id'] ?? null;
         $rp_persona->gender = $row['gender'] ?? null;
-        $rp_persona->full_name = $row['full_name'] ?? null;
+        // "Given /Surname/" read as "Given  Surname": single spaces, no slashes.
+        $rp_persona->full_name = isset($row['full_name']) ? trim(preg_replace('/\s+/u', ' ', str_replace('/', ' ', (string) $row['full_name']))) : null;
         $rp_persona->surname = $row['surname'] ?? null;
         $rp_persona->given = $row['given'] ?? null;
         $rp_persona->nickname = $row['nickname'] ?? null;
