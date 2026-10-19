@@ -58,6 +58,15 @@ class Rootspersona_Gedcom_Export {
 	/** @var array Repository ids referenced by written sources "id" => true. */
 	protected $repos_used = array();
 
+	/** @var bool Writing a GEDZIP archive: media files go into it. */
+	protected $zip_media = false;
+
+	/** @var array Files of the archive: name in the archive => file on the server. */
+	protected $zip_files = array();
+
+	/** @var array Photos added on persona pages (not from the GEDCOM): id => {url, caption, attachment}. */
+	protected $page_media = array();
+
 	public static function init() {
 		add_action( 'admin_post_' . self::ACTION, array( __CLASS__, 'handle_download' ) );
 	}
@@ -78,7 +87,7 @@ class Rootspersona_Gedcom_Export {
 		$batches = Rootspersona_Dao_Factory::get_rp_persona_dao()->get_batch_ids();
 		sort( $batches, SORT_NUMERIC );
 		$html    = '<div class="wrap"><h1>' . esc_html__( 'Export GEDCOM', 'rootspersona' ) . '</h1>'
-			. '<p>' . esc_html__( 'Download the family tree stored on this site as a GEDCOM 5.5.1 file (UTF-8) that genealogy programs can open.', 'rootspersona' ) . '</p>';
+			. '<p>' . esc_html__( 'Download the family tree stored on this site as a file that genealogy programs can open.', 'rootspersona' ) . '</p>';
 		if ( empty( $batches ) ) {
 			return $html . '<p>' . esc_html__( 'No family tree has been imported yet.', 'rootspersona' ) . '</p></div>';
 		}
@@ -91,6 +100,11 @@ class Rootspersona_Gedcom_Export {
 			$html .= '<option value="' . esc_attr( $b ) . '">' . esc_html( $b ) . '</option>';
 		}
 		$html .= '</select></td></tr>'
+			. '<tr><th scope="row">' . esc_html__( 'Format', 'rootspersona' ) . '</th><td><fieldset>'
+			. '<label><input type="radio" name="format" value="551" checked/> ' . esc_html__( 'GEDCOM 5.5.1 — opened by almost every genealogy program', 'rootspersona' ) . '</label><br/>'
+			. '<label><input type="radio" name="format" value="70"/> ' . esc_html__( 'GEDCOM 7.0 — the current standard, for programs that support it', 'rootspersona' ) . '</label><br/>'
+			. '<label><input type="radio" name="format" value="gdz"/> ' . esc_html__( 'GEDZIP (.gdz) — GEDCOM 7.0 together with the photos from the media library, in one archive', 'rootspersona' ) . '</label>'
+			. '</fieldset></td></tr>'
 			. '<tr><th scope="row">' . esc_html__( 'Privacy', 'rootspersona' ) . '</th><td>'
 			. '<label><input type="checkbox" name="exclude_private" value="1"/> '
 			. esc_html__( 'Leave out living and private people (as visitors of the site see the tree)', 'rootspersona' ) . '</label>'
@@ -98,7 +112,7 @@ class Rootspersona_Gedcom_Export {
 			. '</td></tr></table>'
 			. '<p class="submit"><input type="submit" class="button button-primary" value="' . esc_attr__( 'Download GEDCOM', 'rootspersona' ) . '"/></p>'
 			. '</form>'
-			. '<p class="description">' . esc_html__( 'Exported: individuals with all names, sex, events (date, place with coordinates, address, age, cause), notes, source citations with quoted text, and media links; families with spouses, children and events; adoption; sources with their repositories; shared notes; media records (file paths or web addresses, not the files themselves).', 'rootspersona' ) . '</p>'
+			. '<p class="description">' . esc_html__( 'Exported: individuals with all names, sex, events (date, place with coordinates, address, age, cause), notes, source citations with quoted text, and photos; families with spouses, children and events; adoption; sources with their repositories; shared notes; the codes of people of the genealogy program. Photos put on persona pages by hand are included too: as web addresses in a .ged file, as files in a .gdz archive.', 'rootspersona' ) . '</p>'
 			. '</div>';
 		return $html;
 	}
@@ -113,16 +127,62 @@ class Rootspersona_Gedcom_Export {
 		check_admin_referer( self::ACTION );
 		$batch   = isset( $_POST['batch_id'] ) ? absint( wp_unslash( $_POST['batch_id'] ) ) : 1;
 		$private = ! empty( $_POST['exclude_private'] );
+		$format  = isset( $_POST['format'] ) ? sanitize_key( wp_unslash( $_POST['format'] ) ) : '551';
+		$format  = in_array( $format, array( '551', '70', 'gdz' ), true ) ? $format : '551';
 
 		$export = new self();
-		$text   = $export->build( $batch, $private );
-		$name   = sanitize_file_name( 'rootspersona-' . wp_parse_url( home_url(), PHP_URL_HOST ) . '-batch' . $batch . ( $private ? '-public' : '' ) . '-' . gmdate( 'Y-m-d' ) . '.ged' );
+		$text   = $export->build( $batch, $private, $format );
+		$name   = sanitize_file_name( 'rootspersona-' . wp_parse_url( home_url(), PHP_URL_HOST ) . '-batch' . $batch . ( $private ? '-public' : '' ) . ( '70' === $format ? '-gedcom7' : '' ) . '-' . gmdate( 'Y-m-d' ) . ( 'gdz' === $format ? '.gdz' : '.ged' ) );
+		if ( 'gdz' === $format ) {
+			self::send_zip( $text, $export->zip_files(), $name );
+		}
 
 		nocache_headers();
 		header( 'Content-Type: text/plain; charset=utf-8' );
 		header( 'Content-Disposition: attachment; filename="' . $name . '"' );
 		header( 'Content-Length: ' . strlen( $text ) );
 		echo $text; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- GEDCOM file download, not HTML.
+		exit;
+	}
+
+	/**
+	 * Send a GEDZIP archive: gedcom.ged and the media files.
+	 *
+	 * @param string $text
+	 * @param array  $files name in the archive => file
+	 * @param string $name  download name
+	 */
+	protected static function send_zip( $text, $files, $name ) {
+		$tmp = wp_tempnam( 'rootspersona.gdz' );
+		if ( class_exists( 'ZipArchive' ) ) {
+			$zip = new ZipArchive();
+			$zip->open( $tmp, ZipArchive::OVERWRITE );
+			$zip->addFromString( 'gedcom.ged', "\xEF\xBB\xBF" . $text );
+			foreach ( $files as $in => $path ) {
+				$zip->addFile( $path, $in );
+			}
+			$zip->close();
+		} else {
+			require_once ABSPATH . 'wp-admin/includes/class-pclzip.php';
+			$dir = get_temp_dir() . 'rootspersona-gdz-' . wp_generate_password( 8, false );
+			wp_mkdir_p( $dir );
+			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
+			file_put_contents( $dir . '/gedcom.ged', "\xEF\xBB\xBF" . $text );
+			$zip  = new PclZip( $tmp );
+			$list = array( array( PCLZIP_ATT_FILE_NAME => $dir . '/gedcom.ged', PCLZIP_ATT_FILE_NEW_FULL_NAME => 'gedcom.ged' ) );
+			foreach ( $files as $in => $path ) {
+				$list[] = array( PCLZIP_ATT_FILE_NAME => $path, PCLZIP_ATT_FILE_NEW_FULL_NAME => $in );
+			}
+			$zip->create( $list );
+			wp_delete_file( $dir . '/gedcom.ged' );
+			@rmdir( $dir ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions.file_system_operations_rmdir
+		}
+		nocache_headers();
+		header( 'Content-Type: application/zip' );
+		header( 'Content-Disposition: attachment; filename="' . $name . '"' );
+		header( 'Content-Length: ' . filesize( $tmp ) );
+		readfile( $tmp ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_readfile
+		wp_delete_file( $tmp );
 		exit;
 	}
 
@@ -133,9 +193,10 @@ class Rootspersona_Gedcom_Export {
 	/**
 	 * @param int  $batch           Batch id.
 	 * @param bool $exclude_private Leave out people an anonymous visitor may not see.
+	 * @param string $format         551 (GEDCOM 5.5.1), 70 (GEDCOM 7.0) or gdz (7.0 with the media files, see zip_files()).
 	 * @return string GEDCOM text.
 	 */
-	public function build( $batch, $exclude_private = false ) {
+	public function build( $batch, $exclude_private = false, $format = '551' ) {
 		global $wpdb;
 		$p     = $wpdb->prefix . 'rootspersona_';
 		$batch = (int) $batch;
@@ -143,11 +204,14 @@ class Rootspersona_Gedcom_Export {
 		$this->notes_used = array();
 		$this->media_used = array();
 		$this->repos_used = array();
+		$this->zip_media  = 'gdz' === $format;
+		$this->zip_files  = array();
+		$this->page_media = array();
 		Rootspersona_Db_Upgrade::maybe_upgrade();
 		$this->excluded   = $exclude_private ? $this->private_ids( $batch ) : array();
 
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- bulk export; table names from $wpdb->prefix.
-		$indis = $wpdb->get_results( $wpdb->prepare( "SELECT ri.id, ri.gender, ri.restriction_notice, ri.uid, IFNULL(rio.privacy_code,'') AS privacy FROM {$p}indi ri LEFT JOIN {$p}indi_option rio ON rio.indi_id = ri.id AND rio.indi_batch_id = ri.batch_id WHERE ri.batch_id = %d ORDER BY ri.id", $batch ), ARRAY_A );
+		$indis = $wpdb->get_results( $wpdb->prepare( "SELECT ri.id, ri.gender, ri.restriction_notice, ri.uid, ri.wp_page_id, IFNULL(rio.privacy_code,'') AS privacy FROM {$p}indi ri LEFT JOIN {$p}indi_option rio ON rio.indi_id = ri.id AND rio.indi_batch_id = ri.batch_id WHERE ri.batch_id = %d ORDER BY ri.id", $batch ), ARRAY_A );
 		$names = $this->group( $wpdb->get_results( $wpdb->prepare( "SELECT rip.indi_id AS owner, rnp.* FROM {$p}indi_name rip JOIN {$p}name_personal rnp ON rnp.id = rip.name_id WHERE rip.indi_batch_id = %d ORDER BY rip.seq_nbr", $batch ), ARRAY_A ) );
 		$name_cites = $this->group( $wpdb->get_results( $wpdb->prepare( "SELECT rnc.name_id AS owner, rsc.* FROM {$p}name_cite rnc JOIN {$p}source_cite rsc ON rsc.id = rnc.cite_id WHERE rsc.source_batch_id = %d", $batch ), ARRAY_A ) );
 		$name_notes = $this->group( $wpdb->get_results( "SELECT name_id AS owner, note_rec_id, note FROM {$p}name_note", ARRAY_A ) );
@@ -178,7 +242,7 @@ class Rootspersona_Gedcom_Export {
 		}
 		$repo_notes = $this->group( $wpdb->get_results( $wpdb->prepare( "SELECT repo_id AS owner, note_rec_id, note FROM {$p}repo_note WHERE repo_batch_id = %d ORDER BY id", $batch ), ARRAY_A ) );
 		$src_repos  = $this->group( $wpdb->get_results( $wpdb->prepare( "SELECT source_id AS owner, repo_id, call_number, media_type, notes FROM {$p}source_repo WHERE source_batch_id = %d ORDER BY seq_nbr", $batch ), ARRAY_A ) );
-		$media      = $this->group( $wpdb->get_results( $wpdb->prepare( "SELECT media_id AS owner, file_ref, form, media_type, title, notes FROM {$p}media_file WHERE batch_id = %d ORDER BY media_id, seq_nbr", $batch ), ARRAY_A ) );
+		$media      = $this->group( $wpdb->get_results( $wpdb->prepare( "SELECT media_id AS owner, file_ref, form, media_type, title, notes, wp_attachment_id FROM {$p}media_file WHERE batch_id = %d ORDER BY media_id, seq_nbr", $batch ), ARRAY_A ) );
 		$this->media_links = array();
 		foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT owner_type, owner_id, media_id FROM {$p}media_link WHERE batch_id = %d ORDER BY seq_nbr", $batch ), ARRAY_A ) as $ml ) {
 			$this->media_links[ $ml['owner_type'] . '|' . $ml['owner_id'] ][] = $ml['media_id'];
@@ -321,6 +385,7 @@ class Rootspersona_Gedcom_Export {
 			$this->notes( 1, isset( $i_notes[ $id ] ) ? $i_notes[ $id ] : array() );
 			$this->cites( 1, isset( $i_cites[ $id ] ) ? $i_cites[ $id ] : array() );
 			$this->media( 1, 'I', $id );
+			$this->page_photos( $id, isset( $i['wp_page_id'] ) ? (int) $i['wp_page_id'] : 0, $media );
 		}
 
 		/* FAM */
@@ -385,7 +450,7 @@ class Rootspersona_Gedcom_Export {
 			}
 			$this->line( 0, '@' . $mid . '@ OBJE' );
 			foreach ( $media[ $mid ] as $m ) {
-				$this->text( 1, 'FILE', trim( (string) $m['file_ref'] ) );
+				$this->text( 1, 'FILE', $this->file_ref( trim( (string) $m['file_ref'] ), (int) $m['wp_attachment_id'] ) );
 				$this->line( 2, 'FORM', '' !== trim( (string) $m['form'] ) ? trim( $m['form'] ) : strtolower( pathinfo( wp_parse_url( (string) $m['file_ref'], PHP_URL_PATH ), PATHINFO_EXTENSION ) ) );
 				if ( '' !== trim( (string) $m['media_type'] ) ) {
 					$this->line( 3, 'TYPE', trim( $m['media_type'] ) );
@@ -397,13 +462,26 @@ class Rootspersona_Gedcom_Export {
 			$this->json_notes( 1, $media[ $mid ][0]['notes'] );
 		}
 
+		/* Photos added on persona pages */
+		foreach ( $this->page_media as $mid => $pm ) {
+			$this->line( 0, '@' . $mid . '@ OBJE' );
+			$this->text( 1, 'FILE', $this->file_ref( $pm['url'], $pm['attachment'] ) );
+			$ext = strtolower( pathinfo( (string) wp_parse_url( $pm['url'], PHP_URL_PATH ), PATHINFO_EXTENSION ) );
+			$this->line( 2, 'FORM', '' !== $ext ? $ext : 'jpg' );
+			$this->line( 3, 'TYPE', 'photo' );
+			if ( '' !== $pm['caption'] ) {
+				$this->text( 2, 'TITL', $pm['caption'] );
+			}
+		}
+
 		/* Shared NOTE records still referenced */
 		foreach ( array_keys( $this->notes_used ) as $nid ) {
 			$this->text( 0, '@' . $nid . '@ NOTE', trim( (string) $this->shared[ $nid ] ) );
 		}
 
 		$this->line( 0, 'TRLR' );
-		return implode( "\r\n", $this->out ) . "\r\n";
+		$text = implode( "\r\n", $this->out ) . "\r\n";
+		return '551' === $format ? $text : Rootspersona_Gedcom7::from_551( $text );
 	}
 
 	/* ------------------------------------------------------------------ */
@@ -501,6 +579,82 @@ class Rootspersona_Gedcom_Export {
 			);
 		}
 		$this->notes( $level, $rows );
+	}
+
+	/**
+	 * Files to put into a GEDZIP archive with the text: name in the archive => file.
+	 *
+	 * @return array
+	 */
+	public function zip_files() {
+		return $this->zip_files;
+	}
+
+	/**
+	 * Where a media file is: in a GEDZIP archive, "media/<name>" when the site has
+	 * the file; otherwise the reference as stored (the author's path or a web address).
+	 */
+	protected function file_ref( $ref, $attachment ) {
+		if ( ! $this->zip_media || $attachment <= 0 ) {
+			return $ref;
+		}
+		$path = get_attached_file( $attachment );
+		if ( ! $path || ! file_exists( $path ) ) {
+			return $ref;
+		}
+		$name = 'media/' . wp_basename( $path );
+		$k    = 1;
+		while ( isset( $this->zip_files[ $name ] ) && $this->zip_files[ $name ] !== $path ) {
+			$name = 'media/' . pathinfo( $path, PATHINFO_FILENAME ) . '-' . ( ++$k ) . '.' . pathinfo( $path, PATHINFO_EXTENSION );
+		}
+		$this->zip_files[ $name ] = $path;
+		return $name;
+	}
+
+	/**
+	 * Photos put on a persona page by hand (picfile1… of its shortcode) that the
+	 * GEDCOM did not bring: linked as media records of their own.
+	 *
+	 * @param string $id    Person.
+	 * @param int    $page  Persona page.
+	 * @param array  $media Media files of the tree (media id => rows).
+	 */
+	protected function page_photos( $id, $page, $media ) {
+		if ( $page <= 0 ) {
+			return;
+		}
+		$content = (string) get_post_field( 'post_content', $page );
+		if ( ! preg_match( '/\[rootsPersona(\s[^\]]*?)?\/?\]/i', $content, $m ) ) {
+			return;
+		}
+		// Attachments the person already has through the GEDCOM.
+		$have = array();
+		foreach ( isset( $this->media_links[ 'I|' . $id ] ) ? $this->media_links[ 'I|' . $id ] : array() as $mid ) {
+			foreach ( isset( $media[ $mid ] ) ? $media[ $mid ] : array() as $row ) {
+				$have[ (int) $row['wp_attachment_id'] ] = true;
+			}
+		}
+		$atts = array();
+		foreach ( Rootspersona_Media_Import::parse_atts( isset( $m[1] ) ? $m[1] : '' ) as $a ) {
+			$atts[ strtolower( $a[0] ) ] = html_entity_decode( $a[1], ENT_QUOTES );
+		}
+		for ( $k = 1; $k <= Rootspersona_Media_Import::MAX_SLOTS; $k++ ) {
+			$url = isset( $atts[ 'picfile' . $k ] ) ? trim( $atts[ 'picfile' . $k ] ) : '';
+			if ( '' === $url || ! preg_match( '#^(https?:)?//#i', $url ) || false !== strpos( $url, 'silhouette' ) ) {
+				continue;
+			}
+			$att = (int) attachment_url_to_postid( $url );
+			if ( $att && isset( $have[ $att ] ) ) {
+				continue;
+			}
+			$mid                      = 'W' . ( count( $this->page_media ) + 1 );
+			$this->page_media[ $mid ] = array(
+				'url'        => 0 === strpos( $url, '//' ) ? 'https:' . $url : $url,
+				'caption'    => trim( wp_strip_all_tags( isset( $atts[ 'piccap' . $k ] ) ? $atts[ 'piccap' . $k ] : '' ) ),
+				'attachment' => $att,
+			);
+			$this->line( 1, 'OBJE', '@' . $mid . '@' );
+		}
 	}
 
 	/**

@@ -36,6 +36,7 @@ class Rootspersona_Gedcom_Encoding {
 		list( $text, $found ) = self::to_utf8( $raw );
 		$text = self::fix_lines( $text );
 		$text = self::set_header_charset( $text );
+		$text = self::wrap_long_lines( $text );
 		if ( $text !== $raw ) {
 			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
 			if ( false === file_put_contents( $file, $text ) ) {
@@ -163,6 +164,44 @@ class Rootspersona_Gedcom_Encoding {
 			return str_replace( "\r", "\n", $text );
 		}
 		return $text;
+	}
+
+	/**
+	 * The reader takes at most 1024 bytes of a line: longer values (a GEDCOM 7
+	 * file has no line limit; some programs ignore the 5.5.1 one) are split into
+	 * CONC continuation lines, never next to a space, so no letter or space is lost.
+	 */
+	protected static function wrap_long_lines( $text ) {
+		if ( ! preg_match( '/^[^\r\n]{900,}/m', $text ) ) {
+			return $text;
+		}
+		$eol   = false !== strpos( $text, "\r\n" ) ? "\r\n" : "\n";
+		$lines = explode( $eol, $text );
+		$out   = array();
+		foreach ( $lines as $line ) {
+			if ( strlen( $line ) < 900 || ! preg_match( '/^(\s*)(\d+)(\s+(?:@[^@]+@\s+)?\S+)(?: (.*))?$/s', $line, $m ) || ! isset( $m[4] ) ) {
+				$out[] = $line;
+				continue;
+			}
+			$chunks = array();
+			$rest   = $m[4];
+			while ( mb_strlen( $rest ) > 240 ) {
+				$cut = 240;
+				while ( $cut > 200 && ( ' ' === mb_substr( $rest, $cut - 1, 1 ) || ' ' === mb_substr( $rest, $cut, 1 ) ) ) {
+					$cut--;
+				}
+				$chunks[] = mb_substr( $rest, 0, $cut );
+				$rest     = mb_substr( $rest, $cut );
+			}
+			$chunks[] = $rest;
+			$out[]    = $m[1] . $m[2] . $m[3] . ' ' . array_shift( $chunks );
+			// A continuation line (CONT / CONC) goes on at its own level, anything else one deeper.
+			$level = preg_match( '/^\s+(CONT|CONC)$/', $m[3] ) ? (int) $m[2] : (int) $m[2] + 1;
+			foreach ( $chunks as $c ) {
+				$out[] = $level . ' CONC ' . $c;
+			}
+		}
+		return implode( $eol, $out );
 	}
 
 	/**

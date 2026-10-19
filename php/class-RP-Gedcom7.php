@@ -191,6 +191,243 @@ class Rootspersona_Gedcom7 {
 		return true;
 	}
 
+	/** NAME TYPE values of GEDCOM 7. */
+	const NAME_TYPES = array( 'AKA', 'BIRTH', 'IMMIGRANT', 'MAIDEN', 'MARRIED', 'PROFESSIONAL', 'OTHER' );
+
+	/** MEDI values of GEDCOM 7. */
+	const MEDIA_TYPES = array( 'AUDIO', 'BOOK', 'CARD', 'ELECTRONIC', 'FICHE', 'FILM', 'MAGAZINE', 'MANUSCRIPT', 'MAP', 'NEWSPAPER', 'PHOTO', 'TOMBSTONE', 'VIDEO', 'OTHER' );
+
+	/** ROLE values of GEDCOM 7. */
+	const ROLES = array( 'CHIL', 'CLERGY', 'FATH', 'FRIEND', 'GODP', 'HUSB', 'MOTH', 'MULTIPLE', 'NGHBR', 'OFFICIATOR', 'PARENT', 'SPOU', 'WIFE', 'WITN', 'OTHER' );
+
+	/** Language names of 5.5.1 → language tags of GEDCOM 7. */
+	const LANGS = array(
+		'russian'    => 'ru',
+		'ukrainian'  => 'uk',
+		'belarusian' => 'be',
+		'english'    => 'en',
+		'german'     => 'de',
+		'french'     => 'fr',
+		'spanish'    => 'es',
+		'italian'    => 'it',
+		'polish'     => 'pl',
+		'czech'      => 'cs',
+		'dutch'      => 'nl',
+		'swedish'    => 'sv',
+		'norwegian'  => 'no',
+		'danish'     => 'da',
+		'finnish'    => 'fi',
+		'hebrew'     => 'he',
+		'yiddish'    => 'yi',
+		'hungarian'  => 'hu',
+		'portuguese' => 'pt',
+	);
+
+	/**
+	 * GEDCOM 5.5.1 text (as the plugin's export writes it) → GEDCOM 7.0.
+	 *
+	 * @param string $text
+	 * @return string
+	 */
+	public static function from_551( $text ) {
+		$lines = preg_split( '/\r\n|\r|\n/', $text );
+		$out   = array();
+		$stack = array();
+		$type  = '';
+		foreach ( $lines as $line ) {
+			if ( ! preg_match( '/^(\d+) (@[^@]+@ )?(\S+)(?: (.*))?$/', $line, $m ) ) {
+				continue;
+			}
+			$level = (int) $m[1];
+			$xref  = isset( $m[2] ) ? $m[2] : '';
+			$tag   = $m[3];
+			$val   = isset( $m[4] ) ? $m[4] : '';
+			$stack[ $level ] = $tag;
+			$parent          = $level > 0 && isset( $stack[ $level - 1 ] ) ? $stack[ $level - 1 ] : '';
+			$extra           = array();
+
+			if ( 'CONC' === $tag ) {
+				// No line length limit in 7: CONC joins the previous line.
+				$last = count( $out ) - 1;
+				if ( $last >= 0 ) {
+					$out[ $last ] .= $val;
+				}
+				continue;
+			}
+			if ( 0 === $level ) {
+				$type = $tag;
+				if ( 'NOTE' === $tag ) {
+					$tag = 'SNOTE';
+				}
+				$out[] = '0 ' . $xref . $tag . ( '' !== $val ? ' ' . $val : '' );
+				continue;
+			}
+			if ( 'HEAD' === $type ) {
+				if ( ( 'CHAR' === $tag && 1 === $level ) || ( 'FORM' === $tag && 'GEDC' === $parent ) ) {
+					continue;
+				}
+				if ( 'VERS' === $tag && 'GEDC' === $parent ) {
+					$val = '7.0';
+				}
+			}
+			switch ( $tag ) {
+				case 'NOTE':
+					if ( preg_match( '/^@[^@]+@$/', trim( $val ) ) ) {
+						$tag = 'SNOTE';
+					}
+					break;
+				case 'DATE':
+					list( $val, $phrase ) = self::date_7( $val );
+					if ( '' !== $phrase ) {
+						$extra[] = ( $level + 1 ) . ' PHRASE ' . $phrase;
+					}
+					break;
+				case 'PEDI':
+					$v   = strtoupper( trim( $val ) );
+					$val = in_array( $v, array( 'ADOPTED', 'BIRTH', 'FOSTER', 'SEALING' ), true ) ? $v : 'OTHER';
+					if ( 'OTHER' === $val && '' !== trim( $m[4] ?? '' ) ) {
+						$extra[] = ( $level + 1 ) . ' PHRASE ' . trim( $m[4] );
+					}
+					break;
+				case 'TYPE':
+					if ( 'NAME' === $parent ) {
+						$v = strtoupper( trim( $val ) );
+						if ( in_array( $v, self::NAME_TYPES, true ) ) {
+							$val = $v;
+						} else {
+							$extra[] = ( $level + 1 ) . ' PHRASE ' . trim( $val );
+							$val     = 'OTHER';
+						}
+					} elseif ( 'FORM' === $parent ) {
+						$tag = 'MEDI';
+						$v   = strtoupper( trim( $val ) );
+						if ( ! in_array( $v, self::MEDIA_TYPES, true ) ) {
+							$extra[] = ( $level + 1 ) . ' PHRASE ' . trim( $val );
+							$v       = 'OTHER';
+						}
+						$val = $v;
+					}
+					break;
+				case 'MEDI':
+					$v = strtoupper( trim( $val ) );
+					if ( ! in_array( $v, self::MEDIA_TYPES, true ) ) {
+						$extra[] = ( $level + 1 ) . ' PHRASE ' . trim( $val );
+						$v       = 'OTHER';
+					}
+					$val = $v;
+					break;
+				case 'ROLE':
+					$v = strtoupper( trim( $val ) );
+					if ( ! in_array( $v, self::ROLES, true ) ) {
+						$extra[] = ( $level + 1 ) . ' PHRASE ' . trim( $val );
+						$v       = 'OTHER';
+					}
+					$val = $v;
+					break;
+				case 'RESN':
+					$val = strtoupper( trim( $val ) );
+					break;
+				case 'LANG':
+					$l   = strtolower( trim( $val ) );
+					$val = isset( self::LANGS[ $l ] ) ? self::LANGS[ $l ] : ( preg_match( '/^[a-z]{2,3}(-[A-Za-z0-9]+)*$/', trim( $val ) ) ? trim( $val ) : '' );
+					if ( '' === $val ) {
+						continue 2;
+					}
+					break;
+				case 'RFN':
+					continue 2;
+				case 'FORM':
+					if ( 'FILE' === $parent ) {
+						$val = self::mime( $val );
+					}
+					break;
+				case 'FILE':
+					if ( 'OBJE' === $type ) {
+						$val = self::uri( $val );
+					}
+					break;
+				case '_UID':
+					$tag = 'UID';
+					break;
+				case '_FSFTID':
+					$tag     = 'EXID';
+					$extra[] = ( $level + 1 ) . ' TYPE https://www.familysearch.org/tree/person/';
+					break;
+			}
+			$out[] = $level . ' ' . $xref . $tag . ( '' !== $val ? ' ' . $val : '' );
+			foreach ( $extra as $e ) {
+				$out[] = $e;
+			}
+		}
+		return implode( "\r\n", $out ) . "\r\n";
+	}
+
+	/**
+	 * 5.5.1 date → array( 7.0 date, phrase ). A date 7 cannot express goes to PHRASE.
+	 */
+	public static function date_7( $val ) {
+		$val = trim( (string) $val );
+		if ( '' === $val ) {
+			return array( '', '' );
+		}
+		if ( preg_match( '/^\((.*)\)$/', $val, $m ) ) {
+			return array( '', trim( $m[1] ) );
+		}
+		$d = str_replace(
+			array( '@#DJULIAN@', '@#DHEBREW@', '@#DFRENCH R@', '@#DGREGORIAN@', '@#DUNKNOWN@', '@#DROMAN@' ),
+			array( 'JULIAN', 'HEBREW', 'FRENCH_R', '', '', '' ),
+			$val
+		);
+		$d = preg_replace( '/\s*B\.\s*C\.?/', ' BCE', $d );
+		$d = trim( preg_replace( '/\s+/', ' ', $d ) );
+		// "INT 1900 (text)": the date and the words.
+		if ( preg_match( '/^INT\s+(.+?)\s*\((.*)\)$/', $d, $m ) ) {
+			return array( $m[1], trim( $m[2] ) );
+		}
+		$cal  = '(?:(?:JULIAN|HEBREW|FRENCH_R)\s+)?';
+		$day  = '(?:\d{1,2}\s+)?(?:[A-Z]{3,4}\s+)?\d{1,4}(?:\s+BCE)?';
+		$one  = $cal . $day;
+		$ok   = '/^(?:(?:ABT|CAL|EST|BEF|AFT|FROM|TO)\s+)?' . $one . '$|^BET\s+' . $one . '\s+AND\s+' . $one . '$|^FROM\s+' . $one . '\s+TO\s+' . $one . '$/';
+		if ( preg_match( $ok, $d ) ) {
+			return array( $d, '' );
+		}
+		// "1752/53" and other forms 7 dropped: kept as words.
+		return array( '', $val );
+	}
+
+	protected static function mime( $form ) {
+		$form = strtolower( trim( (string) $form ) );
+		if ( false !== strpos( $form, '/' ) ) {
+			return $form;
+		}
+		$map = array_flip( self::FORMS );
+		$map['jpeg'] = 'image/jpeg';
+		$map['jpe']  = 'image/jpeg';
+		$map['tiff'] = 'image/tiff';
+		$map['mp3']  = 'audio/mpeg';
+		return isset( $map[ $form ] ) ? $map[ $form ] : 'application/octet-stream';
+	}
+
+	/**
+	 * A 5.5.1 file reference (Windows path, relative path, web address) as a URI.
+	 */
+	public static function uri( $ref ) {
+		$ref = trim( (string) $ref );
+		if ( preg_match( '#^[a-z][a-z0-9+.-]*://#i', $ref ) ) {
+			return $ref;
+		}
+		$ref   = str_replace( '\\', '/', $ref );
+		$parts = array_map( 'rawurlencode', explode( '/', $ref ) );
+		if ( preg_match( '#^[A-Za-z]:$#', rawurldecode( $parts[0] ) ) ) {
+			$parts[0] = rawurldecode( $parts[0] );
+			return 'file:///' . implode( '/', $parts );
+		}
+		if ( '' === $parts[0] ) {
+			return 'file://' . implode( '/', $parts );
+		}
+		return implode( '/', $parts );
+	}
+
 	/**
 	 * 7.0 date → 5.5.1 date.
 	 *

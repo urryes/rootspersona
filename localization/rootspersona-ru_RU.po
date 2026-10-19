@@ -1026,7 +1026,7 @@ msgstr "Журнал пуст — ничего плохого пока не сл
 msgid "The log may contain short fragments of your family data (names, notes). Send it only to the developer."
 msgstr "Журнал может содержать короткие фрагменты данных вашей семьи (имена, заметки). Отправляйте его только разработчику."
 
-#: php/class-RP-Gedcom-Export.php:111
+#: php/class-RP-Gedcom-Export.php:125
 #: php/class-RP-Log.php:250
 #: php/class-RP-Log.php:275
 #: php/class-RP-Media-Import.php:160
@@ -1740,7 +1740,7 @@ msgstr "Выбор изображения"
 msgid "Use this image"
 msgstr "Использовать это изображение"
 
-#: php/class-RP-Gedcom-Export.php:94
+#: php/class-RP-Gedcom-Export.php:108
 #: php/pages/class-RP-Option-Page-Builder.php:30
 msgid "Privacy"
 msgstr "Приватность"
@@ -1955,43 +1955,35 @@ msgstr "Ищу…"
 msgid "Sources"
 msgstr "Источники"
 
-#: php/class-RP-Gedcom-Export.php:80
+#: php/class-RP-Gedcom-Export.php:89
 #: php/pages/class-RP-Tools-Page-Builder.php:83
 msgid "Export GEDCOM"
 msgstr "Выгрузить GEDCOM-файл"
 
-#: php/class-RP-Gedcom-Export.php:81
-msgid "Download the family tree stored on this site as a GEDCOM 5.5.1 file (UTF-8) that genealogy programs can open."
-msgstr "Скачать родословное древо с этого сайта в виде файла GEDCOM 5.5.1 (UTF-8), который открывают генеалогические программы."
-
-#: php/class-RP-Gedcom-Export.php:83
+#: php/class-RP-Gedcom-Export.php:92
 msgid "No family tree has been imported yet."
 msgstr "Древо ещё не загружено."
 
-#: php/class-RP-Gedcom-Export.php:88
+#: php/class-RP-Gedcom-Export.php:97
 #: php/class-RP-Media-Import.php:514
 msgid "Batch Id"
 msgstr "Группа (Batch)"
 
-#: php/class-RP-Gedcom-Export.php:96
+#: php/class-RP-Gedcom-Export.php:110
 msgid "Leave out living and private people (as visitors of the site see the tree)"
 msgstr "Не включать живых и приватных людей (древо в том виде, в каком его видят посетители сайта)"
 
-#: php/class-RP-Gedcom-Export.php:97
+#: php/class-RP-Gedcom-Export.php:111
 msgid "Use this for a file you share with others. Leave it unticked for a full backup."
 msgstr "Отметьте для файла, которым поделитесь с другими. Для полной резервной копии оставьте без отметки."
 
-#: php/class-RP-Gedcom-Export.php:99
+#: php/class-RP-Gedcom-Export.php:113
 msgid "Download GEDCOM"
 msgstr "Скачать GEDCOM"
 
 #: php/pages/class-RP-Tools-Page-Builder.php:85
 msgid "Download the tree as a GEDCOM file: a backup, or a copy for relatives and other genealogy programs (optionally without living and private people)."
 msgstr "Скачать древо в виде GEDCOM-файла: резервная копия или копия для родственников и других генеалогических программ (по желанию — без живых и приватных людей)."
-
-#: php/class-RP-Gedcom-Export.php:101
-msgid "Exported: individuals with all names, sex, events (date, place with coordinates, address, age, cause), notes, source citations with quoted text, and media links; families with spouses, children and events; adoption; sources with their repositories; shared notes; media records (file paths or web addresses, not the files themselves)."
-msgstr "В файл попадают: люди со всеми именами, полом, событиями (дата, место с координатами, адрес, возраст, причина), заметками, ссылками на источники с цитатами и ссылками на медиа; семьи с супругами, детьми и событиями; усыновление; источники с архивами, где они хранятся; общие заметки; медиа (путь к файлу или веб-адрес, без самих файлов)."
 
 #: php/class-RP-Media-Import.php:167
 msgid "No file received."
@@ -2631,7 +2623,7 @@ msgstr[1] "Удалены %d семьи, которых больше нет в �
 msgstr[2] "Удалено %d семей, которых больше нет в файле."
 
 #: php/class-RP-Gedcom-Encoding.php:34
-#: php/class-RP-Gedcom-Encoding.php:42
+#: php/class-RP-Gedcom-Encoding.php:43
 #: php/class-RP-Gedcom-Remap.php:564
 #: php/class-RP-Gedcom-Remap.php:582
 msgid "Could not prepare the GEDCOM file for import."
@@ -2685,3 +2677,27 @@ msgstr "В архиве нет GEDCOM-файла (.ged)."
 #: php/pages/class-RP-Upload-Page-Builder.php:77
 msgid "A .ged file, or an archive (.gdz, .zip) with the tree and its photos: the photos then go onto the pages by themselves."
 msgstr "Файл .ged или архив (.gdz, .zip) с древом и фото — тогда фото сами встанут на страницы."
+
+#: php/class-RP-Gedcom-Export.php:90
+msgid "Download the family tree stored on this site as a file that genealogy programs can open."
+msgstr "Скачать родословное древо с этого сайта в виде файла, который открывают генеалогические программы."
+
+#: php/class-RP-Gedcom-Export.php:103
+msgid "Format"
+msgstr "Формат"
+
+#: php/class-RP-Gedcom-Export.php:104
+msgid "GEDCOM 5.5.1 — opened by almost every genealogy program"
+msgstr "GEDCOM 5.5.1 — открывается почти любой генеалогической программой"
+
+#: php/class-RP-Gedcom-Export.php:105
+msgid "GEDCOM 7.0 — the current standard, for programs that support it"
+msgstr "GEDCOM 7.0 — текущий стандарт, для программ, которые его поддерживают"
+
+#: php/class-RP-Gedcom-Export.php:106
+msgid "GEDZIP (.gdz) — GEDCOM 7.0 together with the photos from the media library, in one archive"
+msgstr "GEDZIP (.gdz) — GEDCOM 7.0 вместе с фото из медиатеки, одним архивом"
+
+#: php/class-RP-Gedcom-Export.php:115
+msgid "Exported: individuals with all names, sex, events (date, place with coordinates, address, age, cause), notes, source citations with quoted text, and photos; families with spouses, children and events; adoption; sources with their repositories; shared notes; the codes of people of the genealogy program. Photos put on persona pages by hand are included too: as web addresses in a .ged file, as files in a .gdz archive."
+msgstr "В файл попадают: люди со всеми именами, полом, событиями (дата, место с координатами, адрес, возраст, причина), заметками, ссылками на источники с цитатами и фото; семьи с супругами, детьми и событиями; усыновление; источники с архивами; общие заметки; коды людей из генеалогической программы. Фото, поставленные на страницы вручную, тоже включаются: веб-адресами в файле .ged и самими файлами в архиве .gdz."
