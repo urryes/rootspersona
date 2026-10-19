@@ -76,7 +76,7 @@
                 return;
             }
             setPercent(obj.percent);
-            setStatus('Processed ' + (obj.processed || 0) + ' records… ' + (obj.percent || 0) + '%', false);
+            setStatus(obj.status ? obj.status : 'Processed ' + (obj.processed || 0) + ' records… ' + (obj.percent || 0) + '%', false);
             pollChunk(token);
         }).fail(function () {
             onError('Network error while importing. You may retry from the upload page.');

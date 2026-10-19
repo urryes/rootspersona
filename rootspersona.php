@@ -268,6 +268,7 @@ require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Gedcom-Export.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Gedcom-Remap.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Gedcom-Encoding.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Gedcom7.php';
+require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Gedcom-Zip.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Db-Upgrade.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Media-Import.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Map.php';

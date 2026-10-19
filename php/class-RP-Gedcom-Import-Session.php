@@ -88,6 +88,24 @@ class Rootspersona_Gedcom_Import_Session {
 			throw new Exception( esc_html__( 'Could not store the uploaded GEDCOM file for processing.', 'rootspersona' ) );
 		}
 
+		// GEDZIP (.gdz) or ZIP: the tree and its photos in one upload.
+		$media_dir = '';
+		if ( Rootspersona_Gedcom_Zip::is_zip( $dest ) ) {
+			$media_dir = $dir . '/' . $token . '-media';
+			try {
+				$unpacked = Rootspersona_Gedcom_Zip::unpack( $dest, $media_dir );
+				$this->delete_file( $dest );
+				if ( ! $wp_filesystem->move( $unpacked['ged'], $dest, true ) ) {
+					throw new Exception( esc_html__( 'Could not store the uploaded GEDCOM file for processing.', 'rootspersona' ) );
+				}
+			} catch ( Exception $e ) {
+				$this->delete_file( $dest );
+				Rootspersona_Gedcom_Zip::remove( $media_dir );
+				throw $e;
+			}
+			Rootspersona_Log::info( 'Archive unpacked: ' . (int) $unpacked['pictures'] . ' pictures.' );
+		}
+
 		// Same people under other numbers (renumbered in the genealogy program): matched by their codes.
 		Rootspersona_Db_Upgrade::maybe_upgrade();
 		try {
@@ -98,6 +116,7 @@ class Rootspersona_Gedcom_Import_Session {
 			$remap    = Rootspersona_Gedcom_Remap::prepare( $dest, $batch_id, $force );
 		} catch ( Exception $e ) {
 			$this->delete_file( $dest );
+			Rootspersona_Gedcom_Zip::remove( $media_dir );
 			throw $e;
 		}
 		if ( $v7 ) {
@@ -111,6 +130,7 @@ class Rootspersona_Gedcom_Import_Session {
 		}
 
 		$state = array(
+			'media_dir'   => $media_dir,
 			'remap'       => $remap,
 			'file'        => $dest,
 			'batch_id'    => $batch_id,
@@ -154,6 +174,9 @@ class Rootspersona_Gedcom_Import_Session {
 		}
 
 		$time_budget = $this->clamp_budget( isset( $state['time_budget'] ) ? $state['time_budget'] : null );
+		if ( isset( $state['phase'] ) && 'photos' === $state['phase'] ) {
+			return $this->photo_chunk( $state, $key, $time_budget );
+		}
 		// phpcs:ignore Squiz.PHP.DiscouragedFunctions.Discouraged -- one chunk of a long-running GEDCOM import.
 		set_time_limit( $time_budget + 20 );
 
@@ -195,14 +218,24 @@ class Rootspersona_Gedcom_Import_Session {
 				$cleaner->batch_id = $state['batch_id'];
 				$cleaner->delete_families( $state['remap']['stale_families'] );
 			}
-			set_transient( 'rootspersona_import_report_' . sanitize_key( (string) $state['batch_id'] ), isset( $state['remap']['report'] ) ? $state['remap']['report'] : array(), DAY_IN_SECONDS );
-			$this->delete_file( $state['file'] );
-			delete_transient( $key );
-			return array(
-				'done'      => true,
-				'processed' => $state['processed'],
-				'redirect'  => $this->build_redirect_url( $state['batch_id'] ),
-			);
+			if ( ! empty( $state['media_dir'] ) ) {
+				// The tree is in: now the photos of the archive, a few per step.
+				$state['phase']         = 'photos';
+				$state['photos']        = $this->photo_queue( $state );
+				$state['photos_total']  = count( $state['photos'] );
+				$state['photos_done']   = 0;
+				$state['photos_pages']  = array();
+				$state['photos_failed'] = array();
+				set_transient( $key, $state, self::TRANSIENT_TTL );
+				return array(
+					'done'      => false,
+					'processed' => $state['processed'],
+					'percent'   => 0,
+					/* translators: 1: photos done, 2: photos in all */
+					'status'    => sprintf( __( 'Photos from the archive: %1$d of %2$d…', 'rootspersona' ), 0, $state['photos_total'] ),
+				);
+			}
+			return $this->finish( $state, $key );
 		}
 
 		$state['resume'] = array(
@@ -248,16 +281,119 @@ class Rootspersona_Gedcom_Import_Session {
 	 * TRANSIENT_TTL, but the file is only cleaned up here, opportunistically,
 	 * the next time the upload page is opened.
 	 */
+	/**
+	 * Pictures of the archive the tree refers to: file name key => path.
+	 *
+	 * @param array $state
+	 * @return array
+	 */
+	private function photo_queue( $state ) {
+		$summary = Rootspersona_Media_Import::summary( $state['batch_id'] );
+		$loose   = array();
+		foreach ( array_keys( $summary['keys'] ) as $k ) {
+			$loose[ Rootspersona_Media_Import::loose( $k ) ] = $k;
+		}
+		$queue = array();
+		foreach ( Rootspersona_Gedcom_Zip::pictures( $state['media_dir'] ) as $path ) {
+			$k = Rootspersona_Media_Import::key( $path );
+			if ( ! isset( $summary['keys'][ $k ] ) ) {
+				$l = Rootspersona_Media_Import::loose( $path );
+				$k = isset( $loose[ $l ] ) ? $loose[ $l ] : '';
+			}
+			if ( '' !== $k && empty( $summary['keys'][ $k ]['done'] ) && ! isset( $queue[ $k ] ) ) {
+				$queue[ $k ] = $path;
+			}
+		}
+		return $queue;
+	}
+
+	/**
+	 * One time-boxed step of putting the archive's photos on the pages.
+	 */
+	private function photo_chunk( $state, $key, $time_budget ) {
+		require_once ABSPATH . 'wp-admin/includes/file.php';
+		require_once ABSPATH . 'wp-admin/includes/media.php';
+		require_once ABSPATH . 'wp-admin/includes/image.php';
+		// phpcs:ignore Squiz.PHP.DiscouragedFunctions.Discouraged -- one step of a long-running import.
+		set_time_limit( $time_budget + 30 );
+		$until = microtime( true ) + $time_budget;
+		while ( $state['photos'] && microtime( true ) < $until ) {
+			$k    = array_key_first( $state['photos'] );
+			$path = $state['photos'][ $k ];
+			unset( $state['photos'][ $k ] );
+			$r = Rootspersona_Media_Import::place_file(
+				$state['batch_id'],
+				$k,
+				false,
+				function ( $title ) use ( $path ) {
+					$tmp = wp_tempnam( basename( $path ) );
+					copy( $path, $tmp );
+					return media_handle_sideload( array( 'name' => basename( $path ), 'tmp_name' => $tmp ), 0, $title );
+				}
+			);
+			$state['photos_done']++;
+			if ( is_wp_error( $r ) ) {
+				$state['photos_failed'][] = basename( $path ) . ': ' . $r->get_error_message();
+			} else {
+				foreach ( $r['people'] as $p ) {
+					$state['photos_pages'][ $p ] = true;
+				}
+			}
+		}
+		if ( $state['photos'] ) {
+			set_transient( $key, $state, self::TRANSIENT_TTL );
+			return array(
+				'done'      => false,
+				'processed' => $state['processed'],
+				'percent'   => (int) min( 99, round( $state['photos_done'] / max( 1, $state['photos_total'] ) * 100 ) ),
+				/* translators: 1: photos done, 2: photos in all */
+				'status'    => sprintf( __( 'Photos from the archive: %1$d of %2$d…', 'rootspersona' ), $state['photos_done'], $state['photos_total'] ),
+			);
+		}
+		$ok = $state['photos_done'] - count( $state['photos_failed'] );
+		/* translators: 1: photos, 2: pages */
+		$state['remap']['report'][] = sprintf( __( 'Photos from the archive: %1$d added, on %2$d pages (people without a page get theirs when the page is created).', 'rootspersona' ), $ok, count( $state['photos_pages'] ) );
+		if ( $state['photos_failed'] ) {
+			/* translators: %s: list of files */
+			$state['remap']['report'][] = sprintf( __( 'Not added: %s', 'rootspersona' ), implode( '; ', array_slice( $state['photos_failed'], 0, 10 ) ) );
+		}
+		Rootspersona_Log::info( 'Archive photos: ' . $ok . ' added, ' . count( $state['photos_failed'] ) . ' failed.' );
+		return $this->finish( $state, $key );
+	}
+
+	/**
+	 * The end of an import: report kept for the next page, temp files removed.
+	 */
+	private function finish( $state, $key ) {
+		set_transient( 'rootspersona_import_report_' . sanitize_key( (string) $state['batch_id'] ), isset( $state['remap']['report'] ) ? $state['remap']['report'] : array(), DAY_IN_SECONDS );
+		$this->delete_file( $state['file'] );
+		if ( ! empty( $state['media_dir'] ) ) {
+			Rootspersona_Gedcom_Zip::remove( $state['media_dir'] );
+		}
+		delete_transient( $key );
+		return array(
+			'done'      => true,
+			'processed' => $state['processed'],
+			'redirect'  => $this->build_redirect_url( $state['batch_id'] ),
+		);
+	}
+
 	public static function cleanup_stale() {
 		$dir = self::get_dir();
 		if ( ! is_dir( $dir ) ) {
 			return;
 		}
+		$cutoff = time() - self::STALE_FILE_AGE;
+		foreach ( (array) glob( $dir . '/*-media', GLOB_ONLYDIR ) as $media ) {
+			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_read_filemtime
+			if ( filemtime( $media ) < $cutoff ) {
+				Rootspersona_Gedcom_Zip::remove( $media );
+			}
+		}
 		$files = glob( $dir . '/*.ged' );
 		if ( ! is_array( $files ) ) {
 			return;
 		}
-		$cutoff = time() - self::STALE_FILE_AGE;
 		foreach ( $files as $file ) {
 			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_read_filemtime -- housekeeping of plugin-owned temp files only.
 			if ( is_file( $file ) && filemtime( $file ) < $cutoff ) {
