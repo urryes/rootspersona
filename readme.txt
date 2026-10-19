@@ -1,6 +1,6 @@
 === RootsPersona ===
 Contributors: ed4becky, urryes
-Tags: roots, genealogy, GEDCOM, ancestors, family
+Tags: genealogy, GEDCOM, family tree, ancestors, family history
 Requires at least: 6.0
 Requires PHP: 7.4
 Tested up to: 7.1
@@ -8,120 +8,120 @@ Stable tag: 4.2.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Rootspersona creates pages of family history using data imported from a GEDCOM file (version 5.5).
+A real WordPress page for every person of your family tree, made from a GEDCOM file: photos, maps, sources, search and a front page for the tree.
 
 == Description ==
-* IMPORTANT Rootspersona requires PHP7.4 or above
-Check out the Changelog for new release details!
 
-Rootspersona creates pages of family history using data imported from one or more GEDCOM files.
-It allows an administrator to create pages featuring people or evidence with a variety of panels that can
-be mixed and matched for optimum customization.
+RootsPersona turns the GEDCOM file of your genealogy program into a family history website. Every person gets a real WordPress page with their name in the title — found by Google, linked from your posts, open for comments, editable in your page builder. When the tree changes, upload the new file: pages, addresses and photos stay with their people.
 
-**New in 3.0!**
-<ul>
-<li>You can now identify Rootspersona as the System of Record, allowing you to edit your data online!</li>
-<li>Includes a Top Ten Surnames widget!</li>
-<li>Support for multi-site installs</li>
-</ul>
+Everything is free. No account, no external service, your data stays on your site.
 
-**Features**
-<ul>
-<li> Support for GEDCOM Version 5.5
-<li> Support for HTML5 microdata from historical-data.org
-<li> Ability to upload more than one GEDCOM file from the same source and link families together
-<li> Ability to select which persons from the GEDCOM file to create pages for
-<li> As updates are made, GEDCOM files can be reloaded and existing pages will be updated
-<li> Each page includes links to children and spouses
-<li> Each page displays a visual family tree that includes three generations
-<li> Ability to link pictures uploaded to WordPress to each person (up to 7)
-<li> Flexible privacy options, including Public, Member Only, and Private
-<li> MANY customization options...
-</ul>
+= From your genealogy program =
 
-** New in 3.0! **
-<ul>
-<li> if you define Rootspersona as the system of record, you can now edit your data online!
-<li> enhanced installer now supports multi-site installation!
-</ul>
+* GEDCOM 5.5, 5.5.1 and 7.0 / 7.1 from any program, also as a GEDZIP archive (.gdz) or a .zip with the photos.
+* Any encoding: UTF-8, UTF-16, ANSEL, Windows code pages (Cyrillic "ANSI" files are recognised).
+* Tags of common programs: married names (_MARN, _MARNM), adoption (_FREL, _MREL), other names (_AKA), the main photo (_PRIM), the person codes (_UID, FamilySearch ids).
+* Large trees are imported in small steps with a progress bar, so the host's time limit does not stop them. A report after the import tells what was loaded.
+* Re-importing updates the tree. People renumbered by your program are recognised by their code, by name and birth year or by their relatives. If the file looks like another tree, the import stops before anything is changed.
+* Export back to GEDCOM 5.5.1, GEDCOM 7.0 or GEDZIP with the photos: a backup, or a copy for relatives and other programs, with or without living people.
 
-For detailed documentation, goto [rootspersona.com](https://rootspersona.com "Documentation")
+= The persona page =
+
+* Names (birth, married, also known as, nickname), events and facts with dates, places, addresses, age and cause, notes, sources with the cited page and quoted text.
+* Parents, spouses, children, divorce, adoption and fostering, and a three-generation tree.
+* Dates in the site language: "15 March 1822", "about 1890", "between 1852 and 1854". Julian (Old Style) dates show the New Style too: "15 (27) March 1822".
+* Up to 27 photos: the portrait and a gallery with a lightbox. The photos your program links to people go onto their pages by themselves (see the FAQ).
+* A map of the places of the person's life (OpenStreetMap), when the GEDCOM file has coordinates.
+* Three layouts — Classic, Archive card and Chronicle — with colour sets and a live preview. A page can be printed in parts, so your own text, memoirs or audio can sit between them, in the block editor or in Elementor.
+* schema.org markup (Person) for search engines.
+
+= For visitors =
+
+* A front page for the tree: the tree in numbers, faces of the older generations, remembrance days around today, ways into the tree, births per decade, families by surname, places on a map.
+* Instant search over people (all their names, places and years) and the posts of the site.
+* An index of people and a top surnames widget.
+
+= Privacy =
+
+* Each person is Public, Members only or Private; the default for living people is a setting.
+* A person without dates is judged by their own events and by their relatives.
+* Hidden people get "Private" as their page title, a noindex tag, and are left out of sitemaps, menus, search, the front page and the export. Visitors can be sent to a page you choose.
+
+= Editing on the site =
+
+If RootsPersona is your "system of record", people and their facts can be edited online and new people added, without a genealogy program.
 
 == Installation ==
 
-1. Install the plugin from the WordPress plugin site, or using the 'Add Plugin' link
-   on the plugin page of your WordPress instance.
-2. Activate the plugin through the 'Plugins' menu in WordPress
+1. Install RootsPersona from Plugins → Add New, and activate it.
+2. Go to Tools → RootsPersona → Upload GEDCOM and upload the file (.ged, .gdz or .zip) exported from your genealogy program.
+3. Choose who gets a page in Tools → RootsPersona → Add Uploaded Persons (select several people or the whole list). Pages are created under the parent page set in Settings → RootsPersona; any number of people can be added at once.
+4. If your program links photos to people, open Tools → RootsPersona → Upload photos and choose the photo folder (not needed for a .gdz or .zip with the photos).
+5. Make a front page for the tree with `[rootspersona_hub]` and a search box with `[rootspersona_search]` (see the FAQ), and add them to your menu.
 
-At this point the plugin is ready to use!
+Choose the layout, colours, privacy rules and what each page shows in Settings → RootsPersona.
 
-== Upgrading from versions earlier than 2.4.0 ==
-
-1. If you are still running a version earlier than 2.4.0, you must first upgrade to 2.4.0 before going any higher
-
-Usage:
-
-Detailed documentation will appear later because the old domain no longer exists.
-
-To import your first GEDCOM and create your first page(s):
-
-1. Find the *Upload GEDCOM File* page link under Rootspersona Options.
-2. Browse for a GEDCOM file on your local PC and select 'Upload'.
-3. Select one or more persons to create pages for and select 'Submit'
-
-Your WordPress site will now have one or more *persona* pages for the people you selected!
-
-*Note: importing GEDCOM files from different programs can have unexpected consequences.
-Rootspersona uses the ids generated in the GEDCOM file, and different programs may assign the same ids to different people.
-It is recommended to manage your data in a single program (the 'system of record'),
-and to use GEDCOM files generated by that program, only.*
+When the tree changes, export it again from your program and upload it with the same Batch Id: the pages are updated, new people can get pages.
 
 == Frequently Asked Questions ==
-
-= What happened to the GEDCOM file I uploaded? =
-
-The GEDCOM file on your PC is untouched.  The copy uploaded to WordPress is converted into a set of
-person and family files in XML format.  After conversion, the GEDCOM file uploaded to WordPress is deleted.
-
-= I only want people who are logged in to see certain people on my site. =
-
-You can change the default privacy setting on the Options page, or override the setting on a page by page basis.
-
-= When I try to upload a file, the screen goes blank. =
-
-As of version 4.2, GEDCOM files are imported in small time-boxed steps with a progress bar, so this should no longer happen regardless of file size. On earlier versions this was usually a timeout issue on your site — see the explanation on the upload page, or upgrade to 4.2 or later.
-
-= A GEDCOM import fails or shows "Database update error". What should I send to the developer? =
-
-Since version 4.2.1 RootsPersona keeps its own import log. Open <i>Tools->RootsPersona->Upload GEDCOM File</i>, scroll to the <i>Import log</i> box, press <i>Download log</i> and send the downloaded file to the plugin developer. The box also shows where the file is stored on your site (wp-content/uploads/rootspersona-logs/). The log lists every import step, the GEDCOM record that was being processed when the error happened and the exact database error. To get a clean log, press <i>Clear log</i> first and then repeat the import. The log may contain short fragments of your family data (names, notes), so send it only to the developer.
-
-= Can a reload a GEDCOM? =
-
-Yes.  As long as the INDI ids are the same, existing records will be updated, not duplicated.
-HOWEVER if your program assigns new ids to the same people, your data may become corrupt, so make sure you check.
-You may also delete pages and data using the <i>Tools->Rootspersona->Delete Pages</i> and reload the GEDCOM.
-
-Currently you will lose any links to pictures if you do that.
-
-= How can I help translate RootsPersona or correct a translation? =
-
-RootsPersona is translated by the community at [translate.wordpress.org](https://translate.wordpress.org/projects/wp-plugins/rootspersona/). Open your language there and suggest or correct a string. Once the language team approves it, WordPress delivers it to all sites automatically - no plugin update is needed.
-
-= Where does the map on a persona page come from? Does it contact other servers? =
-
-When the GEDCOM file gives coordinates for a place (PLAC with MAP, LATI and LONG), the persona page shows the places of the person's life on a map. The map is drawn with [Leaflet](https://leafletjs.com/) (included in the plugin, BSD 2-Clause license) and the map images come from [OpenStreetMap](https://www.openstreetmap.org/copyright): when a visitor scrolls to the map, their browser loads the images from the OpenStreetMap servers, which see the visitor's IP address. Mention this in your privacy policy if your site needs one. The map can be switched off in Settings (Show on the page → Map of places), and developers can use another map provider with the `rootspersona_map_tiles` filter.
-
-= My genealogy program links photos to people. How do they get onto the site? =
-
-The GEDCOM file only names the photo files on your computer. Open Tools → RootsPersona → Upload photos and choose the folder with the photos: only the files the tree refers to are uploaded, and each appears on the pages of its people. Or upload the tree as an archive — a GEDZIP file (.gdz, GEDCOM 7) or a .zip with the GEDCOM file and the photos — on the Upload GEDCOM page: the photos then go onto the pages by themselves.
 
 = Which GEDCOM versions and programs are supported? =
 
 GEDCOM 5.5 and 5.5.1 from any program, and GEDCOM 7.0 / 7.1, also as GEDZIP archives with photos. The file may be in UTF-8, UTF-16, ANSEL or a Windows code page: Cyrillic "ANSI" files (Windows-1251) are recognised. Tags of common programs are understood: married names (_MARN, _MARNM), adoption (_FREL, _MREL), other names (_AKA), the main photo (_PRIM). When a new version of the tree is uploaded, people renumbered by the program are recognised by its code (_UID, FamilySearch ids), by name and birth year or by their relatives, so their pages, addresses and photos stay with them.
 
+= Can I reload a GEDCOM file? =
+
+Yes, and it is the normal way to keep the site up to date: upload the new file with the same Batch Id. People and families are updated in place; pages, their addresses, your own text on them and the photos stay. Your program may give people new numbers (I123) — RootsPersona recognises them by their code, name and birth year or relatives. If too many people cannot be recognised, the file is probably another tree, and the import stops without changing anything (a checkbox lets you load it anyway). People who are no longer in the file are listed in the report, their pages are not deleted.
+
+= My genealogy program links photos to people. How do they get onto the site? =
+
+The GEDCOM file only names the photo files on your computer. Open Tools → RootsPersona → Upload photos and choose the folder with the photos: only the files the tree refers to are uploaded, and each appears on the pages of its people — the person's own first photo as the portrait, the others in the gallery. Names are matched loosely ("Ivanov Ivan[1].jpg", ё/е, spaces and dashes), and a photo already on a page under another file name is recognised and not uploaded twice. Running it again is safe. Or upload the tree as an archive — a GEDZIP file (.gdz, GEDCOM 7) or a .zip with the GEDCOM file and the photos — on the Upload GEDCOM page: the photos then go onto the pages by themselves.
+
+= My persona pages are built with Elementor (or another page builder). Does that work? =
+
+Yes. Put the persona shortcode in a Shortcode widget, whole (`[rootsPersona personId="I1" batchId="1" /]`) or in parts with `part="intro"`, `part="family"`, `part="photos"`, `part="map"`, `part="sources"` or `part="rest"`, and your own widgets in between. Photo upload puts the portrait into the widget with the intro and other photos into the widget with the photos.
+
 = How do I make a front page for the family tree? =
 
 Put `[rootspersona_hub]` on a page (in Elementor: the Shortcode widget). It shows the tree in numbers, faces of the older generations, remembrance days around today, ways into the tree (earliest ancestor, largest family, longest life, a random person), births per decade, the families of the tree by surname and the places with a map. Surname and place pages open on the same page. The parts also work alone, for example on the home page: `[rootspersona_faces count="12"]`, `[rootspersona_today days="7"]`, `[rootspersona_start]`, `[rootspersona_timeline]`, `[rootspersona_surnames count="30"]`, `[rootspersona_places]`. Everything is counted over the people the visitor may see; birthdays and portraits of living people are shown to logged-in users only. With several trees on one site, add `batch="2"`.
+
+= How do I add search? =
+
+Put `[rootspersona_search]` where the box should be, for example in the header, and `[rootspersona_search_results]` on a search results page; point the box to it with `[rootspersona_search results="/search/"]`. Suggestions appear while typing: people by any of their names, places and years (ё and е are the same), and the posts of the site. Visitors search a prebuilt index, so it is instant; logged-in users also find the people only they may see.
+
+= Which shortcodes are there? =
+
+* `[rootsPersona personId="I1" batchId="1" /]` — the persona page (`part="…"` for a part of it, see above).
+* `[rootsPersonaIndexPage batchId="1" /]` — index of all people.
+* `[rootspersona_hub]` and its parts — front page of the tree.
+* `[rootspersona_search]`, `[rootspersona_search_results]` — search.
+* `[rootsEvidencePage batchId="1" /]` — the sources of the tree; with `sourceId="S1"` one source and the people it is cited for.
+* `[rootsEditPersonaForm]` — the edit form (system of record only).
+* The older panel shortcodes (`rootsPersonaHeader`, `rootsPersonaFacts`, `rootsPersonaAncestors`, `rootsPersonaFamilyC`, `rootsPersonaFamilyS`, `rootsPersonaPictures`, `rootsPersonaEvidence`, `rootsPersonaBio`, `rootsPersonaDescendancy`) still work for the Classic layout.
+
+= Who counts as living, and what do visitors see of them? =
+
+A person born less than 110 years ago without a death is living. A person without dates is judged by their own events (a burial means deceased) and by their parents, spouses and children; with no clue at all the "People without dates" setting decides. What living people show — everything, only to members, or nothing — is set in Settings → RootsPersona → Privacy, and each page can override it. Hidden people are left out of titles, menus, sitemaps, search, the front page and, if you choose, the GEDCOM export.
+
+= Where does the map on a persona page come from? Does it contact other servers? =
+
+When the GEDCOM file gives coordinates for a place (PLAC with MAP, LATI and LONG), the persona page shows the places of the person's life on a map. The map is drawn with [Leaflet](https://leafletjs.com/) (included in the plugin, BSD 2-Clause license) and the map images come from [OpenStreetMap](https://www.openstreetmap.org/copyright): when a visitor scrolls to the map, their browser loads the images from the OpenStreetMap servers, which see the visitor's IP address. Mention this in your privacy policy if your site needs one. The map can be switched off in Settings (Show on the page → Map of places), and developers can use another map provider with the `rootspersona_map_tiles` filter.
+
+= What happens to the GEDCOM file I upload? =
+
+The file on your computer is untouched. The copy uploaded to the site is read into the plugin's database tables and then deleted, together with any archive it came in. The photos of an archive go to the media library.
+
+= A GEDCOM import fails or shows "Database update error". What should I send to the developer? =
+
+RootsPersona keeps its own import log. Open Tools → RootsPersona → Upload GEDCOM, scroll to the Import log box, press Download log and send the downloaded file to the plugin developer. The box also shows where the file is stored on your site (wp-content/uploads/rootspersona-logs/). The log lists every import step, the GEDCOM record that was being processed when the error happened and the exact database error. To get a clean log, press Clear log first and then repeat the import. The log may contain short fragments of your family data (names, notes), so send it only to the developer.
+
+= How can I help translate RootsPersona or correct a translation? =
+
+RootsPersona is translated by the community at [translate.wordpress.org](https://translate.wordpress.org/projects/wp-plugins/rootspersona/). Open your language there and suggest or correct a string. Once the language team approves it, WordPress delivers it to all sites automatically - no plugin update is needed.
+
+= I am upgrading from a version earlier than 2.4.0. =
+
+Upgrade to 2.4.0 first, then to the current version.
 
 == Screenshots ==
 
@@ -132,6 +132,21 @@ Put `[rootspersona_hub]` on a page (in Elementor: the Shortcode widget). It show
 5. Lots of options for customization
 
 == Changelog ==
+
+= Next release (in development) =
+* New: GEDCOM 7.0 / 7.1 import, and GEDZIP (.gdz) or .zip archives with the photos.
+* New: GEDCOM files from more programs: UTF-16, ANSEL and Windows code pages (Cyrillic "ANSI" recognised), KOI8-R, old Mac line ends, very long lines; tags _MARNM, _FREL / _MREL, _AKA, _PRIM, _UID, _FSFTID.
+* New: re-importing keeps people on their own pages when the program renumbers them: they are recognised by their code (_UID), name and birth year or relatives. A file of another tree is stopped before anything changes. Families no longer in the file are removed; people no longer in it are listed in the report.
+* New: GEDCOM export (Tools → RootsPersona → Export GEDCOM) as GEDCOM 5.5.1, GEDCOM 7.0 or GEDZIP with the photos, optionally without living and private people.
+* New: Upload photos — choose the photo folder of your tree, and the photos go to the media library and onto the pages of their people, also on pages built with Elementor. A photo already on a page under another name is not uploaded twice.
+* New: a map of the places of a life on the persona page (Leaflet and OpenStreetMap, can be switched off).
+* New: front page of the tree, `[rootspersona_hub]`, with faces, remembrance days, ways into the tree, timeline, surnames and places; its parts work alone too.
+* New: instant search, `[rootspersona_search]` and `[rootspersona_search_results]`, over all names, places and years of the people and the posts of the site.
+* New: schema.org Person markup on persona pages.
+* New: adoption and fostering, sources in the Archive card and Chronicle layouts.
+* Fix: the import now keeps everything the file has: coordinates, addresses, age, notes and photos of events, quoted source text, repositories, restrictions; Cyrillic text cut in the middle of a letter, cause of death (CAUS) and line breaks in notes were lost before. Editing a person no longer drops their source citations, other names and own event types.
+* Fix: full names no longer have double spaces; page title sync keeps each page's own name order.
+* Fix: the search results page shows one search box.
 
 
  = 4.2.4 =
