@@ -232,8 +232,14 @@ class Rootspersona_Persona_Validator
             }
         }
 
-        // Обрабатываем индивидуальные настройки для всех фото (1..27) независимо от наличия img_path
-        for ($sfx = 1; $sfx <= 27; $sfx++) {
+        // Обрабатываем индивидуальные настройки для всех фото формы независимо от наличия img_path
+        $pic_n = 0;
+        foreach ($fields as $f) {
+            if (preg_match('/^(?:img_path|cap|rp_show_picdesc|rp_show_piccaption|rp_pictext_format)_(\d+)$/', (string) $f, $m)) {
+                $pic_n = max($pic_n, (int) $m[1]);
+            }
+        }
+        for ($sfx = 1; $sfx <= $pic_n; $sfx++) {
             $arr_idx = $sfx - 1; // Индекс в массивах: для img_path_1 -> arr_idx=0, для img_path_2 -> arr_idx=1, и т.д.
 
             $indi->picdescs[$arr_idx] = (isset($form['rp_show_picdesc_' . $sfx]) && $form['rp_show_picdesc_' . $sfx] == '1') ? '1' : '0';

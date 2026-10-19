@@ -91,7 +91,13 @@ class Rootspersona_Persona_Manager
                         $title = Rootspersona_Dao_Factory::get_rp_persona_dao()
                             ->get_fullname($indi->id, $indi->batch_id);
                         $content = "[rootsPersona personId='$indi->id' batchId='$indi->batch_id'"; // Modified by Horacio [personId]
-                        for ($i = 1; $i <= 27; $i++) {
+                        $pic_n = 0;
+                        foreach (array((array) $indi->images) as $list) {
+                            if ($list) {
+                                $pic_n = max($pic_n, max(array_keys($list)) + 1);
+                            }
+                        }
+                        for ($i = 1; $i <= $pic_n; $i++) {
                             $pf = 'picfile' . $i;
                             if (isset($indi->images[$i - 1])) {
                                 $img_value = trim((string)$indi->images[$i - 1]);
@@ -104,7 +110,7 @@ class Rootspersona_Persona_Manager
                                 }
                             }
 
-                            // Индивидуальные настройки для всех фото (picfile1..picfile27) - сохраняем всегда, если они установлены
+                            // Индивидуальные настройки фото - сохраняем, если они установлены
                             $idx = $i - 1; // Индекс в массивах: для picfile1 -> idx=0, для picfile2 -> idx=1, и т.д.
                             if (isset($indi->picdescs[$idx]) && $indi->picdescs[$idx] == '1') {
                                 $content .= " picfile{$i}_desc='1'";
@@ -142,7 +148,13 @@ class Rootspersona_Persona_Manager
                             $my_post['post_title'] = $title;
                         }
                         $content = "[rootsPersona personId='$indi->id' batchId='$indi->batch_id'"; // Modified by Horacio [personId]
-                        for ($i = 1; $i <= 27; $i++) {
+                        $pic_n = 0;
+                        foreach (array((array) $indi->images) as $list) {
+                            if ($list) {
+                                $pic_n = max($pic_n, max(array_keys($list)) + 1);
+                            }
+                        }
+                        for ($i = 1; $i <= $pic_n; $i++) {
                             $pf = 'picfile' . $i;
                             if (isset($indi->images[$i - 1])) {
                                 $img_value = trim((string)$indi->images[$i - 1]);
@@ -155,7 +167,7 @@ class Rootspersona_Persona_Manager
                                 }
                             }
 
-                            // Индивидуальные настройки для всех фото (picfile1..picfile27) - сохраняем всегда, если они установлены
+                            // Индивидуальные настройки фото - сохраняем, если они установлены
                             $idx = $i - 1; // Индекс в массивах: для picfile1 -> idx=0, для picfile2 -> idx=1, и т.д.
                             if (isset($indi->picdescs[$idx]) && $indi->picdescs[$idx] == '1') {
                                 $content .= " picfile{$i}_desc='1'";

@@ -759,6 +759,23 @@ class Rootspersona_Persona_Helper
      * @param string $msg
      * @return string
      */
+    /**
+     * Highest photo number used: picfileN, piccapN, picfileN_* among attribute
+     * names, or in shortcode text. A page may have any number of photos.
+     *
+     * @param array|string $source Attribute names or shortcode text.
+     * @param int          $min
+     * @return int
+     */
+    public static function pic_count( $source, $min = 0 ) {
+        $max  = (int) $min;
+        $text = is_array( $source ) ? implode( ' ', array_map( 'strval', $source ) ) : (string) $source;
+        if ( preg_match_all( '/\bpic(?:file|cap)(\d+)/i', $text, $m ) ) {
+            $max = max( $max, max( array_map( 'intval', $m[1] ) ) );
+        }
+        return $max;
+    }
+
     public static function get_banner($options, $msg)
     {
         $banner = '';

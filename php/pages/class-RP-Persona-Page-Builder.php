@@ -217,7 +217,8 @@ class Rootspersona_Persona_Page_Builder
             }
         }
 
-        for ($idx = 1; $idx <= 27; $idx++) {
+        $pic_n = Rootspersona_Persona_Helper::pic_count(array_keys((array) $atts));
+        for ($idx = 1; $idx <= $pic_n; $idx++) {
             $pic = 'picfile' . $idx;
             if (isset($atts[$pic])) {
                 $options[$pic] = $atts[$pic];

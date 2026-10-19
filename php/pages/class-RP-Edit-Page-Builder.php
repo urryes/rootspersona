@@ -171,7 +171,8 @@ class Rootspersona_Edit_Page_Builder
         if (isset($options['src_page']) && !empty($options['src_page'])) {
             $page = get_post($options['src_page']);
             $content = $page->post_content;
-            for ($i = 1; $i <= 27; $i++) {
+            $pic_n = Rootspersona_Persona_Helper::pic_count($content);
+            for ($i = 1; $i <= $pic_n; $i++) {
                 $pf = 'picfile' . $i;
                 if (preg_match('/(?:^|\s)' . preg_quote($pf, '/') . '=[\'"]([^\'"]*)[\'"]/u', $content, $m)) {
                     $options[$pf] = $m[1];
@@ -182,8 +183,8 @@ class Rootspersona_Edit_Page_Builder
                 }
             }
 
-            // Индивидуальные настройки для всех фото (picfile1..picfile27)
-            for ($i = 1; $i <= 27; $i++) {
+            // Индивидуальные настройки для всех фото
+            for ($i = 1; $i <= $pic_n; $i++) {
                 $desc_attr = "picfile{$i}_desc";
                 if (preg_match('/(?:^|\s)' . preg_quote($desc_attr, '/') . '=[\'"]([^\'"]*)[\'"]/u', $content, $m)) {
                     $options[$desc_attr] = $m[1];
@@ -245,7 +246,13 @@ class Rootspersona_Edit_Page_Builder
         $p = array();
         $p['personId'] = isset($params['personId']) ? trim(esc_attr($params['personId'])) : '';
         $p['srcPage'] = isset($params['srcPage']) ? trim(esc_attr($params['srcPage'])) : '';
-        for ($i = 1; $i <= 27; $i++) {
+        $pic_n = 0;
+        foreach (array_keys((array) $params) as $k) {
+            if (preg_match('/^(?:img(\d+)_upload|cap(\d+))$/', (string) $k, $m)) {
+                $pic_n = max($pic_n, (int) ($m[1] !== '' ? $m[1] : $m[2]));
+            }
+        }
+        for ($i = 1; $i <= $pic_n; $i++) {
             $p['picfile' . $i] = isset($params['img' . $i . '_upload']) ? trim(esc_attr($params['img' . $i . '_upload'])) : '';
             $p['piccap' . $i] = isset($params['cap' . $i]) ? trim(esc_attr($params['cap' . $i])) : '';
         }

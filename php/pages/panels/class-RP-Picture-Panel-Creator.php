@@ -94,7 +94,7 @@ class Rootspersona_Picture_Panel_Creator
         $block = '<section class="rp_truncate">'
             . Rootspersona_Persona_Helper::get_banner($options, __('Picture Gallery', 'rootspersona'))
             . '<div class="rp_pictures">';
-        $cnt = 26;
+        $cnt = $persona->picfiles ? max(array_keys($persona->picfiles)) : 0;
         for ($idx = 1; $idx <= $cnt; $idx++) {
             // Show only if photo exists and is not a placeholder
             if (isset ($persona->picfiles[$idx])) {
@@ -176,7 +176,14 @@ class Rootspersona_Picture_Panel_Creator
             . Rootspersona_Persona_Helper::get_banner($options, 'Picture Gallery')
             . '<div class="rp_pictures">';
 
-        $cnt = 26;
+        // The photos the page has, then free places; "Add photo" makes more.
+        $last = 0;
+        foreach ((array) $persona->picfiles as $k => $f) {
+            if ($k > 0 && trim((string) $f) !== '' && strpos($f, '-silhouette.gif') === false) {
+                $last = max($last, (int) $k);
+            }
+        }
+        $cnt = max(6, $last + 3);
         for ($idx = 1; $idx <= $cnt; $idx++) {
             $stored = isset ($persona->picfiles[$idx]) ? $persona->picfiles[$idx] : $default;
             $full = $stored;
@@ -235,7 +242,7 @@ class Rootspersona_Picture_Panel_Creator
         }
 
         $block .= '</div>'
-            //. RP_Persona_Helper::get_banner($options, '')
+            . '<p><input type="button" class="submitPersonForm rp-add-picture" value="' . esc_attr__('Add photo', 'rootspersona') . '" /></p>'
             . "</div>";
         return $block;
     }

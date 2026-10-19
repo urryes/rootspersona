@@ -599,17 +599,35 @@ jQuery(document).ready(function() {
         tb_remove();
     }
 
-    for (var slot = 1; slot <= 27; slot++) {
-        (function(s) {
-            jQuery('#img_' + s + '_upload_button').on('click', function() {
-                window.send_to_editor = rp_send_to_editor;
-                var pathEl = jQuery('#img_path_' + s);
-                rpformfield = pathEl.length ? pathEl.attr('name') : ('img_path_' + s);
-                tb_show('', 'media-upload.php?type=image&amp;post_id=0&amp;TB_iframe=true');
-                return false;
-            });
-        })(slot);
-    }
+    jQuery(document).on('click', 'input[id^="img_"][id$="_upload_button"]', function() {
+        var s = this.id.replace(/^img_(\d+)_upload_button$/, '$1');
+        window.send_to_editor = rp_send_to_editor;
+        var pathEl = jQuery('#img_path_' + s);
+        rpformfield = pathEl.length ? pathEl.attr('name') : ('img_path_' + s);
+        tb_show('', 'media-upload.php?type=image&amp;post_id=0&amp;TB_iframe=true');
+        return false;
+    });
+
+    // One more free place in the gallery: a copy of the last one, renumbered and emptied.
+    jQuery(document).on('click', '.rp-add-picture', function() {
+        var $last = jQuery(this).closest('.rp_truncate').find('.rp_pictures .rp_picture').last();
+        var n = parseInt(($last.find('input[id^="img_path_"]').attr('id') || '').replace('img_path_', ''), 10);
+        if (!n) {
+            return false;
+        }
+        var next = n + 1;
+        var html = $last.prop('outerHTML').replace(new RegExp('(img_path_|img_|cap_|rp_show_picdesc_|rp_show_piccaption_|rp_pictext_format_)' + n + '(?!\\d)', 'g'), '$1' + next);
+        var $new = jQuery(html);
+        var $img = $new.find('img.rp-edit-pic');
+        var empty = $img.attr('data-fallback') || '';
+        $img.attr('src', empty).parent().attr('href', empty);
+        $new.find('input[id^="img_path_"]').val(empty);
+        $new.find('textarea').val('');
+        $new.find('input[type=checkbox]').prop('checked', false);
+        $new.find('input[type=radio][value=html]').prop('checked', true);
+        $last.after($new);
+        return false;
+    });
 
     jQuery(document).on('error', 'img.rp-edit-pic', function() {
         var fallback = this.getAttribute && this.getAttribute('data-fallback');

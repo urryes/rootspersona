@@ -159,7 +159,8 @@ class Rootspersona_Persona_Factory
             }
 
             // do I need picture data?
-            for ($idx = 1; $idx <= 27; $idx++) {
+            $pic_n = Rootspersona_Persona_Helper::pic_count(array_keys($options));
+            for ($idx = 1; $idx <= $pic_n; $idx++) {
                 $pic = 'picfile' . $idx;
                 if (isset($options[$pic])) {
                     $persona->picfiles[$idx - 1] = $options[$pic];
@@ -380,7 +381,8 @@ class Rootspersona_Persona_Factory
         $persona->pictexts = array();
         $persona->pictext_formats = array();
         
-        for ($idx = 1; $idx <= 27; $idx++) {
+        $pic_n = Rootspersona_Persona_Helper::pic_count(array_keys($options));
+        for ($idx = 1; $idx <= $pic_n; $idx++) {
             $pic = 'picfile' . $idx;
             if (isset($options[$pic])) {
                 $persona->picfiles[$idx - 1] = $options[$pic];
@@ -390,7 +392,7 @@ class Rootspersona_Persona_Factory
                 }
             }
             
-            // Индивидуальные настройки для всех фото (picfile1..picfile27) - инициализируем всегда
+            // Индивидуальные настройки для всех фото - инициализируем всегда
             $arr_idx = $idx - 1; // Индекс в массивах: для picfile1 -> arr_idx=0, для picfile2 -> arr_idx=1, и т.д.
             $persona->picdescs[$arr_idx] = isset($options["picfile{$idx}_desc"]) && $options["picfile{$idx}_desc"] == '1' ? '1' : '0';
             $persona->piccaptions[$arr_idx] = isset($options["picfile{$idx}_caption"]) && $options["picfile{$idx}_caption"] == '1' ? '1' : '0';

@@ -2675,3 +2675,7 @@ msgstr ""
 #: surname_widget.php:122
 msgid "How Many:"
 msgstr ""
+
+#: php/pages/panels/class-RP-Picture-Panel-Creator.php
+msgid "Add photo"
+msgstr ""

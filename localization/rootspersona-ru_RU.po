@@ -2701,3 +2701,7 @@ msgstr "GEDZIP (.gdz) — GEDCOM 7.0 вместе с фото из медиат�
 #: php/class-RP-Gedcom-Export.php:115
 msgid "Exported: individuals with all names, sex, events (date, place with coordinates, address, age, cause), notes, source citations with quoted text, and photos; families with spouses, children and events; adoption; sources with their repositories; shared notes; the codes of people of the genealogy program. Photos put on persona pages by hand are included too: as web addresses in a .ged file, as files in a .gdz archive."
 msgstr "В файл попадают: люди со всеми именами, полом, событиями (дата, место с координатами, адрес, возраст, причина), заметками, ссылками на источники с цитатами и фото; семьи с супругами, детьми и событиями; усыновление; источники с архивами; общие заметки; коды людей из генеалогической программы. Фото, поставленные на страницы вручную, тоже включаются: веб-адресами в файле .ged и самими файлами в архиве .gdz."
+
+#: php/pages/panels/class-RP-Picture-Panel-Creator.php
+msgid "Add photo"
+msgstr "Добавить фото"

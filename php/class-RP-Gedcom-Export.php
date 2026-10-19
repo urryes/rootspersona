@@ -638,7 +638,7 @@ class Rootspersona_Gedcom_Export {
 		foreach ( Rootspersona_Media_Import::parse_atts( isset( $m[1] ) ? $m[1] : '' ) as $a ) {
 			$atts[ strtolower( $a[0] ) ] = html_entity_decode( $a[1], ENT_QUOTES );
 		}
-		for ( $k = 1; $k <= Rootspersona_Media_Import::MAX_SLOTS; $k++ ) {
+		for ( $k = 1, $n = Rootspersona_Persona_Helper::pic_count( array_keys( $atts ) ); $k <= $n; $k++ ) {
 			$url = isset( $atts[ 'picfile' . $k ] ) ? trim( $atts[ 'picfile' . $k ] ) : '';
 			if ( '' === $url || ! preg_match( '#^(https?:)?//#i', $url ) || false !== strpos( $url, 'silhouette' ) ) {
 				continue;

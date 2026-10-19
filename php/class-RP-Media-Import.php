@@ -17,8 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 class Rootspersona_Media_Import {
 
-	const UPLOAD    = 'rootspersona_media_upload';
-	const MAX_SLOTS = 27;
+	const UPLOAD = 'rootspersona_media_upload';
 
 	/** Files WordPress can show as images. */
 	const IMAGE_EXT = array( 'jpg', 'jpeg', 'jpe', 'png', 'gif', 'webp' );
@@ -338,9 +337,6 @@ class Rootspersona_Media_Import {
 			} elseif ( 'elementor' === $status ) {
 				/* translators: %s: person's name */
 				$out['notes'][] = sprintf( __( '%s: the page is built with Elementor — add the photo there.', 'rootspersona' ), $name );
-			} elseif ( 'full' === $status ) {
-				/* translators: 1: person's name, 2: number of photos */
-				$out['notes'][] = sprintf( __( '%1$s: the page already has %2$d photos.', 'rootspersona' ), $name, self::MAX_SLOTS );
 			}
 		}
 		return $out;
@@ -607,7 +603,8 @@ class Rootspersona_Media_Import {
 			}
 		};
 		$path = wp_make_link_relative( $url );
-		for ( $i = 1; $i <= self::MAX_SLOTS; $i++ ) {
+		$n    = Rootspersona_Persona_Helper::pic_count( wp_list_pluck( $atts, 0 ) );
+		for ( $i = 1; $i <= $n; $i++ ) {
 			$have = trim( (string) $get( 'picfile' . $i ) );
 			if ( '' !== $have && wp_make_link_relative( html_entity_decode( $have ) ) === $path ) {
 				$status = 'already';
@@ -620,7 +617,7 @@ class Rootspersona_Media_Import {
 			}
 		}
 		$free = 0;
-		for ( $i = 2; $i <= self::MAX_SLOTS; $i++ ) {
+		for ( $i = 2; $i <= $n + 1; $i++ ) {
 			if ( '' === trim( (string) $get( 'picfile' . $i ) ) ) {
 				$free = $i;
 				break;

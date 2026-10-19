@@ -30,7 +30,7 @@ Everything is free. No account, no external service, your data stays on your sit
 * Names (birth, married, also known as, nickname), events and facts with dates, places, addresses, age and cause, notes, sources with the cited page and quoted text.
 * Parents, spouses, children, divorce, adoption and fostering, and a three-generation tree.
 * Dates in the site language: "15 March 1822", "about 1890", "between 1852 and 1854". Julian (Old Style) dates show the New Style too: "15 (27) March 1822".
-* Up to 27 photos: the portrait and a gallery with a lightbox. The photos your program links to people go onto their pages by themselves (see the FAQ).
+* Any number of photos: the portrait and a gallery with a lightbox. The photos your program links to people go onto their pages by themselves (see the FAQ).
 * A map of the places of the person's life (OpenStreetMap), when the GEDCOM file has coordinates.
 * Three layouts — Classic, Archive card and Chronicle — with colour sets and a live preview. A page can be printed in parts, so your own text, memoirs or audio can sit between them, in the block editor or in Elementor.
 * schema.org markup (Person) for search engines.
@@ -147,6 +147,7 @@ Upgrade to 2.4.0 first, then to the current version.
 * Fix: the import now keeps everything the file has: coordinates, addresses, age, notes and photos of events, quoted source text, repositories, restrictions; Cyrillic text cut in the middle of a letter, cause of death (CAUS) and line breaks in notes were lost before. Editing a person no longer drops their source citations, other names and own event types.
 * Fix: full names no longer have double spaces; page title sync keeps each page's own name order.
 * Fix: the search results page shows one search box.
+* New: a persona page takes any number of photos (it was 27); the edit form shows the page's photos and an "Add photo" button.
 
 
  = 4.2.4 =
