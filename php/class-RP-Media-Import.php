@@ -23,6 +23,9 @@ class Rootspersona_Media_Import {
 	/** Files WordPress can show as images. */
 	const IMAGE_EXT = array( 'jpg', 'jpeg', 'jpe', 'png', 'gif', 'webp' );
 
+	/** Pictures found on a page under another name while placing (see same_picture()). */
+	private static $same_as = array();
+
 	public static function init() {
 		add_action( 'wp_ajax_' . self::UPLOAD, array( __CLASS__, 'ajax_upload' ) );
 	}
@@ -218,6 +221,7 @@ class Rootspersona_Media_Import {
 		}
 
 		$attachment = 0;
+		$fresh      = false;
 		$title      = '';
 		foreach ( $rows as $row ) {
 			if ( ! $attachment && self::uploaded( $row ) ) {
@@ -234,6 +238,7 @@ class Rootspersona_Media_Import {
 				return $id;
 			}
 			$attachment = (int) $id;
+			$fresh      = true;
 			if ( '' !== $title ) {
 				wp_update_post( array( 'ID' => $attachment, 'post_excerpt' => $title ) );
 			}
@@ -248,7 +253,16 @@ class Rootspersona_Media_Import {
 			);
 			$media_ids[ $row['media_id'] ] = '' !== trim( (string) $row['title'] ) ? trim( $row['title'] ) : $title;
 		}
-		return array_merge( array( 'key' => $key ), self::apply( $batch, $media_ids, $attachment, $replace ) );
+		self::$same_as = array();
+		$result        = self::apply( $batch, $media_ids, $attachment, $replace );
+		// The pages had this picture already under another name: keep that copy, not a second one.
+		$old = self::$same_as ? (int) attachment_url_to_postid( self::$same_as[0] ) : 0;
+		if ( $fresh && ! $result['people'] && $old > 0 && $old !== $attachment ) {
+			wp_delete_attachment( $attachment, true );
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+			$wpdb->update( self::t( 'media_file' ), array( 'wp_attachment_id' => $old ), array( 'wp_attachment_id' => $attachment, 'batch_id' => $batch ) );
+		}
+		return array_merge( array( 'key' => $key ), $result );
 	}
 
 	/**
@@ -360,7 +374,7 @@ class Rootspersona_Media_Import {
 			return 'no_page';
 		}
 		if ( 'builder' === get_post_meta( $page, '_elementor_edit_mode', true ) ) {
-			return 'elementor';
+			return self::place_elementor( $post, $url, $caption, $portrait, $replace );
 		}
 		if ( ! preg_match( '/\[rootsPersona(\s[^\]]*?)?(\/?)\]/i', $post->post_content, $m, PREG_OFFSET_CAPTURE ) ) {
 			return 'no_page';
@@ -370,14 +384,175 @@ class Rootspersona_Media_Import {
 		if ( 'placed' !== $status ) {
 			return $status;
 		}
+		$content = substr_replace( $post->post_content, self::tag( $atts ), $m[0][1], strlen( $m[0][0] ) );
+		wp_update_post( wp_slash( array( 'ID' => $page, 'post_content' => $content ) ) );
+		return 'placed';
+	}
+
+	private static function tag( $atts ) {
 		$tag = '[rootsPersona';
 		foreach ( $atts as $a ) {
 			$tag .= ' ' . $a[0] . "='" . str_replace( "'", '&#039;', $a[1] ) . "'";
 		}
-		$tag    .= ' /]';
-		$content = substr_replace( $post->post_content, $tag, $m[0][1], strlen( $m[0][0] ) );
-		wp_update_post( wp_slash( array( 'ID' => $page, 'post_content' => $content ) ) );
+		return $tag . ' /]';
+	}
+
+	/**
+	 * A page built with Elementor keeps the persona in shortcode widgets, often
+	 * split in parts: the portrait (picfile1) belongs to the widget that shows
+	 * the intro, the gallery (picfile2…) to the one that shows the photos.
+	 * Both are read as one set, the photo is added, and each widget gets its
+	 * share back; the layout and everything else on the page stay as they are.
+	 *
+	 * @return string placed | already | full | elementor (no widget to put it in)
+	 */
+	private static function place_elementor( $post, $url, $caption, $portrait, $replace ) {
+		$raw  = get_post_meta( $post->ID, '_elementor_data', true );
+		$data = is_string( $raw ) ? json_decode( $raw, true ) : $raw;
+		if ( ! is_array( $data ) ) {
+			return 'elementor';
+		}
+		// Every persona shortcode on the page: its text and the parts it shows.
+		$found = array();
+		$walk  = function ( $node ) use ( &$walk, &$found ) {
+			if ( ! is_array( $node ) ) {
+				return;
+			}
+			foreach ( $node as $k => $v ) {
+				if ( is_string( $v ) && false !== stripos( $v, '[rootsPersona' ) && preg_match_all( '/\[rootsPersona(\s[^\]]*?)?\/?\]/i', $v, $all ) ) {
+					foreach ( $all[0] as $i => $text ) {
+						$atts = self::parse_atts( (string) $all[1][ $i ] );
+						$part = 'all';
+						foreach ( $atts as $a ) {
+							if ( 0 === strcasecmp( $a[0], 'part' ) ) {
+								$part = strtolower( trim( $a[1] ) );
+							}
+						}
+						$found[] = array( 'text' => $text, 'atts' => $atts, 'part' => $part );
+					}
+				} elseif ( is_array( $v ) ) {
+					$walk( $v );
+				}
+			}
+		};
+		$walk( $data );
+		$intro  = null;
+		$photos = null;
+		foreach ( $found as $i => $f ) {
+			if ( null === $intro && in_array( $f['part'], array( 'all', 'intro' ), true ) ) {
+				$intro = $i;
+			}
+			if ( null === $photos && in_array( $f['part'], array( 'all', 'photos', 'rest' ), true ) ) {
+				$photos = $i;
+			}
+		}
+		if ( null === $intro && null === $photos ) {
+			return 'elementor';
+		}
+		$slot_of = function ( $name ) {
+			return preg_match( '/^pic(?:file|cap)(\d+)/i', $name, $m ) ? (int) $m[1] : 0;
+		};
+		// One set: the portrait from the intro widget, the gallery from the photos widget.
+		$set = array();
+		foreach ( array( $intro, $photos ) as $w ) {
+			if ( null === $w ) {
+				continue;
+			}
+			foreach ( $found[ $w ]['atts'] as $a ) {
+				$n = $slot_of( $a[0] );
+				if ( $n && ( 1 === $n ? $w === $intro : $w === $photos ) ) {
+					$set[] = $a;
+				}
+			}
+		}
+		$set = self::add_photo( $set, $url, $caption, $portrait && null !== $intro, $replace, $status );
+		if ( 'placed' !== $status ) {
+			return $status;
+		}
+		$new = array();
+		foreach ( array_unique( array_filter( array( $intro, $photos ), 'is_int' ) ) as $w ) {
+			$atts = array();
+			foreach ( $found[ $w ]['atts'] as $a ) {
+				if ( ! $slot_of( $a[0] ) ) {
+					$atts[] = $a;
+				}
+			}
+			foreach ( $set as $a ) {
+				$n = $slot_of( $a[0] );
+				if ( ( 1 === $n && $w === $intro ) || ( $n > 1 && $w === $photos ) ) {
+					$atts[] = $a;
+				}
+			}
+			$new[ $found[ $w ]['text'] ] = self::tag( $atts );
+		}
+		// A gallery photo with no photos widget to take it.
+		foreach ( $set as $a ) {
+			if ( $slot_of( $a[0] ) > 1 && null === $photos && 0 === strcasecmp( substr( $a[0], 0, 7 ), 'picfile' ) && wp_make_link_relative( $a[1] ) === wp_make_link_relative( $url ) ) {
+				return 'elementor';
+			}
+		}
+		$swap = function ( $node ) use ( &$swap, $new ) {
+			foreach ( $node as $k => $v ) {
+				if ( is_string( $v ) && false !== stripos( $v, '[rootsPersona' ) ) {
+					$node[ $k ] = strtr( $v, $new );
+				} elseif ( is_array( $v ) ) {
+					$node[ $k ] = $swap( $v );
+				}
+			}
+			return $node;
+		};
+		update_post_meta( $post->ID, '_elementor_data', wp_slash( wp_json_encode( $swap( $data ) ) ) );
+		delete_post_meta( $post->ID, '_elementor_element_cache' );
+		// The copy Elementor keeps in the post content (search, feeds, Elementor switched off).
+		// Matched by part: Elementor may have written the text there a little differently.
+		$by_part = array();
+		foreach ( $found as $f ) {
+			if ( isset( $new[ $f['text'] ] ) ) {
+				$by_part[ $f['part'] ] = $new[ $f['text'] ];
+			}
+		}
+		$content = preg_replace_callback(
+			'/\[rootsPersona(\s[^\]]*?)?\/?\]/i',
+			function ( $m ) use ( $by_part ) {
+				$part = 'all';
+				foreach ( self::parse_atts( isset( $m[1] ) ? (string) $m[1] : '' ) as $a ) {
+					if ( 0 === strcasecmp( $a[0], 'part' ) ) {
+						$part = strtolower( trim( $a[1] ) );
+					}
+				}
+				return isset( $by_part[ $part ] ) ? $by_part[ $part ] : $m[0];
+			},
+			$post->post_content
+		);
+		wp_update_post( wp_slash( array( 'ID' => $post->ID, 'post_content' => $content ) ) );
 		return 'placed';
+	}
+
+	/**
+	 * Same picture by its bytes, for a photo already on the page under another
+	 * file name (put there by hand before the tree pointed to it).
+	 *
+	 * @param string $a Web address.
+	 * @param string $b Web address.
+	 * @return bool
+	 */
+	private static function same_picture( $a, $b ) {
+		static $md5 = array();
+		$up   = wp_get_upload_dir();
+		$base = wp_make_link_relative( $up['baseurl'] );
+		$hash = function ( $url ) use ( &$md5, $up, $base ) {
+			$rel = wp_make_link_relative( html_entity_decode( (string) $url ) );
+			if ( 0 !== strpos( $rel, $base . '/' ) ) {
+				return '';
+			}
+			if ( ! isset( $md5[ $rel ] ) ) {
+				$file        = $up['basedir'] . rawurldecode( substr( $rel, strlen( $base ) ) );
+				$md5[ $rel ] = is_file( $file ) && filesize( $file ) < 64 * MB_IN_BYTES ? (string) md5_file( $file ) : '';
+			}
+			return $md5[ $rel ];
+		};
+		$x = $hash( $a );
+		return '' !== $x && $x === $hash( $b );
 	}
 
 	/**
@@ -436,6 +611,11 @@ class Rootspersona_Media_Import {
 			$have = trim( (string) $get( 'picfile' . $i ) );
 			if ( '' !== $have && wp_make_link_relative( html_entity_decode( $have ) ) === $path ) {
 				$status = 'already';
+				return $atts;
+			}
+			if ( '' !== $have && self::same_picture( $have, $url ) ) {
+				$status          = 'already';
+				self::$same_as[] = html_entity_decode( $have );
 				return $atts;
 			}
 		}
