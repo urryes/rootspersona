@@ -147,6 +147,7 @@ Upgrade to 2.4.0 first, then to the current version.
 * Fix: the import now keeps everything the file has: coordinates, addresses, age, notes and photos of events, quoted source text, repositories, restrictions; Cyrillic text cut in the middle of a letter, cause of death (CAUS) and line breaks in notes were lost before. Editing a person no longer drops their source citations, other names and own event types.
 * Fix: full names no longer have double spaces; page title sync keeps each page's own name order.
 * Fix: the search results page shows one search box.
+* Performance: GEDCOM import is 6 to 10 times faster: each step is written in one database transaction, and records new to an empty tree skip looking for old data. A tree of 5000 people now loads in about 16 seconds instead of 160, a reload takes 42 seconds instead of 254.
 * New: a persona page takes any number of photos (it was 27); the edit form shows the page's photos and an "Add photo" button.
 
 

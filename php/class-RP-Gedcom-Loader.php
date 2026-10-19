@@ -97,10 +97,43 @@ class Rootspersona_Gedcom_Loader
      * @param float      $time_budget_seconds  Max wall-clock seconds to spend before returning.
      * @return array Same shape as Rootspersona_Parser::parse_with_budget().
      */
+    /**
+     * The tree was empty when this import started (set by the import session).
+     * A person or family whose row is then inserted, not updated, has no old
+     * names, events, links, notes, citations or photos: the queries that look
+     * for them and delete them are skipped — a third of a first import.
+     *
+     * @var bool
+     */
+    public $fresh_batch = false;
+
+    /** The record being loaded is new in a fresh tree (see $fresh_batch). */
+    private $fresh = false;
+
+    /**
+     * Ids of people and families already in the tree, read once per import
+     * chunk: they are updated straight away instead of trying an insert that
+     * fails as a duplicate. Null outside an import (the edit form).
+     *
+     * @var array|null
+     */
+    private $known = null;
+
+    /** False when the tree has no photo links at all: nobody's old links are looked up. */
+    private $has_media = null;
+
     function load_tables_chunk($gedcom_file, $batch_id, $resume_state, $time_budget_seconds)
     {
         $this->batch_id = $batch_id;
         Rootspersona_Db_Upgrade::maybe_upgrade();
+        global $wpdb;
+        // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+        $this->known     = array(
+            'indi' => array_flip((array) $wpdb->get_col($wpdb->prepare("SELECT id FROM {$this->t('indi')} WHERE batch_id = %d", $batch_id))),
+            'fam'  => array_flip((array) $wpdb->get_col($wpdb->prepare("SELECT id FROM {$this->t('fam')} WHERE batch_id = %d", $batch_id))),
+        );
+        $this->has_media = (bool) $wpdb->get_var($wpdb->prepare("SELECT 1 FROM {$this->t('media_link')} WHERE batch_id = %d LIMIT 1", $batch_id));
+        // phpcs:enable
         $this->ged = new Rootspersona_Gedcom_Manager();
         return $this->ged->parse_with_budget($gedcom_file, $this, $resume_state, $time_budget_seconds);
     }
@@ -202,14 +235,19 @@ class Rootspersona_Gedcom_Loader
         $fam->indi_batch_id2 = $this->batch_id;
         $fam->auto_rec_id = $family->auto_rec_id;
         $fam->ged_change_date = $family->change_date->date;
-        try {
-            $famid = Rootspersona_Dao_Factory::get_rp_fam_dao()->insert($fam);
-            $family->id = $famid;
-        } catch (Exception $e) {
-            if ( $this->is_duplicate_key( $e ) ) {
-                $need_update = true;
-            } else {
-                throw $e;
+        if (isset($this->known['fam'][(string) $family->id])) {
+            $need_update = true;
+            $famid       = $family->id;
+        } else {
+            try {
+                $famid = Rootspersona_Dao_Factory::get_rp_fam_dao()->insert($fam);
+                $family->id = $famid;
+            } catch (Exception $e) {
+                if ( $this->is_duplicate_key( $e ) ) {
+                    $need_update = true;
+                } else {
+                    throw $e;
+                }
             }
         }
         if ($need_update) {
@@ -219,6 +257,7 @@ class Rootspersona_Gedcom_Loader
                 throw $e;
             }
         }
+        $this->fresh = $this->fresh_batch && !$need_update && !isset($options['editMode']);
 
         $this->update_children($family, $options);
         if (!isset($options['editMode'])) {
@@ -226,6 +265,7 @@ class Rootspersona_Gedcom_Loader
             $this->update_fam_details($family);
             $this->store_uid('fam', $family->id, $family->uid);
         }
+        $this->fresh = false;
 
         return $famid;
     }
@@ -236,7 +276,7 @@ class Rootspersona_Gedcom_Loader
      */
     function update_children($family, $options)
     {
-        if (!isset($options['editMode'])) {
+        if (!isset($options['editMode']) && !$this->fresh) {
             Rootspersona_Dao_Factory::get_rp_fam_child_dao()->delete_children($family->id, $this->batch_id);
         }
         foreach ($family->children as $child) {
@@ -259,7 +299,7 @@ class Rootspersona_Gedcom_Loader
      */
     function update_fam_events($family)
     {
-        $old_events = $this->old_events('fam_event', 'fam_id', $family->id);
+        $old_events = $this->fresh ? array() : $this->old_events('fam_event', 'fam_id', $family->id);
         if ($old_events) {
             $this->delete_events(wp_list_pluck($old_events, 'id'));
             Rootspersona_Dao_Factory::get_rp_fam_event_dao()->delete_by_fam($family->id, $this->batch_id);
@@ -304,7 +344,9 @@ class Rootspersona_Gedcom_Loader
     function update_fam_details($family)
     {
         global $wpdb;
-        $wpdb->delete($this->t('fam_note'), array('fam_id' => $family->id, 'fam_batch_id' => $this->batch_id)); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+        if (!$this->fresh) {
+            $wpdb->delete($this->t('fam_note'), array('fam_id' => $family->id, 'fam_batch_id' => $this->batch_id)); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+        }
         foreach ((array) $family->notes as $note) {
             $this->insert_note_row('fam_note', array('fam_id' => $family->id, 'fam_batch_id' => $this->batch_id), $note);
         }
@@ -367,14 +409,18 @@ class Rootspersona_Gedcom_Loader
         $indi->anc_rec_file_nbr = $person->anc_file_nbr;
         $indi->auto_rec_id = $person->auto_rec_id;
         $indi->ged_change_date = $person->change_date->date;
-        try {
-            $person->id =
-                Rootspersona_Dao_Factory::get_rp_indi_dao()->insert($indi);
-        } catch (Exception $e) {
-            if ( $this->is_duplicate_key( $e ) ) {
-                $need_update = true;
-            } else {
-                throw $e;
+        if (isset($this->known['indi'][(string) $person->id])) {
+            $need_update = true;
+        } else {
+            try {
+                $person->id =
+                    Rootspersona_Dao_Factory::get_rp_indi_dao()->insert($indi);
+            } catch (Exception $e) {
+                if ( $this->is_duplicate_key( $e ) ) {
+                    $need_update = true;
+                } else {
+                    throw $e;
+                }
             }
         }
 
@@ -385,6 +431,7 @@ class Rootspersona_Gedcom_Loader
                 throw $e;
             }
         }
+        $this->fresh = $this->fresh_batch && !$need_update && !isset($options['editMode']);
         $this->update_names($person, $options);
         $this->update_indi_events($person, $options);
         $this->update_family_links($person, $options);
@@ -400,6 +447,7 @@ class Rootspersona_Gedcom_Loader
             // special case for when rootsperson isSOR
             $this->manageNewParent($person, $options);
         }
+        $this->fresh = false;
         return $person;
     }
 
@@ -414,7 +462,7 @@ class Rootspersona_Gedcom_Loader
         $edit = isset($options['editMode']);
         // Citations and notes of the names: replaced by an import; kept (by position) when the person is edited.
         $kept = array();
-        $old_names = Rootspersona_Dao_Factory::get_rp_indi_name_dao()->load_list($person->id, $this->batch_id);
+        $old_names = $this->fresh ? null : Rootspersona_Dao_Factory::get_rp_indi_name_dao()->load_list($person->id, $this->batch_id);
         if ($old_names != null && count($old_names) > 0) {
             foreach ($old_names as $name) {
                 // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
@@ -513,7 +561,7 @@ class Rootspersona_Gedcom_Loader
     function update_indi_events($person, $options = array())
     {
         $edit       = isset($options['editMode']);
-        $old_events = $this->old_events('indi_event', 'indi_id', $person->id);
+        $old_events = $this->fresh ? array() : $this->old_events('indi_event', 'indi_id', $person->id);
         if ($old_events) {
             Rootspersona_Dao_Factory::get_rp_indi_event_dao()->delete_by_indi_id($person->id, $this->batch_id);
         }
@@ -578,7 +626,9 @@ class Rootspersona_Gedcom_Loader
 
     function update_family_links($person, $options)
     {
-        Rootspersona_Dao_Factory::get_rp_indi_fam_dao()->delete_by_indi($person->id, $this->batch_id);
+        if (!$this->fresh) {
+            Rootspersona_Dao_Factory::get_rp_indi_fam_dao()->delete_by_indi($person->id, $this->batch_id);
+        }
         if (isset($options['editMode'])) {
             Rootspersona_Dao_Factory::get_rp_fam_child_dao()->delete_by_child($person->id, $person->batch_id);
             Rootspersona_Dao_Factory::get_rp_fam_dao()->delete_spouse($person->id, $person->batch_id);
@@ -685,8 +735,10 @@ class Rootspersona_Gedcom_Loader
      */
     function update_notes($person)
     {
-        Rootspersona_Dao_Factory::get_rp_indi_note_dao()
-            ->delete_by_indi_id($person->id, $this->batch_id);
+        if (!$this->fresh) {
+            Rootspersona_Dao_Factory::get_rp_indi_note_dao()
+                ->delete_by_indi_id($person->id, $this->batch_id);
+        }
         if (isset ($person->notes) && count($person->notes) > 0) {
             foreach ($person->notes AS $note) {
                 $new_note = new Rootspersona_Indi_Note();
@@ -1129,7 +1181,7 @@ class Rootspersona_Gedcom_Loader
         foreach ($keys as $col => $val) {
             $where[] = $wpdb->prepare("`{$col}` = %s", $val);
         }
-        $old = $wpdb->get_col("SELECT cite_id FROM {$this->t($table)} WHERE " . implode(' AND ', $where));
+        $old = $this->fresh ? array() : $wpdb->get_col("SELECT cite_id FROM {$this->t($table)} WHERE " . implode(' AND ', $where));
         if ($old) {
             $wpdb->delete($this->t($table), $keys);
             $this->delete_cites($old);
@@ -1168,7 +1220,7 @@ class Rootspersona_Gedcom_Loader
     {
         global $wpdb;
         $owner = (string) $owner;
-        $old   = $this->delete_media_links($type, array($owner), false);
+        $old   = $this->fresh ? array() : $this->delete_media_links($type, array($owner), false);
         $new   = array();
         $seq   = 1;
         // The photo marked as main (_PRIM Y) comes first: it becomes the portrait.
@@ -1191,6 +1243,7 @@ class Rootspersona_Gedcom_Loader
                 $this->store_media_files($media_id, $link->media_files, $link->title, array());
             }
             $new[] = $media_id;
+            $this->has_media = true;
             $wpdb->insert($this->t('media_link'), array(
                 'owner_type'      => $type,
                 'owner_id'        => mb_substr($owner, 0, 22),
@@ -1215,7 +1268,7 @@ class Rootspersona_Gedcom_Loader
     {
         global $wpdb;
         $owners = array_filter(array_map('strval', (array) $owners), 'strlen');
-        if (!$owners) {
+        if (!$owners || false === $this->has_media) {
             return array();
         }
         $in  = "'" . implode("','", array_map('esc_sql', $owners)) . "'";
