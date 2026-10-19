@@ -417,8 +417,11 @@ class Rootspersona_Gedcom_Remap {
 			}
 			if ( 'INDI' === $type ) {
 				$r = &$out['people'][ $id ];
-				if ( 1 === $level && ( '_UID' === $tag || 'UID' === $tag ) && '' === $r['uid'] ) {
+				if ( 1 === $level && ( '_UID' === $tag || 'UID' === $tag ) && ( '' === $r['uid'] || 0 === strpos( $r['uid'], 'FS:' ) ) ) {
 					$r['uid']    = $val;
+					$out['uids'] = true;
+				} elseif ( 1 === $level && '_FSFTID' === $tag && '' === $r['uid'] ) {
+					$r['uid']    = 'FS:' . $val;
 					$out['uids'] = true;
 				} elseif ( 1 === $level && 'SEX' === $tag ) {
 					$r['sex'] = strtoupper( substr( $val, 0, 1 ) );

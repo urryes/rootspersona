@@ -141,6 +141,20 @@ class Rootspersona_Family_Link extends Rootspersona_Entity_Abstract
                     if (($i2 = parent::find_tag($sub2, Rp_Tags::LINKSTATUS)) !== false) {
                         $this->linkage_status = parent::parse_text($sub2[$i2], Rp_Tags::LINKSTATUS);
                     }
+                    // Relationship to the father / mother as Family Tree Maker, Legacy, MyHeritage write it.
+                    if (empty($this->linkage_type)) {
+                        $rel = '';
+                        foreach (array('_FREL', '_MREL') as $rel_tag) {
+                            if (($i2 = parent::find_tag($sub2, $rel_tag)) !== false) {
+                                $rel .= ' ' . strtolower(trim((string) parent::parse_text($sub2[$i2], $rel_tag)));
+                            }
+                        }
+                        if (false !== strpos($rel, 'adopt')) {
+                            $this->linkage_type = 'adopted';
+                        } elseif (false !== strpos($rel, 'foster') || false !== strpos($rel, 'guardian')) {
+                            $this->linkage_type = 'foster';
+                        }
+                    }
                 }
             }
         }

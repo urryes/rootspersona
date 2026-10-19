@@ -1150,6 +1150,11 @@ class Rootspersona_Gedcom_Loader
         $old   = $this->delete_media_links($type, array($owner), false);
         $new   = array();
         $seq   = 1;
+        // The photo marked as main (_PRIM Y) comes first: it becomes the portrait.
+        $links = (array) $links;
+        usort($links, function ($a, $b) {
+            return (int) (is_object($b) && !empty($b->primary)) - (int) (is_object($a) && !empty($a->primary));
+        });
         foreach ((array) $links as $link) {
             if (!is_object($link)) {
                 continue;

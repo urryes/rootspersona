@@ -338,11 +338,27 @@ class Rootspersona_Individual_Record extends Rootspersona_Record_Abstract
                     $this->uid = trim((string) parent::parse_text($sub2[$i1], $uid_tag));
                 }
             }
+            // FamilySearch person id (RootsMagic, Ancestral Quest and others).
+            if ('' === $this->uid && ($i1 = parent::find_tag($sub2, '_FSFTID')) !== false) {
+                $this->uid = 'FS:' . trim((string) parent::parse_text($sub2[$i1], '_FSFTID'));
+            }
             $off = 0;
             while (($i1 = parent::find_tag($sub2, Rp_Tags::FULL, $off)) !== false) {
                 $tmp = new Rootspersona_Personal_Name();
                 $tmp->parse_tree(array($sub2[$i1]), $ver);
                 $this->names[] = $tmp;
+                $off = $i1 + 1;
+            }
+            // "Also known as" written as a tag of its own (Legacy and others).
+            $off = 0;
+            while (($i1 = parent::find_tag($sub2, '_AKA', $off)) !== false) {
+                $aka = trim((string) parent::parse_text($sub2[$i1], '_AKA'));
+                if ('' !== $aka) {
+                    $tmp = new Rootspersona_Personal_Name();
+                    $tmp->parse_tree(array(array('1 NAME ' . $aka)), $ver);
+                    $tmp->rp_name->type = 'aka';
+                    $this->names[] = $tmp;
+                }
                 $off = $i1 + 1;
             }
             if (($i1 = parent::find_tag($sub2, Rp_Tags::GENDER)) !== false) {

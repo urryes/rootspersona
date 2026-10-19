@@ -91,10 +91,17 @@ class Rootspersona_Gedcom_Import_Session {
 		// Same people under other numbers (renumbered in the genealogy program): matched by their codes.
 		Rootspersona_Db_Upgrade::maybe_upgrade();
 		try {
-			$remap = Rootspersona_Gedcom_Remap::prepare( $dest, $batch_id, $force );
+			// Any encoding (UTF-16, ANSEL, Windows-1251 "ANSI"…) becomes UTF-8 first.
+			$encoding = Rootspersona_Gedcom_Encoding::normalize( $dest );
+			$remap    = Rootspersona_Gedcom_Remap::prepare( $dest, $batch_id, $force );
 		} catch ( Exception $e ) {
 			$this->delete_file( $dest );
 			throw $e;
+		}
+		if ( 'UTF-8' !== $encoding ) {
+			/* translators: %s: name of an encoding, e.g. Windows-1251 */
+			array_unshift( $remap['report'], sprintf( __( 'The file was written in the %s encoding; it was read as such.', 'rootspersona' ), $encoding ) );
+			Rootspersona_Log::info( 'File encoding: ' . $encoding . ', converted to UTF-8.' );
 		}
 
 		$state = array(

@@ -147,7 +147,7 @@ class Rootspersona_Gedcom_Export {
 		$this->excluded   = $exclude_private ? $this->private_ids( $batch ) : array();
 
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- bulk export; table names from $wpdb->prefix.
-		$indis = $wpdb->get_results( $wpdb->prepare( "SELECT ri.id, ri.gender, ri.restriction_notice, IFNULL(rio.privacy_code,'') AS privacy FROM {$p}indi ri LEFT JOIN {$p}indi_option rio ON rio.indi_id = ri.id AND rio.indi_batch_id = ri.batch_id WHERE ri.batch_id = %d ORDER BY ri.id", $batch ), ARRAY_A );
+		$indis = $wpdb->get_results( $wpdb->prepare( "SELECT ri.id, ri.gender, ri.restriction_notice, ri.uid, IFNULL(rio.privacy_code,'') AS privacy FROM {$p}indi ri LEFT JOIN {$p}indi_option rio ON rio.indi_id = ri.id AND rio.indi_batch_id = ri.batch_id WHERE ri.batch_id = %d ORDER BY ri.id", $batch ), ARRAY_A );
 		$names = $this->group( $wpdb->get_results( $wpdb->prepare( "SELECT rip.indi_id AS owner, rnp.* FROM {$p}indi_name rip JOIN {$p}name_personal rnp ON rnp.id = rip.name_id WHERE rip.indi_batch_id = %d ORDER BY rip.seq_nbr", $batch ), ARRAY_A ) );
 		$name_cites = $this->group( $wpdb->get_results( $wpdb->prepare( "SELECT rnc.name_id AS owner, rsc.* FROM {$p}name_cite rnc JOIN {$p}source_cite rsc ON rsc.id = rnc.cite_id WHERE rsc.source_batch_id = %d", $batch ), ARRAY_A ) );
 		$name_notes = $this->group( $wpdb->get_results( "SELECT name_id AS owner, note_rec_id, note FROM {$p}name_note", ARRAY_A ) );
@@ -160,7 +160,7 @@ class Rootspersona_Gedcom_Export {
 		$i_cites    = $this->group( $wpdb->get_results( $wpdb->prepare( "SELECT ric.indi_id AS owner, rsc.* FROM {$p}indi_cite ric JOIN {$p}source_cite rsc ON rsc.id = ric.cite_id WHERE ric.indi_batch_id = %d", $batch ), ARRAY_A ) );
 		$f_cites    = $this->group( $wpdb->get_results( $wpdb->prepare( "SELECT rfc.fam_id AS owner, rsc.* FROM {$p}fam_cite rfc JOIN {$p}source_cite rsc ON rsc.id = rfc.cite_id WHERE rfc.fam_batch_id = %d", $batch ), ARRAY_A ) );
 		$links      = $this->group( $wpdb->get_results( $wpdb->prepare( "SELECT indi_id AS owner, fam_id, link_type, pedigree FROM {$p}indi_fam WHERE indi_batch_id = %d", $batch ), ARRAY_A ) );
-		$fams       = $wpdb->get_results( $wpdb->prepare( "SELECT id, spouse1, spouse2, restriction_notice FROM {$p}fam WHERE batch_id = %d ORDER BY id", $batch ), ARRAY_A );
+		$fams       = $wpdb->get_results( $wpdb->prepare( "SELECT id, spouse1, spouse2, restriction_notice, uid FROM {$p}fam WHERE batch_id = %d ORDER BY id", $batch ), ARRAY_A );
 		$children   = $this->group( $wpdb->get_results( $wpdb->prepare( "SELECT fam_id AS owner, child_id FROM {$p}fam_child WHERE fam_batch_id = %d", $batch ), ARRAY_A ) );
 		$sources    = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$p}source WHERE batch_id = %d ORDER BY id", $batch ), ARRAY_A );
 		$src_notes  = $this->group( $wpdb->get_results( $wpdb->prepare( "SELECT source_id AS owner, note_rec_id, note FROM {$p}source_note WHERE source_batch_id = %d", $batch ), ARRAY_A ) );
@@ -287,6 +287,7 @@ class Rootspersona_Gedcom_Export {
 				continue;
 			}
 			$this->line( 0, '@' . $id . '@ INDI' );
+			$this->code( isset( $i['uid'] ) ? $i['uid'] : '' );
 			if ( '' !== trim( (string) $i['restriction_notice'] ) ) {
 				$this->line( 1, 'RESN', strtolower( trim( $i['restriction_notice'] ) ) );
 			} elseif ( in_array( $i['privacy'], array( 'Pvt', 'Exc' ), true ) ) {
@@ -328,6 +329,7 @@ class Rootspersona_Gedcom_Export {
 				continue;
 			}
 			$this->line( 0, '@' . $f['id'] . '@ FAM' );
+			$this->code( isset( $f['uid'] ) ? $f['uid'] : '' );
 			if ( '' !== trim( (string) $f['restriction_notice'] ) ) {
 				$this->line( 1, 'RESN', trim( $f['restriction_notice'] ) );
 			}
@@ -499,6 +501,22 @@ class Rootspersona_Gedcom_Export {
 			);
 		}
 		$this->notes( $level, $rows );
+	}
+
+	/**
+	 * The genealogy program's code of the record, so the next program (and the next
+	 * import here) still knows the person: _UID, or _FSFTID for a FamilySearch id.
+	 */
+	protected function code( $uid ) {
+		$uid = trim( (string) $uid );
+		if ( '' === $uid ) {
+			return;
+		}
+		if ( 0 === strpos( $uid, 'FS:' ) ) {
+			$this->line( 1, '_FSFTID', substr( $uid, 3 ) );
+		} else {
+			$this->line( 1, '_UID', $uid );
+		}
 	}
 
 	/**

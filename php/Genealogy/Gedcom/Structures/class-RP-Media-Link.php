@@ -33,6 +33,9 @@ class Rootspersona_Media_Link extends Rootspersona_Entity_Abstract
     var $title; // MediaLink and Mediarecord treat Title differently per spec
     var $media_files = array();
 
+    /** Marked as the main photo of the person (_PRIM Y). */
+    var $primary = false;
+
     /**
      * Flattens the object into a GEDCOM compliant format
      *
@@ -98,6 +101,9 @@ class Rootspersona_Media_Link extends Rootspersona_Entity_Abstract
     {
         $this->ver = $ver;
         if (($i1 = parent::find_tag($tree, Rp_Tags::MEDIA)) !== false) {
+            if (isset($tree[$i1][1]) && ($ip = parent::find_tag($tree[$i1][1], '_PRIM')) !== false) {
+                $this->primary = 'Y' === strtoupper(trim((string) parent::parse_text($tree[$i1][1][$ip], '_PRIM')));
+            }
             $str = parent::parse_ptr_id($tree[$i1], Rp_Tags::MEDIA);
             if (isset($str)
                 && $str != ''

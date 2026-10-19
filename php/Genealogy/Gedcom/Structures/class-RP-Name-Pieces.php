@@ -185,8 +185,10 @@ class Rootspersona_Name_Pieces extends Rootspersona_Entity_Abstract
         //     * если `_MARN` начинается или содержит скобки (цепочка мужей),
         //       добавляем девичью перед этой цепочкой: "<девичья> <цепочка_мужей>";
         //     * иначе (простой случай) строим "<фамилия по мужу> (<девичья>)".
-        if (($i1 = parent::find_tag($tree, '_MARN')) !== false) {
-            $marn = parent::parse_text($tree[$i1], '_MARN');
+        // _MARNM: the same, as Legacy, MyHeritage and others write it.
+        $marn_tag = parent::find_tag($tree, '_MARN') !== false ? '_MARN' : '_MARNM';
+        if (($i1 = parent::find_tag($tree, $marn_tag)) !== false) {
+            $marn = parent::parse_text($tree[$i1], $marn_tag);
             $marn = is_string($marn) ? trim($marn) : '';
             $baseSurname = is_string($this->surname) ? trim($this->surname) : '';
 

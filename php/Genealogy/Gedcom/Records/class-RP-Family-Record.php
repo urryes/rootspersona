@@ -215,6 +215,10 @@ class Rootspersona_Family_Record extends Rootspersona_Record_Abstract
                     $this->uid = trim((string) parent::parse_text($sub2[$i1], $uid_tag));
                 }
             }
+            // FamilySearch person id (RootsMagic, Ancestral Quest and others).
+            if ('' === $this->uid && ($i1 = parent::find_tag($sub2, '_FSFTID')) !== false) {
+                $this->uid = 'FS:' . trim((string) parent::parse_text($sub2[$i1], '_FSFTID'));
+            }
             $tmp = new Rootspersona_Event();
             $this->events = $tmp->parse_tree_to_array($sub2, $ver);
             if (($i1 = parent::find_tag($sub2, Rp_Tags::HUSBAND)) !== false) {

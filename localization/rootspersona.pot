@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-10-18T17:31:02+00:00\n"
+"POT-Creation-Date: 2026-10-19T06:42:06+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: rootspersona\n"
@@ -162,7 +162,7 @@ msgid "Failed to write SVG file."
 msgstr ""
 
 #: admin/class-rootspersona-svg-admin.php:541
-#: rootspersona.php:2140
+#: rootspersona.php:2141
 msgid "Insufficient permissions."
 msgstr ""
 
@@ -308,12 +308,12 @@ msgid "SVG generator not found."
 msgstr ""
 
 #: includes/class-rootspersona-svg-shortcode.php:147
-#: rootspersona.php:2179
+#: rootspersona.php:2180
 msgid "Failed to generate SVG tree."
 msgstr ""
 
 #: includes/class-rootspersona-svg-shortcode.php:172
-#: rootspersona.php:2190
+#: rootspersona.php:2191
 msgid "An error occurred while generating the tree."
 msgstr ""
 
@@ -381,6 +381,13 @@ msgstr ""
 msgid "BC"
 msgstr ""
 
+#: php/class-RP-Gedcom-Encoding.php:34
+#: php/class-RP-Gedcom-Encoding.php:42
+#: php/class-RP-Gedcom-Remap.php:564
+#: php/class-RP-Gedcom-Remap.php:582
+msgid "Could not prepare the GEDCOM file for import."
+msgstr ""
+
 #: php/class-RP-Gedcom-Export.php:80
 #: php/pages/class-RP-Tools-Page-Builder.php:83
 msgid "Export GEDCOM"
@@ -424,12 +431,12 @@ msgstr ""
 #: php/class-RP-Log.php:250
 #: php/class-RP-Log.php:275
 #: php/class-RP-Media-Import.php:160
-#: rootspersona.php:522
-#: rootspersona.php:654
-#: rootspersona.php:820
-#: rootspersona.php:846
-#: rootspersona.php:950
-#: rootspersona.php:1006
+#: rootspersona.php:523
+#: rootspersona.php:655
+#: rootspersona.php:821
+#: rootspersona.php:847
+#: rootspersona.php:951
+#: rootspersona.php:1007
 msgid "You do not have permission to perform this action."
 msgstr ""
 
@@ -437,11 +444,17 @@ msgstr ""
 msgid "Could not store the uploaded GEDCOM file for processing."
 msgstr ""
 
-#: php/class-RP-Gedcom-Import-Session.php:140
+#. translators: %s: name of an encoding, e.g. Windows-1251
+#: php/class-RP-Gedcom-Import-Session.php:103
+#, php-format
+msgid "The file was written in the %s encoding; it was read as such."
+msgstr ""
+
+#: php/class-RP-Gedcom-Import-Session.php:147
 msgid "Import session expired or not found. Please upload the file again."
 msgstr ""
 
-#: php/class-RP-Gedcom-Import-Session.php:165
+#: php/class-RP-Gedcom-Import-Session.php:172
 msgid "Details were saved to the RootsPersona log: open the Upload GEDCOM File page and use \"Download log\"."
 msgstr ""
 
@@ -500,11 +513,6 @@ msgid "%d family that is no longer in the file was removed."
 msgid_plural "%d families that are no longer in the file were removed."
 msgstr[0] ""
 msgstr[1] ""
-
-#: php/class-RP-Gedcom-Remap.php:561
-#: php/class-RP-Gedcom-Remap.php:579
-msgid "Could not prepare the GEDCOM file for import."
-msgstr ""
 
 #: php/class-RP-Hub.php:509
 msgid "The family tree has not been published yet."
@@ -1363,7 +1371,7 @@ msgstr ""
 
 #: php/class-RP-Persona-Site-Mender.php:435
 #: php/pages/class-RP-Tools-Page-Builder.php:114
-#: rootspersona.php:901
+#: rootspersona.php:902
 msgid "Sync page titles from database"
 msgstr ""
 
@@ -2405,8 +2413,8 @@ msgid "Sources"
 msgstr ""
 
 #: php/templates/class-RP-Persona-View.php:214
-#: rootspersona.php:1188
-#: rootspersona.php:1213
+#: rootspersona.php:1189
+#: rootspersona.php:1214
 msgid "Private"
 msgstr ""
 
@@ -2452,147 +2460,147 @@ msgstr ""
 msgid "This RootsPersona file was not loaded: another copy already loaded the same PHP code. Deactivate the other plugin."
 msgstr ""
 
-#: rootspersona.php:419
+#: rootspersona.php:420
 msgid "Invalid person id."
 msgstr ""
 
-#: rootspersona.php:557
-#: rootspersona.php:597
-#: rootspersona.php:669
-#: rootspersona.php:856
-#: rootspersona.php:962
-#: rootspersona.php:1084
+#: rootspersona.php:558
+#: rootspersona.php:598
+#: rootspersona.php:670
+#: rootspersona.php:857
+#: rootspersona.php:963
+#: rootspersona.php:1085
 msgid "Security check failed. Please refresh and try again."
 msgstr ""
 
 #. translators: %s: missing personId.
-#: rootspersona.php:638
+#: rootspersona.php:639
 #, php-format
 msgid "Missing personId: %s"
 msgstr ""
 
-#: rootspersona.php:753
+#: rootspersona.php:754
 msgid "Unknown or unsupported action. Nothing was saved."
 msgstr ""
 
 #. translators: %s: page ID created by RootsPersona.
-#: rootspersona.php:796
+#: rootspersona.php:797
 #, php-format
 msgid "Page %s created for"
 msgstr ""
 
-#: rootspersona.php:800
+#: rootspersona.php:801
 msgid "Error creating page for"
 msgstr ""
 
-#: rootspersona.php:831
-#: rootspersona.php:870
-#: rootspersona.php:978
+#: rootspersona.php:832
+#: rootspersona.php:871
+#: rootspersona.php:979
 msgid "No people selected."
 msgstr ""
 
-#: rootspersona.php:896
+#: rootspersona.php:897
 msgid "GEDCOM uploaded: new or changed records were merged into the database for this batch."
 msgstr ""
 
-#: rootspersona.php:898
+#: rootspersona.php:899
 msgid "The list below only adds WordPress pages for people who do not have one yet; it may be empty if everyone already has a page."
 msgstr ""
 
-#: rootspersona.php:900
+#: rootspersona.php:901
 msgid "To refresh page titles from the updated database, use"
 msgstr ""
 
-#: rootspersona.php:902
+#: rootspersona.php:903
 msgid "Tools menu"
 msgstr ""
 
 #. translators: %d: number of photos
-#: rootspersona.php:907
+#: rootspersona.php:908
 #, php-format
 msgid "The tree refers to %d photo on your computer."
 msgid_plural "The tree refers to %d photos on your computer."
 msgstr[0] ""
 msgstr[1] ""
 
-#: rootspersona.php:909
+#: rootspersona.php:910
 msgid "After creating the pages,"
 msgstr ""
 
-#: rootspersona.php:910
+#: rootspersona.php:911
 msgid "upload the photo folder"
 msgstr ""
 
-#: rootspersona.php:1012
+#: rootspersona.php:1013
 msgid "Security check failed. Please refresh the Tools page and try again."
 msgstr ""
 
 #. translators: %s: unsupported action name.
-#: rootspersona.php:1050
+#: rootspersona.php:1051
 #, php-format
 msgid "Action %s not supported."
 msgstr ""
 
-#: rootspersona.php:1053
+#: rootspersona.php:1054
 msgid "For internal use only"
 msgstr ""
 
-#: rootspersona.php:1067
+#: rootspersona.php:1068
 msgid "You do not have permission to upload files."
 msgstr ""
 
-#: rootspersona.php:1094
-#: rootspersona.php:1097
+#: rootspersona.php:1095
+#: rootspersona.php:1098
 msgid "Error Uploading File."
 msgstr ""
 
-#: rootspersona.php:1100
+#: rootspersona.php:1101
 msgid "Empty File."
 msgstr ""
 
-#: rootspersona.php:1153
+#: rootspersona.php:1154
 msgid "Content reserved for registered members."
 msgstr ""
 
 #. translators: 1: pages processed so far, 2: people selected.
-#: rootspersona.php:1520
+#: rootspersona.php:1521
 #, php-format
 msgid "Creating pages: %1$s of %2$s…"
 msgstr ""
 
 #. translators: 1: pages created, 2: errors.
-#: rootspersona.php:1522
+#: rootspersona.php:1523
 #, php-format
 msgid "Done. Pages created: %1$s, errors: %2$s."
 msgstr ""
 
 #. translators: 1: pages created, 2: people selected.
-#: rootspersona.php:1524
+#: rootspersona.php:1525
 #, php-format
 msgid "Stopped after %1$s of %2$s pages."
 msgstr ""
 
-#: rootspersona.php:1525
+#: rootspersona.php:1526
 msgid "The server did not answer. Check the import log."
 msgstr ""
 
-#: rootspersona.php:1736
+#: rootspersona.php:1737
 msgid "Choose image"
 msgstr ""
 
-#: rootspersona.php:1737
+#: rootspersona.php:1738
 msgid "Use this image"
 msgstr ""
 
-#: rootspersona.php:2093
+#: rootspersona.php:2094
 msgid "The RootsPersona SVG tree is disabled (experimental feature). To enable it, set the ROOTSPERSONA_ENABLE_SVG constant to true in wp-config.php."
 msgstr ""
 
-#: rootspersona.php:2137
+#: rootspersona.php:2138
 msgid "You must be logged in to view this content."
 msgstr ""
 
-#: rootspersona.php:2167
+#: rootspersona.php:2168
 msgid "Person ID is required."
 msgstr ""
 
