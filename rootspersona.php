@@ -273,6 +273,7 @@ require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Db-Upgrade.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Media-Import.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Map.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Hub.php';
+require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Chart.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Gedcom-Import-Session.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Persona-Factory.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Index-Factory.php';
@@ -834,7 +835,10 @@ if ( ! class_exists( 'Roots_Persona' ) ) {
                 wp_send_json_error( array( 'message' => __( 'No people selected.', 'rootspersona' ) ) );
             }
 
-            wp_send_json_success( $this->create_persona_pages( $persons, $batch_id, get_option( 'rootspersona_plugin' ) ) );
+            $result = $this->create_persona_pages( $persons, $batch_id, get_option( 'rootspersona_plugin' ) );
+            // New pages: their people on the tree chart get links.
+            Rootspersona_Chart::relink( (int) $batch_id );
+            wp_send_json_success( $result );
         }
 
         /**
@@ -1799,6 +1803,8 @@ if ( ! class_exists( 'Roots_Persona' ) ) {
                         echo Rootspersona_Media_Import::render_page(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped while built.
                     } elseif ( $page === 'export' ) {
                         echo Rootspersona_Gedcom_Export::render_page(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped while built.
+                    } elseif ( $page === 'chart' ) {
+                        echo Rootspersona_Chart::render_page(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped while built.
                     }
                 } else {
                     $batch_ids = null;
@@ -2055,6 +2061,7 @@ if ( isset( $rootspersona_plugin ) ) {
     Rootspersona_Db_Upgrade::init();
     Rootspersona_Media_Import::init();
     Rootspersona_Hub::init();
+    Rootspersona_Chart::init();
     foreach ( array( 'wpseo_title', 'wpseo_opengraph_title', 'wpseo_twitter_title', 'rank_math/frontend/title' ) as $rootspersona_seo_hook ) {
         add_filter( $rootspersona_seo_hook, array( $rootspersona_plugin, 'filter_persona_seo_title' ) );
     }

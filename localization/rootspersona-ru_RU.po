@@ -2705,3 +2705,113 @@ msgstr "В файл попадают: люди со всеми именами, �
 #: php/pages/panels/class-RP-Picture-Panel-Creator.php
 msgid "Add photo"
 msgstr "Добавить фото"
+
+#: php/class-RP-Chart.php
+#, php-format
+msgid "%1$d of %2$d people on the chart are linked to their pages (uploaded %3$s)."
+msgstr "%1$d из %2$d человек на схеме связаны со своими страницами (загружена %3$s)."
+
+#: php/class-RP-Chart.php
+msgid "Choose the SVG file of the chart."
+msgstr "Выберите SVG-файл схемы."
+
+#: php/class-RP-Chart.php
+msgid "Drag to move, wheel or two fingers to zoom, click a person to open their page."
+msgstr "Перетаскивайте, чтобы двигать; колесо мыши или два пальца — приближение; щелчок по человеку открывает его страницу."
+
+#: php/class-RP-Chart.php
+msgid "Find a person on the chart"
+msgstr "Найти человека на схеме"
+
+#: php/class-RP-Chart.php
+msgid "Find a person on the chart…"
+msgstr "Найти человека на схеме…"
+
+#: php/class-RP-Chart.php
+msgid "Found, but without a page yet"
+msgstr "Найдены, но страницы ещё нет"
+
+#: php/class-RP-Chart.php
+msgid "Full screen"
+msgstr "Во весь экран"
+
+#: php/class-RP-Chart.php
+msgid "Leave it empty to make the links again on the chart uploaded before, for example after a GEDCOM import."
+msgstr "Оставьте пустым, чтобы заново расставить ссылки на ранее загруженной схеме, например после загрузки GEDCOM."
+
+#: php/class-RP-Chart.php
+msgid "Loading the chart…"
+msgstr "Загрузка схемы…"
+
+#: php/class-RP-Chart.php
+msgid "Next found"
+msgstr "Следующий найденный"
+
+#: php/class-RP-Chart.php
+msgid "Not found in the tree"
+msgstr "Не найдены в древе"
+
+#: php/class-RP-Chart.php
+msgid "Open the file"
+msgstr "Открыть файл"
+
+#: php/class-RP-Chart.php
+msgid "SVG file"
+msgstr "SVG-файл"
+
+#: php/class-RP-Chart.php
+msgid "Several people fit — not linked"
+msgstr "Подходят несколько человек — без ссылки"
+
+#: php/class-RP-Chart.php
+msgid "The SVG file could not be read."
+msgstr "Не удалось прочитать SVG-файл."
+
+#: php/class-RP-Chart.php
+msgid "The chart could not be loaded."
+msgstr "Не удалось загрузить схему."
+
+#: php/class-RP-Chart.php
+msgid "The tree chart has not been uploaded yet (Tools → RootsPersona → Tree chart)."
+msgstr "Схема древа ещё не загружена (Инструменты → RootsPersona → Схема древа)."
+
+#: php/class-RP-Chart.php
+msgid "This is not an SVG file."
+msgstr "Это не SVG-файл."
+
+#: php/class-RP-Chart.php
+#, php-format
+msgid "Tree %s"
+msgstr "Древо %s"
+
+#: php/class-RP-Chart.php
+msgid "Tree chart"
+msgstr "Схема древа"
+
+#: php/class-RP-Chart.php
+msgid "Tree chart: drag to move, wheel or pinch to zoom"
+msgstr "Схема древа: перетаскивайте, чтобы двигать; колесо мыши или два пальца — приближение"
+
+#: php/class-RP-Chart.php
+msgid "Upload and link"
+msgstr "Загрузить и расставить ссылки"
+
+#: php/class-RP-Chart.php
+msgid "Upload the SVG chart of the whole tree drawn by your genealogy program: its people become links to their pages, and the chart is shown with zoom and search."
+msgstr "Загрузите SVG-схему всего древа из вашей генеалогической программы: люди на ней станут ссылками на свои страницы, а схема будет показана с приближением и поиском."
+
+#: php/class-RP-Chart.php
+msgid "Upload the chart of the whole tree drawn by your genealogy program as an SVG file. Every person on it whose name and years match the tree becomes a link to their page; the chart is shown on the site with zoom, drag and search by the [rootspersona_chart] shortcode."
+msgstr "Загрузите схему всего древа из вашей генеалогической программы в виде SVG-файла. Каждый человек на ней, чьё имя и годы совпадают с древом, станет ссылкой на свою страницу; на сайте схема показывается шорткодом [rootspersona_chart] — с приближением, перетаскиванием и поиском."
+
+#: php/class-RP-Chart.php
+msgid "Whole chart"
+msgstr "Вся схема"
+
+#: php/class-RP-Chart.php
+msgid "Zoom in"
+msgstr "Приблизить"
+
+#: php/class-RP-Chart.php
+msgid "Zoom out"
+msgstr "Отдалить"

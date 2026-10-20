@@ -2679,3 +2679,114 @@ msgstr ""
 #: php/pages/panels/class-RP-Picture-Panel-Creator.php
 msgid "Add photo"
 msgstr ""
+
+#: php/class-RP-Chart.php
+#, php-format
+msgid "%1$d of %2$d people on the chart are linked to their pages (uploaded %3$s)."
+msgstr ""
+
+#: php/class-RP-Chart.php
+msgid "Choose the SVG file of the chart."
+msgstr ""
+
+#: php/class-RP-Chart.php
+msgid "Drag to move, wheel or two fingers to zoom, click a person to open their page."
+msgstr ""
+
+#: php/class-RP-Chart.php
+msgid "Find a person on the chart"
+msgstr ""
+
+#: php/class-RP-Chart.php
+msgid "Find a person on the chart…"
+msgstr ""
+
+#: php/class-RP-Chart.php
+msgid "Found, but without a page yet"
+msgstr ""
+
+#: php/class-RP-Chart.php
+msgid "Full screen"
+msgstr ""
+
+#: php/class-RP-Chart.php
+msgid "Leave it empty to make the links again on the chart uploaded before, for example after a GEDCOM import."
+msgstr ""
+
+#: php/class-RP-Chart.php
+msgid "Loading the chart…"
+msgstr ""
+
+#: php/class-RP-Chart.php
+msgid "Next found"
+msgstr ""
+
+#: php/class-RP-Chart.php
+msgid "Not found in the tree"
+msgstr ""
+
+#: php/class-RP-Chart.php
+msgid "Open the file"
+msgstr ""
+
+#: php/class-RP-Chart.php
+msgid "SVG file"
+msgstr ""
+
+#: php/class-RP-Chart.php
+msgid "Several people fit — not linked"
+msgstr ""
+
+#: php/class-RP-Chart.php
+msgid "The SVG file could not be read."
+msgstr ""
+
+#: php/class-RP-Chart.php
+msgid "The chart could not be loaded."
+msgstr ""
+
+#: php/class-RP-Chart.php
+msgid "The tree chart has not been uploaded yet (Tools → RootsPersona → Tree chart)."
+msgstr ""
+
+#: php/class-RP-Chart.php
+msgid "This is not an SVG file."
+msgstr ""
+
+#: php/class-RP-Chart.php
+#, php-format
+msgid "Tree %s"
+msgstr ""
+
+#: php/class-RP-Chart.php
+msgid "Tree chart"
+msgstr ""
+
+#: php/class-RP-Chart.php
+msgid "Tree chart: drag to move, wheel or pinch to zoom"
+msgstr ""
+
+#: php/class-RP-Chart.php
+msgid "Upload and link"
+msgstr ""
+
+#: php/class-RP-Chart.php
+msgid "Upload the SVG chart of the whole tree drawn by your genealogy program: its people become links to their pages, and the chart is shown with zoom and search."
+msgstr ""
+
+#: php/class-RP-Chart.php
+msgid "Upload the chart of the whole tree drawn by your genealogy program as an SVG file. Every person on it whose name and years match the tree becomes a link to their page; the chart is shown on the site with zoom, drag and search by the [rootspersona_chart] shortcode."
+msgstr ""
+
+#: php/class-RP-Chart.php
+msgid "Whole chart"
+msgstr ""
+
+#: php/class-RP-Chart.php
+msgid "Zoom in"
+msgstr ""
+
+#: php/class-RP-Chart.php
+msgid "Zoom out"
+msgstr ""
+

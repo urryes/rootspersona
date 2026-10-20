@@ -394,6 +394,8 @@ class Rootspersona_Gedcom_Import_Session {
 	 */
 	private function finish( $state, $key ) {
 		set_transient( 'rootspersona_import_report_' . sanitize_key( (string) $state['batch_id'] ), isset( $state['remap']['report'] ) ? $state['remap']['report'] : array(), DAY_IN_SECONDS );
+		// The tree chart follows the tree: names, years and pages may have changed.
+		Rootspersona_Chart::relink( (int) $state['batch_id'] );
 		$this->delete_file( $state['file'] );
 		if ( ! empty( $state['media_dir'] ) ) {
 			Rootspersona_Gedcom_Zip::remove( $state['media_dir'] );

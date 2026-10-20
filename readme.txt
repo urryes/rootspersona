@@ -85,6 +85,10 @@ Yes. Put the persona shortcode in a Shortcode widget, whole (`[rootsPersona pers
 
 Put `[rootspersona_hub]` on a page (in Elementor: the Shortcode widget). It shows the tree in numbers, faces of the older generations, remembrance days around today, ways into the tree (earliest ancestor, largest family, longest life, a random person), births per decade, the families of the tree by surname and the places with a map. Surname and place pages open on the same page. The parts also work alone, for example on the home page: `[rootspersona_faces count="12"]`, `[rootspersona_today days="7"]`, `[rootspersona_start]`, `[rootspersona_timeline]`, `[rootspersona_surnames count="30"]`, `[rootspersona_places]`. Everything is counted over the people the visitor may see; birthdays and portraits of living people are shown to logged-in users only. With several trees on one site, add `batch="2"`.
 
+= Can I show the chart of the whole tree drawn by my genealogy program? =
+
+Yes. Export the chart as an SVG file (for example from "Древо Жизни") and upload it on Tools → RootsPersona → Tree chart. Every box whose name and years match a person of the tree becomes a link to their page; namesakes are told apart by the years, the birth surname in brackets and by where their parents, spouses and children are drawn. A report lists the boxes that could not be linked. Put `[rootspersona_chart]` on a page: the chart opens there with zoom (wheel, two fingers, buttons), drag, full screen and a search that finds and highlights people. Scripts and outside links are removed from the uploaded file. After a GEDCOM import or when new pages are created, the links are made again by themselves.
+
 = How do I add search? =
 
 Put `[rootspersona_search]` where the box should be, for example in the header, and `[rootspersona_search_results]` on a search results page; point the box to it with `[rootspersona_search results="/search/"]`. Suggestions appear while typing: people by any of their names, places and years (ё and е are the same), and the posts of the site. Visitors search a prebuilt index, so it is instant; logged-in users also find the people only they may see.
@@ -95,6 +99,7 @@ Put `[rootspersona_search]` where the box should be, for example in the header, 
 * `[rootsPersonaIndexPage batchId="1" /]` — index of all people.
 * `[rootspersona_hub]` and its parts — front page of the tree.
 * `[rootspersona_search]`, `[rootspersona_search_results]` — search.
+* `[rootspersona_chart]` — the chart of the whole tree uploaded on Tools → RootsPersona → Tree chart.
 * `[rootsEvidencePage batchId="1" /]` — the sources of the tree; with `sourceId="S1"` one source and the people it is cited for.
 * `[rootsEditPersonaForm]` — the edit form (system of record only).
 * The older panel shortcodes (`rootsPersonaHeader`, `rootsPersonaFacts`, `rootsPersonaAncestors`, `rootsPersonaFamilyC`, `rootsPersonaFamilyS`, `rootsPersonaPictures`, `rootsPersonaEvidence`, `rootsPersonaBio`, `rootsPersonaDescendancy`) still work for the Classic layout.
@@ -147,6 +152,7 @@ Upgrade to 2.4.0 first, then to the current version.
 * Fix: the import now keeps everything the file has: coordinates, addresses, age, notes and photos of events, quoted source text, repositories, restrictions; Cyrillic text cut in the middle of a letter, cause of death (CAUS) and line breaks in notes were lost before. Editing a person no longer drops their source citations, other names and own event types.
 * Fix: full names no longer have double spaces; page title sync keeps each page's own name order.
 * Fix: the search results page shows one search box.
+* New: Tree chart — upload the SVG chart of the whole tree from your genealogy program; its people become links to their pages, and `[rootspersona_chart]` shows it with zoom, drag and search.
 * Performance: GEDCOM import is 6 to 10 times faster: each step is written in one database transaction, and records new to an empty tree skip looking for old data. A tree of 5000 people now loads in about 16 seconds instead of 160, a reload takes 42 seconds instead of 254.
 * New: a persona page takes any number of photos (it was 27); the edit form shows the page's photos and an "Add photo" button.
 

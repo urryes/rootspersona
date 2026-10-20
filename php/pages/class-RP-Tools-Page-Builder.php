@@ -33,6 +33,7 @@ class Rootspersona_Tools_Page_Builder
         $block .= $this->get_upload();
         $block .= $this->get_photos();
         $block .= $this->get_export();
+        $block .= $this->get_chart();
         $block .= $this->get_add();
         $block .= $this->get_sync_titles_from_db();
         if ($isSOR) {
@@ -83,6 +84,17 @@ class Rootspersona_Tools_Page_Builder
             . esc_html__( 'Export GEDCOM', 'rootspersona' ) . "</a></div></td>"
             . "<td style='vertical-align:middle'>"
             . esc_html__( 'Download the tree as a GEDCOM file: a backup, or a copy for relatives and other genealogy programs (optionally without living and private people).', 'rootspersona' )
+            . "</td></tr>";
+    }
+
+    function get_chart()
+    {
+        return "<tr style='vertical-align: top'>"
+            . "<td style='width:200px;'><div class='rp_linkbutton'><a href='"
+            . esc_url( admin_url( '/tools.php?page=rootsPersona_tools&rootspage=chart' ) ) . "'>"
+            . esc_html__( 'Tree chart', 'rootspersona' ) . "</a></div></td>"
+            . "<td style='vertical-align:middle'>"
+            . esc_html__( 'Upload the SVG chart of the whole tree drawn by your genealogy program: its people become links to their pages, and the chart is shown with zoom and search.', 'rootspersona' )
             . "</td></tr>";
     }
 
