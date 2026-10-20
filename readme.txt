@@ -87,7 +87,7 @@ Put `[rootspersona_hub]` on a page (in Elementor: the Shortcode widget). It show
 
 = Can I show the chart of the whole tree drawn by my genealogy program? =
 
-Yes. Export the chart as an SVG file (for example from "Древо Жизни") and upload it on Tools → RootsPersona → Tree chart. Every box whose name and years match a person of the tree becomes a link to their page; namesakes are told apart by the years, the birth surname in brackets and by where their parents, spouses and children are drawn. A report lists the boxes that could not be linked. Put `[rootspersona_chart]` on a page: the chart opens there with zoom (wheel, two fingers, buttons), drag, full screen and a search that finds and highlights people. Scripts and outside links are removed from the uploaded file. After a GEDCOM import or when new pages are created, the links are made again by themselves.
+Yes. Export the chart as an SVG file (for example from "Древо Жизни") and upload it on Tools → RootsPersona → Tree chart. If the chart has photos, upload a ZIP with the SVG file and the folder of photos the program saved next to it, or put that folder into the media library. Every box whose name and years match a person of the tree becomes a link to their page; namesakes are told apart by the years, the birth surname in brackets and by where their parents, spouses and children are drawn. A report lists the boxes that could not be linked. Put `[rootspersona_chart]` on a page: the chart opens there with zoom (wheel, two fingers, buttons), drag, full screen and a search that finds and highlights people. Scripts and outside links are removed from the uploaded file. After a GEDCOM import or when new pages are created, the links are made again by themselves.
 
 = How do I add search? =
 

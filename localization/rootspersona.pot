@@ -2790,3 +2790,29 @@ msgstr ""
 msgid "Zoom out"
 msgstr ""
 
+
+#: php/class-RP-Chart.php
+#, php-format
+msgid "Photos: %1$d of %2$d found."
+msgstr ""
+
+#: php/class-RP-Chart.php
+msgid "Upload a ZIP with the SVG file and the folder of its photos that your program saved next to it, or put that folder into the media library (wp-content/uploads)."
+msgstr ""
+
+#: php/class-RP-Chart.php
+msgid "This server cannot open ZIP files: upload the SVG file and put the folder of its photos into the media library (wp-content/uploads)."
+msgstr ""
+
+#: php/class-RP-Chart.php
+msgid "The ZIP file could not be opened."
+msgstr ""
+
+#: php/class-RP-Chart.php
+msgid "There is no SVG file in the ZIP."
+msgstr ""
+
+#: php/class-RP-Chart.php
+msgid "An SVG file, or a ZIP with the SVG file and the folder of its photos (for example \"drevo.svg\" and \"drevo.svg.files\")."
+msgstr ""
+

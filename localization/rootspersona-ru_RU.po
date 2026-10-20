@@ -2815,3 +2815,28 @@ msgstr "Приблизить"
 #: php/class-RP-Chart.php
 msgid "Zoom out"
 msgstr "Отдалить"
+
+#: php/class-RP-Chart.php
+#, php-format
+msgid "Photos: %1$d of %2$d found."
+msgstr "Фото: найдено %1$d из %2$d."
+
+#: php/class-RP-Chart.php
+msgid "Upload a ZIP with the SVG file and the folder of its photos that your program saved next to it, or put that folder into the media library (wp-content/uploads)."
+msgstr "Загрузите ZIP-архив с SVG-файлом и папкой его фото, которую программа сохранила рядом, или положите эту папку в медиатеку (wp-content/uploads)."
+
+#: php/class-RP-Chart.php
+msgid "This server cannot open ZIP files: upload the SVG file and put the folder of its photos into the media library (wp-content/uploads)."
+msgstr "Этот сервер не умеет открывать ZIP-архивы: загрузите SVG-файл, а папку его фото положите в медиатеку (wp-content/uploads)."
+
+#: php/class-RP-Chart.php
+msgid "The ZIP file could not be opened."
+msgstr "Не удалось открыть ZIP-архив."
+
+#: php/class-RP-Chart.php
+msgid "There is no SVG file in the ZIP."
+msgstr "В ZIP-архиве нет SVG-файла."
+
+#: php/class-RP-Chart.php
+msgid "An SVG file, or a ZIP with the SVG file and the folder of its photos (for example \"drevo.svg\" and \"drevo.svg.files\")."
+msgstr "SVG-файл или ZIP-архив с SVG-файлом и папкой его фото (например, «drevo.svg» и «drevo.svg.files»)."

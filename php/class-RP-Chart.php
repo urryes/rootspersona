@@ -73,6 +73,11 @@ class Rootspersona_Chart {
 			$html .= '<div class="card" style="max-width:none"><h2>' . esc_html( sprintf( /* translators: %s: batch id */ __( 'Tree %s', 'rootspersona' ), $b ) ) . '</h2><p>'
 				. esc_html( sprintf( /* translators: 1: people linked, 2: boxes on the chart, 3: date */ __( '%1$d of %2$d people on the chart are linked to their pages (uploaded %3$s).', 'rootspersona' ), (int) $info['linked'], (int) $info['total'], wp_date( get_option( 'date_format' ) . ' H:i', (int) $info['uploaded'] ) ) )
 				. ' <a href="' . esc_url( $info['url'] ) . '" target="_blank" rel="noopener">' . esc_html__( 'Open the file', 'rootspersona' ) . '</a></p>';
+			if ( ! empty( $info['photos'] ) ) {
+				$missing = (int) $info['photos'] - (int) $info['photos_found'];
+				$html   .= '<p>' . esc_html( sprintf( /* translators: 1: photos found, 2: photos on the chart */ __( 'Photos: %1$d of %2$d found.', 'rootspersona' ), (int) $info['photos_found'], (int) $info['photos'] ) )
+					. ( $missing ? ' ' . esc_html__( 'Upload a ZIP with the SVG file and the folder of its photos that your program saved next to it, or put that folder into the media library (wp-content/uploads).', 'rootspersona' ) : '' ) . '</p>';
+			}
 			foreach ( array(
 				'unmatched' => __( 'Not found in the tree', 'rootspersona' ),
 				'ambiguous' => __( 'Several people fit — not linked', 'rootspersona' ),
@@ -97,7 +102,8 @@ class Rootspersona_Chart {
 		}
 		$html .= '</select></td></tr>'
 			. '<tr><th scope="row"><label for="rp_chart_file">' . esc_html__( 'SVG file', 'rootspersona' ) . '</label></th><td>'
-			. '<input type="file" name="chart" id="rp_chart_file" accept=".svg,image/svg+xml"/>'
+			. '<input type="file" name="chart" id="rp_chart_file" accept=".svg,.zip,image/svg+xml,application/zip"/>'
+			. '<p class="description">' . esc_html__( 'An SVG file, or a ZIP with the SVG file and the folder of its photos (for example "drevo.svg" and "drevo.svg.files").', 'rootspersona' ) . '</p>'
 			. '<p class="description">' . esc_html__( 'Leave it empty to make the links again on the chart uploaded before, for example after a GEDCOM import.', 'rootspersona' ) . '</p></td></tr></table>'
 			. '<p class="submit"><input type="submit" class="button button-primary" value="' . esc_attr__( 'Upload and link', 'rootspersona' ) . '"/></p></form></div>';
 		return $html;
@@ -112,8 +118,17 @@ class Rootspersona_Chart {
 		$text  = null;
 		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotValidated, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- uploaded file, checked below.
 		if ( ! empty( $_FILES['chart']['tmp_name'] ) && is_uploaded_file( $_FILES['chart']['tmp_name'] ) ) {
-			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
-			$text = file_get_contents( $_FILES['chart']['tmp_name'] );
+			// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+			$tmp = $_FILES['chart']['tmp_name'];
+			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
+			$text = file_get_contents( $tmp );
+			if ( 0 === strpos( (string) $text, "PK\x03\x04" ) ) {
+				// The chart together with the folder of its photos.
+				$text = self::unzip( $tmp, $batch );
+				if ( is_wp_error( $text ) ) {
+					wp_die( esc_html( $text->get_error_message() ), '', array( 'back_link' => true ) );
+				}
+			}
 		}
 		$result = self::build( $batch, $text );
 		if ( is_wp_error( $result ) ) {
@@ -157,7 +172,7 @@ class Rootspersona_Chart {
 			return new WP_Error( 'rootspersona_chart_bad', __( 'The SVG file could not be read.', 'rootspersona' ) );
 		}
 		self::clean( $dom );
-		$report = self::link( $dom, $batch );
+		$report = array_merge( self::link( $dom, $batch ), self::photos( $dom, $batch ) );
 		$file   = 'chart-' . (int) $batch . '.svg';
 		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
 		file_put_contents( $dir . '/' . $file, $dom->saveXML() );
@@ -184,6 +199,131 @@ class Rootspersona_Chart {
 		if ( self::info( $batch ) ) {
 			self::build( $batch );
 		}
+	}
+
+	/**
+	 * A picture the chart may show: a relative path that stays below the
+	 * chart's folder, or an address on this site; jpg, png, gif or webp.
+	 */
+	private static function photo_path( $value ) {
+		$value = str_replace( '\\', '/', trim( (string) $value ) );
+		if ( ! preg_match( '/\.(jpe?g|png|gif|webp)(\?[^#]*)?$/i', $value ) ) {
+			return false;
+		}
+		if ( preg_match( '#^([a-z][a-z0-9+.-]*:|//)#i', $value ) ) {
+			$host = wp_parse_url( $value, PHP_URL_HOST );
+			return in_array( strtolower( (string) wp_parse_url( $value, PHP_URL_SCHEME ) ), array( 'http', 'https' ), true )
+				&& $host && strtolower( $host ) === strtolower( (string) wp_parse_url( home_url(), PHP_URL_HOST ) );
+		}
+		return ! preg_match( '#(^|/)\.\.(/|$)#', $value ) && '/' !== substr( $value, 0, 1 );
+	}
+
+	/**
+	 * Relative photo paths become addresses: the folder the program wrote next
+	 * to the chart ("drevo2026.svg.files") is looked for among the photos of a
+	 * ZIP upload and in the media library (uploads, uploads/2026, uploads/2026/10).
+	 *
+	 * @return array {photos, photos_found}
+	 */
+	private static function photos( DOMDocument $dom, $batch ) {
+		list( $dir, $url ) = self::dir();
+		$up    = wp_get_upload_dir();
+		$roots = array( array( $dir . '/chart-' . (int) $batch . '-files', $url . '/chart-' . (int) $batch . '-files' ), array( $up['basedir'], $up['baseurl'] ) );
+		foreach ( array_merge( (array) glob( $up['basedir'] . '/*', GLOB_ONLYDIR ), (array) glob( $up['basedir'] . '/*/*', GLOB_ONLYDIR ) ) as $d ) {
+			$roots[] = array( $d, $up['baseurl'] . substr( $d, strlen( $up['basedir'] ) ) );
+		}
+		$found = 0;
+		$total = 0;
+		$base  = array();
+		$xp    = new DOMXPath( $dom );
+		foreach ( $xp->query( '//*[local-name()="image"]/@*[local-name()="href"]' ) as $attr ) {
+			$value = str_replace( '\\', '/', trim( (string) $attr->nodeValue ) );
+			if ( '' === $value || preg_match( '#^([a-z][a-z0-9+.-]*:|//)#i', $value ) ) {
+				continue;
+			}
+			$total++;
+			$path  = ltrim( rawurldecode( $value ), './' );
+			$first = strtok( $path, '/' );
+			if ( ! array_key_exists( $first, $base ) ) {
+				$base[ $first ] = null;
+				foreach ( $roots as $r ) {
+					if ( is_file( $r[0] . '/' . $path ) ) {
+						$base[ $first ] = $r[1];
+						break;
+					}
+				}
+			}
+			if ( null !== $base[ $first ] && is_file( str_replace( $up['baseurl'], $up['basedir'], $base[ $first ] ) . '/' . $path ) ) {
+				$attr->nodeValue = $base[ $first ] . '/' . implode( '/', array_map( 'rawurlencode', explode( '/', $path ) ) );
+				$found++;
+			}
+		}
+		return array( 'photos' => $total, 'photos_found' => $found );
+	}
+
+	/**
+	 * A ZIP with the chart and the folder of its photos: the photos go to
+	 * uploads/rootspersona/chart-N-files (keeping their folders), the chart
+	 * is returned.
+	 *
+	 * @return string|WP_Error SVG text.
+	 */
+	private static function unzip( $file, $batch ) {
+		if ( ! class_exists( 'ZipArchive' ) ) {
+			return new WP_Error( 'rootspersona_chart_zip', __( 'This server cannot open ZIP files: upload the SVG file and put the folder of its photos into the media library (wp-content/uploads).', 'rootspersona' ) );
+		}
+		$zip = new ZipArchive();
+		if ( true !== $zip->open( $file ) ) {
+			return new WP_Error( 'rootspersona_chart_zip', __( 'The ZIP file could not be opened.', 'rootspersona' ) );
+		}
+		list( $dir ) = self::dir();
+		$target = $dir . '/chart-' . (int) $batch . '-files';
+		$svg    = null;
+		$prefix = '';
+		$names  = array();
+		for ( $i = 0; $i < $zip->numFiles; $i++ ) {
+			$name = str_replace( '\\', '/', (string) $zip->getNameIndex( $i ) );
+			if ( '' === $name || '/' === substr( $name, -1 ) || false !== strpos( $name, '__MACOSX' ) || preg_match( '#(^|/)\.\.(/|$)#', $name ) ) {
+				continue;
+			}
+			$names[ $i ] = $name;
+			if ( null === $svg && preg_match( '/\.svg$/i', $name ) ) {
+				$svg    = $i;
+				$prefix = false !== strrpos( $name, '/' ) ? substr( $name, 0, strrpos( $name, '/' ) + 1 ) : '';
+			}
+		}
+		if ( null === $svg ) {
+			$zip->close();
+			return new WP_Error( 'rootspersona_chart_zip', __( 'There is no SVG file in the ZIP.', 'rootspersona' ) );
+		}
+		$text = $zip->getFromIndex( $svg );
+		// The photos of the previous chart give way to the new ones.
+		if ( is_dir( $target ) ) {
+			require_once ABSPATH . 'wp-admin/includes/file.php';
+			WP_Filesystem();
+			global $wp_filesystem;
+			$wp_filesystem->delete( $target, true );
+		}
+		$count = 0;
+		$bytes = 0;
+		foreach ( $names as $i => $name ) {
+			if ( ! preg_match( '/\.(jpe?g|png|gif|webp)$/i', $name ) || ( '' !== $prefix && 0 !== strpos( $name, $prefix ) ) ) {
+				continue;
+			}
+			$rel   = substr( $name, strlen( $prefix ) );
+			$stat  = $zip->statIndex( $i );
+			$bytes += isset( $stat['size'] ) ? (int) $stat['size'] : 0;
+			if ( ++$count > 20000 || $bytes > 1024 * MB_IN_BYTES ) {
+				break;
+			}
+			// Same path as in the chart (already checked not to leave the folder).
+			$dest = $target . '/' . $rel;
+			wp_mkdir_p( dirname( $dest ) );
+			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
+			file_put_contents( $dest, $zip->getFromIndex( $i ) );
+		}
+		$zip->close();
+		return false === $text ? new WP_Error( 'rootspersona_chart_zip', __( 'The ZIP file could not be opened.', 'rootspersona' ) ) : $text;
 	}
 
 	private static function load( $svg ) {
@@ -215,8 +355,10 @@ class Rootspersona_Chart {
 		foreach ( iterator_to_array( $xp->query( '//@*' ) ) as $attr ) {
 			$name  = strtolower( $attr->nodeName );
 			$value = trim( (string) $attr->nodeValue );
+			// Photos stay: a path next to the chart ("drevo.svg.files/x.jpg") or a picture of this site.
+			$photo = 'image' === $attr->ownerElement->localName && self::photo_path( $value );
 			$bad   = 0 === strpos( $name, 'on' )
-				|| ( preg_match( '/(^|:)href$/', $name ) && ! preg_match( '/^(#|data:image\/(png|jpe?g|gif|webp);)/i', $value ) )
+				|| ( preg_match( '/(^|:)href$/', $name ) && ! $photo && ! preg_match( '/^(#|data:image\/(png|jpe?g|gif|webp);)/i', $value ) )
 				|| preg_match( '/javascript:|expression\s*\(|url\s*\(\s*[\'"]?\s*(https?:|\/\/)/i', $value );
 			if ( $bad ) {
 				$attr->ownerElement->removeAttributeNode( $attr );
