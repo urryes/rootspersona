@@ -388,9 +388,100 @@ class Rootspersona_Media_Import {
 	private static function tag( $atts ) {
 		$tag = '[rootsPersona';
 		foreach ( $atts as $a ) {
-			$tag .= ' ' . $a[0] . "='" . str_replace( "'", '&#039;', $a[1] ) . "'";
+			$tag .= ' ' . $a[0] . "='" . self::att_value( $a[1] ) . "'";
 		}
 		return $tag . ' /]';
+	}
+
+	/**
+	 * A shortcode attribute value: quotes and square brackets as entities —
+	 * WordPress ends a shortcode at the first "]", even inside quotes, so a
+	 * caption like "Фатима-Тлюстен[1]" printed the rest of the tag on the page.
+	 *
+	 * @param string $value
+	 * @return string
+	 */
+	public static function att_value( $value ) {
+		return str_replace( array( "'", '[', ']' ), array( '&#039;', '&#91;', '&#93;' ), (string) $value );
+	}
+
+	/**
+	 * A caption from a photo title of the GEDCOM file, which programs often fill
+	 * with the file name: "Заложков-Андрей-Давыдович[3]" → "Заложков Андрей Давыдович".
+	 *
+	 * @param string $title
+	 * @return string
+	 */
+	public static function clean_caption( $title ) {
+		$t = trim( preg_replace( '/\s*\[\d+\]$/u', '', trim( (string) $title ) ) );
+		if ( false === strpos( $t, ' ' ) && false !== strpos( $t, '-' ) && preg_match( '/^[\p{L}()\-]+$/u', $t ) ) {
+			$t = trim( preg_replace( '/\s+/u', ' ', str_replace( array( '-', '(', ')' ), array( ' ', ' (', ') ' ), $t ) ) );
+		}
+		return $t;
+	}
+
+	/**
+	 * Persona shortcodes broken by a "]" inside a value, written back whole.
+	 *
+	 * @param string $text Page content or a text of a page builder.
+	 * @return string
+	 */
+	public static function repair_brackets( $text ) {
+		return preg_replace_callback(
+			'/\[rootsPersona((?:\s+[\w-]+\s*=\s*(?:\'[^\']*\'|"[^"]*"|[^\s\]\'"]+))*)\s*\/?\]/iu',
+			function ( $m ) {
+				return false === strpbrk( $m[1], '[]' ) ? $m[0] : self::tag( self::parse_atts( $m[1] ) );
+			},
+			(string) $text
+		);
+	}
+
+	/**
+	 * Repair every persona page (and its Elementor copy) broken that way.
+	 *
+	 * @return int Pages repaired.
+	 */
+	public static function repair_all_brackets() {
+		global $wpdb;
+		$n = 0;
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		foreach ( (array) $wpdb->get_results( "SELECT ID, post_content FROM {$wpdb->posts} WHERE post_content LIKE '%[rootsPersona%' AND post_type <> 'revision'", ARRAY_A ) as $r ) {
+			$new = self::repair_brackets( $r['post_content'] );
+			if ( $new !== $r['post_content'] ) {
+				$wpdb->update( $wpdb->posts, array( 'post_content' => $new ), array( 'ID' => $r['ID'] ) );
+				clean_post_cache( (int) $r['ID'] );
+				$n++;
+			}
+		}
+		foreach ( (array) $wpdb->get_results( "SELECT meta_id, post_id, meta_value FROM {$wpdb->postmeta} WHERE meta_key = '_elementor_data' AND meta_value LIKE '%rootsPersona%'", ARRAY_A ) as $r ) {
+			$data = json_decode( $r['meta_value'], true );
+			if ( ! is_array( $data ) ) {
+				continue;
+			}
+			$changed = false;
+			$walk    = function ( $node ) use ( &$walk, &$changed ) {
+				foreach ( $node as $k => $v ) {
+					if ( is_string( $v ) && false !== stripos( $v, '[rootsPersona' ) ) {
+						$new = self::repair_brackets( $v );
+						if ( $new !== $v ) {
+							$node[ $k ] = $new;
+							$changed    = true;
+						}
+					} elseif ( is_array( $v ) ) {
+						$node[ $k ] = $walk( $v );
+					}
+				}
+				return $node;
+			};
+			$data = $walk( $data );
+			if ( $changed ) {
+				$wpdb->update( $wpdb->postmeta, array( 'meta_value' => wp_json_encode( $data ) ), array( 'meta_id' => $r['meta_id'] ) );
+				delete_post_meta( (int) $r['post_id'], '_elementor_element_cache' );
+				$n++;
+			}
+		}
+		// phpcs:enable
+		return $n;
 	}
 
 	/**
@@ -650,7 +741,8 @@ class Rootspersona_Media_Import {
 			return $atts;
 		}
 		$set( 'picfile' . $slot, esc_url_raw( $url ) );
-		$set( 'piccap' . $slot, '' !== trim( (string) $caption ) ? esc_attr( trim( $caption ) ) : null );
+		$caption = self::clean_caption( $caption );
+		$set( 'piccap' . $slot, '' !== $caption ? esc_attr( $caption ) : null );
 		$status = 'placed';
 		return array_values( $atts );
 	}

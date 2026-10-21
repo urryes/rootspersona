@@ -4,7 +4,7 @@ Tags: genealogy, GEDCOM, family tree, ancestors, family history
 Requires at least: 6.0
 Requires PHP: 7.4
 Tested up to: 7.1
-Stable tag: 4.2.4
+Stable tag: 4.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -138,7 +138,7 @@ Upgrade to 2.4.0 first, then to the current version.
 
 == Changelog ==
 
-= Next release (in development) =
+= 4.3.0 =
 * New: GEDCOM 7.0 / 7.1 import, and GEDZIP (.gdz) or .zip archives with the photos.
 * New: GEDCOM files from more programs: UTF-16, ANSEL and Windows code pages (Cyrillic "ANSI" recognised), KOI8-R, old Mac line ends, very long lines; tags _MARNM, _FREL / _MREL, _AKA, _PRIM, _UID, _FSFTID.
 * New: re-importing keeps people on their own pages when the program renumbers them: they are recognised by their code (_UID), name and birth year or relatives. A file of another tree is stopped before anything changes. Families no longer in the file are removed; people no longer in it are listed in the report.
@@ -152,6 +152,7 @@ Upgrade to 2.4.0 first, then to the current version.
 * Fix: the import now keeps everything the file has: coordinates, addresses, age, notes and photos of events, quoted source text, repositories, restrictions; Cyrillic text cut in the middle of a letter, cause of death (CAUS) and line breaks in notes were lost before. Editing a person no longer drops their source citations, other names and own event types.
 * Fix: full names no longer have double spaces; page title sync keeps each page's own name order.
 * Fix: the search results page shows one search box.
+* Fix: a photo caption with square brackets (genealogy programs write titles like "Name[1]") no longer breaks the persona page, which printed "' /]" and lost the photos after it. Captions that are file names become readable names, and pages already broken are repaired on update.
 * New: Tree chart — upload the SVG chart of the whole tree from your genealogy program; its people become links to their pages, and `[rootspersona_chart]` shows it with zoom, drag and search.
 * Performance: GEDCOM import is 6 to 10 times faster: each step is written in one database transaction, and records new to an empty tree skip looking for old data. A tree of 5000 people now loads in about 16 seconds instead of 160, a reload takes 42 seconds instead of 254.
 * New: a persona page takes any number of photos (it was 27); the edit form shows the page's photos and an "Add photo" button.

@@ -106,7 +106,7 @@ class Rootspersona_Persona_Manager
                                 }
                                 $pc = 'piccap' . $i;
                                 if (isset($indi->captions[$i - 1])) {
-                                    $content = $content . ' ' . $pc . "='" . esc_attr($indi->captions[$i - 1]) . "'";
+                                    $content = $content . ' ' . $pc . "='" . Rootspersona_Media_Import::att_value(esc_attr($indi->captions[$i - 1])) . "'";
                                 }
                             }
 
@@ -123,7 +123,7 @@ class Rootspersona_Persona_Manager
                                 $content .= " picfile{$i}_text_format='" . $fmt . "'";
                             }
                             if (isset($indi->pictexts[$idx]) && $indi->pictexts[$idx] !== '') {
-                                $content .= " picfile{$i}_text='" . esc_attr($indi->pictexts[$idx]) . "'";
+                                $content .= " picfile{$i}_text='" . Rootspersona_Media_Import::att_value(esc_attr($indi->pictexts[$idx])) . "'";
                             }
                         }
 
@@ -163,7 +163,7 @@ class Rootspersona_Persona_Manager
                                 }
                                 $pc = 'piccap' . $i;
                                 if (isset($indi->captions[$i - 1])) {
-                                    $content = $content . ' ' . $pc . "='" . esc_attr($indi->captions[$i - 1]) . "'";
+                                    $content = $content . ' ' . $pc . "='" . Rootspersona_Media_Import::att_value(esc_attr($indi->captions[$i - 1])) . "'";
                                 }
                             }
 
@@ -180,7 +180,7 @@ class Rootspersona_Persona_Manager
                                 $content .= " picfile{$i}_text_format='" . $fmt . "'";
                             }
                             if (isset($indi->pictexts[$idx]) && $indi->pictexts[$idx] !== '') {
-                                $content .= " picfile{$i}_text='" . esc_attr($indi->pictexts[$idx]) . "'";
+                                $content .= " picfile{$i}_text='" . Rootspersona_Media_Import::att_value(esc_attr($indi->pictexts[$idx])) . "'";
                             }
                         }
                         $content = $content . "/]";

@@ -16,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 class Rootspersona_Db_Upgrade {
 
-	const VERSION = 4;
+	const VERSION = 5;
 	const OPTION  = 'rootspersona_db_version';
 
 	public static function init() {
@@ -42,6 +42,10 @@ class Rootspersona_Db_Upgrade {
 		foreach ( array( 'indi', 'fam' ) as $t ) {
 			$ok = self::add_column( $p . $t, 'uid', 'varchar(64) DEFAULT NULL' ) && $ok;
 			$ok = self::add_index( $p . $t, 'uid', '(batch_id, uid)' ) && $ok;
+		}
+		// Version 5: persona pages broken by a "]" in a photo caption are repaired.
+		if ( (int) get_option( self::OPTION, 0 ) < 5 && class_exists( 'Rootspersona_Media_Import' ) ) {
+			Rootspersona_Media_Import::repair_all_brackets();
 		}
 		// Version 3: the WordPress attachment a media file was uploaded as.
 		$ok = self::add_column( $p . 'media_file', 'wp_attachment_id', 'bigint(20) unsigned DEFAULT NULL' ) && $ok;
