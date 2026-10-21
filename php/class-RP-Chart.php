@@ -718,10 +718,10 @@ class Rootspersona_Chart {
 	}
 
 	/**
-	 * [rootspersona_chart batch="1" height="80vh"]
+	 * [rootspersona_chart batch="1" height="80vh" width="wide|column"]
 	 */
 	public static function shortcode( $atts ) {
-		$atts  = shortcode_atts( array( 'batch' => 1, 'height' => '80vh' ), $atts, 'rootspersona_chart' );
+		$atts  = shortcode_atts( array( 'batch' => 1, 'height' => '80vh', 'width' => 'wide' ), $atts, 'rootspersona_chart' );
 		$info  = self::info( (int) $atts['batch'] );
 		if ( ! $info ) {
 			return current_user_can( 'manage_options' ) ? '<p>' . esc_html__( 'The tree chart has not been uploaded yet (Tools → RootsPersona → Tree chart).', 'rootspersona' ) . '</p>' : '';
@@ -729,7 +729,7 @@ class Rootspersona_Chart {
 		wp_enqueue_style( 'rootspersona-chart' );
 		wp_enqueue_script( 'rootspersona-chart' );
 		$height = preg_match( '/^\d+(\.\d+)?(px|vh|em|rem|%)$/', $atts['height'] ) ? $atts['height'] : '80vh';
-		return '<div class="rp-treechart" style="--rp-treechart-height:' . esc_attr( $height ) . '" data-error="' . esc_attr__( 'The chart could not be loaded.', 'rootspersona' ) . '" data-src="' . esc_url( add_query_arg( 'v', (int) $info['version'], $info['url'] ) ) . '">'
+		return '<div class="rp-treechart' . ( 'wide' === $atts['width'] ? ' rp-treechart--wide' : '' ) . '" style="--rp-treechart-height:' . esc_attr( $height ) . '" data-error="' . esc_attr__( 'The chart could not be loaded.', 'rootspersona' ) . '" data-src="' . esc_url( add_query_arg( 'v', (int) $info['version'], $info['url'] ) ) . '">'
 			. '<div class="rp-treechart__bar">'
 			. '<input type="search" class="rp-treechart__search" placeholder="' . esc_attr__( 'Find a person on the chart…', 'rootspersona' ) . '" aria-label="' . esc_attr__( 'Find a person on the chart', 'rootspersona' ) . '"/>'
 			. '<span class="rp-treechart__found" aria-live="polite"></span>'

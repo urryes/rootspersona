@@ -8,6 +8,19 @@
 	margin: 1em 0;
 	color: inherit;
 }
+/* Wider than the text column: the chart is long, the screen is the limit. */
+.rp-treechart--wide {
+	width: min(100vw - 32px, 1800px);
+	max-width: none;
+	margin-left: 50%;
+	transform: translateX(-50%);
+}
+.rp-treechart--wide:fullscreen,
+.rp-treechart--wide.is-full {
+	width: auto;
+	margin-left: 0;
+	transform: none;
+}
 .rp-treechart__bar {
 	display: flex;
 	flex-wrap: wrap;
