@@ -130,11 +130,15 @@ Upgrade to 2.4.0 first, then to the current version.
 
 == Screenshots ==
 
-1. Formatted persona screen
-2. Formatted Family Sheets
-3. Per page privacy settings and pictures, now integrated with the WordPress Media Picker
-4. Variety of tools for managing persona pages
-5. Lots of options for customization
+1. A persona page (Archive card layout): portrait, facts, biography and the photo gallery.
+2. The family on a persona page: grandparents, parents, spouses and children, with the number of descendants.
+3. The front page of the tree, [rootspersona_hub]: the tree in numbers and the faces of the older generations.
+4. Remembrance days around today, ways into the tree and births per decade.
+5. Families by surname and the places of the tree on an OpenStreetMap map.
+6. The chart of the whole tree, [rootspersona_chart]: zoom, drag and search; every person links to their page.
+7. Tools → Upload photos: choose the photo folder of your genealogy program, the photos go onto the pages of their people.
+8. Tools → Export GEDCOM: GEDCOM 5.5.1, GEDCOM 7.0 or GEDZIP with the photos, with or without living people.
+9. Settings → Privacy: who counts as living, what visitors see, a page for private people.
 
 == Changelog ==
 
