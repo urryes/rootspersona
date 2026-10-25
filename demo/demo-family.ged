@@ -1,0 +1,426 @@
+0 HEAD
+1 SOUR ROOTSPERSONA
+2 NAME RootsPersona demo tree
+1 GEDC
+2 VERS 5.5.1
+2 FORM LINEAGE-LINKED
+1 CHAR UTF-8
+1 LANG English
+1 NOTE A fictional family made for the RootsPersona demo. Any resemblance to real people is coincidental.
+0 @S1@ SOUR
+1 TITL Parish registers of St Mary's Church, Haworth
+1 AUTH Church of England
+1 PUBL West Yorkshire Archive Service
+0 @S2@ SOUR
+1 TITL Census of England and Wales, 1911
+1 PUBL The National Archives
+0 @I1@ INDI
+1 NAME Thomas /Ashworth/
+2 GIVN Thomas
+2 SURN Ashworth
+1 SEX M
+1 BIRT
+2 DATE 14 MAR 1861
+2 PLAC Haworth, Yorkshire, England
+3 MAP
+4 LATI N53.8306
+4 LONG W1.9567
+2 SOUR @S1@
+3 PAGE Baptisms 1861, entry 112
+1 OCCU Wool comber
+1 DEAT
+2 DATE 2 NOV 1932
+2 PLAC Bradford, Yorkshire, England
+3 MAP
+4 LATI N53.7960
+4 LONG W1.7594
+1 NOTE Thomas worked in the mills of Bradford all his life. In 1911 he still gave his trade as wool comber.
+1 FAMS @F1@
+0 @I2@ INDI
+1 NAME Margaret /Holroyd/
+2 GIVN Margaret
+2 SURN Holroyd
+2 _MARNM Ashworth
+1 SEX F
+1 BIRT
+2 DATE 1864
+2 PLAC Keighley, Yorkshire, England
+3 MAP
+4 LATI N53.8676
+4 LONG W1.9110
+1 DEAT
+2 DATE 19 JAN 1940
+2 PLAC Bradford, Yorkshire, England
+3 MAP
+4 LATI N53.7960
+4 LONG W1.7594
+1 FAMS @F1@
+0 @I3@ INDI
+1 NAME William /Ashworth/
+2 GIVN William
+2 SURN Ashworth
+2 NICK Will
+1 SEX M
+1 BIRT
+2 DATE 6 JUN 1888
+2 PLAC Bradford, Yorkshire, England
+3 MAP
+4 LATI N53.7960
+4 LONG W1.7594
+2 SOUR @S2@
+3 PAGE Bradford, schedule 214
+1 OCCU Railway clerk
+1 DEAT
+2 DATE 30 SEP 1961
+2 PLAC Leeds, Yorkshire, England
+3 MAP
+4 LATI N53.8008
+4 LONG W1.5491
+1 FAMC @F1@
+1 FAMS @F2@
+0 @I4@ INDI
+1 NAME Alice /Ashworth/
+2 GIVN Alice
+2 SURN Ashworth
+1 SEX F
+1 BIRT
+2 DATE 22 AUG 1891
+2 PLAC Bradford, Yorkshire, England
+3 MAP
+4 LATI N53.7960
+4 LONG W1.7594
+1 DEAT
+2 DATE 4 APR 1978
+2 PLAC Toronto, Ontario, Canada
+3 MAP
+4 LATI N43.6532
+4 LONG W79.3832
+1 NOTE Alice emigrated to Canada in 1913 and worked as a schoolteacher in Toronto.
+1 FAMC @F1@
+0 @I5@ INDI
+1 NAME Edith /Barker/
+2 GIVN Edith
+2 SURN Barker
+2 _MARNM Ashworth
+1 SEX F
+1 BIRT
+2 DATE 1890
+2 PLAC Halifax, Yorkshire, England
+3 MAP
+4 LATI N53.7248
+4 LONG W1.8658
+1 DEAT
+2 DATE 1965
+2 PLAC Leeds, Yorkshire, England
+3 MAP
+4 LATI N53.8008
+4 LONG W1.5491
+1 FAMS @F2@
+0 @I6@ INDI
+1 NAME Arthur /Ashworth/
+2 GIVN Arthur
+2 SURN Ashworth
+1 SEX M
+1 BIRT
+2 DATE 11 FEB 1915
+2 PLAC Leeds, Yorkshire, England
+3 MAP
+4 LATI N53.8008
+4 LONG W1.5491
+1 OCCU Engineer
+1 DEAT
+2 DATE 3 DEC 1990
+2 PLAC Manchester, Lancashire, England
+3 MAP
+4 LATI N53.4808
+4 LONG W2.2426
+1 FAMC @F2@
+1 FAMS @F3@
+1 FAMS @F4@
+0 @I7@ INDI
+1 NAME Dorothy /Ashworth/
+2 GIVN Dorothy
+2 SURN Ashworth
+1 SEX F
+1 BIRT
+2 DATE 1919
+2 PLAC Leeds, Yorkshire, England
+3 MAP
+4 LATI N53.8008
+4 LONG W1.5491
+1 DEAT
+2 DATE 2004
+2 PLAC York, Yorkshire, England
+3 MAP
+4 LATI N53.9600
+4 LONG W1.0873
+1 FAMC @F2@
+1 FAMS @F5@
+0 @I8@ INDI
+1 NAME Joan /Hartley/
+2 GIVN Joan
+2 SURN Hartley
+2 _MARNM Ashworth
+1 SEX F
+1 BIRT
+2 DATE 1917
+2 PLAC Manchester, Lancashire, England
+3 MAP
+4 LATI N53.4808
+4 LONG W2.2426
+1 DEAT
+2 DATE 1999
+2 PLAC Manchester, Lancashire, England
+3 MAP
+4 LATI N53.4808
+4 LONG W2.2426
+1 FAMS @F3@
+0 @I9@ INDI
+1 NAME Rose /Kelly/
+2 GIVN Rose
+2 SURN Kelly
+2 _MARNM Ashworth
+1 SEX F
+1 BIRT
+2 DATE 1925
+2 PLAC Dublin, Ireland
+3 MAP
+4 LATI N53.3498
+4 LONG W6.2603
+1 DEAT
+2 DATE 2011
+2 PLAC Manchester, Lancashire, England
+3 MAP
+4 LATI N53.4808
+4 LONG W2.2426
+1 FAMS @F4@
+0 @I10@ INDI
+1 NAME George /Whitaker/
+2 GIVN George
+2 SURN Whitaker
+1 SEX M
+1 BIRT
+2 DATE 1916
+2 PLAC York, Yorkshire, England
+3 MAP
+4 LATI N53.9600
+4 LONG W1.0873
+1 DEAT
+2 DATE 1988
+2 PLAC York, Yorkshire, England
+3 MAP
+4 LATI N53.9600
+4 LONG W1.0873
+1 FAMS @F5@
+0 @I11@ INDI
+1 NAME Peter /Ashworth/
+2 GIVN Peter
+2 SURN Ashworth
+1 SEX M
+1 BIRT
+2 DATE 9 JUL 1942
+2 PLAC Manchester, Lancashire, England
+3 MAP
+4 LATI N53.4808
+4 LONG W2.2426
+1 OCCU Teacher
+1 DEAT
+2 DATE 15 MAY 2019
+2 PLAC Bristol, England
+3 MAP
+4 LATI N51.4545
+4 LONG W2.5879
+1 FAMC @F3@
+1 FAMS @F6@
+0 @I12@ INDI
+1 NAME Helen /Ashworth/
+2 GIVN Helen
+2 SURN Ashworth
+1 SEX F
+1 BIRT
+2 DATE 1946
+2 PLAC Manchester, Lancashire, England
+3 MAP
+4 LATI N53.4808
+4 LONG W2.2426
+1 FAMC @F3@
+0 @I13@ INDI
+1 NAME Michael /Ashworth/
+2 GIVN Michael
+2 SURN Ashworth
+1 SEX M
+1 BIRT
+2 DATE 1958
+2 PLAC Manchester, Lancashire, England
+3 MAP
+4 LATI N53.4808
+4 LONG W2.2426
+1 FAMC @F4@
+2 PEDI adopted
+0 @I14@ INDI
+1 NAME Ann /Whitaker/
+2 GIVN Ann
+2 SURN Whitaker
+1 SEX F
+1 BIRT
+2 DATE 1948
+2 PLAC York, Yorkshire, England
+3 MAP
+4 LATI N53.9600
+4 LONG W1.0873
+1 FAMC @F5@
+0 @I15@ INDI
+1 NAME Susan /Price/
+2 GIVN Susan
+2 SURN Price
+2 _MARNM Ashworth
+1 SEX F
+1 BIRT
+2 DATE 1944
+2 PLAC Cardiff, Wales
+3 MAP
+4 LATI N51.4816
+4 LONG W3.1791
+1 FAMS @F6@
+0 @I16@ INDI
+1 NAME James /Ashworth/
+2 GIVN James
+2 SURN Ashworth
+1 SEX M
+1 BIRT
+2 DATE 1970
+2 PLAC Bristol, England
+3 MAP
+4 LATI N51.4545
+4 LONG W2.5879
+1 FAMC @F6@
+1 FAMS @F7@
+0 @I17@ INDI
+1 NAME Claire /Ashworth/
+2 GIVN Claire
+2 SURN Ashworth
+1 SEX F
+1 BIRT
+2 DATE 1973
+2 PLAC Bristol, England
+3 MAP
+4 LATI N51.4545
+4 LONG W2.5879
+1 FAMC @F6@
+0 @I18@ INDI
+1 NAME Laura /Bennett/
+2 GIVN Laura
+2 SURN Bennett
+2 _MARNM Ashworth
+1 SEX F
+1 BIRT
+2 DATE 1972
+2 PLAC London, England
+3 MAP
+4 LATI N51.5072
+4 LONG W0.1276
+1 FAMS @F7@
+0 @I19@ INDI
+1 NAME Oliver /Ashworth/
+2 GIVN Oliver
+2 SURN Ashworth
+1 SEX M
+1 BIRT
+2 DATE 2001
+2 PLAC London, England
+3 MAP
+4 LATI N51.5072
+4 LONG W0.1276
+1 FAMC @F7@
+0 @I20@ INDI
+1 NAME Emily /Ashworth/
+2 GIVN Emily
+2 SURN Ashworth
+1 SEX F
+1 BIRT
+2 DATE 2004
+2 PLAC London, England
+3 MAP
+4 LATI N51.5072
+4 LONG W0.1276
+1 FAMC @F7@
+0 @F1@ FAM
+1 HUSB @I1@
+1 WIFE @I2@
+1 MARR
+2 DATE 3 MAY 1886
+2 PLAC Haworth, Yorkshire, England
+3 MAP
+4 LATI N53.8306
+4 LONG W1.9567
+2 SOUR @S1@
+3 PAGE Marriages 1886, entry 41
+1 CHIL @I3@
+1 CHIL @I4@
+0 @F2@ FAM
+1 HUSB @I3@
+1 WIFE @I5@
+1 MARR
+2 DATE 1913
+2 PLAC Leeds, Yorkshire, England
+3 MAP
+4 LATI N53.8008
+4 LONG W1.5491
+1 CHIL @I6@
+1 CHIL @I7@
+0 @F3@ FAM
+1 HUSB @I6@
+1 WIFE @I8@
+1 MARR
+2 DATE 1940
+2 PLAC Manchester, Lancashire, England
+3 MAP
+4 LATI N53.4808
+4 LONG W2.2426
+1 DIV
+2 DATE 1952
+1 CHIL @I11@
+1 CHIL @I12@
+0 @F4@ FAM
+1 HUSB @I6@
+1 WIFE @I9@
+1 MARR
+2 DATE 1954
+2 PLAC Manchester, Lancashire, England
+3 MAP
+4 LATI N53.4808
+4 LONG W2.2426
+1 CHIL @I13@
+0 @F5@ FAM
+1 HUSB @I10@
+1 WIFE @I7@
+1 MARR
+2 DATE 1945
+2 PLAC York, Yorkshire, England
+3 MAP
+4 LATI N53.9600
+4 LONG W1.0873
+1 CHIL @I14@
+0 @F6@ FAM
+1 HUSB @I11@
+1 WIFE @I15@
+1 MARR
+2 DATE 1968
+2 PLAC Bristol, England
+3 MAP
+4 LATI N51.4545
+4 LONG W2.5879
+1 CHIL @I16@
+1 CHIL @I17@
+0 @F7@ FAM
+1 HUSB @I16@
+1 WIFE @I18@
+1 MARR
+2 DATE 1999
+2 PLAC London, England
+3 MAP
+4 LATI N51.5072
+4 LONG W0.1276
+1 CHIL @I19@
+1 CHIL @I20@
+0 TRLR

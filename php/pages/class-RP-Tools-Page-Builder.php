@@ -30,6 +30,7 @@ class Rootspersona_Tools_Page_Builder
         }
         $block .= "</div><table class='form-table'>";
 
+        $block .= $this->get_setup();
         $block .= $this->get_upload();
         $block .= $this->get_photos();
         $block .= $this->get_export();
@@ -50,6 +51,17 @@ class Rootspersona_Tools_Page_Builder
             . "<span class='rp_clickbutton' style='background-position: -1000px -1000px;'></span>"
             . "</div>";
         return $block;
+    }
+
+    function get_setup()
+    {
+        return "<tr style='vertical-align: top'>"
+            . "<td style='width:200px;'><div class='rp_linkbutton'><a href='"
+            . esc_url( Rootspersona_Wizard::url() ) . "'>"
+            . esc_html__( 'Setup wizard', 'rootspersona' ) . "</a></div></td>"
+            . "<td style='vertical-align:middle'>"
+            . esc_html__( 'Step by step from a GEDCOM file (or a demo family) to a family tree website: pages, privacy, photos, a front page and search.', 'rootspersona' )
+            . "</td></tr>";
     }
 
     function get_upload()

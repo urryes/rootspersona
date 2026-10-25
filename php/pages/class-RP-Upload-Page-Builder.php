@@ -37,8 +37,16 @@ class Rootspersona_Upload_Page_Builder
                }
         /* Modified by Horacio (mysql extension was removed in PHP 7.0.0) [End] */
 
+        // Opened from the setup wizard: say so, and come back to it after the import.
+        $wizard = false !== strpos( (string) $action, 'wizard=1' );
+        if ( $wizard ) {
+            $block .= "<div class='notice notice-info inline'><p><strong>" . esc_html__( 'Setup, step 1: upload your GEDCOM file.', 'rootspersona' ) . '</strong> '
+                . esc_html__( 'Choose the file and press Upload; when it is read, the setup goes on by itself.', 'rootspersona' )
+                . " <a href='" . esc_url( Rootspersona_Wizard::url( 'tree' ) ) . "'>" . esc_html__( 'Back to the setup', 'rootspersona' ) . '</a></p></div>';
+        }
         $block .= "<form enctype='multipart/form-data' action='" . esc_url( $action ) . "' method='POST'>"
             . wp_nonce_field( 'rootspersona_upload_gedcom_nonce', '_wpnonce', true, false )
+            . ( $wizard ? "<input type='hidden' name='rp_wizard' value='1'/>" : '' )
             . "<div style='overflow:hidden;margin:10px;'>"
             . "<label class='label8' for='batch_id'>Batch Id:</label>"
             . "<input type='text' name='batch_id' id='batch_id' size='6' value='" . esc_attr( $default ) . "'/>"

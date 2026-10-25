@@ -53,7 +53,7 @@ If RootsPersona is your "system of record", people and their facts can be edited
 
 == Installation ==
 
-1. Install RootsPersona from Plugins → Add New, and activate it.
+1. Install RootsPersona from Plugins → Add New, and activate it. A setup wizard opens and walks you through the steps below; you can also try everything first with a demo family that comes with the plugin and remove it with one click.
 2. Go to Tools → RootsPersona → Upload GEDCOM and upload the file (.ged, .gdz or .zip) exported from your genealogy program.
 3. Choose who gets a page in Tools → RootsPersona → Add Uploaded Persons (select several people or the whole list). Pages are created under the parent page set in Settings → RootsPersona; any number of people can be added at once.
 4. If your program links photos to people, open Tools → RootsPersona → Upload photos and choose the photo folder (not needed for a .gdz or .zip with the photos).
@@ -141,6 +141,9 @@ Upgrade to 2.4.0 first, then to the current version.
 9. Settings → Privacy: who counts as living, what visitors see, a page for private people.
 
 == Changelog ==
+
+= Next release (in development) =
+* New: setup wizard for new sites — from a GEDCOM file (or the demo family that comes with the plugin) to a family tree website in four steps: pages with layout and privacy, photos, a front page of the tree and search. It opens after the first activation and stays available on Tools → RootsPersona.
 
 = 4.3.0 =
 * New: GEDCOM 7.0 / 7.1 import, and GEDZIP (.gdz) or .zip archives with the photos.

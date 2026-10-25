@@ -139,6 +139,8 @@ class Rootspersona_Gedcom_Import_Session {
 			'resume'      => null,
 			'processed'   => 0,
 			'started'     => time(),
+			// phpcs:ignore WordPress.Security.NonceVerification.Missing -- the upload form's nonce is checked before the import starts.
+			'wizard'      => ! empty( $_POST['rp_wizard'] ),
 			// The tree is empty: the loader can skip looking for old data of new records.
 			'fresh'       => ! self::batch_has_people( $batch_id ),
 		);
@@ -404,7 +406,7 @@ class Rootspersona_Gedcom_Import_Session {
 		return array(
 			'done'      => true,
 			'processed' => $state['processed'],
-			'redirect'  => $this->build_redirect_url( $state['batch_id'] ),
+			'redirect'  => ! empty( $state['wizard'] ) && class_exists( 'Rootspersona_Wizard' ) ? Rootspersona_Wizard::url( 'pages', array( 'batch_id' => $state['batch_id'] ) ) : $this->build_redirect_url( $state['batch_id'] ),
 		);
 	}
 

@@ -274,6 +274,7 @@ require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Media-Import.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Map.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Hub.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Chart.php';
+require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Wizard.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Gedcom-Import-Session.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Persona-Factory.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Index-Factory.php';
@@ -1078,6 +1079,10 @@ if ( ! class_exists( 'Roots_Persona' ) ) {
                 Rootspersona_Gedcom_Import_Session::cleanup_stale();
 
                 $action = admin_url('/tools.php?page=rootsPersona_tools&rootspage=upload');
+                // phpcs:ignore WordPress.Security.NonceVerification -- only keeps the setup wizard's mark on the form address.
+                if ( ! empty( $_REQUEST['wizard'] ) || ! empty( $_POST['rp_wizard'] ) ) {
+                    $action = add_query_arg( 'wizard', '1', $action );
+                }
                 $msg = '';
                 $retStr = '';
                 $batch_id='1';
@@ -1618,6 +1623,8 @@ if ( ! class_exists( 'Roots_Persona' ) ) {
                         $this->persona_version,
                         $options, $wpdb->prefix
                     );
+                // A new site: the setup wizard opens once.
+                Rootspersona_Wizard::on_activate();
             } catch ( Exception $e ) {
                 throw $e;
             }
@@ -2062,6 +2069,7 @@ if ( isset( $rootspersona_plugin ) ) {
     Rootspersona_Media_Import::init();
     Rootspersona_Hub::init();
     Rootspersona_Chart::init();
+    Rootspersona_Wizard::init();
     foreach ( array( 'wpseo_title', 'wpseo_opengraph_title', 'wpseo_twitter_title', 'rank_math/frontend/title' ) as $rootspersona_seo_hook ) {
         add_filter( $rootspersona_seo_hook, array( $rootspersona_plugin, 'filter_persona_seo_title' ) );
     }

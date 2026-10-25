@@ -768,8 +768,13 @@ class Rootspersona_Media_Import {
 		}
 		$s    = self::summary( $batch );
 		$left = $s['images'] - $s['done'];
+		// Opened from the setup wizard: the way back to it.
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- navigation only.
+		$back = ! empty( $_GET['wizard'] ) && class_exists( 'Rootspersona_Wizard' )
+			? '<p><a class="button button-primary" href="' . esc_url( Rootspersona_Wizard::url( 'front', array( 'batch_id' => $batch ) ) ) . '">' . esc_html__( 'Back to the setup: front page and search', 'rootspersona' ) . ' →</a></p>'
+			: '';
 
-		$html = '<style>'
+		$html = $back . '<style>'
 			. '.rp-photos__drop{border:2px dashed #8c8f94;border-radius:8px;padding:24px;text-align:center;background:#fff;max-width:640px;margin:16px 0}'
 			. '.rp-photos__drop.is-over{border-color:#2271b1;background:#f0f6fc}'
 			. '.rp-photos__drop .button{margin:4px}'

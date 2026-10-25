@@ -2816,3 +2816,318 @@ msgstr ""
 msgid "An SVG file, or a ZIP with the SVG file and the folder of its photos (for example \"drevo.svg\" and \"drevo.svg.files\")."
 msgstr ""
 
+#: php/class-RP-Wizard.php
+msgid "A front page shows the tree at a glance: the numbers, the faces of the older generations, remembrance days, the families by surname and the places on a map. The search finds people by any of their names, places and years."
+msgstr ""
+
+#: php/class-RP-Wizard.php
+msgid "A small fictional family of four generations, with places on the map, a divorce, an adoption and living people — to see how the site works before you upload your own tree. You can remove it with one click later."
+msgstr ""
+
+#: php/class-RP-Wizard.php
+#, php-format
+msgid "Add them to the menu \"%s\""
+msgstr ""
+
+#: php/class-RP-Wizard.php
+msgid "All the tools — upload, photos, export, the tree chart — are in Tools → RootsPersona."
+msgstr ""
+
+#: php/class-RP-Wizard.php
+msgid "Back to the setup"
+msgstr ""
+
+#: php/class-RP-Wizard.php
+msgid "Back to the setup: front page and search"
+msgstr ""
+
+#: php/class-RP-Wizard.php
+msgid "Choose the file and press Upload; when it is read, the setup goes on by itself."
+msgstr ""
+
+#: php/class-RP-Wizard.php
+msgid "Choose the folder with them: only the files the tree refers to are sent, and each appears on the pages of its people."
+msgstr ""
+
+#: php/class-RP-Wizard.php
+msgid "Colours and what each page shows can be changed later in Settings → RootsPersona."
+msgstr ""
+
+#: php/class-RP-Wizard.php
+msgid "Colours, what each page shows and the privacy rules: Settings → RootsPersona."
+msgstr ""
+
+#: php/class-RP-Wizard.php
+msgid "Create the page \"Family tree\" with the front page of the tree"
+msgstr ""
+
+#: php/class-RP-Wizard.php
+msgid "Create the page \"Search the tree\" with a search box and results"
+msgstr ""
+
+#: php/class-RP-Wizard.php
+msgid "Dismiss"
+msgstr ""
+
+#: php/class-RP-Wizard.php
+msgid "Done"
+msgstr ""
+
+#: php/class-RP-Wizard.php
+#, php-format
+msgid "Every person gets a page of their own on your site. The tree has %1$s people; %2$s of them have no page yet."
+msgstr ""
+
+#: php/class-RP-Wizard.php
+msgid "Everybody sees everything"
+msgstr ""
+
+#: php/class-RP-Wizard.php
+msgid "Family tree"
+msgstr ""
+
+#: php/class-RP-Wizard.php
+msgid "Finish"
+msgstr ""
+
+#: php/class-RP-Wizard.php
+msgid "Front page and search"
+msgstr ""
+
+#: php/class-RP-Wizard.php
+msgid "Front page of the tree:"
+msgstr ""
+
+#: php/class-RP-Wizard.php
+msgid "In your genealogy program choose \"Export\" or \"Save as GEDCOM\", then upload the file here. Large trees are read in small steps, with a progress bar."
+msgstr ""
+
+#: php/class-RP-Wizard.php
+msgid "Later"
+msgstr ""
+
+#: php/class-RP-Wizard.php
+msgid "Layout of the pages"
+msgstr ""
+
+#: php/class-RP-Wizard.php
+msgid "Like a card from a family archive: portrait, biography, photos, the family as a line of generations."
+msgstr ""
+
+#: php/class-RP-Wizard.php
+msgid "Living people"
+msgstr ""
+
+#: php/class-RP-Wizard.php
+msgid "Load the demo family"
+msgstr ""
+
+#: php/class-RP-Wizard.php
+msgid "Next: front page and search"
+msgstr ""
+
+#: php/class-RP-Wizard.php
+msgid "Next: pages and privacy"
+msgstr ""
+
+#: php/class-RP-Wizard.php
+msgid "Nothing to do here: the tree has no photos waiting on your computer."
+msgstr ""
+
+#: php/class-RP-Wizard.php
+msgid "Only administrators see living people"
+msgstr ""
+
+#: php/class-RP-Wizard.php
+msgid "Only members of the site (logged-in users) see living people — recommended"
+msgstr ""
+
+#: php/class-RP-Wizard.php
+msgid "Open the front page of the tree"
+msgstr ""
+
+#: php/class-RP-Wizard.php
+msgid "Pages and privacy"
+msgstr ""
+
+#: php/class-RP-Wizard.php
+#, php-format
+msgid "Pages created: %1$d of %2$d"
+msgstr ""
+
+#: php/class-RP-Wizard.php
+msgid "Panels with the facts, the family and a small tree of ancestors."
+msgstr ""
+
+#: php/class-RP-Wizard.php
+msgid "People without any dates:"
+msgstr ""
+
+#: php/class-RP-Wizard.php
+msgid "Remove the demo family"
+msgstr ""
+
+#: php/class-RP-Wizard.php
+msgid "RootsPersona reads the GEDCOM file that every genealogy program can save (GEDCOM 5.5, 5.5.1 or 7, also a .gdz or .zip archive with the photos)."
+msgstr ""
+
+#: php/class-RP-Wizard.php
+msgid "RootsPersona setup"
+msgstr ""
+
+#: php/class-RP-Wizard.php
+msgid "Save and continue"
+msgstr ""
+
+#: php/class-RP-Wizard.php
+msgid "Search page:"
+msgstr ""
+
+#: php/class-RP-Wizard.php
+msgid "Search the tree"
+msgstr ""
+
+#: php/class-RP-Wizard.php
+msgid "See a page of a person"
+msgstr ""
+
+#: php/class-RP-Wizard.php
+msgid "Set up your family tree"
+msgstr ""
+
+#: php/class-RP-Wizard.php
+msgid "Set up your family tree website in a few steps: your GEDCOM file (or a demo family to try), the pages of the people, the photos and a front page for the tree."
+msgstr ""
+
+#: php/class-RP-Wizard.php
+msgid "Settings → RootsPersona"
+msgstr ""
+
+#: php/class-RP-Wizard.php
+msgid "Setup wizard"
+msgstr ""
+
+#: php/class-RP-Wizard.php
+msgid "Setup, step 1: upload your GEDCOM file."
+msgstr ""
+
+#: php/class-RP-Wizard.php
+msgid "Skip the setup — I will use the Tools page myself"
+msgstr ""
+
+#: php/class-RP-Wizard.php
+msgid "Someone born less than 110 years ago without a recorded death counts as living. What may visitors see of them?"
+msgstr ""
+
+#: php/class-RP-Wizard.php
+msgid "Start the setup"
+msgstr ""
+
+#: php/class-RP-Wizard.php
+msgid "Step 1. Your family tree"
+msgstr ""
+
+#: php/class-RP-Wizard.php
+msgid "Step 2. Pages and privacy"
+msgstr ""
+
+#: php/class-RP-Wizard.php
+msgid "Step 3. Photos"
+msgstr ""
+
+#: php/class-RP-Wizard.php
+msgid "Step 4. Front page and search"
+msgstr ""
+
+#: php/class-RP-Wizard.php
+msgid "Step by step from a GEDCOM file (or a demo family) to a family tree website: pages, privacy, photos, a front page and search."
+msgstr ""
+
+#: php/class-RP-Wizard.php
+msgid "The demo family could not be loaded."
+msgstr ""
+
+#: php/class-RP-Wizard.php
+msgid "The demo family is loaded."
+msgstr ""
+
+#: php/class-RP-Wizard.php
+msgid "The demo family is still on your site. Remove it when you are ready to upload your own tree — its people, pages and data go, nothing else."
+msgstr ""
+
+#: php/class-RP-Wizard.php
+msgid "The life as a story along the generations."
+msgstr ""
+
+#: php/class-RP-Wizard.php
+msgid "To show the pages in the menu of your theme, add them in Appearance → Editor → Navigation."
+msgstr ""
+
+#: php/class-RP-Wizard.php
+msgid "Tools → RootsPersona"
+msgstr ""
+
+#: php/class-RP-Wizard.php
+msgid "Try it with a demo family"
+msgstr ""
+
+#: php/class-RP-Wizard.php
+msgid "Try the search"
+msgstr ""
+
+#: php/class-RP-Wizard.php
+msgid "Upload the photo folder"
+msgstr ""
+
+#: php/class-RP-Wizard.php
+msgid "Upload your GEDCOM file"
+msgstr ""
+
+#: php/class-RP-Wizard.php
+msgid "Welcome to RootsPersona!"
+msgstr ""
+
+#: php/class-RP-Wizard.php
+msgid "What next"
+msgstr ""
+
+#: php/class-RP-Wizard.php
+msgid "When your tree changes, export it again from your program and upload it with the same Batch Id: the pages are updated, their addresses and photos stay."
+msgstr ""
+
+#: php/class-RP-Wizard.php
+msgid "Your family tree website is ready"
+msgstr ""
+
+#: php/class-RP-Wizard.php
+msgid "Your tree"
+msgstr ""
+
+#: php/class-RP-Wizard.php
+msgid "treat as deceased"
+msgstr ""
+
+#: php/class-RP-Wizard.php
+msgid "treat as living (safer)"
+msgstr ""
+
+#: php/class-RP-Wizard.php
+#, php-format
+msgid "A tree is already loaded: %s person."
+msgid_plural "A tree is already loaded: %s people."
+msgstr[0] ""
+msgstr[1] ""
+
+#: php/class-RP-Wizard.php
+#, php-format
+msgid "Save and create the page for %s person"
+msgid_plural "Save and create the pages for %s people"
+msgstr[0] ""
+msgstr[1] ""
+
+#: php/class-RP-Wizard.php
+#, php-format
+msgid "Your genealogy program links %s photo to people, kept on your computer."
+msgid_plural "Your genealogy program links %s photos to people, kept on your computer."
+msgstr[0] ""
+msgstr[1] ""
