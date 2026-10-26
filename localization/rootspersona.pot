@@ -3166,3 +3166,34 @@ msgstr ""
 #: php/class-RP-Wizard.php
 msgid "Age limit of the living:"
 msgstr ""
+
+#: php/class-RP-Chart.php
+msgid "Open the page"
+msgstr ""
+
+#: php/class-RP-Chart.php
+msgid "Show them all"
+msgstr ""
+
+#: php/class-RP-Chart.php
+msgid "Close"
+msgstr ""
+
+#: php/class-RP-Chart.php
+#, php-format
+msgid "Ancestors on the chart: %s"
+msgstr ""
+
+#: php/class-RP-Chart.php
+#, php-format
+msgid "Descendants on the chart: %s"
+msgstr ""
+
+#: php/class-RP-Chart.php
+#, php-format
+msgid "Spouses: %s"
+msgstr ""
+
+#: php/class-RP-Chart.php
+msgid "Drag to move, wheel or two fingers to zoom. Click a person to light up their ancestors and descendants; Ctrl+click opens the page at once."
+msgstr ""

@@ -3170,3 +3170,34 @@ msgstr "Живым считается человек, родившийся ме�
 #: php/class-RP-Wizard.php
 msgid "Age limit of the living:"
 msgstr "Предельный возраст живых:"
+
+#: php/class-RP-Chart.php
+msgid "Open the page"
+msgstr "Открыть страницу"
+
+#: php/class-RP-Chart.php
+msgid "Show them all"
+msgstr "Показать всех"
+
+#: php/class-RP-Chart.php
+msgid "Close"
+msgstr "Закрыть"
+
+#: php/class-RP-Chart.php
+#, php-format
+msgid "Ancestors on the chart: %s"
+msgstr "Предков на схеме: %s"
+
+#: php/class-RP-Chart.php
+#, php-format
+msgid "Descendants on the chart: %s"
+msgstr "Потомков на схеме: %s"
+
+#: php/class-RP-Chart.php
+#, php-format
+msgid "Spouses: %s"
+msgstr "Супруги: %s"
+
+#: php/class-RP-Chart.php
+msgid "Drag to move, wheel or two fingers to zoom. Click a person to light up their ancestors and descendants; Ctrl+click opens the page at once."
+msgstr "Перетаскивайте схему, колёсико или два пальца — масштаб. Щелчок по человеку подсвечивает его предков и потомков; Ctrl+щелчок сразу открывает страницу."

@@ -176,6 +176,7 @@ class Rootspersona_Chart {
 		$file   = 'chart-' . (int) $batch . '.svg';
 		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
 		file_put_contents( $dir . '/' . $file, $dom->saveXML() );
+		self::write_links( $batch );
 		$old  = self::info( $batch );
 		$info = array_merge(
 			$report,
@@ -618,6 +619,26 @@ class Rootspersona_Chart {
 	 * @return array id => array( id => true )
 	 */
 	private static function relatives( $batch ) {
+		$rel = array();
+		foreach ( self::families( $batch ) as $f ) {
+			$all = array_merge( $f['p'], $f['c'] );
+			foreach ( $all as $a ) {
+				foreach ( $all as $b ) {
+					if ( $a !== $b ) {
+						$rel[ $a ][ $b ] = true;
+					}
+				}
+			}
+		}
+		return $rel;
+	}
+
+	/**
+	 * Families of the tree: parents and children (GEDCOM ids).
+	 *
+	 * @return array[] {p: string[], c: string[]}
+	 */
+	private static function families( $batch ) {
 		global $wpdb;
 		$p    = $wpdb->prefix . 'rootspersona_';
 		$fams = array();
@@ -631,19 +652,31 @@ class Rootspersona_Chart {
 			}
 		}
 		// phpcs:enable
-		$rel = array();
-		foreach ( $fams as $f ) {
-			$all = array_merge( $f['p'], $f['c'] );
-			foreach ( $all as $a ) {
-				foreach ( $all as $b ) {
-					if ( $a !== $b ) {
-						$rel[ $a ][ $b ] = true;
-					}
-				}
+		return $fams;
+	}
+
+	/**
+	 * The links file of the viewer, chart-N-links.json: the families as pairs of
+	 * [parents, children], GEDCOM ids only (no names), so that a click on a person
+	 * can light up their ancestors and descendants drawn on the chart.
+	 *
+	 * @param int $batch
+	 * @return string File path.
+	 */
+	private static function write_links( $batch ) {
+		list( $dir ) = self::dir();
+		$out = array();
+		foreach ( self::families( $batch ) as $f ) {
+			if ( ( $f['p'] && $f['c'] ) || count( $f['p'] ) > 1 ) {
+				$out[] = array( array_values( $f['p'] ), $f['c'] );
 			}
 		}
-		return $rel;
+		$file = $dir . '/chart-' . (int) $batch . '-links.json';
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
+		file_put_contents( $file, wp_json_encode( array( 'f' => $out ) ) );
+		return $file;
 	}
+
 	private static function norm( $s ) {
 		return str_replace( 'ё', 'е', mb_strtolower( trim( (string) $s ) ) );
 	}
@@ -729,7 +762,24 @@ class Rootspersona_Chart {
 		wp_enqueue_style( 'rootspersona-chart' );
 		wp_enqueue_script( 'rootspersona-chart' );
 		$height = preg_match( '/^\d+(\.\d+)?(px|vh|em|rem|%)$/', $atts['height'] ) ? $atts['height'] : '80vh';
-		return '<div class="rp-treechart' . ( 'wide' === $atts['width'] ? ' rp-treechart--wide' : '' ) . '" style="--rp-treechart-height:' . esc_attr( $height ) . '" data-error="' . esc_attr__( 'The chart could not be loaded.', 'rootspersona' ) . '" data-src="' . esc_url( add_query_arg( 'v', (int) $info['version'], $info['url'] ) ) . '">'
+		list( $dir, $url ) = self::dir();
+		$links = 'chart-' . (int) $atts['batch'] . '-links.json';
+		if ( ! is_file( $dir . '/' . $links ) ) {
+			self::write_links( (int) $atts['batch'] );
+		}
+		$texts = array(
+			'open'  => __( 'Open the page', 'rootspersona' ),
+			'all'   => __( 'Show them all', 'rootspersona' ),
+			'close' => __( 'Close', 'rootspersona' ),
+			/* translators: %s: number of ancestors drawn on the chart. */
+			'anc'   => __( 'Ancestors on the chart: %s', 'rootspersona' ),
+			/* translators: %s: number of descendants drawn on the chart. */
+			'desc'  => __( 'Descendants on the chart: %s', 'rootspersona' ),
+			/* translators: %s: number of spouses drawn on the chart. */
+			'sp'    => __( 'Spouses: %s', 'rootspersona' ),
+		);
+		return '<div class="rp-treechart' . ( 'wide' === $atts['width'] ? ' rp-treechart--wide' : '' ) . '" style="--rp-treechart-height:' . esc_attr( $height ) . '" data-error="' . esc_attr__( 'The chart could not be loaded.', 'rootspersona' ) . '" data-src="' . esc_url( add_query_arg( 'v', (int) $info['version'], $info['url'] ) ) . '"'
+			. ' data-links="' . esc_url( add_query_arg( 'v', (int) $info['version'], $url . '/' . $links ) ) . '" data-texts="' . esc_attr( wp_json_encode( $texts ) ) . '">'
 			. '<div class="rp-treechart__bar">'
 			. '<input type="search" class="rp-treechart__search" placeholder="' . esc_attr__( 'Find a person on the chart…', 'rootspersona' ) . '" aria-label="' . esc_attr__( 'Find a person on the chart', 'rootspersona' ) . '"/>'
 			. '<span class="rp-treechart__found" aria-live="polite"></span>'
@@ -741,7 +791,7 @@ class Rootspersona_Chart {
 			. '<button type="button" class="rp-treechart__btn" data-act="full" title="' . esc_attr__( 'Full screen', 'rootspersona' ) . '">⛶</button>'
 			. '</div>'
 			. '<div class="rp-treechart__view" tabindex="0" aria-label="' . esc_attr__( 'Tree chart: drag to move, wheel or pinch to zoom', 'rootspersona' ) . '"><p class="rp-treechart__loading">' . esc_html__( 'Loading the chart…', 'rootspersona' ) . '</p></div>'
-			. '<p class="rp-treechart__hint">' . esc_html__( 'Drag to move, wheel or two fingers to zoom, click a person to open their page.', 'rootspersona' ) . '</p>'
+			. '<p class="rp-treechart__hint">' . esc_html__( 'Drag to move, wheel or two fingers to zoom. Click a person to light up their ancestors and descendants; Ctrl+click opens the page at once.', 'rootspersona' ) . '</p>'
 			. '</div>';
 	}
 }

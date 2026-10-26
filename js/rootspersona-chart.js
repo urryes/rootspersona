@@ -18,8 +18,49 @@
 		this.found = root.querySelector( '.rp-treechart__found' );
 		this.hits  = [];
 		this.hit   = -1;
+		this.texts = {};
+		try {
+			this.texts = JSON.parse( root.getAttribute( 'data-texts' ) || '{}' );
+		} catch ( e ) {}
+		this.links = { parents: {}, children: {}, spouses: {} };
 		this.load();
+		this.loadLinks();
 	}
+
+	/** Who is whose parent, child and spouse: chart-N-links.json, GEDCOM ids only. */
+	Chart.prototype.loadLinks = function () {
+		var self = this;
+		var src  = this.root.getAttribute( 'data-links' );
+		if ( ! src ) {
+			return;
+		}
+		this.linksReady = fetch( src, { credentials: 'same-origin' } )
+			.then( function ( r ) {
+				return r.ok ? r.json() : { f: [] };
+			} )
+			.then( function ( data ) {
+				var l = self.links;
+				function add( map, a, b ) {
+					( map[ a ] = map[ a ] || [] ).push( b );
+				}
+				( data.f || [] ).forEach( function ( fam ) {
+					var parents  = fam[0] || [];
+					var children = fam[1] || [];
+					parents.forEach( function ( p ) {
+						children.forEach( function ( c ) {
+							add( l.parents, c, p );
+							add( l.children, p, c );
+						} );
+						parents.forEach( function ( q ) {
+							if ( q !== p ) {
+								add( l.spouses, p, q );
+							}
+						} );
+					} );
+				} );
+			} )
+			.catch( function () {} );
+	};
 
 	Chart.prototype.load = function () {
 		var self = this;
@@ -51,8 +92,10 @@
 				} ).filter( function ( p ) {
 					return p.text;
 				} );
+				self.makeCard();
 				self.start();
 				self.bind();
+				self.fromAddress();
 			} )
 			.catch( function () {
 				self.view.innerHTML = '<p class="rp-treechart__loading">' + ( self.root.getAttribute( 'data-error' ) || 'The chart could not be loaded.' ) + '</p>';
@@ -196,7 +239,35 @@
 			}
 		}, true );
 
+		// A click on a person lights up their family line; Ctrl / Cmd / Shift / middle
+		// click keeps the browser's own behaviour (the page, in a new tab or window).
+		view.addEventListener( 'click', function ( e ) {
+			if ( self.card.contains( e.target ) ) {
+				return;
+			}
+			var a = e.target.closest ? e.target.closest( 'a.rp-treechart-person' ) : null;
+			if ( ! a ) {
+				self.clear();
+				return;
+			}
+			if ( e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button ) {
+				return;
+			}
+			e.preventDefault();
+			if ( self.selected === a.getAttribute( 'data-rp-person' ) && e.detail ) {
+				// A second click on the chosen person opens the page.
+				window.location.href = self.href( a );
+				return;
+			}
+			self.select( a );
+		} );
+
 		view.addEventListener( 'keydown', function ( e ) {
+			if ( 'Escape' === e.key && self.selected ) {
+				e.preventDefault();
+				self.clear();
+				return;
+			}
 			var step = 60;
 			var keys = {
 				ArrowLeft: function () { self.pan( step, 0 ); },
@@ -323,6 +394,212 @@
 		var bw  = Math.max( b.x - a.x, 1 );
 		var w   = Math.max( bw * 6, 800 );
 		var h   = w * vr.height / Math.max( vr.width, 1 );
+		this.set( { x: cx - w / 2, y: cy - h / 2, w: w, h: h } );
+	};
+
+	/* ------------------------------------------------------------------ */
+	/* A chosen person: ancestors, descendants and spouses lit up, a card. */
+	/* ------------------------------------------------------------------ */
+
+	Chart.prototype.makeCard = function () {
+		var self = this;
+		var t    = this.texts;
+		var card = document.createElement( 'div' );
+		card.className = 'rp-treechart__card';
+		card.hidden = true;
+		card.innerHTML = '<button type="button" class="rp-treechart__card-x"></button>'
+			+ '<img class="rp-treechart__card-photo" alt="" hidden/>'
+			+ '<div class="rp-treechart__card-name"></div>'
+			+ '<ul class="rp-treechart__card-counts"></ul>'
+			+ '<div class="rp-treechart__card-acts"><a class="rp-treechart__card-open"></a>'
+			+ '<button type="button" class="rp-treechart__card-all"></button></div>';
+		var x = card.querySelector( '.rp-treechart__card-x' );
+		x.textContent = '×';
+		x.setAttribute( 'aria-label', t.close || 'Close' );
+		x.title = t.close || 'Close';
+		card.querySelector( '.rp-treechart__card-open' ).textContent = t.open || 'Open the page';
+		card.querySelector( '.rp-treechart__card-all' ).textContent = t.all || 'Show them all';
+		x.addEventListener( 'click', function () {
+			self.clear();
+		} );
+		card.querySelector( '.rp-treechart__card-all' ).addEventListener( 'click', function () {
+			self.showAll();
+		} );
+		// The card is not part of the chart: no dragging or zooming from it.
+		[ 'pointerdown', 'wheel', 'dblclick' ].forEach( function ( type ) {
+			card.addEventListener( type, function ( e ) {
+				e.stopPropagation();
+			} );
+		} );
+		this.view.appendChild( card );
+		this.card  = card;
+		this.boxes = Array.prototype.map.call( this.svg.querySelectorAll( 'a.rp-treechart-person' ), function ( a ) {
+			return { el: a, id: a.getAttribute( 'data-rp-person' ) };
+		} );
+	};
+
+	Chart.prototype.href = function ( a ) {
+		return a.getAttribute( 'href' ) || a.getAttributeNS( 'http://www.w3.org/1999/xlink', 'href' ) || '';
+	};
+
+	/** Everyone reached from id through one kind of link (parents or children). */
+	function reach( map, id ) {
+		var seen  = {};
+		var queue = ( map[ id ] || [] ).slice();
+		while ( queue.length ) {
+			var n = queue.shift();
+			if ( ! seen[ n ] && n !== id ) {
+				seen[ n ] = true;
+				queue.push.apply( queue, map[ n ] || [] );
+			}
+		}
+		return seen;
+	}
+
+	var MARKS = [ 'rp-treechart-sel', 'rp-treechart-anc', 'rp-treechart-desc', 'rp-treechart-sp' ];
+
+	Chart.prototype.select = function ( a ) {
+		var id   = a.getAttribute( 'data-rp-person' );
+		var anc  = reach( this.links.parents, id );
+		var desc = reach( this.links.children, id );
+		var sp   = {};
+		( this.links.spouses[ id ] || [] ).forEach( function ( s ) {
+			sp[ s ] = true;
+		} );
+		var count = { anc: {}, desc: {}, sp: {} };
+		this.boxes.forEach( function ( b ) {
+			b.el.classList.remove.apply( b.el.classList, MARKS );
+			var mark = b.id === id ? 'sel' : anc[ b.id ] ? 'anc' : desc[ b.id ] ? 'desc' : sp[ b.id ] ? 'sp' : '';
+			if ( mark ) {
+				b.el.classList.add( 'rp-treechart-' + mark );
+				if ( count[ mark ] ) {
+					count[ mark ][ b.id ] = true;
+				}
+			}
+		} );
+		this.selected = id;
+		this.root.classList.add( 'is-selecting' );
+		this.fillCard( a, count );
+		this.address( id );
+	};
+
+	/** The address carries the chosen person (#person=I123), to be shared or bookmarked. */
+	Chart.prototype.address = function ( id ) {
+		if ( window.history && window.history.replaceState ) {
+			var url = window.location.href.split( '#' )[0] + ( id ? '#person=' + encodeURIComponent( id ) : '' );
+			window.history.replaceState( window.history.state, '', url );
+		}
+	};
+
+	/** Opened with #person=I123: that person chosen, with their family line lit up, in the middle. */
+	Chart.prototype.fromAddress = function () {
+		var self = this;
+		var m    = /[#&]person=([^&]+)/.exec( window.location.hash );
+		if ( ! m ) {
+			return;
+		}
+		var id  = decodeURIComponent( m[1] );
+		var box = this.boxes.filter( function ( b ) {
+			return b.id === id;
+		} )[0];
+		if ( ! box ) {
+			return;
+		}
+		// The family links may still be on their way.
+		( this.linksReady || Promise.resolve() ).then( function () {
+			self.select( box.el );
+			self.show( box.el );
+		} );
+	};
+
+	Chart.prototype.fillCard = function ( a, count ) {
+		var card = this.card;
+		var t    = this.texts;
+		// The name and years as the box shows them, line by line.
+		var lines = [];
+		Array.prototype.forEach.call( a.querySelectorAll( 'text' ), function ( text ) {
+			var spans = text.querySelectorAll( 'tspan' );
+			if ( spans.length ) {
+				Array.prototype.forEach.call( spans, function ( s ) {
+					if ( s.textContent.trim() ) {
+						lines.push( s.textContent.trim() );
+					}
+				} );
+			} else if ( text.textContent.trim() ) {
+				lines.push( text.textContent.trim() );
+			}
+		} );
+		// The box breaks lines where it runs out of width: name, then years, then a note.
+		var label = lines.join( ' ' ).replace( /\s+/g, ' ' ).replace( /-\s+/g, '-' );
+		card.querySelector( '.rp-treechart__card-name' ).textContent = label.replace( /\s*(\((?=[\d?.\s-])|<)/g, '\n$1' ).trim();
+		var img   = card.querySelector( '.rp-treechart__card-photo' );
+		var image = a.querySelector( 'image' );
+		var src   = image ? ( image.getAttribute( 'href' ) || image.getAttributeNS( 'http://www.w3.org/1999/xlink', 'href' ) ) : '';
+		img.hidden = ! src;
+		if ( src ) {
+			img.src = new URL( src, new URL( this.root.getAttribute( 'data-src' ), window.location.href ) ).href;
+		} else {
+			img.removeAttribute( 'src' );
+		}
+		var list = card.querySelector( '.rp-treechart__card-counts' );
+		list.innerHTML = '';
+		[ [ 'anc', t.anc || 'Ancestors on the chart: %s' ], [ 'desc', t.desc || 'Descendants on the chart: %s' ], [ 'sp', t.sp || 'Spouses: %s' ] ].forEach( function ( row ) {
+			var n = Object.keys( count[ row[0] ] ).length;
+			if ( n || 'sp' !== row[0] ) {
+				var li = document.createElement( 'li' );
+				li.className = 'rp-treechart__card-' + row[0];
+				li.textContent = row[1].replace( '%s', String( n ) );
+				list.appendChild( li );
+			}
+		} );
+		card.querySelector( '.rp-treechart__card-open' ).href = this.href( a );
+		card.querySelector( '.rp-treechart__card-all' ).hidden = ! ( Object.keys( count.anc ).length || Object.keys( count.desc ).length || Object.keys( count.sp ).length );
+		card.hidden = false;
+	};
+
+	Chart.prototype.clear = function () {
+		if ( ! this.selected ) {
+			return;
+		}
+		this.boxes.forEach( function ( b ) {
+			b.el.classList.remove.apply( b.el.classList, MARKS );
+		} );
+		this.selected = null;
+		this.root.classList.remove( 'is-selecting' );
+		this.card.hidden = true;
+		this.address( '' );
+	};
+
+	/** Fit the chosen person and everyone lit up into the view. */
+	Chart.prototype.showAll = function () {
+		var self = this;
+		var box  = null;
+		this.boxes.forEach( function ( b ) {
+			if ( ! MARKS.some( function ( m ) { return b.el.classList.contains( m ); } ) ) {
+				return;
+			}
+			var r = b.el.getBoundingClientRect();
+			var p = self.point( r.left, r.top );
+			var q = self.point( r.right, r.bottom );
+			box = box
+				? { x1: Math.min( box.x1, p.x ), y1: Math.min( box.y1, p.y ), x2: Math.max( box.x2, q.x ), y2: Math.max( box.y2, q.y ) }
+				: { x1: p.x, y1: p.y, x2: q.x, y2: q.y };
+		} );
+		if ( ! box ) {
+			return;
+		}
+		var vr     = this.view.getBoundingClientRect();
+		var aspect = vr.width / Math.max( vr.height, 1 );
+		var pad    = Math.max( box.x2 - box.x1, box.y2 - box.y1 ) * 0.06 + 40;
+		var w      = box.x2 - box.x1 + pad * 2;
+		var h      = box.y2 - box.y1 + pad * 2;
+		if ( w / h < aspect ) {
+			w = h * aspect;
+		} else {
+			h = w / aspect;
+		}
+		var cx = ( box.x1 + box.x2 ) / 2;
+		var cy = ( box.y1 + box.y2 ) / 2;
 		this.set( { x: cx - w / 2, y: cy - h / 2, w: w, h: h } );
 	};
 
