@@ -3131,3 +3131,38 @@ msgid "Your genealogy program links %s photo to people, kept on your computer."
 msgid_plural "Your genealogy program links %s photos to people, kept on your computer."
 msgstr[0] ""
 msgstr[1] ""
+
+#: php/pages/class-RP-Option-Page-Builder.php
+#, php-format
+msgid "Privacy setting for living people: no recorded death and born less than %d years ago."
+msgstr ""
+
+#: php/pages/class-RP-Option-Page-Builder.php
+msgid "Age limit of the living"
+msgstr ""
+
+#: php/pages/class-RP-Option-Page-Builder.php
+msgid "years"
+msgstr ""
+
+#: php/pages/class-RP-Option-Page-Builder.php
+#, php-format
+msgid "Someone without a recorded death who was born fewer than this many years ago counts as living. 100–110 is usual (the default is 110); a smaller number shows more people, a larger one protects more. From %1$d to %2$d."
+msgstr ""
+
+#: php/pages/class-RP-Option-Page-Builder.php
+msgid "Also find names that sound alike"
+msgstr ""
+
+#: php/pages/class-RP-Option-Page-Builder.php
+msgid "spelling variants: Fesenko finds Fisenko, Petroff finds Petrov, a name typed in Latin letters finds its Cyrillic spelling. Exact matches come first."
+msgstr ""
+
+#: php/class-RP-Wizard.php
+#, php-format
+msgid "Someone born less than %d years ago without a recorded death counts as living. What may visitors see of them?"
+msgstr ""
+
+#: php/class-RP-Wizard.php
+msgid "Age limit of the living:"
+msgstr ""

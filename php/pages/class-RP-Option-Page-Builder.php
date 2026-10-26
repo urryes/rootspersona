@@ -191,7 +191,15 @@ class Rootspersona_Option_Page_Builder
 			echo "<option value='" . esc_attr( $value ) . "'" . selected( $living, $value, false ) . '>' . esc_html( $label ) . '</option>';
 		}
 		echo '</select>';
-		$this->row_end( __( 'Privacy Setting to use for living people (no death date and birth date greater than 110 years ago)', 'rootspersona' ) . '.' );
+		/* translators: %d: age limit of the living, in years. */
+		$this->row_end( sprintf( __( 'Privacy setting for living people: no recorded death and born less than %d years ago.', 'rootspersona' ), Rootspersona_Persona_Helper::max_age() ) );
+
+		$this->row_start( __( 'Age limit of the living', 'rootspersona' ), 'rp_living_age' );
+		echo "<input type='number' class='small-text' id='rp_living_age' name='rootspersona_plugin[living_age]'"
+			. " min='" . (int) Rootspersona_Persona_Helper::MIN_LIVING_AGE . "' max='" . (int) Rootspersona_Persona_Helper::MAX_LIVING_AGE . "'"
+			. " value='" . (int) Rootspersona_Persona_Helper::max_age() . "'/> " . esc_html__( 'years', 'rootspersona' );
+		/* translators: 1: smallest allowed age, 2: largest allowed age. */
+		$this->row_end( sprintf( __( 'Someone without a recorded death who was born fewer than this many years ago counts as living. 100–110 is usual (the default is 110); a smaller number shows more people, a larger one protects more. From %1$d to %2$d.', 'rootspersona' ), Rootspersona_Persona_Helper::MIN_LIVING_AGE, Rootspersona_Persona_Helper::MAX_LIVING_AGE ) );
 
 		$this->row_start( __( 'Default Privacy Setting', 'rootspersona' ), 'rp_privacy_default' );
 		$default = isset( $options['privacy_default'] ) ? $options['privacy_default'] : 'Pub';
@@ -323,6 +331,10 @@ class Rootspersona_Option_Page_Builder
 		echo "<p class='description'>" . esc_html__( 'Yes indicates data may be entered from this website. Editing data from this website AND importing GEDCOM data is NOT recommended.', 'rootspersona' ) . '</p>';
 		$this->yes_checkbox( $options, 'is_editor', __( 'Allow Editor to edit persona pages', 'rootspersona' ) );
 		echo '</fieldset>';
+		$this->row_end();
+
+		$this->row_start( __( 'Search', 'rootspersona' ) );
+		$this->show_checkbox( $options, 'no_sound_search', __( 'Also find names that sound alike', 'rootspersona' ), __( 'spelling variants: Fesenko finds Fisenko, Petroff finds Petrov, a name typed in Latin letters finds its Cyrillic spelling. Exact matches come first.', 'rootspersona' ) );
 		$this->row_end();
 
 		$this->row_start( __( 'Donation button', 'rootspersona' ) );

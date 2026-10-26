@@ -126,6 +126,68 @@
 		return out.slice(0, 5);
 	}
 
+	/*
+	 * Sound key of a word: the same rules as Rootspersona_Sound::key() in PHP
+	 * (keep them alike). Фесенко and Fisenko give the key of Фисенко.
+	 */
+	var CYR = {
+		'а': 'a', 'б': 'b', 'в': 'v', 'г': 'g', 'ґ': 'g', 'д': 'd', 'е': 'e', 'є': 'je',
+		'ж': 'Z', 'з': 'z', 'и': 'i', 'і': 'i', 'ї': 'ji', 'й': 'j', 'к': 'k', 'л': 'l',
+		'м': 'm', 'н': 'n', 'о': 'o', 'п': 'p', 'р': 'r', 'с': 's', 'т': 't', 'у': 'u',
+		'ф': 'f', 'х': 'h', 'ц': 'C', 'ч': 'Q', 'ш': 'S', 'щ': 'S', 'ъ': '', 'ь': '',
+		'ы': 'i', 'э': 'e', 'ю': 'ju', 'я': 'ja'
+	};
+	var LAT = {
+		'à': 'a', 'á': 'a', 'â': 'a', 'ã': 'a', 'ä': 'a', 'å': 'a', 'ą': 'a',
+		'ç': 'c', 'ć': 'c', 'č': 'ch', 'ď': 'd', 'è': 'e', 'é': 'e', 'ê': 'e', 'ë': 'e',
+		'ę': 'e', 'ě': 'e', 'ì': 'i', 'í': 'i', 'î': 'i', 'ï': 'i', 'ł': 'l', 'ñ': 'n',
+		'ń': 'n', 'ň': 'n', 'ò': 'o', 'ó': 'o', 'ô': 'o', 'õ': 'o', 'ö': 'o', 'ø': 'o',
+		'ř': 'r', 'ś': 's', 'š': 'sh', 'ß': 'ss', 'ť': 't', 'ù': 'u', 'ú': 'u', 'û': 'u',
+		'ü': 'u', 'ů': 'u', 'ý': 'y', 'ÿ': 'y', 'ź': 'z', 'ż': 'z', 'ž': 'zh'
+	};
+	var LAT_RULES = [
+		[/tsch/g, 'Q'], [/shch/g, 'S'], [/sch/g, 'S'], [/tch/g, 'Q'], [/ch/g, 'Q'], [/sh/g, 'S'],
+		[/zh/g, 'Z'], [/kh/g, 'h'], [/ph/g, 'f'], [/th/g, 't'], [/gh/g, 'g'], [/t[sz]/g, 'C'],
+		[/ck/g, 'k'], [/x/g, 'ks'], [/q/g, 'k'], [/w/g, 'v'], [/c(?=[eiy])/g, 's'], [/c/g, 'k'], [/y/g, 'i']
+	];
+	var VOICED = { b: 'p', v: 'f', g: 'k', d: 't', z: 's', Z: 'S' };
+
+	function soundKey(word) {
+		var w = String(word || '').toLowerCase().replace(/ё/g, 'е');
+		var map = /[а-яіїєґ]/.test(w) ? CYR : LAT;
+		w = w.replace(/./g, function (c) {
+			return map.hasOwnProperty(c) ? map[c] : c;
+		});
+		if (map === LAT) {
+			LAT_RULES.forEach(function (r) {
+				w = w.replace(r[0], r[1]);
+			});
+		}
+		w = w.replace(/[^a-zCQSZ]/g, '');
+		if (w.length < 3) {
+			return '';
+		}
+		w = w.replace(/[td]s/g, 'C');
+		if (w.length >= 5) {
+			w = w.replace(/([oe])va$/, '$1v').replace(/([sC])k(aja|aia|a)$/, '$1ki');
+		}
+		w = w.replace(/[aeiouj]+/g, function (m) {
+			var v = m.charAt(m.length - 1);
+			return (v === 'a' || v === 'o') ? 'A' : (v === 'u' ? 'U' : 'I');
+		});
+		var out = '';
+		var next = '';
+		for (var i = w.length - 1; i >= 0; i--) {
+			var c = w.charAt(i);
+			if (VOICED.hasOwnProperty(c) && (next === '' || 'pfktsShCQ'.indexOf(next) !== -1)) {
+				c = VOICED[c];
+			}
+			out = c + out;
+			next = c;
+		}
+		return out.replace(/(.)\1+/g, '$1');
+	}
+
 	function startsWord(text, t) {
 		return text.indexOf(t) === 0 || text.indexOf(' ' + t) !== -1;
 	}
@@ -155,16 +217,20 @@
 				score += 6;
 			} else if (p.pn.indexOf(t) !== -1) {
 				score += 4;
+			} else {
+				// Found by the sound of the name only.
+				score += 2;
 			}
 		});
 		return score;
 	}
 
-	function personMatches(p, t) {
+	function personMatches(p, t, key) {
 		if (/^\d+$/.test(t)) {
 			return p.yy.indexOf(t) !== -1;
 		}
-		return p.sn.indexOf(t) !== -1 || p.gn.indexOf(t) !== -1 || p.on.indexOf(t) !== -1 || p.pn.indexOf(t) !== -1;
+		return p.sn.indexOf(t) !== -1 || p.gn.indexOf(t) !== -1 || p.on.indexOf(t) !== -1 || p.pn.indexOf(t) !== -1
+			|| !!(key && p.k && p.k.indexOf(' ' + key + ' ') !== -1);
 	}
 
 	function resultsUrl(q) {
@@ -176,9 +242,12 @@
 		var people = [];
 		var site = [];
 		if (ts.length) {
+			var keys = ts.map(function (t) {
+				return cfg.sound && !/^\d+$/.test(t) && t.length >= 3 ? soundKey(t) : '';
+			});
 			index.people.forEach(function (p) {
 				for (var i = 0; i < ts.length; i++) {
-					if (!personMatches(p, ts[i])) {
+					if (!personMatches(p, ts[i], keys[i])) {
 						return;
 					}
 				}

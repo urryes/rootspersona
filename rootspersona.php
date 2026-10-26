@@ -275,6 +275,7 @@ require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Map.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Hub.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Chart.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Wizard.php';
+require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Sound.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Gedcom-Import-Session.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Persona-Factory.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Index-Factory.php';
@@ -1975,6 +1976,8 @@ if ( ! class_exists( 'Roots_Persona' ) ) {
             $options['living_unknown']      = ( isset( $i['living_unknown'] ) && in_array( $i['living_unknown'], array( 'living', 'dead' ), true ) )
                 ? $i['living_unknown']
                 : ( isset( $prev['living_unknown'] ) ? $prev['living_unknown'] : 'living' );
+            $options['living_age']          = Rootspersona_Persona_Helper::sanitize_age( isset( $i['living_age'] ) ? $i['living_age'] : ( isset( $prev['living_age'] ) ? $prev['living_age'] : Rootspersona_Persona_Helper::MAX_AGE ) );
+            $options['no_sound_search']     = isset( $i['no_sound_search'] ) ? ( (int) $i['no_sound_search'] === 1 ? 1 : 0 ) : ( isset( $prev['no_sound_search'] ) ? (int) $prev['no_sound_search'] : 0 );
             $options['private_page']        = isset( $i['private_page'] ) ? absint( $i['private_page'] ) : ( isset( $prev['private_page'] ) ? absint( $prev['private_page'] ) : 0 );
             // Raw custom CSS (custom_style) and custom shortcode/page content (custom_page)
             // were removed for security; any previously stored values are dropped on save.
@@ -2070,6 +2073,7 @@ if ( isset( $rootspersona_plugin ) ) {
     Rootspersona_Hub::init();
     Rootspersona_Chart::init();
     Rootspersona_Wizard::init();
+    Rootspersona_Sound::init();
     foreach ( array( 'wpseo_title', 'wpseo_opengraph_title', 'wpseo_twitter_title', 'rank_math/frontend/title' ) as $rootspersona_seo_hook ) {
         add_filter( $rootspersona_seo_hook, array( $rootspersona_plugin, 'filter_persona_seo_title' ) );
     }

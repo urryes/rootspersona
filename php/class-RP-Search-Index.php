@@ -213,8 +213,9 @@ class Rootspersona_Search_Index {
 		// phpcs:enable
 
 		_prime_post_caches( array_values( $keep ), false, false );
-		$home = untrailingslashit( home_url() );
-		$out  = array();
+		$home  = untrailingslashit( home_url() );
+		$sound = Rootspersona_Sound::enabled();
+		$out   = array();
 		foreach ( $keep as $key => $page ) {
 			$list    = isset( $names[ $key ] ) ? $names[ $key ] : array();
 			$primary = $list ? $list[0] : array( 'full' => '', 'given' => '', 'surname' => '', 'nick' => '' );
@@ -264,6 +265,15 @@ class Rootspersona_Search_Index {
 				'b'  => (int) $by,
 				'd'  => (int) $dy,
 			);
+			if ( $sound ) {
+				// Sound keys of all the names (Rootspersona_Sound), for spelling variants.
+				$all = '';
+				foreach ( $list as $n ) {
+					$all .= ' ' . $n['full'] . ' ' . $n['nick'];
+				}
+				$keys = Rootspersona_Sound::keys( $all );
+				$out[ count( $out ) - 1 ]['k'] = $keys ? ' ' . implode( ' ', $keys ) . ' ' : '';
+			}
 		}
 		return $out;
 	}

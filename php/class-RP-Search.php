@@ -13,7 +13,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * People are found in the tree data itself, not in page text (a persona page holds
  * only a shortcode): every name (birth, married, also known as), nickname, places
- * and years. Several words narrow the result ("Eremenko 1951"). "ё" and "е" match.
+ * and years. Several words narrow the result ("Eremenko 1951"). "ё" and "е" match,
+ * and names that sound alike (Фесенко finds Фисенко, Petrov finds Петров: Rootspersona_Sound).
  * Living/private people are left out for viewers who may not see them.
  */
 class Rootspersona_Search {
@@ -161,8 +162,12 @@ class Rootspersona_Search {
 
 		// Pages found by every term: "batch|id" => page id.
 		$found = null;
+		$sound = Rootspersona_Sound::enabled();
 		foreach ( $terms as $t ) {
-			$hits  = self::match_term( $t, $options );
+			$hits = self::match_term( $t, $options );
+			if ( $sound && ! ctype_digit( $t ) ) {
+				$hits += array_intersect_key( self::published(), Rootspersona_Sound::people( $t ) );
+			}
 			$found = ( null === $found ) ? $hits : array_intersect_key( $found, $hits );
 			if ( ! $found ) {
 				return $empty;
@@ -265,6 +270,26 @@ class Rootspersona_Search {
 			}
 		}
 		return $hits;
+	}
+
+	/**
+	 * Persons with a published page (members-only pages left out for visitors):
+	 * "batch|id" => page id.
+	 *
+	 * @return array
+	 */
+	protected static function published() {
+		static $pages = null;
+		if ( null === $pages ) {
+			global $wpdb;
+			$members = is_user_logged_in() ? '' : " AND NOT EXISTS (SELECT 1 FROM {$wpdb->postmeta} pm WHERE pm.post_id = ps.ID AND pm.meta_key = 'permissions' AND pm.meta_value = 'true')";
+			$pages   = array();
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- once per request; table names from $wpdb->prefix.
+			foreach ( (array) $wpdb->get_results( "SELECT ri.batch_id AS b, ri.id AS i, ri.wp_page_id AS pg FROM {$wpdb->prefix}rootspersona_indi ri JOIN {$wpdb->posts} ps ON ps.ID = ri.wp_page_id AND ps.post_status = 'publish'" . $members, ARRAY_A ) as $r ) {
+				$pages[ $r['b'] . '|' . $r['i'] ] = (int) $r['pg'];
+			}
+		}
+		return $pages;
 	}
 
 	/**
@@ -390,6 +415,9 @@ class Rootspersona_Search {
 				$score += 6;
 			} elseif ( false !== strpos( $p['place_norm'], $t ) ) {
 				$score += 4;
+			} else {
+				// Found by the sound of the name only.
+				$score += 2;
 			}
 		}
 		return $score;
@@ -625,6 +653,7 @@ class Rootspersona_Search {
 				'userKey'   => is_user_logged_in() ? Rootspersona_Search_Index::version_key( Rootspersona_Persona_Helper::score_user() ) : '',
 				'home'     => untrailingslashit( home_url() ),
 				'results'  => self::results_page_url(),
+				'sound'    => Rootspersona_Sound::enabled() ? 1 : 0,
 				'param'    => self::PARAM,
 				'i18n'     => array(
 					'people'  => __( 'People', 'rootspersona' ),

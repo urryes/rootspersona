@@ -38,7 +38,7 @@ Everything is free. No account, no external service, your data stays on your sit
 = For visitors =
 
 * A front page for the tree: the tree in numbers, faces of the older generations, remembrance days around today, ways into the tree, births per decade, families by surname, places on a map.
-* Instant search over people (all their names, places and years) and the posts of the site.
+* Instant search over people (all their names, places and years) and the posts of the site; it also finds names that sound alike (Fesenko — Fisenko, Petroff — Petrov, Latin or Cyrillic letters).
 * An index of people and a top surnames widget.
 
 = Privacy =
@@ -91,7 +91,7 @@ Yes. Export the chart as an SVG file (for example from "Древо Жизни") 
 
 = How do I add search? =
 
-Put `[rootspersona_search]` where the box should be, for example in the header, and `[rootspersona_search_results]` on a search results page; point the box to it with `[rootspersona_search results="/search/"]`. Suggestions appear while typing: people by any of their names, places and years (ё and е are the same), and the posts of the site. Visitors search a prebuilt index, so it is instant; logged-in users also find the people only they may see.
+Put `[rootspersona_search]` where the box should be, for example in the header, and `[rootspersona_search_results]` on a search results page; point the box to it with `[rootspersona_search results="/search/"]`. Suggestions appear while typing: people by any of their names, places and years (ё and е are the same), and the posts of the site. Names that sound alike are found too, after the exact matches: spelling variants such as Fesenko for Fisenko or Petroff for Petrov, Petrova for Petrov, and a name typed in Latin letters finds its Cyrillic spelling (this can be turned off in Settings → RootsPersona → Pages and other). Visitors search a prebuilt index, so it is instant; logged-in users also find the people only they may see.
 
 = Which shortcodes are there? =
 
@@ -106,7 +106,7 @@ Put `[rootspersona_search]` where the box should be, for example in the header, 
 
 = Who counts as living, and what do visitors see of them? =
 
-A person born less than 110 years ago without a death is living. A person without dates is judged by their own events (a burial means deceased) and by their parents, spouses and children; with no clue at all the "People without dates" setting decides. What living people show — everything, only to members, or nothing — is set in Settings → RootsPersona → Privacy, and each page can override it. Hidden people are left out of titles, menus, sitemaps, search, the front page and, if you choose, the GEDCOM export.
+A person born less than 110 years ago without a death is living; the age is a setting (Settings → RootsPersona → Privacy → Age limit of the living, from 80 to 150). A person without dates is judged by their own events (a burial means deceased) and by their parents, spouses and children; with no clue at all the "People without dates" setting decides. What living people show — everything, only to members, or nothing — is set in Settings → RootsPersona → Privacy, and each page can override it. Hidden people are left out of titles, menus, sitemaps, search, the front page and, if you choose, the GEDCOM export.
 
 = Where does the map on a persona page come from? Does it contact other servers? =
 
@@ -144,6 +144,8 @@ Upgrade to 2.4.0 first, then to the current version.
 
 = Next release (in development) =
 * New: setup wizard for new sites — from a GEDCOM file (or the demo family that comes with the plugin) to a family tree website in four steps: pages with layout and privacy, photos, a front page of the tree and search. It opens after the first activation and stays available on Tools → RootsPersona.
+* New: the age limit of the living is a setting (Settings → RootsPersona → Privacy, 110 years by default): someone without a recorded death who was born fewer years ago counts as living. It can also be set in the setup wizard.
+* New: the search finds names that sound alike — spelling variants (Fesenko — Fisenko, Petroff — Petrov, Petrova — Petrov, Toporovskaya — Taparovsky) and names typed in Latin letters for Cyrillic ones and back. They come after the exact matches; Settings → RootsPersona → Pages and other → Search turns it off.
 
 = 4.3.0 =
 * New: GEDCOM 7.0 / 7.1 import, and GEDZIP (.gdz) or .zip archives with the photos.

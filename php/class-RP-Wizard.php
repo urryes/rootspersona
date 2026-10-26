@@ -210,7 +210,8 @@ class Rootspersona_Wizard {
 		echo '</div><p class="description">' . esc_html__( 'Colours and what each page shows can be changed later in Settings → RootsPersona.', 'rootspersona' ) . '</p>';
 
 		echo '<h3>' . esc_html__( 'Living people', 'rootspersona' ) . '</h3>'
-			. '<p>' . esc_html__( 'Someone born less than 110 years ago without a recorded death counts as living. What may visitors see of them?', 'rootspersona' ) . '</p>';
+			/* translators: %d: age limit of the living, in years. */
+			. '<p>' . esc_html( sprintf( __( 'Someone born less than %d years ago without a recorded death counts as living. What may visitors see of them?', 'rootspersona' ), Rootspersona_Persona_Helper::max_age() ) ) . '</p>';
 		foreach ( array(
 			'Mbr' => __( 'Only members of the site (logged-in users) see living people — recommended', 'rootspersona' ),
 			'Pvt' => __( 'Only administrators see living people', 'rootspersona' ),
@@ -218,6 +219,7 @@ class Rootspersona_Wizard {
 		) as $v => $label ) {
 			echo '<label class="rp-wizard__radio"><input type="radio" name="privacy_living" value="' . esc_attr( $v ) . '"' . checked( $living, $v, false ) . '/> ' . esc_html( $label ) . '</label>';
 		}
+		echo '<p><label>' . esc_html__( 'Age limit of the living:', 'rootspersona' ) . ' <input type="number" class="small-text" name="living_age" min="' . (int) Rootspersona_Persona_Helper::MIN_LIVING_AGE . '" max="' . (int) Rootspersona_Persona_Helper::MAX_LIVING_AGE . '" value="' . (int) Rootspersona_Persona_Helper::max_age() . '"/> ' . esc_html__( 'years', 'rootspersona' ) . '</label></p>';
 		echo '<p><label>' . esc_html__( 'People without any dates:', 'rootspersona' ) . ' <select name="living_unknown">'
 			. '<option value="living"' . selected( $unknown, 'living', false ) . '>' . esc_html__( 'treat as living (safer)', 'rootspersona' ) . '</option>'
 			. '<option value="dead"' . selected( $unknown, 'dead', false ) . '>' . esc_html__( 'treat as deceased', 'rootspersona' ) . '</option>'
@@ -389,6 +391,9 @@ class Rootspersona_Wizard {
 		$living = isset( $_POST['privacy_living'] ) ? sanitize_text_field( wp_unslash( $_POST['privacy_living'] ) ) : '';
 		if ( in_array( $living, array( 'Pub', 'Mbr', 'Pvt' ), true ) ) {
 			$o['privacy_living'] = $living;
+		}
+		if ( isset( $_POST['living_age'] ) ) {
+			$o['living_age'] = Rootspersona_Persona_Helper::sanitize_age( sanitize_text_field( wp_unslash( $_POST['living_age'] ) ) );
 		}
 		if ( isset( $_POST['living_unknown'] ) ) {
 			$o['living_unknown'] = 'dead' === sanitize_key( wp_unslash( $_POST['living_unknown'] ) ) ? 'dead' : 'living';

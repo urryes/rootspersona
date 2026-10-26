@@ -42,7 +42,8 @@
 			_wpnonce: form.getAttribute( 'data-save-nonce' ),
 			persona_template: checked( 'persona_template' ),
 			privacy_living: checked( 'privacy_living' ),
-			living_unknown: checked( 'living_unknown' )
+			living_unknown: checked( 'living_unknown' ),
+			living_age: ( form.querySelector( '[name="living_age"]' ) || {} ).value || ''
 		} ).then( function () {
 			if ( ! total ) {
 				window.location = form.getAttribute( 'data-next' );

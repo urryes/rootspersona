@@ -3135,3 +3135,38 @@ msgstr "считать умершими"
 #: php/class-RP-Wizard.php
 msgid "treat as living (safer)"
 msgstr "считать живыми (надёжнее)"
+
+#: php/pages/class-RP-Option-Page-Builder.php
+#, php-format
+msgid "Privacy setting for living people: no recorded death and born less than %d years ago."
+msgstr "Приватность для живых людей: нет записи о смерти и родился менее %d лет назад."
+
+#: php/pages/class-RP-Option-Page-Builder.php
+msgid "Age limit of the living"
+msgstr "Предельный возраст живых"
+
+#: php/pages/class-RP-Option-Page-Builder.php
+msgid "years"
+msgstr "лет"
+
+#: php/pages/class-RP-Option-Page-Builder.php
+#, php-format
+msgid "Someone without a recorded death who was born fewer than this many years ago counts as living. 100–110 is usual (the default is 110); a smaller number shows more people, a larger one protects more. From %1$d to %2$d."
+msgstr "Человек без записи о смерти, родившийся меньше этого числа лет назад, считается живым. Обычно 100–110 (по умолчанию 110): меньшее число открывает больше людей, большее — надёжнее защищает. От %1$d до %2$d."
+
+#: php/pages/class-RP-Option-Page-Builder.php
+msgid "Also find names that sound alike"
+msgstr "Находить и созвучные имена"
+
+#: php/pages/class-RP-Option-Page-Builder.php
+msgid "spelling variants: Fesenko finds Fisenko, Petroff finds Petrov, a name typed in Latin letters finds its Cyrillic spelling. Exact matches come first."
+msgstr "варианты написания: по «Фесенко» найдётся Фисенко, по «Петроф» — Петров, имя, набранное латиницей, найдёт его написание кириллицей. Точные совпадения идут первыми."
+
+#: php/class-RP-Wizard.php
+#, php-format
+msgid "Someone born less than %d years ago without a recorded death counts as living. What may visitors see of them?"
+msgstr "Живым считается человек, родившийся менее %d лет назад, если нет записи о смерти. Что о живых могут видеть посетители?"
+
+#: php/class-RP-Wizard.php
+msgid "Age limit of the living:"
+msgstr "Предельный возраст живых:"

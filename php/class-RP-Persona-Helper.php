@@ -116,7 +116,7 @@ class Rootspersona_Persona_Helper
         }
         $birth_year = self::year_of(isset($persona->birth_date) ? $persona->birth_date : '');
         if ($birth_year) {
-            if ($birth_year + self::MAX_AGE < (int) gmdate('Y')) {
+            if ($birth_year + self::max_age() < (int) gmdate('Y')) {
                 return false;
             }
             // Young enough to be alive, unless a burial or similar says otherwise.
@@ -126,8 +126,36 @@ class Rootspersona_Persona_Helper
         return self::family_says_living($persona, false);
     }
 
-    /** People older than this are taken as deceased (years). */
+    /** People older than this are taken as deceased (years): default of the "Age limit of the living" setting. */
     const MAX_AGE = 110;
+
+    /** Range allowed for the "Age limit of the living" setting (years). */
+    const MIN_LIVING_AGE = 80;
+    const MAX_LIVING_AGE = 150;
+
+    /**
+     * "Age limit of the living" setting: someone without a recorded death who was born
+     * fewer than this many years ago counts as living.
+     *
+     * @return int
+     */
+    public static function max_age()
+    {
+        $options = get_option('rootspersona_plugin');
+        return self::sanitize_age(is_array($options) && isset($options['living_age']) ? $options['living_age'] : self::MAX_AGE);
+    }
+
+    /**
+     * @param mixed $age
+     * @return int Within MIN_LIVING_AGE..MAX_LIVING_AGE; MAX_AGE when not a number.
+     */
+    public static function sanitize_age($age)
+    {
+        if (!is_numeric($age)) {
+            return self::MAX_AGE;
+        }
+        return max(self::MIN_LIVING_AGE, min(self::MAX_LIVING_AGE, (int) $age));
+    }
 
     /**
      * Last four-digit year in a GEDCOM date ("ABT 1890", "BET 1852 AND 1854" -> 1854).
@@ -149,9 +177,9 @@ class Rootspersona_Persona_Helper
      * without a birth year (or to catch a burial recorded without a death).
      *
      * Deceased when: an own death/burial/cremation/probate event; an own event more
-     * than MAX_AGE years ago; a marriage or a child's birth more than MAX_AGE-15
-     * years ago; a spouse born more than MAX_AGE+20 years ago; a parent born more
-     * than MAX_AGE+50 years ago. Living when recent dates point that way. With no
+     * than max_age() years ago; a marriage or a child's birth more than max_age()-15
+     * years ago; a spouse born more than max_age()+20 years ago; a parent born more
+     * than max_age()+50 years ago. Living when recent dates point that way. With no
      * clue at all, the "People without dates" setting decides (living by default).
      *
      * @param Rootspersona_Persona $persona
@@ -172,6 +200,7 @@ class Rootspersona_Persona_Helper
         }
 
         $now     = (int) gmdate('Y');
+        $max     = self::max_age();
         $dead    = false;
         $alive   = false;
         $rows    = Rootspersona_Dao_Factory::get_rp_persona_dao()->get_living_clues($persona->id, $batch_id);
@@ -184,35 +213,35 @@ class Rootspersona_Persona_Helper
                 case 'self':
                     if ($died) {
                         $dead = true;
-                    } elseif ($year && $year < $now - self::MAX_AGE) {
+                    } elseif ($year && $year < $now - $max) {
                         $dead = true;
                     } elseif ($year && $year >= $now - 90) {
                         $alive = true;
                     }
                     break;
                 case 'fam':
-                    if ($year && $year < $now - self::MAX_AGE + 15) {
+                    if ($year && $year < $now - $max + 15) {
                         $dead = true;
                     } elseif ($year && $year >= $now - 60) {
                         $alive = true;
                     }
                     break;
                 case 'child':
-                    if ($born && $year && $year < $now - self::MAX_AGE + 15) {
+                    if ($born && $year && $year < $now - $max + 15) {
                         $dead = true;
                     } elseif ($born && $year && $year >= $now - 60) {
                         $alive = true;
                     }
                     break;
                 case 'spouse':
-                    if ($born && $year && $year < $now - self::MAX_AGE - 20) {
+                    if ($born && $year && $year < $now - $max - 20) {
                         $dead = true;
                     } elseif ($born && $year && $year >= $now - 80) {
                         $alive = true;
                     }
                     break;
                 case 'parent':
-                    if ($born && $year && $year < $now - self::MAX_AGE - 50) {
+                    if ($born && $year && $year < $now - $max - 50) {
                         $dead = true;
                     } elseif ($born && $year && $year >= $now - 80) {
                         $alive = true;

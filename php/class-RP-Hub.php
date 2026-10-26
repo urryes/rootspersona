@@ -172,9 +172,10 @@ class Rootspersona_Hub {
 				}
 			}
 		}
-		$now = (int) gmdate( 'Y' );
+		$now     = (int) gmdate( 'Y' );
+		$max_age = Rootspersona_Persona_Helper::max_age();
 		foreach ( $people as $k => $x ) {
-			if ( empty( $x['dead'] ) && ! empty( $x['by'] ) && $x['by'] + Rootspersona_Persona_Helper::MAX_AGE < $now ) {
+			if ( empty( $x['dead'] ) && ! empty( $x['by'] ) && $x['by'] + $max_age < $now ) {
 				$people[ $k ]['dead'] = 1;
 			}
 		}
