@@ -3453,3 +3453,42 @@ msgstr "Показывать «Кем приходится?» на страни�
 #: php/class-RP-Kinship.php
 msgid "Visitors mark themselves once (\"This is me\", kept in their browser), and every persona page tells how its person is related to them; any two people can be compared. A page of its own: [rootspersona_kinship batch=\"1\"]."
 msgstr "Посетитель один раз отмечает себя («Это я», запоминается в его браузере), и на каждой странице видно, кем ему приходится этот человек; можно сравнить и любых двоих. Отдельная страница: [rootspersona_kinship batch=\"1\"]."
+
+#: php/pages/class-RP-Upload-Page-Builder.php
+msgid "If the tree is already on the site:"
+msgstr "Если древо уже есть на сайте:"
+
+#: php/pages/class-RP-Upload-Page-Builder.php
+msgid "Update"
+msgstr "Обновить"
+
+#: php/pages/class-RP-Upload-Page-Builder.php
+msgid "add the new, change what changed, remove families that are no longer in the file; people who are no longer in the file stay with their pages (they are listed in the report)."
+msgstr "добавить новых, обновить изменившихся, убрать семьи, которых больше нет в файле; люди, которых нет в файле, остаются со своими страницами (они будут перечислены в отчёте)."
+
+#: php/pages/class-RP-Upload-Page-Builder.php
+msgid "Only add the new"
+msgstr "Только добавить новых"
+
+#: php/pages/class-RP-Upload-Page-Builder.php
+msgid "people and families already on the site are left exactly as they are (also what was edited on the site); only those who are not there yet are added."
+msgstr "люди и семьи, которые уже есть на сайте, остаются в точности как есть (в том числе исправленное на сайте); добавляются только те, кого ещё нет."
+
+#: php/pages/class-RP-Upload-Page-Builder.php
+msgid "Replace with the file"
+msgstr "Заменить файлом"
+
+#: php/pages/class-RP-Upload-Page-Builder.php
+msgid "like Update, and people who are no longer in the file are removed; their pages go to the trash, where they can be restored."
+msgstr "как «Обновить», и вдобавок удаляются люди, которых больше нет в файле; их страницы уходят в корзину, откуда их можно вернуть."
+
+#: php/pages/class-RP-Upload-Page-Builder.php
+msgid "Only the new were added: people and families already on the site were left as they are."
+msgstr "Добавлены только новые: люди и семьи, которые уже были на сайте, остались как были."
+
+#: php/pages/class-RP-Upload-Page-Builder.php
+msgid "%1$d person of the site is not in the file and was removed; the page went to the trash: %2$s."
+msgid_plural "%1$d people of the site are not in the file and were removed; their pages went to the trash: %2$s."
+msgstr[0] "%1$d человек с сайта отсутствует в файле и удалён; страница — в корзине: %2$s."
+msgstr[1] "%1$d человека с сайта отсутствуют в файле и удалены; страницы — в корзине: %2$s."
+msgstr[2] "%1$d человек с сайта отсутствуют в файле и удалены; страницы — в корзине: %2$s."

@@ -107,6 +107,14 @@ class Rootspersona_Gedcom_Loader
      */
     public $fresh_batch = false;
 
+    /**
+     * "Only add the new" upload: people and families already in the tree are
+     * left as they are; a family already there only gains children it lacks.
+     *
+     * @var bool
+     */
+    public $add_only = false;
+
     /** The record being loaded is new in a fresh tree (see $fresh_batch). */
     private $fresh = false;
 
@@ -235,6 +243,10 @@ class Rootspersona_Gedcom_Loader
         $fam->indi_batch_id2 = $this->batch_id;
         $fam->auto_rec_id = $family->auto_rec_id;
         $fam->ged_change_date = $family->change_date->date;
+        if ($this->add_only && isset($this->known['fam'][(string) $family->id])) {
+            $this->add_missing_children($family);
+            return $family->id;
+        }
         if (isset($this->known['fam'][(string) $family->id])) {
             $need_update = true;
             $famid       = $family->id;
@@ -409,6 +421,11 @@ class Rootspersona_Gedcom_Loader
         $indi->anc_rec_file_nbr = $person->anc_file_nbr;
         $indi->auto_rec_id = $person->auto_rec_id;
         $indi->ged_change_date = $person->change_date->date;
+        if ($this->add_only && isset($this->known['indi'][(string) $person->id])) {
+            // Already in the tree: left as it is, only linked to families that are new.
+            $this->link_new_families($person);
+            return $person;
+        }
         if (isset($this->known['indi'][(string) $person->id])) {
             $need_update = true;
         } else {
@@ -1463,6 +1480,91 @@ class Rootspersona_Gedcom_Loader
      *
      * @param string[] $ids
      */
+    /**
+     * "Only add the new": children of the file that a family already in the tree lacks.
+     *
+     * @param Rootspersona_Family_Record $family
+     */
+    /**
+     * "Only add the new": links of a person already in the tree to the families of the file that are new.
+     *
+     * @param Rootspersona_Individual_Record $person
+     */
+    private function link_new_families($person)
+    {
+        foreach (array('S' => (array) $person->spouse_family_links, 'C' => (array) $person->child_family_links) as $type => $links) {
+            foreach ($links as $f) {
+                if (null === $f->family_id || isset($this->known['fam'][(string) $f->family_id])) {
+                    continue;
+                }
+                if ('C' === $type && false !== stripos((string) $f->linkage_status, 'disproven')) {
+                    continue;
+                }
+                $link = new Rootspersona_Indi_Fam();
+                $link->indi_id = $person->id;
+                $link->indi_batch_id = $this->batch_id;
+                $link->fam_id = $f->family_id;
+                $link->fam_batch_id = $this->batch_id;
+                $link->link_type = $type;
+                if ('C' === $type) {
+                    $link->link_status = $f->linkage_status;
+                    $link->pedigree = $f->linkage_type;
+                }
+                try {
+                    Rootspersona_Dao_Factory::get_rp_indi_fam_dao()->insert($link);
+                } catch (Exception $e) {
+                    if (!$this->is_duplicate_key($e)) {
+                        throw $e;
+                    }
+                }
+            }
+        }
+    }
+
+    private function add_missing_children($family)
+    {
+        global $wpdb;
+        $have = array_flip((array) $wpdb->get_col($wpdb->prepare("SELECT child_id FROM {$this->t('fam_child')} WHERE fam_id = %s AND fam_batch_id = %d", $family->id, $this->batch_id))); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+        foreach ($family->children as $child) {
+            if (isset($have[(string) $child])) {
+                continue;
+            }
+            $fam_child = new Rootspersona_Fam_Child();
+            $fam_child->fam_id = $family->id;
+            $fam_child->fam_batch_id = $this->batch_id;
+            $fam_child->child_id = $child;
+            $fam_child->indi_batch_id = $this->batch_id;
+            Rootspersona_Dao_Factory::get_rp_fam_child_dao()->insert($fam_child);
+        }
+    }
+
+    /**
+     * "Replace" upload: people of the tree who are no longer in the file lose
+     * their data; their pages go to the trash (see the import session).
+     *
+     * @param string[] $ids
+     */
+    public function delete_people($ids)
+    {
+        global $wpdb;
+        foreach ((array) $ids as $id) {
+            $id  = (string) $id;
+            $old = $this->old_events('indi_event', 'indi_id', $id);
+            $this->delete_events(wp_list_pluck($old, 'id'));
+            $this->replace_cites('indi_cite', array('indi_id' => $id, 'indi_batch_id' => $this->batch_id), array());
+            $this->delete_media_links('I', array($id));
+            Rootspersona_Dao_Factory::get_rp_indi_name_dao()->delete_by_indi_id($id, $this->batch_id);
+            Rootspersona_Dao_Factory::get_rp_indi_note_dao()->delete_by_indi_id($id, $this->batch_id);
+            // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+            $wpdb->delete($this->t('indi_event'), array('indi_id' => $id, 'indi_batch_id' => $this->batch_id));
+            $wpdb->delete($this->t('indi_fam'), array('indi_id' => $id, 'indi_batch_id' => $this->batch_id));
+            $wpdb->delete($this->t('fam_child'), array('child_id' => $id, 'indi_batch_id' => $this->batch_id));
+            $wpdb->delete($this->t('indi_option'), array('indi_id' => $id, 'indi_batch_id' => $this->batch_id));
+            $wpdb->delete($this->t('indi'), array('id' => $id, 'batch_id' => $this->batch_id));
+            // phpcs:enable
+        }
+    }
+
     public function delete_families($ids)
     {
         global $wpdb;

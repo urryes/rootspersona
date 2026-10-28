@@ -68,7 +68,8 @@ class Rootspersona_Gedcom_Import_Session {
 	 * @return string Token identifying this import; pass to process_chunk()/cancel().
 	 * @throws Exception If the uploaded file could not be moved into place.
 	 */
-	public function start( $tmp_uploaded_path, $batch_id, $time_budget_seconds, $force = false ) {
+	public function start( $tmp_uploaded_path, $batch_id, $time_budget_seconds, $force = false, $mode = 'update' ) {
+		$mode = in_array( $mode, array( 'update', 'add', 'replace' ), true ) ? $mode : 'update';
 		self::cleanup_stale();
 		$dir = self::ensure_dir();
 
@@ -113,7 +114,7 @@ class Rootspersona_Gedcom_Import_Session {
 			$encoding = Rootspersona_Gedcom_Encoding::normalize( $dest );
 			// GEDCOM 7 is read through its 5.5.1 form.
 			$v7 = Rootspersona_Gedcom7::to_551( $dest );
-			$remap    = Rootspersona_Gedcom_Remap::prepare( $dest, $batch_id, $force );
+			$remap    = Rootspersona_Gedcom_Remap::prepare( $dest, $batch_id, $force, $mode );
 		} catch ( Exception $e ) {
 			$this->delete_file( $dest );
 			Rootspersona_Gedcom_Zip::remove( $media_dir );
@@ -131,6 +132,7 @@ class Rootspersona_Gedcom_Import_Session {
 
 		$state = array(
 			'media_dir'   => $media_dir,
+			'mode'        => $mode,
 			'remap'       => $remap,
 			'file'        => $dest,
 			'batch_id'    => $batch_id,
@@ -214,6 +216,7 @@ class Rootspersona_Gedcom_Import_Session {
 		try {
 			$loader              = new Rootspersona_Gedcom_Loader();
 			$loader->fresh_batch = ! empty( $state['fresh'] );
+			$loader->add_only    = isset( $state['mode'] ) && 'add' === $state['mode'];
 			$result              = $loader->load_tables_chunk( $state['file'], $state['batch_id'], $state['resume'], $time_budget );
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 			$wpdb->query( 'COMMIT' );
@@ -247,6 +250,9 @@ class Rootspersona_Gedcom_Import_Session {
 				$cleaner->delete_families( $state['remap']['stale_families'] );
 				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 				$wpdb->query( 'COMMIT' );
+			}
+			if ( ! empty( $state['remap']['gone_people'] ) ) {
+				$this->remove_people( $state['batch_id'], $state['remap']['gone_people'] );
 			}
 			if ( ! empty( $state['media_dir'] ) ) {
 				// The tree is in: now the photos of the archive, a few per step.
@@ -394,6 +400,32 @@ class Rootspersona_Gedcom_Import_Session {
 	/**
 	 * The end of an import: report kept for the next page, temp files removed.
 	 */
+	/**
+	 * "Replace" upload: people no longer in the file lose their data, their pages go to the trash.
+	 *
+	 * @param int      $batch_id
+	 * @param string[] $ids
+	 */
+	private function remove_people( $batch_id, $ids ) {
+		global $wpdb;
+		$in    = implode( ',', array_fill( 0, count( $ids ), '%s' ) );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
+		$pages = $wpdb->get_col( $wpdb->prepare( "SELECT wp_page_id FROM {$wpdb->prefix}rootspersona_indi WHERE batch_id = %d AND id IN ($in)", array_merge( array( $batch_id ), $ids ) ) );
+		$cleaner           = new Rootspersona_Gedcom_Loader();
+		$cleaner->batch_id = $batch_id;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$wpdb->query( 'START TRANSACTION' );
+		$cleaner->delete_people( $ids );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$wpdb->query( 'COMMIT' );
+		foreach ( (array) $pages as $page ) {
+			if ( (int) $page > 0 && get_post( (int) $page ) ) {
+				wp_trash_post( (int) $page );
+			}
+		}
+		Rootspersona_Log::info( 'Replace upload: ' . count( $ids ) . ' people not in the file removed, ' . count( array_filter( (array) $pages ) ) . ' pages to the trash.' );
+	}
+
 	private function finish( $state, $key ) {
 		set_transient( 'rootspersona_import_report_' . sanitize_key( (string) $state['batch_id'] ), isset( $state['remap']['report'] ) ? $state['remap']['report'] : array(), DAY_IN_SECONDS );
 		// The tree chart follows the tree: names, years and pages may have changed.

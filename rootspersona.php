@@ -1138,7 +1138,7 @@ if ( ! class_exists( 'Roots_Persona' ) ) {
                         // Moves the upload into persistent temp storage and starts the chunked-import
                         // transient; the actual parsing happens later, one time-boxed AJAX chunk at a time.
                         try {
-                            $import_token = $session->start( $fileName, $batch_id, $step_seconds, ! empty( $_POST['rp_force_numbers'] ) );
+                            $import_token = $session->start( $fileName, $batch_id, $step_seconds, ! empty( $_POST['rp_force_numbers'] ), isset( $_POST['rp_upload_mode'] ) ? sanitize_key( wp_unslash( $_POST['rp_upload_mode'] ) ) : 'update' );
                         } catch ( Rootspersona_Gedcom_Mismatch $e ) {
                             $msg = $e->getMessage();
                         }

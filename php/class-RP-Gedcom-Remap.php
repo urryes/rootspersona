@@ -28,13 +28,15 @@ class Rootspersona_Gedcom_Remap {
 	 * @param string     $file  GEDCOM file, rewritten in place when numbers change.
 	 * @param string|int $batch
 	 * @param bool       $force Import even when the numbering looks different.
-	 * @return array {report: string[], stale_families: string[]}
+	 * @param string     $mode  update | add (only the new) | replace (also remove who is not in the file).
+	 * @return array {report: string[], stale_families: string[], gone_people: string[]}
 	 * @throws Rootspersona_Gedcom_Mismatch When the numbering differs and $force is false.
 	 */
-	public static function prepare( $file, $batch, $force = false ) {
+	public static function prepare( $file, $batch, $force = false, $mode = 'update' ) {
 		$out  = array(
 			'report'         => array(),
 			'stale_families' => array(),
+			'gone_people'    => array(),
 		);
 		$site = self::site( $batch );
 		if ( ! $site['people'] ) {
@@ -293,13 +295,19 @@ class Rootspersona_Gedcom_Remap {
 		foreach ( $site['people'] as $sid => $s ) {
 			if ( ! isset( $used[ $sid ] ) ) {
 				$gone[] = $sid . ' ' . $s['name'];
+				if ( 'replace' === $mode ) {
+					$out['gone_people'][] = (string) $sid;
+				}
 			}
 		}
-		if ( $gone ) {
+		if ( $gone && 'replace' === $mode ) {
+			/* translators: 1: number of people, 2: their numbers and names */
+			$out['report'][] = sprintf( _n( '%1$d person of the site is not in the file and was removed; the page went to the trash: %2$s.', '%1$d people of the site are not in the file and were removed; their pages went to the trash: %2$s.', count( $gone ), 'rootspersona' ), count( $gone ), implode( ', ', array_slice( $gone, 0, 10 ) ) . ( count( $gone ) > 10 ? '…' : '' ) );
+		} elseif ( $gone ) {
 			/* translators: 1: number of people, 2: their numbers and names */
 			$out['report'][] = sprintf( _n( '%1$d person of the site is not in the file; the data and the page stay: %2$s.', '%1$d people of the site are not in the file; their data and pages stay: %2$s.', count( $gone ), 'rootspersona' ), count( $gone ), implode( ', ', array_slice( $gone, 0, 10 ) ) . ( count( $gone ) > 10 ? '…' : '' ) );
 		}
-		foreach ( array_keys( $site['families'] ) as $sid ) {
+		foreach ( 'add' === $mode ? array() : array_keys( $site['families'] ) as $sid ) {
 			if ( ! isset( $fused[ $sid ] ) ) {
 				$out['stale_families'][] = (string) $sid;
 			}
@@ -308,7 +316,10 @@ class Rootspersona_Gedcom_Remap {
 			/* translators: %d: number of families */
 			$out['report'][] = sprintf( _n( '%d family that is no longer in the file was removed.', '%d families that are no longer in the file were removed.', count( $out['stale_families'] ), 'rootspersona' ), count( $out['stale_families'] ) );
 		}
-		Rootspersona_Log::info( 'Renumbering check: ' . count( $changes ) . ' numbers rewritten, ' . $by_code . ' people recognised by code, ' . $by_name . ' by name, ' . count( $fresh ) . ' new numbers, ' . count( $out['stale_families'] ) . ' families to remove, ' . count( $different ) . ' of ' . $compared . ' unconfirmed numbers differ.' );
+		if ( 'add' === $mode ) {
+			$out['report'][] = __( 'Only the new were added: people and families already on the site were left as they are.', 'rootspersona' );
+		}
+		Rootspersona_Log::info( 'Upload mode: ' . $mode . '. Renumbering check: ' . count( $changes ) . ' numbers rewritten, ' . $by_code . ' people recognised by code, ' . $by_name . ' by name, ' . count( $fresh ) . ' new numbers, ' . count( $out['stale_families'] ) . ' families to remove, ' . count( $different ) . ' of ' . $compared . ' unconfirmed numbers differ.' );
 		return $out;
 	}
 
