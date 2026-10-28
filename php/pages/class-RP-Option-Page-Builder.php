@@ -337,6 +337,10 @@ class Rootspersona_Option_Page_Builder
 		$this->show_checkbox( $options, 'no_sound_search', __( 'Also find names that sound alike', 'rootspersona' ), __( 'spelling variants: Fesenko finds Fisenko, Petroff finds Petrov, a name typed in Latin letters finds its Cyrillic spelling. Exact matches come first.', 'rootspersona' ) );
 		$this->row_end();
 
+		$this->row_start( __( 'Suggest a correction', 'rootspersona' ) );
+		$this->yes_checkbox( $options, 'suggest_on', __( 'Show the "Suggest a correction" form at the end of persona pages', 'rootspersona' ) );
+		$this->row_end( __( 'Relatives and visitors can write what is wrong or missing. Notes come to Tools → Suggested corrections and by e-mail to the site address; nothing on the site changes by itself.', 'rootspersona' ) );
+
 		$this->row_start( __( 'Donation button', 'rootspersona' ) );
 		$this->show_checkbox( $options, 'hide_donation', __( 'Show the PayPal donation button on this page', 'rootspersona' ), '', 'true', 'false' );
 		$this->row_end();

@@ -85,6 +85,7 @@ class Rootspersona_Persona_Templates {
 	 *  map     — places of the person's events on a map;
 	 *  sources — sources cited for the person;
 	 *  rest   — family + photos + map + sources;
+	 *  suggest — only the "Suggest a correction" form (when switched on);
 	 *  all    — everything (default).
 	 *
 	 * @param array $atts
@@ -92,7 +93,7 @@ class Rootspersona_Persona_Templates {
 	 */
 	public static function resolve_part( $atts ) {
 		$part = is_array( $atts ) && ! empty( $atts['part'] ) ? sanitize_key( (string) $atts['part'] ) : 'all';
-		return in_array( $part, array( 'all', 'intro', 'family', 'photos', 'map', 'sources', 'rest' ), true ) ? $part : 'all';
+		return in_array( $part, array( 'all', 'intro', 'family', 'photos', 'map', 'sources', 'rest', 'suggest' ), true ) ? $part : 'all';
 	}
 
 	/**

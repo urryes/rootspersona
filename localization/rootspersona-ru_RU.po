@@ -3201,3 +3201,163 @@ msgstr "Супруги: %s"
 #: php/class-RP-Chart.php
 msgid "Drag to move, wheel or two fingers to zoom. Click a person to light up their ancestors and descendants; Ctrl+click opens the page at once."
 msgstr "Перетаскивайте схему, колёсико или два пальца — масштаб. Щелчок по человеку подсвечивает его предков и потомков; Ctrl+щелчок сразу открывает страницу."
+
+#: php/class-RP-Suggest.php
+msgid "Suggested corrections"
+msgstr "Правки от родни"
+
+#: php/class-RP-Suggest.php
+msgid "Suggested correction"
+msgstr "Правка от родни"
+
+#: php/class-RP-Suggest.php
+msgid "Search suggestions"
+msgstr "Искать в правках"
+
+#: php/class-RP-Suggest.php
+msgid "No suggestions yet."
+msgstr "Правок пока нет."
+
+#: php/class-RP-Suggest.php
+msgid "No suggestions in the trash."
+msgstr "В корзине правок нет."
+
+#: php/class-RP-Suggest.php
+msgctxt "suggested correction"
+msgid "New"
+msgstr "Новая"
+
+#: php/class-RP-Suggest.php
+msgctxt "suggested correction"
+msgid "Done"
+msgstr "Внесена"
+
+#: php/class-RP-Suggest.php
+msgid "New <span class=\"count\">(%s)</span>"
+msgid_plural "New <span class=\"count\">(%s)</span>"
+msgstr[0] "Новая <span class=\"count\">(%s)</span>"
+msgstr[1] "Новые <span class=\"count\">(%s)</span>"
+msgstr[2] "Новые <span class=\"count\">(%s)</span>"
+
+#: php/class-RP-Suggest.php
+msgid "Done <span class=\"count\">(%s)</span>"
+msgid_plural "Done <span class=\"count\">(%s)</span>"
+msgstr[0] "Внесена <span class=\"count\">(%s)</span>"
+msgstr[1] "Внесены <span class=\"count\">(%s)</span>"
+msgstr[2] "Внесены <span class=\"count\">(%s)</span>"
+
+#: php/class-RP-Suggest.php
+msgid "Thank you! Your note has been sent to the keeper of the family tree."
+msgstr "Спасибо! Ваше сообщение отправлено хранителю родословного древа."
+
+#: php/class-RP-Suggest.php
+msgid "Suggest a correction"
+msgstr "Предложить правку"
+
+#: php/class-RP-Suggest.php
+msgid "Do you know more about this person, or is something wrong — a date, a name, a place, a relative? Write it here; the keeper of the family tree will check it and add it to the tree. Photos and documents can be sent later in reply."
+msgstr "Знаете об этом человеке больше или заметили ошибку — в дате, имени, месте, родственниках? Напишите здесь: хранитель древа проверит и внесёт. Фотографии и документы можно будет прислать потом, в ответном письме."
+
+#: php/class-RP-Suggest.php
+msgid "What should be corrected or added"
+msgstr "Что исправить или добавить"
+
+#: php/class-RP-Suggest.php
+msgid "Your name"
+msgstr "Ваше имя"
+
+#: php/class-RP-Suggest.php
+msgid "E-mail or phone, for questions"
+msgstr "Почта или телефон — для уточнений"
+
+#: php/class-RP-Suggest.php
+msgid "Your name and contact are seen only by the keeper of the tree; they are not shown on the site."
+msgstr "Ваше имя и контакт увидит только хранитель древа, на сайте они не показываются."
+
+#: php/class-RP-Suggest.php
+msgid "Send"
+msgstr "Отправить"
+
+#: php/class-RP-Suggest.php
+msgid "Please write what should be corrected or added."
+msgstr "Напишите, пожалуйста, что исправить или добавить."
+
+#: php/class-RP-Suggest.php
+msgid "Too many notes from you in the last hour. Please try again later."
+msgstr "За последний час от вас уже много сообщений. Попробуйте, пожалуйста, позже."
+
+#: php/class-RP-Suggest.php
+msgid "The page was open for too long. Please reload it and send the note again."
+msgstr "Страница была открыта слишком долго. Обновите её и отправьте сообщение ещё раз."
+
+#: php/class-RP-Suggest.php
+msgid "The note could not be sent. Please try again."
+msgstr "Не удалось отправить сообщение. Попробуйте ещё раз."
+
+#: php/class-RP-Suggest.php
+msgid "[%1$s] Suggested correction: %2$s"
+msgstr "[%1$s] Правка от родни: %2$s"
+
+#: php/class-RP-Suggest.php
+msgid "Person:"
+msgstr "Человек:"
+
+#: php/class-RP-Suggest.php
+msgid "From:"
+msgstr "От кого:"
+
+#: php/class-RP-Suggest.php
+msgid "All suggestions:"
+msgstr "Все правки:"
+
+#: php/class-RP-Suggest.php
+msgid "Person"
+msgstr "Человек"
+
+#: php/class-RP-Suggest.php
+msgid "Suggestion"
+msgstr "Правка"
+
+#: php/class-RP-Suggest.php
+msgid "From"
+msgstr "От кого"
+
+#: php/class-RP-Suggest.php
+msgid "Status"
+msgstr "Состояние"
+
+#: php/class-RP-Suggest.php
+msgid "Date"
+msgstr "Дата"
+
+#: php/class-RP-Suggest.php
+msgid "Mark as entered in the tree"
+msgstr "Отметить: внесено в древо"
+
+#: php/class-RP-Suggest.php
+msgid "Back to new"
+msgstr "Вернуть в новые"
+
+#: php/class-RP-Suggest.php
+msgid "Read in full"
+msgstr "Прочитать целиком"
+
+#: php/class-RP-Suggest.php
+msgid "Sorry, you are not allowed to do that."
+msgstr "Извините, у вас нет прав на это действие."
+
+#: php/class-RP-Suggest.php
+msgid "Notes that visitors sent from the persona pages. Enter what is right in your family tree program, then mark the note as entered; the next GEDCOM upload brings the change to the site."
+msgstr "Сообщения, которые посетители отправили со страниц людей. Внесите верные сведения в свою программу родословной и отметьте правку как внесённую — со следующей загрузкой GEDCOM изменение появится на сайте."
+
+#: php/class-RP-Suggest.php
+msgid "The form is switched off: Settings → RootsPersona → Pages and other."
+msgstr "Форма выключена: Настройки → RootsPersona → Страницы и прочее."
+
+#: php/class-RP-Suggest.php
+msgid "Show the \"Suggest a correction\" form at the end of persona pages"
+msgstr "Показывать форму «Предложить правку» внизу страниц людей"
+
+#: php/class-RP-Suggest.php
+msgid "Relatives and visitors can write what is wrong or missing. Notes come to Tools → Suggested corrections and by e-mail to the site address; nothing on the site changes by itself."
+msgstr "Родные и посетители смогут написать, что неверно или чего не хватает. Сообщения приходят в Инструменты → Правки от родни и на почту сайта; сам сайт при этом ничего не меняет."

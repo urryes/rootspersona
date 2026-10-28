@@ -1,0 +1,83 @@
+/* "Suggest a correction" at the end of a persona page. Colours follow the template palette when set. */
+.rp-suggest {
+	margin: 24px 0 8px;
+	clear: both;
+}
+.rp-suggest__box {
+	border: 1px solid var(--rp-line, #d9cfc1);
+	border-radius: var(--rp-radius-sm, 6px);
+	background: var(--rp-surface, #f4efe7);
+	padding: 0 14px;
+}
+.rp-suggest__toggle {
+	cursor: pointer;
+	padding: 10px 0;
+	font-weight: 600;
+	color: var(--rp-accent, #7a4b25);
+}
+.rp-suggest__box[open] .rp-suggest__toggle {
+	border-bottom: 1px solid var(--rp-line, #d9cfc1);
+	margin-bottom: 10px;
+}
+.rp-suggest__form label {
+	display: block;
+	font-size: .9em;
+	margin-bottom: 4px;
+}
+.rp-suggest__form textarea,
+.rp-suggest__form input[type="text"] {
+	width: 100%;
+	box-sizing: border-box;
+	padding: 8px;
+	border: 1px solid var(--rp-line, #d9cfc1);
+	border-radius: 4px;
+	background: #fff;
+	font: inherit;
+}
+.rp-suggest__row {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+}
+.rp-suggest__row > span {
+	flex: 1 1 220px;
+}
+.rp-suggest__hint,
+.rp-suggest__privacy {
+	font-size: .9em;
+	opacity: .85;
+}
+.rp-suggest__trap {
+	position: absolute !important;
+	left: -9999px !important;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+}
+.rp-suggest__send {
+	cursor: pointer;
+	padding: 8px 20px;
+	border: 0;
+	border-radius: 4px;
+	background: var(--rp-accent, #7a4b25);
+	color: #fff;
+	font: inherit;
+	font-weight: 600;
+}
+.rp-suggest__send:hover,
+.rp-suggest__send:focus {
+	filter: brightness(1.1);
+}
+.rp-suggest__done,
+.rp-suggest__error {
+	padding: 10px 14px;
+	border-radius: var(--rp-radius-sm, 6px);
+}
+.rp-suggest__done {
+	background: #e8f3e6;
+	border: 1px solid #9cc596;
+}
+.rp-suggest__error {
+	background: #fbeaea;
+	border: 1px solid #e0a3a3;
+}

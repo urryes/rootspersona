@@ -40,6 +40,7 @@ Everything is free. No account, no external service, your data stays on your sit
 * A front page for the tree: the tree in numbers, faces of the older generations, remembrance days around today, ways into the tree, births per decade, families by surname, places on a map.
 * Instant search over people (all their names, places and years) and the posts of the site; it also finds names that sound alike (Fesenko — Fisenko, Petroff — Petrov, Latin or Cyrillic letters).
 * An index of people and a top surnames widget.
+* "Suggest a correction" at the end of a persona page: relatives write what is wrong or missing, the note comes to the keeper of the tree (switch it on in Settings → RootsPersona → Pages and other).
 
 = Privacy =
 
@@ -97,6 +98,7 @@ Put `[rootspersona_search]` where the box should be, for example in the header, 
 
 * `[rootsPersona personId="I1" batchId="1" /]` — the persona page (`part="…"` for a part of it, see above).
 * `[rootsPersonaIndexPage batchId="1" /]` — index of all people.
+* `[rootsPersona personId="I1" batchId="1" part="suggest" /]` — only the "Suggest a correction" form, for page layouts that place it themselves.
 * `[rootspersona_hub]` and its parts — front page of the tree.
 * `[rootspersona_search]`, `[rootspersona_search_results]` — search.
 * `[rootspersona_chart]` — the chart of the whole tree uploaded on Tools → RootsPersona → Tree chart.
@@ -147,6 +149,7 @@ Upgrade to 2.4.0 first, then to the current version.
 * New: the age limit of the living is a setting (Settings → RootsPersona → Privacy, 110 years by default): someone without a recorded death who was born fewer years ago counts as living. It can also be set in the setup wizard.
 * New: the search finds names that sound alike — spelling variants (Fesenko — Fisenko, Petroff — Petrov, Petrova — Petrov, Toporovskaya — Taparovsky) and names typed in Latin letters for Cyrillic ones and back. They come after the exact matches; Settings → RootsPersona → Pages and other → Search turns it off.
 * New: tree chart — a click on a person lights up their ancestors (blue), descendants (green) and spouses (purple), the others step back; a card shows the photo and name from the box, how many relatives are on the chart, "Open the page" and "Show them all". A link with #person=I123 opens the chart with that person chosen. Ctrl+click (or the middle button) opens the page at once, as before.
+* New: "Suggest a correction" — a form at the end of persona pages where relatives write what is wrong or missing (a date, a name, a relative). Notes are listed on Tools → Suggested corrections and sent by e-mail to the site address; the owner enters them in the genealogy program and marks them as entered, so the GEDCOM file stays the one place where the tree is kept. Off by default: Settings → RootsPersona → Pages and other. It works on cached pages and without JavaScript, with a hidden field, a fill-in time check and an hourly limit against spam.
 
 = 4.3.0 =
 * New: GEDCOM 7.0 / 7.1 import, and GEDZIP (.gdz) or .zip archives with the photos.

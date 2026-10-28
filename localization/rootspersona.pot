@@ -3197,3 +3197,161 @@ msgstr ""
 #: php/class-RP-Chart.php
 msgid "Drag to move, wheel or two fingers to zoom. Click a person to light up their ancestors and descendants; Ctrl+click opens the page at once."
 msgstr ""
+
+#: php/class-RP-Suggest.php
+msgid "Suggested corrections"
+msgstr ""
+
+#: php/class-RP-Suggest.php
+msgid "Suggested correction"
+msgstr ""
+
+#: php/class-RP-Suggest.php
+msgid "Search suggestions"
+msgstr ""
+
+#: php/class-RP-Suggest.php
+msgid "No suggestions yet."
+msgstr ""
+
+#: php/class-RP-Suggest.php
+msgid "No suggestions in the trash."
+msgstr ""
+
+#: php/class-RP-Suggest.php
+msgctxt "suggested correction"
+msgid "New"
+msgstr ""
+
+#: php/class-RP-Suggest.php
+msgctxt "suggested correction"
+msgid "Done"
+msgstr ""
+
+#: php/class-RP-Suggest.php
+msgid "New <span class=\"count\">(%s)</span>"
+msgid_plural "New <span class=\"count\">(%s)</span>"
+msgstr[0] ""
+msgstr[1] ""
+
+#: php/class-RP-Suggest.php
+msgid "Done <span class=\"count\">(%s)</span>"
+msgid_plural "Done <span class=\"count\">(%s)</span>"
+msgstr[0] ""
+msgstr[1] ""
+
+#: php/class-RP-Suggest.php
+msgid "Thank you! Your note has been sent to the keeper of the family tree."
+msgstr ""
+
+#: php/class-RP-Suggest.php
+msgid "Suggest a correction"
+msgstr ""
+
+#: php/class-RP-Suggest.php
+msgid "Do you know more about this person, or is something wrong — a date, a name, a place, a relative? Write it here; the keeper of the family tree will check it and add it to the tree. Photos and documents can be sent later in reply."
+msgstr ""
+
+#: php/class-RP-Suggest.php
+msgid "What should be corrected or added"
+msgstr ""
+
+#: php/class-RP-Suggest.php
+msgid "Your name"
+msgstr ""
+
+#: php/class-RP-Suggest.php
+msgid "E-mail or phone, for questions"
+msgstr ""
+
+#: php/class-RP-Suggest.php
+msgid "Your name and contact are seen only by the keeper of the tree; they are not shown on the site."
+msgstr ""
+
+#: php/class-RP-Suggest.php
+msgid "Send"
+msgstr ""
+
+#: php/class-RP-Suggest.php
+msgid "Please write what should be corrected or added."
+msgstr ""
+
+#: php/class-RP-Suggest.php
+msgid "Too many notes from you in the last hour. Please try again later."
+msgstr ""
+
+#: php/class-RP-Suggest.php
+msgid "The page was open for too long. Please reload it and send the note again."
+msgstr ""
+
+#: php/class-RP-Suggest.php
+msgid "The note could not be sent. Please try again."
+msgstr ""
+
+#: php/class-RP-Suggest.php
+msgid "[%1$s] Suggested correction: %2$s"
+msgstr ""
+
+#: php/class-RP-Suggest.php
+msgid "Person:"
+msgstr ""
+
+#: php/class-RP-Suggest.php
+msgid "From:"
+msgstr ""
+
+#: php/class-RP-Suggest.php
+msgid "All suggestions:"
+msgstr ""
+
+#: php/class-RP-Suggest.php
+msgid "Person"
+msgstr ""
+
+#: php/class-RP-Suggest.php
+msgid "Suggestion"
+msgstr ""
+
+#: php/class-RP-Suggest.php
+msgid "From"
+msgstr ""
+
+#: php/class-RP-Suggest.php
+msgid "Status"
+msgstr ""
+
+#: php/class-RP-Suggest.php
+msgid "Date"
+msgstr ""
+
+#: php/class-RP-Suggest.php
+msgid "Mark as entered in the tree"
+msgstr ""
+
+#: php/class-RP-Suggest.php
+msgid "Back to new"
+msgstr ""
+
+#: php/class-RP-Suggest.php
+msgid "Read in full"
+msgstr ""
+
+#: php/class-RP-Suggest.php
+msgid "Sorry, you are not allowed to do that."
+msgstr ""
+
+#: php/class-RP-Suggest.php
+msgid "Notes that visitors sent from the persona pages. Enter what is right in your family tree program, then mark the note as entered; the next GEDCOM upload brings the change to the site."
+msgstr ""
+
+#: php/class-RP-Suggest.php
+msgid "The form is switched off: Settings → RootsPersona → Pages and other."
+msgstr ""
+
+#: php/class-RP-Suggest.php
+msgid "Show the \"Suggest a correction\" form at the end of persona pages"
+msgstr ""
+
+#: php/class-RP-Suggest.php
+msgid "Relatives and visitors can write what is wrong or missing. Notes come to Tools → Suggested corrections and by e-mail to the site address; nothing on the site changes by itself."
+msgstr ""

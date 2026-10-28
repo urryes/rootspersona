@@ -166,6 +166,13 @@ if ( ! function_exists( 'roots_persons_uninstall_blog' ) ) {
 
 		roots_persons_uninstall_delete_persona_posts( $post_type );
 
+		// Suggested corrections from visitors (the post type is not registered while uninstalling).
+		global $wpdb;
+		$suggest_ids = $wpdb->get_col( $wpdb->prepare( "SELECT ID FROM {$wpdb->posts} WHERE post_type = %s", 'rootspersona_suggest' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- one-time cleanup on uninstall.
+		foreach ( $suggest_ids as $suggest_id ) {
+			wp_delete_post( (int) $suggest_id, true );
+		}
+
 		$log_class = trailingslashit( $plugin_dir ) . 'php/class-RP-Log.php';
 		if ( is_readable( $log_class ) ) {
 			require_once $log_class;
