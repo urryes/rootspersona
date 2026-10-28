@@ -3492,3 +3492,221 @@ msgid_plural "%1$d people of the site are not in the file and were removed; thei
 msgstr[0] "%1$d человек с сайта отсутствует в файле и удалён; страница — в корзине: %2$s."
 msgstr[1] "%1$d человека с сайта отсутствуют в файле и удалены; страницы — в корзине: %2$s."
 msgstr[2] "%1$d человек с сайта отсутствуют в файле и удалены; страницы — в корзине: %2$s."
+
+#: php/class-RP-Book.php
+msgid "%1$s, %2$s"
+msgstr "%1$s, %2$s"
+
+#: php/class-RP-Book.php
+msgid "%d× great-grandparents"
+msgstr "%d-е прапрадеды"
+
+#: php/class-RP-Book.php
+msgid "Ancestors of %s"
+msgstr "Предки: %s"
+
+#: php/class-RP-Book.php
+msgid "Descendants of %s"
+msgstr "Потомки: %s"
+
+#: php/class-RP-Book.php
+msgid "Family book for printing"
+msgstr "Семейная книга для печати"
+
+#: php/class-RP-Book.php
+msgid "Family book"
+msgstr "Семейная книга"
+
+#: php/class-RP-Book.php
+msgid "Generation %d"
+msgstr "Поколение %d"
+
+#: php/class-RP-Book.php
+msgid "Numbering: the person is 1, their children 1.1, 1.2 …, the children of 1.2 are 1.2.1, 1.2.2 … — the number tells the whole line."
+msgstr "Нумерация: родоначальник — 1, его дети — 1.1, 1.2 …, дети 1.2 — 1.2.1, 1.2.2 … — по номеру видна вся линия."
+
+#: php/class-RP-Book.php
+msgid "Numbering: the person is 1; the father of number n is 2n, the mother 2n+1."
+msgstr "Нумерация: человек — 1; отец номера n — 2n, мать — 2n+1."
+
+#: php/class-RP-Book.php
+msgid "RootsPersona: this day in the family"
+msgstr "RootsPersona: этот день в истории семьи"
+
+#: php/class-RP-Book.php
+msgid "This day in the family"
+msgstr "Этот день в истории семьи"
+
+#: php/class-RP-Book.php
+msgid "[%s] Remembrance days of the family this week"
+msgstr "[%s] Памятные дни семьи на этой неделе"
+
+#: php/class-RP-Book.php
+msgid "grandparents"
+msgstr "деды и бабушки"
+
+#: php/class-RP-Book.php
+msgid "great-grandparents"
+msgstr "прадеды и прабабушки"
+
+#: php/class-RP-Book.php
+msgid "parents"
+msgstr "родители"
+
+#: php/class-RP-Book.php
+msgid "A book of the descendants or the ancestors of one person: a chapter per generation, numbered people with their dates, places, biography and photo, marriages and children, and an index of names. It opens in a new tab; print it or save it as PDF from the browser (Print → Save as PDF)."
+msgstr "Книга о потомках или предках одного человека: по главе на поколение, у каждого — номер, даты, места, биография и фото, браки и дети, в конце — указатель имён. Откроется в новой вкладке; распечатайте её или сохраните в PDF через печать браузера («Печать» → «Сохранить как PDF»)."
+
+#: php/class-RP-Book.php
+msgid "A link for visitors: [rootspersona_book_link batch=\"1\" root=\"I1\" type=\"desc\"] — they see only who they may see on the site."
+msgstr "Ссылка для посетителей: [rootspersona_book_link batch=\"1\" root=\"I1\" type=\"desc\"] — им видны только те, кого они могут видеть на сайте."
+
+#: php/class-RP-Book.php
+msgid "Ancestors of the person (parents, grandparents …)"
+msgstr "Предки человека (родители, деды …)"
+
+#: php/class-RP-Book.php
+msgid "Biographies"
+msgstr "Биографии"
+
+#: php/class-RP-Book.php
+msgid "Birthdays, wedding days and days of remembrance of the family in the coming days:"
+msgstr "Дни рождения, годовщины свадеб и дни памяти семьи на ближайшие дни:"
+
+#: php/class-RP-Book.php
+msgid "Contents"
+msgstr "Содержание"
+
+#: php/class-RP-Book.php
+msgid "Days before and after today:"
+msgstr "Дней до и после сегодняшнего:"
+
+#: php/class-RP-Book.php
+msgid "Descendants of the person (children, grandchildren …)"
+msgstr "Потомки человека (дети, внуки …)"
+
+#: php/class-RP-Book.php
+msgid "Details hidden (a living person, or hidden on the site)"
+msgstr "Сведения скрыты (живой человек или скрыт на сайте)"
+
+#: php/class-RP-Book.php
+msgid "Generations"
+msgstr "Поколений"
+
+#: php/class-RP-Book.php
+msgid "In the book"
+msgstr "В книге"
+
+#: php/class-RP-Book.php
+msgid "In the print window choose \"Save as PDF\" to get a file."
+msgstr "Чтобы получить файл, в окне печати выберите «Сохранить как PDF»."
+
+#: php/class-RP-Book.php
+msgid "Index of names"
+msgstr "Указатель имён"
+
+#: php/class-RP-Book.php
+msgid "Living people too (a book for the family; otherwise they are only counted)"
+msgstr "И живых тоже (книга для семьи; иначе они только учитываются в числе)"
+
+#: php/class-RP-Book.php
+msgid "Open the book"
+msgstr "Открыть книгу"
+
+#: php/class-RP-Book.php
+msgid "Print or save as PDF"
+msgstr "Печать или PDF"
+
+#: php/class-RP-Book.php
+msgid "The family tree on the site"
+msgstr "Родословное древо на сайте"
+
+#: php/class-RP-Book.php
+msgid "The number of the person in the tree, as on the edit screen or in the GEDCOM file (for example I13)."
+msgstr "Номер человека в древе — как на экране правки или в файле GEDCOM (например, I13)."
+
+#: php/class-RP-Book.php
+msgid "This letter is sent on Mondays by the RootsPersona plugin; the addresses are set in Settings → RootsPersona → Pages and other."
+msgstr "Это письмо по понедельникам присылает плагин RootsPersona; адреса задаются в Настройки → RootsPersona → Страницы и прочее."
+
+#: php/class-RP-Book.php
+msgid "This person is not in the tree, or their page is not public."
+msgstr "Этого человека нет в древе, или его страница не открыта."
+
+#: php/class-RP-Book.php
+msgid "Tree (Batch Id)"
+msgstr "Древо (Batch Id)"
+
+#: php/class-RP-Book.php
+msgid "Tree (Batch Id, 0 = all):"
+msgstr "Древо (Batch Id, 0 — все):"
+
+#: php/class-RP-Book.php
+msgid "Whom the book is about"
+msgstr "О ком книга"
+
+#: php/class-RP-Book.php
+msgid "details hidden"
+msgstr "сведения скрыты"
+
+#: php/class-RP-Book.php
+msgid "married"
+msgstr "брак"
+
+#: php/class-RP-Book.php
+msgid "%d person is in the book without details: living, or hidden on the site."
+msgid_plural "%d people are in the book without details: living, or hidden on the site."
+msgstr[0] "%d человек в книге без подробностей: живой или скрыт на сайте."
+msgstr[1] "%d человека в книге без подробностей: живые или скрыты на сайте."
+msgstr[2] "%d человек в книге без подробностей: живые или скрыты на сайте."
+
+#: php/class-RP-Book.php
+msgid "%d person"
+msgid_plural "%d people"
+msgstr[0] "%d человек"
+msgstr[1] "%d человека"
+msgstr[2] "%d человек"
+
+#: php/class-RP-Book.php
+msgctxt "family book"
+msgid "Daughter of"
+msgstr "Дочь"
+
+#: php/class-RP-Book.php
+msgctxt "family book"
+msgid "Son of"
+msgstr "Сын"
+
+#: php/class-RP-Book.php
+msgctxt "family book"
+msgid "Wife"
+msgstr "Жена"
+
+#: php/class-RP-Book.php
+msgctxt "family book"
+msgid "Husband"
+msgstr "Муж"
+
+#: php/class-RP-Book.php
+msgid "Birthdays, wedding days and days of remembrance of the family around today."
+msgstr "Дни рождения, годовщины свадеб и дни памяти семьи около сегодняшнего дня."
+
+#: php/class-RP-Book.php
+msgid "Remembrance days by e-mail"
+msgstr "Памятные дни по почте"
+
+#: php/class-RP-Book.php
+msgid "Every Monday, send a letter with the birthdays, wedding days and days of remembrance of the coming week"
+msgstr "Каждый понедельник присылать письмо с днями рождения, годовщинами свадеб и днями памяти на неделю вперёд"
+
+#: php/class-RP-Book.php
+msgid "Addresses, separated by commas (empty: the site address). The letter includes the birthdays of living relatives: send it only to the family. A widget with the same days: Appearance → Widgets → \"RootsPersona: this day in the family\"."
+msgstr "Адреса через запятую (пусто — адрес сайта). В письме есть дни рождения живых родственников: отправляйте его только своим. Виджет с теми же днями: Внешний вид → Виджеты → «RootsPersona: этот день в истории семьи»."
+
+#: php/class-RP-Book.php
+msgid "Residence"
+msgstr "Проживание"
+
+#: php/class-RP-Book.php
+msgid "Census"
+msgstr "Перепись"

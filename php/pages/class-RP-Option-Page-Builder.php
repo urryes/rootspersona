@@ -337,6 +337,11 @@ class Rootspersona_Option_Page_Builder
 		$this->show_checkbox( $options, 'no_sound_search', __( 'Also find names that sound alike', 'rootspersona' ), __( 'spelling variants: Fesenko finds Fisenko, Petroff finds Petrov, a name typed in Latin letters finds its Cyrillic spelling. Exact matches come first.', 'rootspersona' ) );
 		$this->row_end();
 
+		$this->row_start( __( 'Remembrance days by e-mail', 'rootspersona' ) );
+		$this->yes_checkbox( $options, 'today_mail_on', __( 'Every Monday, send a letter with the birthdays, wedding days and days of remembrance of the coming week', 'rootspersona' ) );
+		echo "<br/><input type='text' class='regular-text' name='rootspersona_plugin[today_mail_to]' id='today_mail_to' placeholder='" . esc_attr( get_option( 'admin_email' ) ) . "' value='" . esc_attr( isset( $options['today_mail_to'] ) ? $options['today_mail_to'] : '' ) . "'/>";
+		$this->row_end( __( 'Addresses, separated by commas (empty: the site address). The letter includes the birthdays of living relatives: send it only to the family. A widget with the same days: Appearance → Widgets → "RootsPersona: this day in the family".', 'rootspersona' ) );
+
 		$this->row_start( __( 'Relationship calculator', 'rootspersona' ) );
 		$this->yes_checkbox( $options, 'kinship_on', __( 'Show "How are you related?" on persona pages', 'rootspersona' ) );
 		$this->row_end( __( 'Visitors mark themselves once ("This is me", kept in their browser), and every persona page tells how its person is related to them; any two people can be compared. A page of its own: [rootspersona_kinship batch="1"].', 'rootspersona' ) );

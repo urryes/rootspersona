@@ -166,6 +166,8 @@ if ( ! function_exists( 'roots_persons_uninstall_blog' ) ) {
 
 		roots_persons_uninstall_delete_persona_posts( $post_type );
 
+		wp_clear_scheduled_hook( 'rootspersona_today_mail' );
+
 		// Suggested corrections from visitors (the post type is not registered while uninstalling).
 		global $wpdb;
 		$suggest_ids = $wpdb->get_col( $wpdb->prepare( "SELECT ID FROM {$wpdb->posts} WHERE post_type = %s", 'rootspersona_suggest' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- one-time cleanup on uninstall.

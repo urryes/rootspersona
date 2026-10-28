@@ -278,6 +278,8 @@ require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Wizard.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Sound.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Suggest.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Kinship.php';
+require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Book.php';
+require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Today.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Gedcom-Import-Session.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Persona-Factory.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Index-Factory.php';
@@ -1689,6 +1691,7 @@ if ( ! class_exists( 'Roots_Persona' ) ) {
          *
          */
         function persona_deactivate() {
+            wp_clear_scheduled_hook( 'rootspersona_today_mail' );
             //$installer = new PersonaInstaller();
             //$installer->rootsPersonaUninstall();
         }
@@ -1996,6 +1999,10 @@ if ( ! class_exists( 'Roots_Persona' ) ) {
             $options['suggest_on']          = $this->flag_option( $i, $prev, 'suggest_on' );
             $options['kinship_on']          = $this->flag_option( $i, $prev, 'kinship_on' );
             $options['no_sound_search']     = isset( $i['no_sound_search'] ) ? ( (int) $i['no_sound_search'] === 1 ? 1 : 0 ) : ( isset( $prev['no_sound_search'] ) ? (int) $prev['no_sound_search'] : 0 );
+            $options['today_mail_on']       = $this->flag_option( $i, $prev, 'today_mail_on' );
+            $options['today_mail_to']       = isset( $i['today_mail_to'] )
+                ? implode( ', ', array_filter( array_map( 'sanitize_email', preg_split( '/[\s,;]+/', (string) $i['today_mail_to'] ) ), 'is_email' ) )
+                : ( isset( $prev['today_mail_to'] ) ? (string) $prev['today_mail_to'] : '' );
             $options['private_page']        = isset( $i['private_page'] ) ? absint( $i['private_page'] ) : ( isset( $prev['private_page'] ) ? absint( $prev['private_page'] ) : 0 );
             // Raw custom CSS (custom_style) and custom shortcode/page content (custom_page)
             // were removed for security; any previously stored values are dropped on save.
@@ -2094,6 +2101,8 @@ if ( isset( $rootspersona_plugin ) ) {
     Rootspersona_Sound::init();
     Rootspersona_Suggest::init();
     Rootspersona_Kinship::init();
+    Rootspersona_Book::init();
+    Rootspersona_Today::init();
     foreach ( array( 'wpseo_title', 'wpseo_opengraph_title', 'wpseo_twitter_title', 'rank_math/frontend/title' ) as $rootspersona_seo_hook ) {
         add_filter( $rootspersona_seo_hook, array( $rootspersona_plugin, 'filter_persona_seo_title' ) );
     }

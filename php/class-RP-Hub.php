@@ -471,8 +471,8 @@ class Rootspersona_Hub {
 
 	public static function shortcode_today( $atts ) {
 		self::use_batch( $atts );
-		$atts = shortcode_atts( array( 'days' => 5, 'batch' => 0 ), $atts, 'rootspersona_today' );
-		return self::wrap( self::today( max( 0, min( 31, (int) $atts['days'] ) ) ) );
+		$atts = shortcode_atts( array( 'days' => 5, 'batch' => 0, 'title' => null ), $atts, 'rootspersona_today' );
+		return self::wrap( self::today( max( 0, min( 31, (int) $atts['days'] ) ), null === $atts['title'] ? null : (string) $atts['title'] ) );
 	}
 
 	public static function shortcode_start( $atts ) {
@@ -604,13 +604,17 @@ class Rootspersona_Hub {
 
 	/**
 	 * Remembrance days within $days days of today.
+	 *
+	 * @param int         $days
+	 * @param string|null $title Block title; '' for none (a widget has its own).
+	 * @param int|null    $from  First day relative to today (default -$days; 0 = from today on).
 	 */
-	protected static function today( $days ) {
+	protected static function today( $days, $title = null, $from = null ) {
 		$d         = self::data();
 		$today     = current_datetime();
 		$year      = (int) $today->format( 'Y' );
 		$days_list = array();
-		for ( $i = -$days; $i <= $days; $i++ ) {
+		for ( $i = null === $from ? -$days : (int) $from; $i <= $days; $i++ ) {
 			$day                                = $today->modify( ( $i >= 0 ? '+' : '' ) . $i . ' days' );
 			$days_list[ $day->format( 'm-d' ) ] = $i;
 		}
@@ -683,7 +687,31 @@ class Rootspersona_Hub {
 			/* translators: %d: number of birthdays */
 			$html .= '<p class="rp-hub__note">' . esc_html( sprintf( _n( 'And %d birthday of a living relative — shown to logged-in members of the family.', 'And %d birthdays of living relatives — shown to logged-in members of the family.', $living, 'rootspersona' ), $living ) ) . '</p>';
 		}
+		if ( null !== $title ) {
+			return self::block( 'today', $title, $html );
+		}
 		return self::block( 'today', __( 'On these days', 'rootspersona' ), $html, __( 'Birthdays, wedding days and days of remembrance around today.', 'rootspersona' ) );
+	}
+
+	/**
+	 * The days of the coming week for the letter (Rootspersona_Today): read as an
+	 * administrator sees the tree, living relatives included — the site owner chose
+	 * who receives it.
+	 *
+	 * @param int $days Days ahead, today included.
+	 * @return string HTML, '' when nothing falls on these days.
+	 */
+	public static function upcoming_html( $days ) {
+		$saved       = self::$data;
+		$saved_batch = self::$batch;
+		self::$batch = 0;
+		$data         = self::build( Rootspersona_Persona_Helper::ADMIN );
+		$data['member'] = true;
+		self::$data[0] = $data;
+		$html         = self::today( max( 0, (int) $days ), '', 0 );
+		self::$data  = $saved;
+		self::$batch = $saved_batch;
+		return $html;
 	}
 
 	/**

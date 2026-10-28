@@ -1,0 +1,219 @@
+/* Family book: a page made for printing (A4) and for reading on screen. */
+@page {
+	size: A4;
+	margin: 18mm 16mm 20mm;
+}
+.rp-book {
+	margin: 0;
+	background: #f3efe8;
+	color: #222;
+	font: 11.5pt/1.5 Georgia, "PT Serif", "Times New Roman", serif;
+}
+.rp-book a {
+	color: #6b3f1d;
+	text-decoration: none;
+}
+.rp-book__bar {
+	position: sticky;
+	top: 0;
+	z-index: 5;
+	padding: 10px 16px;
+	background: #3b2a1c;
+	color: #f3efe8;
+	font: 14px/1.4 system-ui, sans-serif;
+}
+.rp-book__bar button {
+	padding: 7px 16px;
+	margin-right: 10px;
+	border: 0;
+	border-radius: 4px;
+	background: #e8c27a;
+	color: #2b1d10;
+	font: 600 14px system-ui, sans-serif;
+	cursor: pointer;
+}
+.rp-book__main {
+	max-width: 180mm;
+	margin: 20px auto 60px;
+	padding: 18mm 16mm;
+	background: #fff;
+	box-shadow: 0 2px 18px rgba(0, 0, 0, .12);
+}
+.rp-book__cover {
+	min-height: 220mm;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	align-items: center;
+	text-align: center;
+	page-break-after: always;
+	break-after: page;
+}
+.rp-book__kicker {
+	letter-spacing: .25em;
+	text-transform: uppercase;
+	font-size: 10pt;
+	color: #8a6a4a;
+}
+.rp-book__title {
+	margin: .2em 0;
+	font-size: 28pt;
+	line-height: 1.2;
+	font-weight: normal;
+}
+.rp-book__years {
+	font-size: 14pt;
+	color: #555;
+}
+.rp-book__cover-photo {
+	max-width: 70mm;
+	max-height: 90mm;
+	margin: 12mm 0;
+	border: 1px solid #ddd;
+	padding: 3mm;
+	background: #fff;
+}
+.rp-book__count,
+.rp-book__site {
+	color: #666;
+	font-size: 10pt;
+}
+.rp-book__toc {
+	page-break-after: always;
+	break-after: page;
+}
+.rp-book__toc ol {
+	padding-left: 1.4em;
+}
+.rp-book__toc li span {
+	color: #888;
+	font-size: 9.5pt;
+}
+.rp-book__how {
+	margin-top: 10mm;
+	color: #666;
+	font-size: 10pt;
+	font-style: italic;
+}
+.rp-book h2 {
+	font-size: 18pt;
+	font-weight: normal;
+	border-bottom: 1px solid #c9b79f;
+	padding-bottom: 2mm;
+	margin: 0 0 6mm;
+}
+.rp-book__chapter {
+	page-break-before: always;
+	break-before: page;
+}
+.rp-book__person {
+	margin: 0 0 7mm;
+	padding-bottom: 4mm;
+	border-bottom: 1px dotted #d8cbb8;
+	page-break-inside: avoid;
+	break-inside: avoid;
+	overflow: hidden;
+}
+.rp-book__person h3 {
+	margin: 0 0 2mm;
+	font-size: 13pt;
+}
+.rp-book__num {
+	display: inline-block;
+	min-width: 2.2em;
+	padding: 0 .35em;
+	margin-right: .2em;
+	border-radius: 3px;
+	background: #efe6d8;
+	color: #6b3f1d;
+	font: 600 9pt/1.6 system-ui, sans-serif;
+	text-align: center;
+}
+h3 .rp-book__num {
+	font-size: 10pt;
+}
+.rp-book__photo {
+	float: right;
+	width: 32mm;
+	max-height: 42mm;
+	object-fit: cover;
+	margin: 0 0 3mm 5mm;
+	border: 1px solid #ddd;
+	padding: 1.5mm;
+	background: #fff;
+}
+.rp-book__facts {
+	list-style: none;
+	padding: 0;
+	margin: 0 0 2mm;
+}
+.rp-book__line,
+.rp-book__family p {
+	margin: 1mm 0;
+}
+.rp-book__bio {
+	margin: 2mm 0;
+	text-align: justify;
+	font-size: 10.5pt;
+}
+.rp-book__bio p {
+	margin: 0 0 2mm;
+}
+.rp-book__kids {
+	margin: 0 0 2mm;
+	padding-left: 1.6em;
+}
+.rp-book__y {
+	color: #777;
+	font-size: 9.5pt;
+}
+.rp-book__hidden {
+	color: #999;
+	font-style: italic;
+}
+.rp-book__index {
+	page-break-before: always;
+	break-before: page;
+}
+.rp-book__index ul {
+	list-style: none;
+	padding: 0;
+	columns: 2;
+	column-gap: 10mm;
+	font-size: 10pt;
+}
+.rp-book__index li {
+	break-inside: avoid;
+	margin: 0 0 1mm;
+}
+.rp-book__note,
+.rp-book__empty {
+	color: #777;
+	font-style: italic;
+}
+@media print {
+	.rp-book {
+		background: #fff;
+	}
+	.rp-book__bar {
+		display: none;
+	}
+	.rp-book__main {
+		max-width: none;
+		margin: 0;
+		padding: 0;
+		box-shadow: none;
+	}
+	.rp-book a {
+		color: inherit;
+	}
+}
+@media (max-width: 700px) {
+	.rp-book__main {
+		margin: 0;
+		padding: 16px;
+	}
+	.rp-book__index ul {
+		columns: 1;
+	}
+}
