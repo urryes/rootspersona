@@ -277,6 +277,7 @@ require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Chart.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Wizard.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Sound.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Suggest.php';
+require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Kinship.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Gedcom-Import-Session.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Persona-Factory.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Index-Factory.php';
@@ -412,6 +413,11 @@ if ( ! class_exists( 'Roots_Persona' ) ) {
                     }
                     $factory = new Rootspersona_Persona_Factory();
                     $part    = Rootspersona_Persona_Templates::resolve_part( $atts );
+                    if ( 'kinship' === $part ) {
+                        // Only the relationship calculator, placed where the page layout wants it.
+                        $persona = $factory->get_with_options( $persona_id, $batch_id, $options );
+                        return Rootspersona_Kinship::html( $persona, $options, Rootspersona_Persona_Helper::get_page_id() );
+                    }
                     if ( 'suggest' === $part ) {
                         // Only the "Suggest a correction" form, placed where the page layout wants it.
                         $persona = $factory->get_with_options( $persona_id, $batch_id, $options );
@@ -436,7 +442,9 @@ if ( ! class_exists( 'Roots_Persona' ) ) {
                 //echo "\nDone in $time seconds using "
                 //    . memory_get_peak_usage( true ) / 1024 / 1024 . 'MB.';
                 // The suggestion form is built escaped and stays outside the persona HTML filter (it has form fields).
-                $suggest = ( isset( $persona ) && isset( $edit_links ) && $edit_links ) ? Rootspersona_Suggest::html( $persona, $options, Rootspersona_Persona_Helper::get_page_id() ) : '';
+                $suggest = ( isset( $persona ) && isset( $edit_links ) && $edit_links )
+                    ? Rootspersona_Kinship::html( $persona, $options, Rootspersona_Persona_Helper::get_page_id() ) . Rootspersona_Suggest::html( $persona, $options, Rootspersona_Persona_Helper::get_page_id() )
+                    : '';
                 return wp_kses( $block, $this->get_frontend_persona_allowed_html() ) . $suggest;
             } catch ( Exception $e ) {
                 $msg = $e->getMessage();
@@ -1986,6 +1994,7 @@ if ( ! class_exists( 'Roots_Persona' ) ) {
                 : ( isset( $prev['living_unknown'] ) ? $prev['living_unknown'] : 'living' );
             $options['living_age']          = Rootspersona_Persona_Helper::sanitize_age( isset( $i['living_age'] ) ? $i['living_age'] : ( isset( $prev['living_age'] ) ? $prev['living_age'] : Rootspersona_Persona_Helper::MAX_AGE ) );
             $options['suggest_on']          = $this->flag_option( $i, $prev, 'suggest_on' );
+            $options['kinship_on']          = $this->flag_option( $i, $prev, 'kinship_on' );
             $options['no_sound_search']     = isset( $i['no_sound_search'] ) ? ( (int) $i['no_sound_search'] === 1 ? 1 : 0 ) : ( isset( $prev['no_sound_search'] ) ? (int) $prev['no_sound_search'] : 0 );
             $options['private_page']        = isset( $i['private_page'] ) ? absint( $i['private_page'] ) : ( isset( $prev['private_page'] ) ? absint( $prev['private_page'] ) : 0 );
             // Raw custom CSS (custom_style) and custom shortcode/page content (custom_page)
@@ -2084,6 +2093,7 @@ if ( isset( $rootspersona_plugin ) ) {
     Rootspersona_Wizard::init();
     Rootspersona_Sound::init();
     Rootspersona_Suggest::init();
+    Rootspersona_Kinship::init();
     foreach ( array( 'wpseo_title', 'wpseo_opengraph_title', 'wpseo_twitter_title', 'rank_math/frontend/title' ) as $rootspersona_seo_hook ) {
         add_filter( $rootspersona_seo_hook, array( $rootspersona_plugin, 'filter_persona_seo_title' ) );
     }

@@ -3355,3 +3355,95 @@ msgstr ""
 #: php/class-RP-Suggest.php
 msgid "Relatives and visitors can write what is wrong or missing. Notes come to Tools → Suggested corrections and by e-mail to the site address; nothing on the site changes by itself."
 msgstr ""
+
+#: php/class-RP-Kinship.php
+msgid "This person is not in the tree."
+msgstr ""
+
+#: php/class-RP-Kinship.php
+msgid "the same person"
+msgstr ""
+
+#: php/class-RP-Kinship.php
+msgid "No family link between these two people was found in the tree."
+msgstr ""
+
+#: php/class-RP-Kinship.php
+msgid "How are you related?"
+msgstr ""
+
+#: php/class-RP-Kinship.php
+msgid "The relationship calculator needs JavaScript."
+msgstr ""
+
+#: php/class-RP-Kinship.php
+msgid "This is me"
+msgstr ""
+
+#: php/class-RP-Kinship.php
+msgid "You are marked as %s."
+msgstr ""
+
+#: php/class-RP-Kinship.php
+msgid "Forget me"
+msgstr ""
+
+#: php/class-RP-Kinship.php
+msgid "Related to you (%s):"
+msgstr ""
+
+#: php/class-RP-Kinship.php
+msgid "This is you."
+msgstr ""
+
+#: php/class-RP-Kinship.php
+msgid "Are you in this family tree? Find yourself, and every page will tell how its person is related to you."
+msgstr ""
+
+#: php/class-RP-Kinship.php
+msgid "Find yourself"
+msgstr ""
+
+#: php/class-RP-Kinship.php
+msgid "Or compare with someone else:"
+msgstr ""
+
+#: php/class-RP-Kinship.php
+msgid "First person"
+msgstr ""
+
+#: php/class-RP-Kinship.php
+msgid "Second person"
+msgstr ""
+
+#: php/class-RP-Kinship.php
+msgid "Start typing a name…"
+msgstr ""
+
+#: php/class-RP-Kinship.php
+msgid "How they are linked"
+msgstr ""
+
+#: php/class-RP-Kinship.php
+msgid "Nobody found."
+msgstr ""
+
+#: php/class-RP-Kinship.php
+msgid "Could not work it out. Please try again."
+msgstr ""
+
+#: php/class-RP-Kinship.php
+msgid "Kept only in this browser."
+msgstr ""
+
+#: php/class-RP-Kinship.php
+msgid "Relationship calculator"
+msgstr ""
+
+#: php/class-RP-Kinship.php
+msgid "Show \"How are you related?\" on persona pages"
+msgstr ""
+
+#: php/class-RP-Kinship.php
+msgid "Visitors mark themselves once (\"This is me\", kept in their browser), and every persona page tells how its person is related to them; any two people can be compared. A page of its own: [rootspersona_kinship batch=\"1\"]."
+msgstr ""

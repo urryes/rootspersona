@@ -337,6 +337,10 @@ class Rootspersona_Option_Page_Builder
 		$this->show_checkbox( $options, 'no_sound_search', __( 'Also find names that sound alike', 'rootspersona' ), __( 'spelling variants: Fesenko finds Fisenko, Petroff finds Petrov, a name typed in Latin letters finds its Cyrillic spelling. Exact matches come first.', 'rootspersona' ) );
 		$this->row_end();
 
+		$this->row_start( __( 'Relationship calculator', 'rootspersona' ) );
+		$this->yes_checkbox( $options, 'kinship_on', __( 'Show "How are you related?" on persona pages', 'rootspersona' ) );
+		$this->row_end( __( 'Visitors mark themselves once ("This is me", kept in their browser), and every persona page tells how its person is related to them; any two people can be compared. A page of its own: [rootspersona_kinship batch="1"].', 'rootspersona' ) );
+
 		$this->row_start( __( 'Suggest a correction', 'rootspersona' ) );
 		$this->yes_checkbox( $options, 'suggest_on', __( 'Show the "Suggest a correction" form at the end of persona pages', 'rootspersona' ) );
 		$this->row_end( __( 'Relatives and visitors can write what is wrong or missing. Notes come to Tools → Suggested corrections and by e-mail to the site address; nothing on the site changes by itself.', 'rootspersona' ) );

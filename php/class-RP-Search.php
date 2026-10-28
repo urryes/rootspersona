@@ -209,6 +209,8 @@ class Rootspersona_Search {
 				'place' => $p['place'],
 				'note'  => $p['note'],
 				'url'   => $p['url'],
+				'batch' => (int) strtok( $p['key'], '|' ),
+				'id'    => (string) substr( $p['key'], strpos( $p['key'], '|' ) + 1 ),
 			);
 		}
 		return array( 'total' => count( $people ), 'items' => $items );
@@ -278,7 +280,7 @@ class Rootspersona_Search {
 	 *
 	 * @return array
 	 */
-	protected static function published() {
+	public static function published() {
 		static $pages = null;
 		if ( null === $pages ) {
 			global $wpdb;
@@ -380,6 +382,7 @@ class Rootspersona_Search {
 				'death_year' => (int) $dy,
 				'sort'       => self::norm( $primary['surname'] . ' ' . $primary['given'] ),
 				'url'        => get_permalink( $page ),
+				'key'        => $key,
 			);
 		}
 		return $out;
