@@ -667,6 +667,7 @@ class Rootspersona_Kinship {
 		$batch = absint( $atts['batch'] );
 		self::enqueue();
 		return '<section class="rp-kin rp-kin--tool" data-rp-kin="tool" data-batch="' . esc_attr( (string) ( $batch ? $batch : 1 ) ) . '">'
+			. '<p class="rp-kin__ask">' . esc_html__( 'Choose two people of the family tree, and you will see how the first is related to the second and through whom they are linked. Start typing a name in each box and pick the person from the list.', 'rootspersona' ) . '</p>'
 			. '<noscript><p>' . esc_html__( 'The relationship calculator needs JavaScript.', 'rootspersona' ) . '</p></noscript>'
 			. '</section>';
 	}
@@ -701,6 +702,10 @@ class Rootspersona_Kinship {
 					'second'     => __( 'Second person', 'rootspersona' ),
 					'typeName'   => __( 'Start typing a name…', 'rootspersona' ),
 					'chain'      => __( 'How they are linked', 'rootspersona' ),
+					'who'        => __( 'Who', 'rootspersona' ),
+					'toWhom'     => __( 'is related to whom', 'rootspersona' ),
+					/* translators: 1: first person, 2: second person */
+					'answer'     => __( '%1$s is related to %2$s as:', 'rootspersona' ),
 					'none'       => __( 'No family link between these two people was found in the tree.', 'rootspersona' ),
 					'notFound'   => __( 'Nobody found.', 'rootspersona' ),
 					'error'      => __( 'Could not work it out. Please try again.', 'rootspersona' ),

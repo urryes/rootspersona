@@ -252,24 +252,20 @@
 		var result = el('div', 'rp-kin__result');
 		function run() {
 			if (a && b) {
-				showResult(result, batch, a, b, a.name + ' → ' + b.name + ':');
+				showResult(result, batch, a, b, fmt(t.answer, a.name, b.name));
 			}
 		}
 		var row = el('div', 'rp-kin__row');
-		row.appendChild(picker(batch, t.first, function (p) {
+		row.appendChild(picker(batch, t.who, function (p) {
 			a = p;
 			run();
 		}));
-		row.appendChild(picker(batch, t.second, function (p) {
+		row.appendChild(picker(batch, t.toWhom, function (p) {
 			b = p;
 			run();
 		}));
 		sec.appendChild(row);
 		sec.appendChild(result);
-		var me = getMe(batch);
-		if (me) {
-			sec.appendChild(el('p', 'rp-kin__hint', fmt(t.youAre, me.name)));
-		}
 	}
 
 	function start() {

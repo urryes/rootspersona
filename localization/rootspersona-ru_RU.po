@@ -3838,3 +3838,19 @@ msgstr "Начните вводить имя и выберите человек�
 #: php/class-RP-Chart.php
 msgid "Relationships counted from:"
 msgstr "Родство считается от:"
+
+#: php/class-RP-Kinship.php
+msgid "Choose two people of the family tree, and you will see how the first is related to the second and through whom they are linked. Start typing a name in each box and pick the person from the list."
+msgstr "Выберите двух людей из древа — и вы узнаете, кем первый приходится второму и через кого они связаны. Начните вводить имя в каждом поле и выберите человека из списка."
+
+#: php/class-RP-Kinship.php
+msgid "Who"
+msgstr "Кто"
+
+#: php/class-RP-Kinship.php
+msgid "is related to whom"
+msgstr "Кому приходится"
+
+#: php/class-RP-Kinship.php
+msgid "%1$s is related to %2$s as:"
+msgstr "Ответ (%1$s → %2$s):"
