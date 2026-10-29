@@ -3821,3 +3821,11 @@ msgstr ""
 #: php/class-RP-Chart.php
 msgid "Draws a chart of the whole tree from the uploaded GEDCOM file: from the bottom up, from the oldest ancestors to the youngest generation. Every person has a link to their page. A chart uploaded as an SVG file is not affected."
 msgstr ""
+
+#: php/class-RP-Chart.php
+msgid "Start typing a name and choose the person — usually the forefather of the family. His descendants get labels in their boxes: \"son\", \"granddaughter\", \"great-grandson\"… Leave it empty for no labels."
+msgstr ""
+
+#: php/class-RP-Chart.php
+msgid "Relationships counted from:"
+msgstr ""

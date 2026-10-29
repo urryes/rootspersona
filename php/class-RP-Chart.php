@@ -296,6 +296,9 @@ class Rootspersona_Chart {
 		$couple = isset( $_POST['couple'] ) && 'wife' === $_POST['couple'] ? 'wife' : 'husband';
 		// phpcs:ignore Squiz.PHP.DiscouragedFunctions.Discouraged -- a large tree takes a while to lay out.
 		set_time_limit( 300 );
+		if ( '' !== $root && '' === self::person_label( $batch, $root ) ) {
+			$root = '';
+		}
 		self::draw( $batch, $root, $couple );
 		wp_safe_redirect( add_query_arg( array( 'page' => 'rootsPersona_tools', 'rootspage' => 'chartdraw', 'rp_chart' => $batch ), admin_url( 'tools.php' ) ) );
 		exit;
@@ -326,13 +329,17 @@ class Rootspersona_Chart {
 			$html .= '<div class="card" style="max-width:none"><h2>' . esc_html( sprintf( /* translators: %s: batch id */ __( 'Tree %s', 'rootspersona' ), $b ) ) . '</h2><p>'
 				. esc_html( sprintf( /* translators: 1: people linked, 2: people on the chart, 3: date */ __( '%1$d of %2$d people on the chart are linked to their pages (drawn %3$s).', 'rootspersona' ), (int) $info['linked'], (int) $info['total'], wp_date( get_option( 'date_format' ) . ' H:i', (int) $info['uploaded'] ) ) )
 				. ' <a href="' . esc_url( $info['url'] ) . '" target="_blank" rel="noopener">' . esc_html__( 'Open the file', 'rootspersona' ) . '</a></p>'
+				. ( '' !== $info['root'] && '' !== self::person_label( $b, $info['root'] ) ? '<p>' . esc_html__( 'Relationships counted from:', 'rootspersona' ) . ' ' . esc_html( self::person_label( $b, $info['root'] ) ) . '</p>' : '' )
 				. '<p>' . esc_html__( 'On a page:', 'rootspersona' ) . ' <code>[rootspersona_chart batch="' . (int) $b . '" type="drawn"]</code></p></div>';
 		}
 		return $html . self::auto_form( $batches ) . '</div>';
 	}
 
 	private static function auto_form( $batches ) {
-		$first = self::drawn_info( $batches[0] );
+		// The tree just drawn (after the redirect), else the first one.
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- only picks the tree shown in the form.
+		$sel   = isset( $_GET['rp_chart'] ) && in_array( absint( $_GET['rp_chart'] ), array_map( 'intval', $batches ), true ) ? absint( $_GET['rp_chart'] ) : (int) $batches[0];
+		$first = self::drawn_info( $sel );
 		$root  = $first ? $first['root'] : '';
 		$wife  = $first && 'wife' === $first['couple'];
 		$html  = '<h2 id="rp-chart-auto">' . esc_html__( 'Draw the chart from the tree', 'rootspersona' ) . '</h2>'
@@ -341,18 +348,58 @@ class Rootspersona_Chart {
 			. wp_nonce_field( self::AUTO, '_wpnonce', true, false )
 			. '<table class="form-table"><tr><th scope="row"><label for="rp_auto_batch">' . esc_html__( 'Batch Id', 'rootspersona' ) . '</label></th><td><select name="batch_id" id="rp_auto_batch">';
 		foreach ( $batches as $b ) {
-			$html .= '<option value="' . esc_attr( $b ) . '">' . esc_html( $b ) . '</option>';
+			$html .= '<option value="' . esc_attr( $b ) . '"' . selected( (int) $b, $sel, false ) . '>' . esc_html( $b ) . '</option>';
 		}
 		$html .= '</select></td></tr>'
 			. '<tr><th scope="row"><label for="rp_auto_root">' . esc_html__( 'Relationships counted from', 'rootspersona' ) . '</label></th><td>'
-			. '<input type="text" name="root" id="rp_auto_root" class="regular-text" placeholder="I1" value="' . esc_attr( $root ) . '"/>'
-			. '<p class="description">' . esc_html__( 'The number of a person in the tree, usually the forefather of the family (for example I13). His descendants get labels in their boxes: "son", "granddaughter", "great-grandson"… Leave it empty for no labels.', 'rootspersona' ) . '</p></td></tr>'
+			. '<div class="rp-root-picker" style="position:relative;max-width:30em">'
+			. '<input type="hidden" name="root" id="rp_auto_root_id" value="' . esc_attr( $root ) . '"/>'
+			. '<input type="search" id="rp_auto_root" class="regular-text" autocomplete="off" placeholder="' . esc_attr__( 'Start typing a name…', 'rootspersona' ) . '" value="' . esc_attr( '' !== $root ? self::person_label( $sel, $root ) : '' ) . '"/>'
+			. '<ul id="rp_auto_root_list" hidden style="position:absolute;z-index:20;left:0;right:0;margin:2px 0 0;padding:4px 0;background:#fff;border:1px solid #8c8f94;border-radius:4px;box-shadow:0 4px 12px rgba(0,0,0,.12);max-height:260px;overflow:auto"></ul></div>'
+			. '<p class="description">' . esc_html__( 'Start typing a name and choose the person — usually the forefather of the family. His descendants get labels in their boxes: "son", "granddaughter", "great-grandson"… Leave it empty for no labels.', 'rootspersona' ) . '</p></td></tr>'
 			. '<tr><th scope="row">' . esc_html__( 'When both husband and wife have their parents in the tree, place the couple', 'rootspersona' ) . '</th><td>'
 			. '<label><input type="radio" name="couple" value="husband"' . checked( ! $wife, true, false ) . '/> ' . esc_html__( 'next to the husband\'s brothers and sisters', 'rootspersona' ) . '</label><br/>'
 			. '<label><input type="radio" name="couple" value="wife"' . checked( $wife, true, false ) . '/> ' . esc_html__( 'next to the wife\'s brothers and sisters', 'rootspersona' ) . '</label>'
 			. '<p class="description">' . esc_html__( 'The other family is joined to the couple by a line.', 'rootspersona' ) . '</p></td></tr></table>'
 			. '<p class="submit"><input type="submit" class="button button-primary" value="' . esc_attr__( 'Draw the chart', 'rootspersona' ) . '"/></p></form>';
+		wp_enqueue_script( 'rootspersona-chart-admin', plugins_url( 'js/rootspersona-chart-admin.js', ROOTSPERSONA_PLUGIN_FILE ), array(), defined( 'ROOTSPERSONA_VERSION' ) ? ROOTSPERSONA_VERSION : null, true );
+		wp_localize_script(
+			'rootspersona-chart-admin',
+			'rootspersonaChartAdmin',
+			array(
+				'people' => rest_url( 'rootspersona/v1/kinship/people' ),
+				'nonce'  => wp_create_nonce( 'wp_rest' ),
+				'none'   => __( 'Nobody found.', 'rootspersona' ),
+			)
+		);
 		return $html;
+	}
+
+	/**
+	 * "Name (birth–death)" of a person of a tree, '' when there is no such person.
+	 *
+	 * @param int    $batch
+	 * @param string $id
+	 * @return string
+	 */
+	private static function person_label( $batch, $id ) {
+		global $wpdb;
+		$p = $wpdb->prefix . 'rootspersona_';
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$name = $wpdb->get_var( $wpdb->prepare( "SELECT rnp.personal_name FROM {$p}indi ri JOIN {$p}indi_name rin ON rin.indi_id = ri.id AND rin.indi_batch_id = ri.batch_id JOIN {$p}name_personal rnp ON rnp.id = rin.name_id WHERE ri.batch_id = %d AND ri.id = %s ORDER BY rin.seq_nbr LIMIT 1", $batch, $id ) );
+		if ( null === $name ) {
+			return '';
+		}
+		$years = array( 'BIRTH' => '', 'DEATH' => '' );
+		foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT UPPER(red.event_type) AS t, red.event_date AS d FROM {$p}indi_event rie JOIN {$p}event_detail red ON red.id = rie.event_id WHERE rie.indi_batch_id = %d AND rie.indi_id = %s AND UPPER(red.event_type) IN ('BIRTH','DEATH')", $batch, $id ), ARRAY_A ) as $r ) {
+			if ( '' === $years[ $r['t'] ] ) {
+				$years[ $r['t'] ] = Rootspersona_Persona_View::year( $r['d'] );
+			}
+		}
+		// phpcs:enable
+		$label = trim( preg_replace( '/\s+/u', ' ', str_replace( '/', ' ', (string) $name ) ) );
+		$span  = Rootspersona_Persona_View::lifespan( $years['BIRTH'], $years['DEATH'] );
+		return '' !== $span ? $label . ' (' . $span . ')' : $label;
 	}
 
 	/**
