@@ -266,7 +266,7 @@ class Rootspersona_Chart {
 		$first = self::info( $batches[0] );
 		$root  = $first && ! empty( $first['auto']['root'] ) ? $first['auto']['root'] : '';
 		$wife  = $first && ! empty( $first['auto'] ) && 'wife' === $first['auto']['couple'];
-		$html  = '<h2>' . esc_html__( 'Draw the chart from the tree', 'rootspersona' ) . '</h2>'
+		$html  = '<h2 id="rp-chart-auto">' . esc_html__( 'Draw the chart from the tree', 'rootspersona' ) . '</h2>'
 			. '<p>' . esc_html__( 'Generations in rows with the oldest at the bottom, couples side by side, children above their own couple. Every person is a link to their page; people hidden from visitors are drawn without a name.', 'rootspersona' ) . '</p>'
 			. '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">'
 			. '<input type="hidden" name="action" value="' . esc_attr( self::AUTO ) . '"/>'

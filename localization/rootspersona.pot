@@ -3745,3 +3745,15 @@ msgstr ""
 #: php/class-RP-Chart.php
 msgid "Draw the chart"
 msgstr ""
+
+#: php/pages/class-RP-Tools-Page-Builder.php
+msgid "The chart of the whole tree on the site, with zoom, search and the relatives of a person lit up: drawn by the plugin from the tree, or uploaded as an SVG file from your genealogy program."
+msgstr ""
+
+#: php/pages/class-RP-Tools-Page-Builder.php
+msgid "Draw the tree chart"
+msgstr ""
+
+#: php/pages/class-RP-Tools-Page-Builder.php
+msgid "The plugin draws the chart of the whole tree itself: generations in rows, couples side by side, children above their parents. Drawn again after every GEDCOM upload."
+msgstr ""

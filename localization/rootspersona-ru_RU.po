@@ -3754,3 +3754,15 @@ msgstr "стоит в семье жены"
 #: php/class-RP-Chart.php
 msgid "Draw the chart"
 msgstr "Нарисовать схему"
+
+#: php/pages/class-RP-Tools-Page-Builder.php
+msgid "The chart of the whole tree on the site, with zoom, search and the relatives of a person lit up: drawn by the plugin from the tree, or uploaded as an SVG file from your genealogy program."
+msgstr "Схема всего древа на сайте — с увеличением, поиском и подсветкой родни человека: её рисует сам плагин по древу или её можно загрузить SVG-файлом из вашей программы родословной."
+
+#: php/pages/class-RP-Tools-Page-Builder.php
+msgid "Draw the tree chart"
+msgstr "Нарисовать схему древа"
+
+#: php/pages/class-RP-Tools-Page-Builder.php
+msgid "The plugin draws the chart of the whole tree itself: generations in rows, couples side by side, children above their parents. Drawn again after every GEDCOM upload."
+msgstr "Плагин сам рисует схему всего древа: поколения рядами, супруги рядом, дети над родителями. Перерисовывается после каждой загрузки GEDCOM."
