@@ -534,7 +534,7 @@ msgstr "Семья персоны (Персона здесь - Ребёнок)"
 
 #: php/class-RP-Persona-Installer.php:52
 msgid "rootspersona Tree"
-msgstr "Дерево РутсПерсоны"
+msgstr "Древо RootsPersona"
 
 #: php/class-RP-Persona-Installer.php:277
 msgid "The default WordPress themes display all first level pages by default"
@@ -546,7 +546,7 @@ msgstr "В результате импорта GEDCOM-файла могут бы
 
 #: php/class-RP-Persona-Installer.php:47
 msgid "Evidence Index"
-msgstr "Индекс Данных"
+msgstr "Источники"
 
 #: php/pages/panels/class-RP-Group-Sheet-Panel-Creator.php:293
 msgid "Family Group Sheet - Spouse"
@@ -685,7 +685,7 @@ msgstr "Целью назначения Родительской страниц�
 
 #: php/class-RP-Persona-Installer.php:44
 msgid "Person Index"
-msgstr "Индекс Персон"
+msgstr "Указатель людей"
 
 #: php/class-RP-Persona-Site-Mender.php:66
 msgid "No reference in"

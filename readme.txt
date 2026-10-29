@@ -109,7 +109,6 @@ Put `[rootspersona_search]` where the box should be, for example in the header, 
 * `[rootspersona_search]`, `[rootspersona_search_results]` — search.
 * `[rootspersona_chart]` — the chart of the whole tree uploaded on Tools → RootsPersona → Tree chart.
 * `[rootsEvidencePage batchId="1" /]` — the sources of the tree; with `sourceId="S1"` one source and the people it is cited for.
-* `[rootsEditPersonaForm]` — the edit form (system of record only).
 * The older panel shortcodes (`rootsPersonaHeader`, `rootsPersonaFacts`, `rootsPersonaAncestors`, `rootsPersonaFamilyC`, `rootsPersonaFamilyS`, `rootsPersonaPictures`, `rootsPersonaEvidence`, `rootsPersonaBio`, `rootsPersonaDescendancy`) still work for the Classic layout.
 
 = Who counts as living, and what do visitors see of them? =
