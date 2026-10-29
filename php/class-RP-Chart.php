@@ -22,12 +22,14 @@ class Rootspersona_Chart {
 	const ACTION = 'rootspersona_chart_upload';
 	const AUTO   = 'rootspersona_chart_auto';
 	const OPTION = 'rootspersona_chart_';
+	const DRAWN  = 'rootspersona_chart_drawn_';
 	const SVG_NS = 'http://www.w3.org/2000/svg';
 	const XLINK  = 'http://www.w3.org/1999/xlink';
 
 	public static function init() {
 		add_action( 'admin_post_' . self::ACTION, array( __CLASS__, 'handle_upload' ) );
 		add_action( 'admin_post_' . self::AUTO, array( __CLASS__, 'handle_auto' ) );
+		add_action( 'admin_init', array( __CLASS__, 'migrate_drawn' ) );
 		add_shortcode( 'rootspersona_chart', array( __CLASS__, 'shortcode' ) );
 		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'register_assets' ) );
 	}
@@ -50,6 +52,46 @@ class Rootspersona_Chart {
 		return is_array( $info ) ? $info : null;
 	}
 
+	/**
+	 * The chart the plugin drew for a tree (kept apart from the uploaded one).
+	 *
+	 * @param int $batch
+	 * @return array|null {file, url, version, uploaded, total, linked, root, couple}
+	 */
+	public static function drawn_info( $batch ) {
+		$info = get_option( self::DRAWN . (int) $batch );
+		return is_array( $info ) ? $info : null;
+	}
+
+	/**
+	 * Charts drawn by a development version were stored in the place of the uploaded
+	 * chart (marked 'auto'): move them to their own place, once.
+	 */
+	public static function migrate_drawn() {
+		if ( get_option( 'rootspersona_chart_drawn_moved' ) ) {
+			return;
+		}
+		update_option( 'rootspersona_chart_drawn_moved', 1, false );
+		global $wpdb;
+		list( $dir, $url ) = self::dir();
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- once.
+		foreach ( (array) $wpdb->get_col( "SELECT option_name FROM {$wpdb->options} WHERE option_name REGEXP '^rootspersona_chart_[0-9]+$'" ) as $name ) {
+			$info  = get_option( $name );
+			$batch = (int) substr( $name, strlen( self::OPTION ) );
+			if ( ! is_array( $info ) || empty( $info['auto'] ) ) {
+				continue;
+			}
+			$file = 'chart-drawn-' . $batch . '.svg';
+			if ( is_file( $info['file'] ) ) {
+				// phpcs:ignore WordPress.WP.AlternativeFunctions.rename_rename
+				rename( $info['file'], $dir . '/' . $file );
+			}
+			$drawn = array( 'file' => $dir . '/' . $file, 'url' => $url . '/' . $file, 'version' => time(), 'uploaded' => (int) $info['uploaded'], 'total' => (int) $info['total'], 'linked' => (int) $info['linked'], 'root' => (string) $info['auto']['root'], 'couple' => (string) $info['auto']['couple'] );
+			update_option( self::DRAWN . $batch, $drawn, false );
+			delete_option( $name );
+		}
+	}
+
 	/* ------------------------------------------------------------------ */
 	/* Admin page                                                         */
 	/* ------------------------------------------------------------------ */
@@ -61,7 +103,8 @@ class Rootspersona_Chart {
 		$batches = Rootspersona_Dao_Factory::get_rp_persona_dao()->get_batch_ids();
 		sort( $batches, SORT_NUMERIC );
 		$html = '<div class="wrap"><h1>' . esc_html__( 'Tree chart', 'rootspersona' ) . '</h1>'
-			. '<p>' . esc_html__( 'A chart of the whole tree, shown on the site with zoom, drag and search by the [rootspersona_chart] shortcode; a click on a person lights up their relatives. The plugin can draw it from the tree itself, or you can upload the chart drawn by your genealogy program.', 'rootspersona' ) . '</p>';
+			. '<p>' . esc_html__( 'Upload the chart of the whole tree drawn by your genealogy program as an SVG file. Every person on it whose name and years match the tree becomes a link to their page; the chart is shown on the site with zoom, drag and search by the [rootspersona_chart] shortcode.', 'rootspersona' ) . '</p>'
+			. '<p>' . sprintf( esc_html__( 'No chart from a program? The plugin can draw one from the tree: %s.', 'rootspersona' ), '<a href="' . esc_url( admin_url( 'tools.php?page=rootsPersona_tools&rootspage=chartdraw' ) ) . '">' . esc_html__( 'Draw the tree chart', 'rootspersona' ) . '</a>' ) . '</p>';
 		if ( empty( $batches ) ) {
 			return $html . '<p>' . esc_html__( 'No family tree has been imported yet.', 'rootspersona' ) . '</p></div>';
 		}
@@ -74,8 +117,7 @@ class Rootspersona_Chart {
 			}
 			$html .= '<div class="card" style="max-width:none"><h2>' . esc_html( sprintf( /* translators: %s: batch id */ __( 'Tree %s', 'rootspersona' ), $b ) ) . '</h2><p>'
 				. esc_html( sprintf( /* translators: 1: people linked, 2: boxes on the chart, 3: date */ __( '%1$d of %2$d people on the chart are linked to their pages (uploaded %3$s).', 'rootspersona' ), (int) $info['linked'], (int) $info['total'], wp_date( get_option( 'date_format' ) . ' H:i', (int) $info['uploaded'] ) ) )
-				. ' <a href="' . esc_url( $info['url'] ) . '" target="_blank" rel="noopener">' . esc_html__( 'Open the file', 'rootspersona' ) . '</a></p>'
-				. ( ! empty( $info['auto'] ) ? '<p>' . esc_html__( 'Drawn by the plugin from the tree; drawn again after every GEDCOM upload.', 'rootspersona' ) . '</p>' : '' );
+				. ' <a href="' . esc_url( $info['url'] ) . '" target="_blank" rel="noopener">' . esc_html__( 'Open the file', 'rootspersona' ) . '</a></p>';
 			if ( ! empty( $info['photos'] ) ) {
 				$missing = (int) $info['photos'] - (int) $info['photos_found'];
 				$html   .= '<p>' . esc_html( sprintf( /* translators: 1: photos found, 2: photos on the chart */ __( 'Photos: %1$d of %2$d found.', 'rootspersona' ), (int) $info['photos_found'], (int) $info['photos'] ) )
@@ -96,8 +138,6 @@ class Rootspersona_Chart {
 			}
 			$html .= '</div>';
 		}
-		$html .= self::auto_form( $batches );
-		$html .= '<h2>' . esc_html__( 'Upload a chart from your genealogy program', 'rootspersona' ) . '</h2>';
 		$html .= '<form method="post" enctype="multipart/form-data" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">'
 			. '<input type="hidden" name="action" value="' . esc_attr( self::ACTION ) . '"/>'
 			. wp_nonce_field( self::ACTION, '_wpnonce', true, false )
@@ -202,11 +242,12 @@ class Rootspersona_Chart {
 	 * @param int $batch
 	 */
 	public static function relink( $batch ) {
-		$info = self::info( $batch );
-		if ( $info && ! empty( $info['auto'] ) ) {
-			self::draw( $batch, $info['auto']['root'], $info['auto']['couple'] );
-		} elseif ( $info ) {
+		if ( self::info( $batch ) ) {
 			self::build( $batch );
+		}
+		$drawn = self::drawn_info( $batch );
+		if ( $drawn ) {
+			self::draw( $batch, $drawn['root'], $drawn['couple'] );
 		}
 	}
 
@@ -215,7 +256,7 @@ class Rootspersona_Chart {
 	/* ------------------------------------------------------------------ */
 
 	/**
-	 * Draw the chart of a tree and store it as its chart.
+	 * Draw the chart of a tree from its people and families (a new SVG, not the uploaded one).
 	 *
 	 * @param int    $batch
 	 * @param string $root   Person the relationships are counted from.
@@ -226,24 +267,22 @@ class Rootspersona_Chart {
 		list( $dir, $url ) = self::dir();
 		$couple = 'wife' === $couple ? 'wife' : 'husband';
 		$chart  = Rootspersona_Chart_Auto::draw( (int) $batch, (string) $root, $couple );
-		$file   = 'chart-' . (int) $batch . '.svg';
+		$file   = 'chart-drawn-' . (int) $batch . '.svg';
 		wp_mkdir_p( $dir );
 		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
 		file_put_contents( $dir . '/' . $file, $chart['svg'] );
 		self::write_links( $batch );
 		$info = array(
-			'file'      => $dir . '/' . $file,
-			'url'       => $url . '/' . $file,
-			'version'   => time(),
-			'uploaded'  => time(),
-			'total'     => $chart['total'],
-			'linked'    => $chart['linked'],
-			'unmatched' => array(),
-			'ambiguous' => array(),
-			'nopage'    => array(),
-			'auto'      => array( 'root' => (string) $root, 'couple' => $couple ),
+			'file'     => $dir . '/' . $file,
+			'url'      => $url . '/' . $file,
+			'version'  => time(),
+			'uploaded' => time(),
+			'total'    => $chart['total'],
+			'linked'   => $chart['linked'],
+			'root'     => (string) $root,
+			'couple'   => $couple,
 		);
-		update_option( self::OPTION . (int) $batch, $info, false );
+		update_option( self::DRAWN . (int) $batch, $info, false );
 		return $info;
 	}
 
@@ -258,16 +297,42 @@ class Rootspersona_Chart {
 		// phpcs:ignore Squiz.PHP.DiscouragedFunctions.Discouraged -- a large tree takes a while to lay out.
 		set_time_limit( 300 );
 		self::draw( $batch, $root, $couple );
-		wp_safe_redirect( add_query_arg( array( 'page' => 'rootsPersona_tools', 'rootspage' => 'chart', 'rp_chart' => $batch ), admin_url( 'tools.php' ) ) );
+		wp_safe_redirect( add_query_arg( array( 'page' => 'rootsPersona_tools', 'rootspage' => 'chartdraw', 'rp_chart' => $batch ), admin_url( 'tools.php' ) ) );
 		exit;
 	}
 
+	/**
+	 * Tools → RootsPersona → Draw the tree chart.
+	 */
+	public static function render_draw_page() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return '';
+		}
+		$batches = Rootspersona_Dao_Factory::get_rp_persona_dao()->get_batch_ids();
+		sort( $batches, SORT_NUMERIC );
+		$html = '<div class="wrap"><h1>' . esc_html__( 'Draw the tree chart', 'rootspersona' ) . '</h1>'
+			. '<p>' . esc_html__( 'The plugin draws a new chart of the whole tree from the people and families of the uploaded GEDCOM file — no genealogy program needed: generations in rows with the oldest at the bottom, couples side by side, children above their own couple. Every person is a link to their page; people hidden from visitors are drawn without a name. It is drawn again after every GEDCOM upload. A chart uploaded from a program (Tree chart) is not touched.', 'rootspersona' ) . '</p>';
+		if ( empty( $batches ) ) {
+			return $html . '<p>' . esc_html__( 'No family tree has been imported yet.', 'rootspersona' ) . '</p></div>';
+		}
+		foreach ( $batches as $b ) {
+			$info = self::drawn_info( $b );
+			if ( ! $info ) {
+				continue;
+			}
+			$html .= '<div class="card" style="max-width:none"><h2>' . esc_html( sprintf( /* translators: %s: batch id */ __( 'Tree %s', 'rootspersona' ), $b ) ) . '</h2><p>'
+				. esc_html( sprintf( /* translators: 1: people linked, 2: people on the chart, 3: date */ __( '%1$d of %2$d people on the chart are linked to their pages (drawn %3$s).', 'rootspersona' ), (int) $info['linked'], (int) $info['total'], wp_date( get_option( 'date_format' ) . ' H:i', (int) $info['uploaded'] ) ) )
+				. ' <a href="' . esc_url( $info['url'] ) . '" target="_blank" rel="noopener">' . esc_html__( 'Open the file', 'rootspersona' ) . '</a></p>'
+				. '<p>' . esc_html__( 'On a page:', 'rootspersona' ) . ' <code>[rootspersona_chart batch="' . (int) $b . '" type="drawn"]</code></p></div>';
+		}
+		return $html . self::auto_form( $batches ) . '</div>';
+	}
+
 	private static function auto_form( $batches ) {
-		$first = self::info( $batches[0] );
-		$root  = $first && ! empty( $first['auto']['root'] ) ? $first['auto']['root'] : '';
-		$wife  = $first && ! empty( $first['auto'] ) && 'wife' === $first['auto']['couple'];
+		$first = self::drawn_info( $batches[0] );
+		$root  = $first ? $first['root'] : '';
+		$wife  = $first && 'wife' === $first['couple'];
 		$html  = '<h2 id="rp-chart-auto">' . esc_html__( 'Draw the chart from the tree', 'rootspersona' ) . '</h2>'
-			. '<p>' . esc_html__( 'Generations in rows with the oldest at the bottom, couples side by side, children above their own couple. Every person is a link to their page; people hidden from visitors are drawn without a name.', 'rootspersona' ) . '</p>'
 			. '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">'
 			. '<input type="hidden" name="action" value="' . esc_attr( self::AUTO ) . '"/>'
 			. wp_nonce_field( self::AUTO, '_wpnonce', true, false )
@@ -838,8 +903,11 @@ class Rootspersona_Chart {
 	 * [rootspersona_chart batch="1" height="80vh" width="wide|column"]
 	 */
 	public static function shortcode( $atts ) {
-		$atts  = shortcode_atts( array( 'batch' => 1, 'height' => '80vh', 'width' => 'wide' ), $atts, 'rootspersona_chart' );
-		$info  = self::info( (int) $atts['batch'] );
+		$atts  = shortcode_atts( array( 'batch' => 1, 'height' => '80vh', 'width' => 'wide', 'type' => '' ), $atts, 'rootspersona_chart' );
+		$info  = 'drawn' === $atts['type'] ? self::drawn_info( (int) $atts['batch'] ) : self::info( (int) $atts['batch'] );
+		if ( ! $info && '' === $atts['type'] ) {
+			$info = self::drawn_info( (int) $atts['batch'] );
+		}
 		if ( ! $info ) {
 			return current_user_can( 'manage_options' ) ? '<p>' . esc_html__( 'The tree chart has not been uploaded yet (Tools → RootsPersona → Tree chart).', 'rootspersona' ) . '</p>' : '';
 		}

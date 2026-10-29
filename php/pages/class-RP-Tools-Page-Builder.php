@@ -106,14 +106,14 @@ class Rootspersona_Tools_Page_Builder
             . esc_url( admin_url( '/tools.php?page=rootsPersona_tools&rootspage=chart' ) ) . "'>"
             . esc_html__( 'Tree chart', 'rootspersona' ) . "</a></div></td>"
             . "<td style='vertical-align:middle'>"
-            . esc_html__( 'The chart of the whole tree on the site, with zoom, search and the relatives of a person lit up: drawn by the plugin from the tree, or uploaded as an SVG file from your genealogy program.', 'rootspersona' )
+            . esc_html__( 'Upload the SVG chart of the whole tree drawn by your genealogy program: its people become links to their pages, and the chart is shown with zoom and search.', 'rootspersona' )
             . "</td></tr>"
             . "<tr style='vertical-align: top'>"
             . "<td style='width:200px;'><div class='rp_linkbutton'><a href='"
-            . esc_url( admin_url( '/tools.php?page=rootsPersona_tools&rootspage=chart#rp-chart-auto' ) ) . "'>"
+            . esc_url( admin_url( '/tools.php?page=rootsPersona_tools&rootspage=chartdraw' ) ) . "'>"
             . esc_html__( 'Draw the tree chart', 'rootspersona' ) . "</a></div></td>"
             . "<td style='vertical-align:middle'>"
-            . esc_html__( 'The plugin draws the chart of the whole tree itself: generations in rows, couples side by side, children above their parents. Drawn again after every GEDCOM upload.', 'rootspersona' )
+            . esc_html__( 'The plugin draws a new chart of the whole tree from the uploaded GEDCOM file: generations in rows, couples side by side, children above their parents. Drawn again after every GEDCOM upload; the uploaded chart is not touched.', 'rootspersona' )
             . "</td></tr>";
     }
 

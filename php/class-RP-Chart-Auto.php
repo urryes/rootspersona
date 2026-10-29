@@ -13,9 +13,10 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * The layout was worked out with the site owner on his tree (21.10.2026; the
  * development copy with its diagnostics is dev/chart-auto in the git repository).
- * The result is stored like an uploaded chart (chart-N.svg), so
- * [rootspersona_chart] shows it with zoom, search and the highlighting of
- * relatives, and it is drawn again after every GEDCOM import.
+ * The result is kept apart from a chart uploaded from a program
+ * (chart-drawn-N.svg); [rootspersona_chart type="drawn"] shows it with zoom,
+ * search and the highlighting of relatives, and it is drawn again after every
+ * GEDCOM import.
  */
 class Rootspersona_Chart_Auto {
 

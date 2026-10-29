@@ -3766,3 +3766,23 @@ msgstr "Нарисовать схему древа"
 #: php/pages/class-RP-Tools-Page-Builder.php
 msgid "The plugin draws the chart of the whole tree itself: generations in rows, couples side by side, children above their parents. Drawn again after every GEDCOM upload."
 msgstr "Плагин сам рисует схему всего древа: поколения рядами, супруги рядом, дети над родителями. Перерисовывается после каждой загрузки GEDCOM."
+
+#: php/class-RP-Chart.php
+msgid "No chart from a program? The plugin can draw one from the tree: %s."
+msgstr "Нет схемы из программы? Плагин может нарисовать её сам по древу: %s."
+
+#: php/class-RP-Chart.php
+msgid "The plugin draws a new chart of the whole tree from the people and families of the uploaded GEDCOM file — no genealogy program needed: generations in rows with the oldest at the bottom, couples side by side, children above their own couple. Every person is a link to their page; people hidden from visitors are drawn without a name. It is drawn again after every GEDCOM upload. A chart uploaded from a program (Tree chart) is not touched."
+msgstr "Плагин рисует новую схему всего древа по людям и семьям из загруженного GEDCOM-файла — программа родословной не нужна: поколения рядами, старшие внизу, супруги рядом, дети над своей парой. Каждый человек — ссылка на свою страницу; скрытые от посетителей люди нарисованы без имени. Схема перерисовывается после каждой загрузки GEDCOM. Схему, загруженную из программы («Схема древа»), это не трогает."
+
+#: php/class-RP-Chart.php
+msgid "%1$d of %2$d people on the chart are linked to their pages (drawn %3$s)."
+msgstr "На схеме %2$d человек, %1$d из них связаны со своими страницами (нарисована %3$s)."
+
+#: php/class-RP-Chart.php
+msgid "On a page:"
+msgstr "На странице:"
+
+#: php/class-RP-Chart.php
+msgid "The plugin draws a new chart of the whole tree from the uploaded GEDCOM file: generations in rows, couples side by side, children above their parents. Drawn again after every GEDCOM upload; the uploaded chart is not touched."
+msgstr "Плагин рисует новую схему всего древа по загруженному GEDCOM-файлу: поколения рядами, супруги рядом, дети над родителями. Перерисовывается после каждой загрузки GEDCOM; загруженную схему из программы не трогает."

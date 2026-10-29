@@ -3757,3 +3757,23 @@ msgstr ""
 #: php/pages/class-RP-Tools-Page-Builder.php
 msgid "The plugin draws the chart of the whole tree itself: generations in rows, couples side by side, children above their parents. Drawn again after every GEDCOM upload."
 msgstr ""
+
+#: php/class-RP-Chart.php
+msgid "No chart from a program? The plugin can draw one from the tree: %s."
+msgstr ""
+
+#: php/class-RP-Chart.php
+msgid "The plugin draws a new chart of the whole tree from the people and families of the uploaded GEDCOM file — no genealogy program needed: generations in rows with the oldest at the bottom, couples side by side, children above their own couple. Every person is a link to their page; people hidden from visitors are drawn without a name. It is drawn again after every GEDCOM upload. A chart uploaded from a program (Tree chart) is not touched."
+msgstr ""
+
+#: php/class-RP-Chart.php
+msgid "%1$d of %2$d people on the chart are linked to their pages (drawn %3$s)."
+msgstr ""
+
+#: php/class-RP-Chart.php
+msgid "On a page:"
+msgstr ""
+
+#: php/class-RP-Chart.php
+msgid "The plugin draws a new chart of the whole tree from the uploaded GEDCOM file: generations in rows, couples side by side, children above their parents. Drawn again after every GEDCOM upload; the uploaded chart is not touched."
+msgstr ""

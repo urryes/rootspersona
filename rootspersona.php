@@ -1831,6 +1831,8 @@ if ( ! class_exists( 'Roots_Persona' ) ) {
                         echo Rootspersona_Media_Import::render_page(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped while built.
                     } elseif ( $page === 'export' ) {
                         echo Rootspersona_Gedcom_Export::render_page(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped while built.
+                    } elseif ( $page === 'chartdraw' ) {
+                        echo Rootspersona_Chart::render_draw_page(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped while built.
                     } elseif ( $page === 'chart' ) {
                         echo Rootspersona_Chart::render_page(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped while built.
                     }
