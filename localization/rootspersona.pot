@@ -3777,3 +3777,47 @@ msgstr ""
 #: php/class-RP-Chart.php
 msgid "The plugin draws a new chart of the whole tree from the uploaded GEDCOM file: generations in rows, couples side by side, children above their parents. Drawn again after every GEDCOM upload; the uploaded chart is not touched."
 msgstr ""
+
+#: php/class-RP-Chart.php
+msgid "The plugin draws a chart of the whole tree from the people and families of the uploaded GEDCOM file. The chart grows from the bottom up: the oldest ancestors at the bottom, above them their children, grandchildren and the next generations. Husband and wife stand side by side, children above their parents."
+msgstr ""
+
+#: php/class-RP-Chart.php
+msgid "Every person on the chart has a link to their own page: one click and you are there. People hidden from visitors are drawn without a name."
+msgstr ""
+
+#: php/class-RP-Chart.php
+msgid "The chart is drawn again by itself after every GEDCOM upload."
+msgstr ""
+
+#: php/class-RP-Chart.php
+msgid "If you have uploaded a ready chart of the tree as an SVG file from your computer (the Tree chart button), it is not affected in any way: the two charts are independent, and you can choose the one that suits you best."
+msgstr ""
+
+#: php/class-RP-Chart.php
+msgid "Relationships counted from"
+msgstr ""
+
+#: php/class-RP-Chart.php
+msgid "The number of a person in the tree, usually the forefather of the family (for example I13). His descendants get labels in their boxes: \"son\", \"granddaughter\", \"great-grandson\"… Leave it empty for no labels."
+msgstr ""
+
+#: php/class-RP-Chart.php
+msgid "When both husband and wife have their parents in the tree, place the couple"
+msgstr ""
+
+#: php/class-RP-Chart.php
+msgid "next to the husband's brothers and sisters"
+msgstr ""
+
+#: php/class-RP-Chart.php
+msgid "next to the wife's brothers and sisters"
+msgstr ""
+
+#: php/class-RP-Chart.php
+msgid "The other family is joined to the couple by a line."
+msgstr ""
+
+#: php/class-RP-Chart.php
+msgid "Draws a chart of the whole tree from the uploaded GEDCOM file: from the bottom up, from the oldest ancestors to the youngest generation. Every person has a link to their page. A chart uploaded as an SVG file is not affected."
+msgstr ""

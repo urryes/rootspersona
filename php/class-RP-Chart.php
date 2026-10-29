@@ -311,7 +311,10 @@ class Rootspersona_Chart {
 		$batches = Rootspersona_Dao_Factory::get_rp_persona_dao()->get_batch_ids();
 		sort( $batches, SORT_NUMERIC );
 		$html = '<div class="wrap"><h1>' . esc_html__( 'Draw the tree chart', 'rootspersona' ) . '</h1>'
-			. '<p>' . esc_html__( 'The plugin draws a new chart of the whole tree from the people and families of the uploaded GEDCOM file — no genealogy program needed: generations in rows with the oldest at the bottom, couples side by side, children above their own couple. Every person is a link to their page; people hidden from visitors are drawn without a name. It is drawn again after every GEDCOM upload. A chart uploaded from a program (Tree chart) is not touched.', 'rootspersona' ) . '</p>';
+			. '<p>' . esc_html__( 'The plugin draws a chart of the whole tree from the people and families of the uploaded GEDCOM file. The chart grows from the bottom up: the oldest ancestors at the bottom, above them their children, grandchildren and the next generations. Husband and wife stand side by side, children above their parents.', 'rootspersona' ) . '</p>'
+			. '<p>' . esc_html__( 'Every person on the chart has a link to their own page: one click and you are there. People hidden from visitors are drawn without a name.', 'rootspersona' ) . '</p>'
+			. '<p>' . esc_html__( 'The chart is drawn again by itself after every GEDCOM upload.', 'rootspersona' ) . '</p>'
+			. '<p>' . esc_html__( 'If you have uploaded a ready chart of the tree as an SVG file from your computer (the Tree chart button), it is not affected in any way: the two charts are independent, and you can choose the one that suits you best.', 'rootspersona' ) . '</p>';
 		if ( empty( $batches ) ) {
 			return $html . '<p>' . esc_html__( 'No family tree has been imported yet.', 'rootspersona' ) . '</p></div>';
 		}
@@ -341,12 +344,13 @@ class Rootspersona_Chart {
 			$html .= '<option value="' . esc_attr( $b ) . '">' . esc_html( $b ) . '</option>';
 		}
 		$html .= '</select></td></tr>'
-			. '<tr><th scope="row"><label for="rp_auto_root">' . esc_html__( 'Relationships from', 'rootspersona' ) . '</label></th><td>'
+			. '<tr><th scope="row"><label for="rp_auto_root">' . esc_html__( 'Relationships counted from', 'rootspersona' ) . '</label></th><td>'
 			. '<input type="text" name="root" id="rp_auto_root" class="regular-text" placeholder="I1" value="' . esc_attr( $root ) . '"/>'
-			. '<p class="description">' . esc_html__( 'The number of the forefather (for example I13): his descendants are signed "son", "great-granddaughter" … Leave it empty for no such labels.', 'rootspersona' ) . '</p></td></tr>'
-			. '<tr><th scope="row">' . esc_html__( 'A couple of two people of the tree', 'rootspersona' ) . '</th><td>'
-			. '<label><input type="radio" name="couple" value="husband"' . checked( ! $wife, true, false ) . '/> ' . esc_html__( 'stands with the husband\'s family', 'rootspersona' ) . '</label><br/>'
-			. '<label><input type="radio" name="couple" value="wife"' . checked( $wife, true, false ) . '/> ' . esc_html__( 'stands with the wife\'s family', 'rootspersona' ) . '</label></td></tr></table>'
+			. '<p class="description">' . esc_html__( 'The number of a person in the tree, usually the forefather of the family (for example I13). His descendants get labels in their boxes: "son", "granddaughter", "great-grandson"… Leave it empty for no labels.', 'rootspersona' ) . '</p></td></tr>'
+			. '<tr><th scope="row">' . esc_html__( 'When both husband and wife have their parents in the tree, place the couple', 'rootspersona' ) . '</th><td>'
+			. '<label><input type="radio" name="couple" value="husband"' . checked( ! $wife, true, false ) . '/> ' . esc_html__( 'next to the husband\'s brothers and sisters', 'rootspersona' ) . '</label><br/>'
+			. '<label><input type="radio" name="couple" value="wife"' . checked( $wife, true, false ) . '/> ' . esc_html__( 'next to the wife\'s brothers and sisters', 'rootspersona' ) . '</label>'
+			. '<p class="description">' . esc_html__( 'The other family is joined to the couple by a line.', 'rootspersona' ) . '</p></td></tr></table>'
 			. '<p class="submit"><input type="submit" class="button button-primary" value="' . esc_attr__( 'Draw the chart', 'rootspersona' ) . '"/></p></form>';
 		return $html;
 	}

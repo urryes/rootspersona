@@ -113,7 +113,7 @@ class Rootspersona_Tools_Page_Builder
             . esc_url( admin_url( '/tools.php?page=rootsPersona_tools&rootspage=chartdraw' ) ) . "'>"
             . esc_html__( 'Draw the tree chart', 'rootspersona' ) . "</a></div></td>"
             . "<td style='vertical-align:middle'>"
-            . esc_html__( 'The plugin draws a new chart of the whole tree from the uploaded GEDCOM file: generations in rows, couples side by side, children above their parents. Drawn again after every GEDCOM upload; the uploaded chart is not touched.', 'rootspersona' )
+            . esc_html__( 'Draws a chart of the whole tree from the uploaded GEDCOM file: from the bottom up, from the oldest ancestors to the youngest generation. Every person has a link to their page. A chart uploaded as an SVG file is not affected.', 'rootspersona' )
             . "</td></tr>";
     }
 

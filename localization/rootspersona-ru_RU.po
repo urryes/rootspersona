@@ -3786,3 +3786,47 @@ msgstr "На странице:"
 #: php/class-RP-Chart.php
 msgid "The plugin draws a new chart of the whole tree from the uploaded GEDCOM file: generations in rows, couples side by side, children above their parents. Drawn again after every GEDCOM upload; the uploaded chart is not touched."
 msgstr "Плагин рисует новую схему всего древа по загруженному GEDCOM-файлу: поколения рядами, супруги рядом, дети над родителями. Перерисовывается после каждой загрузки GEDCOM; загруженную схему из программы не трогает."
+
+#: php/class-RP-Chart.php
+msgid "The plugin draws a chart of the whole tree from the people and families of the uploaded GEDCOM file. The chart grows from the bottom up: the oldest ancestors at the bottom, above them their children, grandchildren and the next generations. Husband and wife stand side by side, children above their parents."
+msgstr "Плагин рисует схему всего древа по людям и семьям из загруженного GEDCOM-файла. Схема строится снизу вверх: внизу — самые старшие предки, выше — их дети, внуки и следующие поколения. Супруги стоят рядом, дети — над своими родителями."
+
+#: php/class-RP-Chart.php
+msgid "Every person on the chart has a link to their own page: one click and you are there. People hidden from visitors are drawn without a name."
+msgstr "У каждого человека на схеме есть ссылка на его отдельную страницу: щёлкнул — перешёл. Люди, скрытые от посетителей, нарисованы без имени."
+
+#: php/class-RP-Chart.php
+msgid "The chart is drawn again by itself after every GEDCOM upload."
+msgstr "Схема перерисовывается сама после каждой загрузки GEDCOM-файла."
+
+#: php/class-RP-Chart.php
+msgid "If you have uploaded a ready chart of the tree as an SVG file from your computer (the Tree chart button), it is not affected in any way: the two charts are independent, and you can choose the one that suits you best."
+msgstr "Если вы загрузили готовую схему древа в виде SVG-файла с компьютера (кнопка «Схема древа»), она никак не затронется: две схемы будут независимы, и вы сможете выбрать наиболее вам подходящую."
+
+#: php/class-RP-Chart.php
+msgid "Relationships counted from"
+msgstr "От кого считать родство"
+
+#: php/class-RP-Chart.php
+msgid "The number of a person in the tree, usually the forefather of the family (for example I13). His descendants get labels in their boxes: \"son\", \"granddaughter\", \"great-grandson\"… Leave it empty for no labels."
+msgstr "Номер человека в древе, обычно родоначальника рода (например, I13). У его потомков в рамках появятся подписи: «сын», «внучка», «правнук»… Оставьте пустым, если подписи не нужны."
+
+#: php/class-RP-Chart.php
+msgid "When both husband and wife have their parents in the tree, place the couple"
+msgstr "Если у мужа и у жены в древе есть родители, ставить пару"
+
+#: php/class-RP-Chart.php
+msgid "next to the husband's brothers and sisters"
+msgstr "рядом с братьями и сёстрами мужа"
+
+#: php/class-RP-Chart.php
+msgid "next to the wife's brothers and sisters"
+msgstr "рядом с братьями и сёстрами жены"
+
+#: php/class-RP-Chart.php
+msgid "The other family is joined to the couple by a line."
+msgstr "Вторая семья соединится с парой линией."
+
+#: php/class-RP-Chart.php
+msgid "Draws a chart of the whole tree from the uploaded GEDCOM file: from the bottom up, from the oldest ancestors to the youngest generation. Every person has a link to their page. A chart uploaded as an SVG file is not affected."
+msgstr "Рисует схему всего древа по загруженному GEDCOM-файлу: снизу вверх, от старших предков к младшим поколениям. У каждого человека есть ссылка на его страницу. Схема, загруженная SVG-файлом, не затрагивается."
