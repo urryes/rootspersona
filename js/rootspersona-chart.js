@@ -86,11 +86,13 @@
 				self.svg = svg;
 				var vb = svg.viewBox.baseVal;
 				self.full = { x: vb.x, y: vb.y, w: vb.width, h: vb.height };
+				// Row labels of a chart drawn by the plugin: kept at the left edge of the view (see set()).
+				self.rows = svg.querySelector( '.rp-treechart-rows' );
 				// One entry per box: the person's link, or the group of an unlinked name.
 				self.people = Array.prototype.map.call( svg.querySelectorAll( 'text' ), function ( t ) {
-					return { el: t.closest( '.rp-treechart-person' ) || t.parentNode, text: norm( t.textContent ) };
+					return { el: t.closest( '.rp-treechart-person' ) || t.parentNode, text: norm( t.textContent ), skip: !! t.closest( '.rp-treechart-rows, .rp-treechart-title' ) };
 				} ).filter( function ( p ) {
-					return p.text;
+					return p.text && ! p.skip;
 				} );
 				self.makeCard();
 				self.start();
@@ -135,6 +137,12 @@
 		}
 		this.v = v;
 		this.svg.setAttribute( 'viewBox', v.x + ' ' + v.y + ' ' + v.w + ' ' + v.h );
+		if ( this.rows ) {
+			// Generation labels follow the left edge, at the same size on screen.
+			var k = v.w / Math.max( this.view.getBoundingClientRect().width, 1 );
+			this.rows.setAttribute( 'transform', 'translate(' + Math.max( 0, v.x - f.x ) + ' 0)' );
+			this.rows.setAttribute( 'font-size', Math.max( 10, Math.min( 40, 14 * k ) ) );
+		}
 	};
 
 	/** Chart units per screen pixel. */

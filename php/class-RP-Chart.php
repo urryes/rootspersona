@@ -20,12 +20,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 class Rootspersona_Chart {
 
 	const ACTION = 'rootspersona_chart_upload';
+	const AUTO   = 'rootspersona_chart_auto';
 	const OPTION = 'rootspersona_chart_';
 	const SVG_NS = 'http://www.w3.org/2000/svg';
 	const XLINK  = 'http://www.w3.org/1999/xlink';
 
 	public static function init() {
 		add_action( 'admin_post_' . self::ACTION, array( __CLASS__, 'handle_upload' ) );
+		add_action( 'admin_post_' . self::AUTO, array( __CLASS__, 'handle_auto' ) );
 		add_shortcode( 'rootspersona_chart', array( __CLASS__, 'shortcode' ) );
 		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'register_assets' ) );
 	}
@@ -59,7 +61,7 @@ class Rootspersona_Chart {
 		$batches = Rootspersona_Dao_Factory::get_rp_persona_dao()->get_batch_ids();
 		sort( $batches, SORT_NUMERIC );
 		$html = '<div class="wrap"><h1>' . esc_html__( 'Tree chart', 'rootspersona' ) . '</h1>'
-			. '<p>' . esc_html__( 'Upload the chart of the whole tree drawn by your genealogy program as an SVG file. Every person on it whose name and years match the tree becomes a link to their page; the chart is shown on the site with zoom, drag and search by the [rootspersona_chart] shortcode.', 'rootspersona' ) . '</p>';
+			. '<p>' . esc_html__( 'A chart of the whole tree, shown on the site with zoom, drag and search by the [rootspersona_chart] shortcode; a click on a person lights up their relatives. The plugin can draw it from the tree itself, or you can upload the chart drawn by your genealogy program.', 'rootspersona' ) . '</p>';
 		if ( empty( $batches ) ) {
 			return $html . '<p>' . esc_html__( 'No family tree has been imported yet.', 'rootspersona' ) . '</p></div>';
 		}
@@ -72,7 +74,8 @@ class Rootspersona_Chart {
 			}
 			$html .= '<div class="card" style="max-width:none"><h2>' . esc_html( sprintf( /* translators: %s: batch id */ __( 'Tree %s', 'rootspersona' ), $b ) ) . '</h2><p>'
 				. esc_html( sprintf( /* translators: 1: people linked, 2: boxes on the chart, 3: date */ __( '%1$d of %2$d people on the chart are linked to their pages (uploaded %3$s).', 'rootspersona' ), (int) $info['linked'], (int) $info['total'], wp_date( get_option( 'date_format' ) . ' H:i', (int) $info['uploaded'] ) ) )
-				. ' <a href="' . esc_url( $info['url'] ) . '" target="_blank" rel="noopener">' . esc_html__( 'Open the file', 'rootspersona' ) . '</a></p>';
+				. ' <a href="' . esc_url( $info['url'] ) . '" target="_blank" rel="noopener">' . esc_html__( 'Open the file', 'rootspersona' ) . '</a></p>'
+				. ( ! empty( $info['auto'] ) ? '<p>' . esc_html__( 'Drawn by the plugin from the tree; drawn again after every GEDCOM upload.', 'rootspersona' ) . '</p>' : '' );
 			if ( ! empty( $info['photos'] ) ) {
 				$missing = (int) $info['photos'] - (int) $info['photos_found'];
 				$html   .= '<p>' . esc_html( sprintf( /* translators: 1: photos found, 2: photos on the chart */ __( 'Photos: %1$d of %2$d found.', 'rootspersona' ), (int) $info['photos_found'], (int) $info['photos'] ) )
@@ -93,6 +96,8 @@ class Rootspersona_Chart {
 			}
 			$html .= '</div>';
 		}
+		$html .= self::auto_form( $batches );
+		$html .= '<h2>' . esc_html__( 'Upload a chart from your genealogy program', 'rootspersona' ) . '</h2>';
 		$html .= '<form method="post" enctype="multipart/form-data" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">'
 			. '<input type="hidden" name="action" value="' . esc_attr( self::ACTION ) . '"/>'
 			. wp_nonce_field( self::ACTION, '_wpnonce', true, false )
@@ -197,9 +202,88 @@ class Rootspersona_Chart {
 	 * @param int $batch
 	 */
 	public static function relink( $batch ) {
-		if ( self::info( $batch ) ) {
+		$info = self::info( $batch );
+		if ( $info && ! empty( $info['auto'] ) ) {
+			self::draw( $batch, $info['auto']['root'], $info['auto']['couple'] );
+		} elseif ( $info ) {
 			self::build( $batch );
 		}
+	}
+
+	/* ------------------------------------------------------------------ */
+	/* Drawn by the plugin                                                 */
+	/* ------------------------------------------------------------------ */
+
+	/**
+	 * Draw the chart of a tree and store it as its chart.
+	 *
+	 * @param int    $batch
+	 * @param string $root   Person the relationships are counted from.
+	 * @param string $couple husband|wife
+	 * @return array The info stored.
+	 */
+	public static function draw( $batch, $root = '', $couple = 'husband' ) {
+		list( $dir, $url ) = self::dir();
+		$couple = 'wife' === $couple ? 'wife' : 'husband';
+		$chart  = Rootspersona_Chart_Auto::draw( (int) $batch, (string) $root, $couple );
+		$file   = 'chart-' . (int) $batch . '.svg';
+		wp_mkdir_p( $dir );
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
+		file_put_contents( $dir . '/' . $file, $chart['svg'] );
+		self::write_links( $batch );
+		$info = array(
+			'file'      => $dir . '/' . $file,
+			'url'       => $url . '/' . $file,
+			'version'   => time(),
+			'uploaded'  => time(),
+			'total'     => $chart['total'],
+			'linked'    => $chart['linked'],
+			'unmatched' => array(),
+			'ambiguous' => array(),
+			'nopage'    => array(),
+			'auto'      => array( 'root' => (string) $root, 'couple' => $couple ),
+		);
+		update_option( self::OPTION . (int) $batch, $info, false );
+		return $info;
+	}
+
+	public static function handle_auto() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'You do not have permission to perform this action.', 'rootspersona' ) );
+		}
+		check_admin_referer( self::AUTO );
+		$batch  = isset( $_POST['batch_id'] ) ? absint( wp_unslash( $_POST['batch_id'] ) ) : 1;
+		$root   = isset( $_POST['root'] ) ? preg_replace( '/[^A-Za-z0-9_\-]/', '', sanitize_text_field( wp_unslash( $_POST['root'] ) ) ) : '';
+		$couple = isset( $_POST['couple'] ) && 'wife' === $_POST['couple'] ? 'wife' : 'husband';
+		// phpcs:ignore Squiz.PHP.DiscouragedFunctions.Discouraged -- a large tree takes a while to lay out.
+		set_time_limit( 300 );
+		self::draw( $batch, $root, $couple );
+		wp_safe_redirect( add_query_arg( array( 'page' => 'rootsPersona_tools', 'rootspage' => 'chart', 'rp_chart' => $batch ), admin_url( 'tools.php' ) ) );
+		exit;
+	}
+
+	private static function auto_form( $batches ) {
+		$first = self::info( $batches[0] );
+		$root  = $first && ! empty( $first['auto']['root'] ) ? $first['auto']['root'] : '';
+		$wife  = $first && ! empty( $first['auto'] ) && 'wife' === $first['auto']['couple'];
+		$html  = '<h2>' . esc_html__( 'Draw the chart from the tree', 'rootspersona' ) . '</h2>'
+			. '<p>' . esc_html__( 'Generations in rows with the oldest at the bottom, couples side by side, children above their own couple. Every person is a link to their page; people hidden from visitors are drawn without a name.', 'rootspersona' ) . '</p>'
+			. '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">'
+			. '<input type="hidden" name="action" value="' . esc_attr( self::AUTO ) . '"/>'
+			. wp_nonce_field( self::AUTO, '_wpnonce', true, false )
+			. '<table class="form-table"><tr><th scope="row"><label for="rp_auto_batch">' . esc_html__( 'Batch Id', 'rootspersona' ) . '</label></th><td><select name="batch_id" id="rp_auto_batch">';
+		foreach ( $batches as $b ) {
+			$html .= '<option value="' . esc_attr( $b ) . '">' . esc_html( $b ) . '</option>';
+		}
+		$html .= '</select></td></tr>'
+			. '<tr><th scope="row"><label for="rp_auto_root">' . esc_html__( 'Relationships from', 'rootspersona' ) . '</label></th><td>'
+			. '<input type="text" name="root" id="rp_auto_root" class="regular-text" placeholder="I1" value="' . esc_attr( $root ) . '"/>'
+			. '<p class="description">' . esc_html__( 'The number of the forefather (for example I13): his descendants are signed "son", "great-granddaughter" … Leave it empty for no such labels.', 'rootspersona' ) . '</p></td></tr>'
+			. '<tr><th scope="row">' . esc_html__( 'A couple of two people of the tree', 'rootspersona' ) . '</th><td>'
+			. '<label><input type="radio" name="couple" value="husband"' . checked( ! $wife, true, false ) . '/> ' . esc_html__( 'stands with the husband\'s family', 'rootspersona' ) . '</label><br/>'
+			. '<label><input type="radio" name="couple" value="wife"' . checked( $wife, true, false ) . '/> ' . esc_html__( 'stands with the wife\'s family', 'rootspersona' ) . '</label></td></tr></table>'
+			. '<p class="submit"><input type="submit" class="button button-primary" value="' . esc_attr__( 'Draw the chart', 'rootspersona' ) . '"/></p></form>';
+		return $html;
 	}
 
 	/**

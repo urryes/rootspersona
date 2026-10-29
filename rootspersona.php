@@ -274,6 +274,7 @@ require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Media-Import.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Map.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Hub.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Chart.php';
+require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Chart-Auto.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Wizard.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Sound.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Suggest.php';

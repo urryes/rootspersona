@@ -3710,3 +3710,47 @@ msgstr "Проживание"
 #: php/class-RP-Book.php
 msgid "Census"
 msgstr "Перепись"
+
+#: php/class-RP-Chart.php
+msgid "A chart of the whole tree, shown on the site with zoom, drag and search by the [rootspersona_chart] shortcode; a click on a person lights up their relatives. The plugin can draw it from the tree itself, or you can upload the chart drawn by your genealogy program."
+msgstr "Схема всего древа: на сайте её показывает шорткод [rootspersona_chart] — с увеличением, перетаскиванием и поиском; щелчок по человеку подсвечивает его родню. Плагин может нарисовать схему сам по древу, или можно загрузить схему из вашей программы родословной."
+
+#: php/class-RP-Chart.php
+msgid "Drawn by the plugin from the tree; drawn again after every GEDCOM upload."
+msgstr "Нарисована плагином по древу; перерисовывается после каждой загрузки GEDCOM."
+
+#: php/class-RP-Chart.php
+msgid "Upload a chart from your genealogy program"
+msgstr "Загрузить схему из программы родословной"
+
+#: php/class-RP-Chart.php
+msgid "Draw the chart from the tree"
+msgstr "Нарисовать схему по древу"
+
+#: php/class-RP-Chart.php
+msgid "Generations in rows with the oldest at the bottom, couples side by side, children above their own couple. Every person is a link to their page; people hidden from visitors are drawn without a name."
+msgstr "Поколения рядами, старшие внизу; супруги рядом, дети над своей парой. Каждый человек — ссылка на свою страницу; скрытые от посетителей люди нарисованы без имени."
+
+#: php/class-RP-Chart.php
+msgid "Relationships from"
+msgstr "Родство считать от"
+
+#: php/class-RP-Chart.php
+msgid "The number of the forefather (for example I13): his descendants are signed \"son\", \"great-granddaughter\" … Leave it empty for no such labels."
+msgstr "Номер родоначальника (например, I13): у его потомков будет подпись «сын», «правнучка» … Оставьте пустым, если подписи не нужны."
+
+#: php/class-RP-Chart.php
+msgid "A couple of two people of the tree"
+msgstr "Пара, где оба супруга из древа"
+
+#: php/class-RP-Chart.php
+msgid "stands with the husband's family"
+msgstr "стоит в семье мужа"
+
+#: php/class-RP-Chart.php
+msgid "stands with the wife's family"
+msgstr "стоит в семье жены"
+
+#: php/class-RP-Chart.php
+msgid "Draw the chart"
+msgstr "Нарисовать схему"

@@ -3701,3 +3701,47 @@ msgstr ""
 #: php/class-RP-Book.php
 msgid "Census"
 msgstr ""
+
+#: php/class-RP-Chart.php
+msgid "A chart of the whole tree, shown on the site with zoom, drag and search by the [rootspersona_chart] shortcode; a click on a person lights up their relatives. The plugin can draw it from the tree itself, or you can upload the chart drawn by your genealogy program."
+msgstr ""
+
+#: php/class-RP-Chart.php
+msgid "Drawn by the plugin from the tree; drawn again after every GEDCOM upload."
+msgstr ""
+
+#: php/class-RP-Chart.php
+msgid "Upload a chart from your genealogy program"
+msgstr ""
+
+#: php/class-RP-Chart.php
+msgid "Draw the chart from the tree"
+msgstr ""
+
+#: php/class-RP-Chart.php
+msgid "Generations in rows with the oldest at the bottom, couples side by side, children above their own couple. Every person is a link to their page; people hidden from visitors are drawn without a name."
+msgstr ""
+
+#: php/class-RP-Chart.php
+msgid "Relationships from"
+msgstr ""
+
+#: php/class-RP-Chart.php
+msgid "The number of the forefather (for example I13): his descendants are signed \"son\", \"great-granddaughter\" … Leave it empty for no such labels."
+msgstr ""
+
+#: php/class-RP-Chart.php
+msgid "A couple of two people of the tree"
+msgstr ""
+
+#: php/class-RP-Chart.php
+msgid "stands with the husband's family"
+msgstr ""
+
+#: php/class-RP-Chart.php
+msgid "stands with the wife's family"
+msgstr ""
+
+#: php/class-RP-Chart.php
+msgid "Draw the chart"
+msgstr ""
