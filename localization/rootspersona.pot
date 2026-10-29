@@ -3845,3 +3845,13 @@ msgstr ""
 #: php/class-RP-Kinship.php
 msgid "%1$s is related to %2$s as:"
 msgstr ""
+
+#: php/class-RP-Kinship.php
+msgctxt "kinship chain"
+msgid "his %s"
+msgstr ""
+
+#: php/class-RP-Kinship.php
+msgctxt "kinship chain"
+msgid "her %s"
+msgstr ""

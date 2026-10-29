@@ -3854,3 +3854,13 @@ msgstr "Кому приходится"
 #: php/class-RP-Kinship.php
 msgid "%1$s is related to %2$s as:"
 msgstr "Ответ (%1$s → %2$s):"
+
+#: php/class-RP-Kinship.php
+msgctxt "kinship chain"
+msgid "his %s"
+msgstr "его %s"
+
+#: php/class-RP-Kinship.php
+msgctxt "kinship chain"
+msgid "her %s"
+msgstr "её %s"

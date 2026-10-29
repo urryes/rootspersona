@@ -154,10 +154,13 @@
 				var details = el('details', 'rp-kin__chain-box');
 				details.appendChild(el('summary', '', t.chain));
 				var ol = el('ol', 'rp-kin__chain');
-				r.chain.forEach(function (c) {
+				r.chain.forEach(function (c, i) {
 					var li = el('li');
 					if (c.step) {
-						li.appendChild(el('span', 'rp-kin__step', c.step));
+						// "↓ her father": who the next person is to the one above.
+						var prev = r.chain[i - 1].sex;
+						var step = prev === 'F' ? fmt(t.her, c.step) : (prev === 'M' ? fmt(t.his, c.step) : c.step);
+						li.appendChild(el('span', 'rp-kin__step', '↓ ' + step));
 					}
 					var n;
 					if (c.url) {

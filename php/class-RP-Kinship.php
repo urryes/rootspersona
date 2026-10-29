@@ -379,6 +379,7 @@ class Rootspersona_Kinship {
 				'name' => $visible && isset( $names[ $id ] ) ? $names[ $id ] : __( 'Private', 'rootspersona' ),
 				'url'  => $visible ? get_permalink( $g['page'][ $id ] ) : '',
 				'step' => $step,
+				'sex'  => (string) $g['sex'][ $id ],
 			);
 		}
 		return $out;
@@ -702,6 +703,10 @@ class Rootspersona_Kinship {
 					'second'     => __( 'Second person', 'rootspersona' ),
 					'typeName'   => __( 'Start typing a name…', 'rootspersona' ),
 					'chain'      => __( 'How they are linked', 'rootspersona' ),
+					/* translators: %s: father, mother, son, daughter, husband or wife — of a man */
+					'his'        => _x( 'his %s', 'kinship chain', 'rootspersona' ),
+					/* translators: %s: father, mother, son, daughter, husband or wife — of a woman */
+					'her'        => _x( 'her %s', 'kinship chain', 'rootspersona' ),
 					'who'        => __( 'Who', 'rootspersona' ),
 					'toWhom'     => __( 'is related to whom', 'rootspersona' ),
 					/* translators: 1: first person, 2: second person */
