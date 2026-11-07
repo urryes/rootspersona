@@ -4,7 +4,7 @@ Tags: genealogy, GEDCOM, family tree, ancestors, family history
 Requires at least: 6.0
 Requires PHP: 7.4
 Tested up to: 7.1
-Stable tag: 4.3.0
+Stable tag: 4.4.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -149,12 +149,13 @@ Upgrade to 2.4.0 first, then to the current version.
 
 == Changelog ==
 
-= Next release (in development) =
+= 4.4.0 =
+* Fix: automatically generated tree charts respect current page visibility and password protection. They are served without browser caching; obsolete static generated charts are removed so closing a person's page also removes their name from subsequent chart requests.
 * New: setup wizard for new sites — from a GEDCOM file (or the demo family that comes with the plugin) to a family tree website in four steps: pages with layout and privacy, photos, a front page of the tree and search. It opens after the first activation and stays available on Tools → RootsPersona.
 * New: the age limit of the living is a setting (Settings → RootsPersona → Privacy, 110 years by default): someone without a recorded death who was born fewer years ago counts as living. It can also be set in the setup wizard.
 * New: the search finds names that sound alike — spelling variants (Fesenko — Fisenko, Petroff — Petrov, Petrova — Petrov, Toporovskaya — Taparovsky) and names typed in Latin letters for Cyrillic ones and back. They come after the exact matches; Settings → RootsPersona → Pages and other → Search turns it off.
 * New: tree chart — a click on a person lights up their ancestors (blue), descendants (green) and spouses (purple), the others step back; a card shows the photo and name from the box, how many relatives are on the chart, "Open the page" and "Show them all". A link with #person=I123 opens the chart with that person chosen. Ctrl+click (or the middle button) opens the page at once, as before.
-* New: the plugin draws a new chart of the whole tree from the uploaded GEDCOM file (Tools → RootsPersona → Draw the tree chart) — no genealogy program needed: generations in rows with the oldest at the bottom, couples side by side, children above their own couple, lines from the joint of the couple, relationships to a chosen forefather in the boxes ("son", "great-granddaughter"), a couple of two people of the tree with the husband's or the wife's family. It is kept apart from a chart uploaded from a program and shown by `[rootspersona_chart type="drawn"]` with zoom, search and the highlighting of relatives, the generation labels stay at the left edge, people hidden from visitors are drawn without a name, and it is drawn again after every GEDCOM upload. 5000 people take about a second.
+* New: the plugin draws a new chart of the whole tree from the uploaded GEDCOM file (Tools → RootsPersona → Draw the tree chart) — no genealogy program needed: generations in rows with the oldest at the bottom, couples side by side, children above their own couple, lines from the joint of the couple, relationships to a chosen forefather in the boxes ("son", "great-granddaughter"), a couple of two people of the tree with the husband's or the wife's family. It is kept apart from a chart uploaded from a program and shown by `[rootspersona_chart type="drawn"]` with zoom, search and the highlighting of relatives, the generation labels stay at the left edge, people hidden from visitors are drawn without a name, and it is drawn on request using the current tree data and visibility settings.
 * New: family book (Tools → Family book) — the descendants or the ancestors of one person as a book for printing or PDF: a title page with the photo, contents, a chapter per generation, numbered people (d'Aboville numbers 1.2.3 for descendants, Ahnentafel 1, 2, 3 … for ancestors) with their dates, places, occupations, biography, photo, parents, marriages and children linked inside the book, and an index of names. Living people only for members of the family who ask for them. A link for visitors: `[rootspersona_book_link]`.
 * New: this day in the family — a widget ("RootsPersona: this day in the family") with the birthdays, wedding days and days of remembrance around today, and, when switched on, a letter every Monday morning with those of the coming week to the addresses chosen in Settings → RootsPersona → Pages and other.
 * New: a clear choice when a tree is uploaded again (Upload GEDCOM File → "If the tree is already on the site"): Update (as before: the new are added, changes applied, families no longer in the file removed, people no longer in the file kept and listed), Only add the new (people and families already on the site, with what was edited there, are left exactly as they are; a person already there is only linked to families that are new) and Replace with the file (people no longer in the file are removed too; their pages go to the trash, where they can be restored).
