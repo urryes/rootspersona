@@ -98,8 +98,10 @@ class Rootspersona_Chart_Auto {
 		foreach ( $people as $id => $p ) {
 			$people[ $id ]['url']   = '';
 			$people[ $id ]['photo'] = '';
-			// The chart is a public file: people visitors may not see (hidden pages, the living without a page) stay unnamed.
-			if ( ( $p['page'] && isset( $hidden[ $p['page'] ] ) ) || ( ! $p['page'] && ! $p['dead'] ) ) {
+			$page = $p['page'] ? get_post( $p['page'] ) : null;
+			// A saved SVG is public, regardless of who generates it.
+			if ( ! $page || 'publish' !== $page->post_status || '' !== $page->post_password
+				|| isset( $hidden[ $p['page'] ] ) || 'true' === get_post_meta( $p['page'], 'permissions', true ) ) {
 				$people[ $id ]['private'] = true;
 				$people[ $id ]['surname'] = '';
 				$people[ $id ]['given']   = $private_label;
@@ -107,13 +109,11 @@ class Rootspersona_Chart_Auto {
 				$people[ $id ]['d']       = null;
 				continue;
 			}
-			if ( $p['page'] && 'publish' === get_post_status( $p['page'] ) ) {
-				$people[ $id ]['url'] = get_permalink( $p['page'] );
-				if ( preg_match( "/picfile1=['\"]([^'\"]+)['\"]/", get_post_field( 'post_content', $p['page'] ), $m ) ) {
-					$att = attachment_url_to_postid( html_entity_decode( $m[1] ) );
-					$src = $att ? wp_get_attachment_image_src( $att, 'thumbnail' ) : null;
-					$people[ $id ]['photo'] = $src ? $src[0] : html_entity_decode( $m[1] );
-				}
+			$people[ $id ]['url'] = get_permalink( $page );
+			if ( preg_match( "/picfile1=['\"]([^'\"]+)['\"]/", $page->post_content, $m ) ) {
+				$att = attachment_url_to_postid( html_entity_decode( $m[1] ) );
+				$src = $att ? wp_get_attachment_image_src( $att, 'thumbnail' ) : null;
+				$people[ $id ]['photo'] = $src ? $src[0] : html_entity_decode( $m[1] );
 			}
 		}
 
