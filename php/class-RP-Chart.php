@@ -21,6 +21,7 @@ class Rootspersona_Chart {
 
 	const ACTION = 'rootspersona_chart_upload';
 	const AUTO   = 'rootspersona_chart_auto';
+	const VIEW   = 'rootspersona_chart_view';
 	const OPTION = 'rootspersona_chart_';
 	const DRAWN  = 'rootspersona_chart_drawn_';
 	const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -29,7 +30,10 @@ class Rootspersona_Chart {
 	public static function init() {
 		add_action( 'admin_post_' . self::ACTION, array( __CLASS__, 'handle_upload' ) );
 		add_action( 'admin_post_' . self::AUTO, array( __CLASS__, 'handle_auto' ) );
-		add_action( 'admin_init', array( __CLASS__, 'migrate_drawn' ) );
+		add_action( 'admin_post_' . self::VIEW, array( __CLASS__, 'serve_drawn' ) );
+		add_action( 'admin_post_nopriv_' . self::VIEW, array( __CLASS__, 'serve_drawn' ) );
+		add_action( 'init', array( __CLASS__, 'migrate_drawn' ) );
+		add_action( 'init', array( __CLASS__, 'remove_public_drawn_files' ) );
 		add_shortcode( 'rootspersona_chart', array( __CLASS__, 'shortcode' ) );
 		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'register_assets' ) );
 	}
@@ -56,11 +60,40 @@ class Rootspersona_Chart {
 	 * The chart the plugin drew for a tree (kept apart from the uploaded one).
 	 *
 	 * @param int $batch
-	 * @return array|null {file, url, version, uploaded, total, linked, root, couple}
+	 * @return array|null {url, version, uploaded, total, linked, root, couple}
 	 */
 	public static function drawn_info( $batch ) {
 		$info = get_option( self::DRAWN . (int) $batch );
-		return is_array( $info ) ? $info : null;
+		if ( ! is_array( $info ) ) {
+			return null;
+		}
+		$info['url'] = add_query_arg( array( 'action' => self::VIEW, 'batch' => (int) $batch ), admin_url( 'admin-post.php' ) );
+		unset( $info['file'] );
+		return $info;
+	}
+
+	/**
+	 * Remove public snapshots left by development builds. Uploaded charts use
+	 * different filenames and are not managed by this cleanup.
+	 */
+	public static function remove_public_drawn_files() {
+		if ( get_option( 'rootspersona_chart_drawn_files_removed' ) ) {
+			return;
+		}
+		list( $dir ) = self::dir();
+		$files = glob( $dir . '/chart-drawn-*.svg' );
+		if ( false === $files ) {
+			return;
+		}
+		foreach ( $files as $file ) {
+			if ( preg_match( '/^chart-drawn-[0-9]+\.svg$/D', basename( $file ) ) ) {
+				wp_delete_file( $file );
+				if ( is_file( $file ) ) {
+					return;
+				}
+			}
+		}
+		update_option( 'rootspersona_chart_drawn_files_removed', 1, false );
 	}
 
 	/**
@@ -71,9 +104,8 @@ class Rootspersona_Chart {
 		if ( get_option( 'rootspersona_chart_drawn_moved' ) ) {
 			return;
 		}
-		update_option( 'rootspersona_chart_drawn_moved', 1, false );
 		global $wpdb;
-		list( $dir, $url ) = self::dir();
+		list( $dir ) = self::dir();
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- once.
 		foreach ( (array) $wpdb->get_col( "SELECT option_name FROM {$wpdb->options} WHERE option_name REGEXP '^rootspersona_chart_[0-9]+$'" ) as $name ) {
 			$info  = get_option( $name );
@@ -81,15 +113,18 @@ class Rootspersona_Chart {
 			if ( ! is_array( $info ) || empty( $info['auto'] ) ) {
 				continue;
 			}
-			$file = 'chart-drawn-' . $batch . '.svg';
-			if ( is_file( $info['file'] ) ) {
-				// phpcs:ignore WordPress.WP.AlternativeFunctions.rename_rename
-				rename( $info['file'], $dir . '/' . $file );
+			$file = $dir . '/chart-' . $batch . '.svg';
+			if ( is_file( $file ) ) {
+				wp_delete_file( $file );
+				if ( is_file( $file ) ) {
+					return;
+				}
 			}
-			$drawn = array( 'file' => $dir . '/' . $file, 'url' => $url . '/' . $file, 'version' => time(), 'uploaded' => (int) $info['uploaded'], 'total' => (int) $info['total'], 'linked' => (int) $info['linked'], 'root' => (string) $info['auto']['root'], 'couple' => (string) $info['auto']['couple'] );
+			$drawn = array( 'version' => time(), 'uploaded' => (int) $info['uploaded'], 'total' => (int) $info['total'], 'linked' => (int) $info['linked'], 'root' => (string) $info['auto']['root'], 'couple' => (string) $info['auto']['couple'] );
 			update_option( self::DRAWN . $batch, $drawn, false );
 			delete_option( $name );
 		}
+		update_option( 'rootspersona_chart_drawn_moved', 1, false );
 	}
 
 	/* ------------------------------------------------------------------ */
@@ -264,17 +299,12 @@ class Rootspersona_Chart {
 	 * @return array The info stored.
 	 */
 	public static function draw( $batch, $root = '', $couple = 'husband' ) {
-		list( $dir, $url ) = self::dir();
 		$couple = 'wife' === $couple ? 'wife' : 'husband';
 		$chart  = Rootspersona_Chart_Auto::draw( (int) $batch, (string) $root, $couple );
-		$file   = 'chart-drawn-' . (int) $batch . '.svg';
+		list( $dir ) = self::dir();
 		wp_mkdir_p( $dir );
-		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
-		file_put_contents( $dir . '/' . $file, $chart['svg'] );
 		self::write_links( $batch );
 		$info = array(
-			'file'     => $dir . '/' . $file,
-			'url'      => $url . '/' . $file,
 			'version'  => time(),
 			'uploaded' => time(),
 			'total'    => $chart['total'],
@@ -283,7 +313,24 @@ class Rootspersona_Chart {
 			'couple'   => $couple,
 		);
 		update_option( self::DRAWN . (int) $batch, $info, false );
-		return $info;
+		return self::drawn_info( $batch );
+	}
+
+	public static function serve_drawn() {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- public, read-only chart.
+		$batch = isset( $_GET['batch'] ) ? absint( $_GET['batch'] ) : 0;
+		$info  = $batch ? self::drawn_info( $batch ) : null;
+		nocache_headers();
+		header( 'Cache-Control: private, no-store, max-age=0', true );
+		if ( ! $info ) {
+			status_header( 404 );
+			exit;
+		}
+		$chart = Rootspersona_Chart_Auto::draw( $batch, $info['root'], $info['couple'] );
+		header( 'Content-Type: image/svg+xml; charset=UTF-8' );
+		header( 'X-Content-Type-Options: nosniff' );
+		echo $chart['svg']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- generated SVG with XML-escaped values.
+		exit;
 	}
 
 	public static function handle_auto() {
