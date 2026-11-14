@@ -3995,3 +3995,7 @@ msgstr "Некорректные настройки блока."
 #: php/class-RP-Blocks.php
 msgid "RootsPersona block preview"
 msgstr "Предпросмотр блока RootsPersona"
+
+#: php/class-RP-Rest.php
+msgid "Person not found."
+msgstr "Человек не найден."

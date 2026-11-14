@@ -154,6 +154,7 @@ Upgrade to 2.4.0 first, then to the current version.
 == Changelog ==
 
 = Next release (in development) =
+* New: read-only REST API for paginated people (`/rootspersona/v1/persons`), a person card (`/persons/{batch}/{id}`) and bounded tree fragments (`/tree`). Responses respect the viewer's access and display hiding settings; hidden people are excluded from totals and relations. Existing search/kinship endpoints and administrative AJAX actions are unchanged. Developer reference: docs/rest-api.md.
 * New: Tree chart, Family tree overview, Family tree search and Relationship calculator blocks with sidebar settings and interactive live previews, also in Site Editor templates and template parts. All five RootsPersona blocks use the current iframe block API on WordPress 6.3 or newer, while retaining compatibility with WordPress 6.0–6.2.
 * Fix: family tree overview links and page discovery recognise the hub block as well as its shortcode, including an overview placed in a page template.
 * New: a Family book block for the block editor and Site Editor. Choose the tree, person, ancestors or descendants, number of generations and link text, with a live preview. It uses the same printable book as the existing shortcode.

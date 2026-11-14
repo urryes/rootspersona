@@ -127,7 +127,7 @@ class Rootspersona_Kinship {
 	 * @param int $batch
 	 * @return array { sex: id=>M|F|'', page: id=>int, parents: id=>id[], children: id=>id[], spouses: id=>id[] }
 	 */
-	private static function graph( $batch ) {
+	public static function graph( $batch ) {
 		if ( isset( self::$graphs[ $batch ] ) ) {
 			return self::$graphs[ $batch ];
 		}
