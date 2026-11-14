@@ -3304,6 +3304,7 @@ msgstr ""
 msgid "All suggestions:"
 msgstr ""
 
+#: js/rootspersona-book-block.js
 #: php/class-RP-Suggest.php
 msgid "Person"
 msgstr ""
@@ -3502,10 +3503,12 @@ msgstr ""
 msgid "Descendants of %s"
 msgstr ""
 
+#: js/rootspersona-book-block.js
 #: php/class-RP-Book.php
 msgid "Family book for printing"
 msgstr ""
 
+#: js/rootspersona-book-block.js
 #: php/class-RP-Book.php
 msgid "Family book"
 msgstr ""
@@ -3554,6 +3557,7 @@ msgstr ""
 msgid "A link for visitors: [rootspersona_book_link batch=\"1\" root=\"I1\" type=\"desc\"] — they see only who they may see on the site."
 msgstr ""
 
+#: js/rootspersona-book-block.js
 #: php/class-RP-Book.php
 msgid "Ancestors of the person (parents, grandparents …)"
 msgstr ""
@@ -3574,6 +3578,7 @@ msgstr ""
 msgid "Days before and after today:"
 msgstr ""
 
+#: js/rootspersona-book-block.js
 #: php/class-RP-Book.php
 msgid "Descendants of the person (children, grandchildren …)"
 msgstr ""
@@ -3582,6 +3587,7 @@ msgstr ""
 msgid "Details hidden (a living person, or hidden on the site)"
 msgstr ""
 
+#: js/rootspersona-book-block.js
 #: php/class-RP-Book.php
 msgid "Generations"
 msgstr ""
@@ -3614,6 +3620,7 @@ msgstr ""
 msgid "The family tree on the site"
 msgstr ""
 
+#: js/rootspersona-book-block.js
 #: php/class-RP-Book.php
 msgid "The number of the person in the tree, as on the edit screen or in the GEDCOM file (for example I13)."
 msgstr ""
@@ -3626,6 +3633,7 @@ msgstr ""
 msgid "This person is not in the tree, or their page is not public."
 msgstr ""
 
+#: js/rootspersona-book-block.js
 #: php/class-RP-Book.php
 msgid "Tree (Batch Id)"
 msgstr ""
@@ -3634,6 +3642,7 @@ msgstr ""
 msgid "Tree (Batch Id, 0 = all):"
 msgstr ""
 
+#: js/rootspersona-book-block.js
 #: php/class-RP-Book.php
 msgid "Whom the book is about"
 msgstr ""
@@ -3854,4 +3863,12 @@ msgstr ""
 #: php/class-RP-Kinship.php
 msgctxt "kinship chain"
 msgid "her %s"
+msgstr ""
+
+#: js/rootspersona-book-block.js
+msgid "A link to the printable family book."
+msgstr ""
+
+#: js/rootspersona-book-block.js
+msgid "Link text"
 msgstr ""

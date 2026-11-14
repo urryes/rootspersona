@@ -149,6 +149,9 @@ Upgrade to 2.4.0 first, then to the current version.
 
 == Changelog ==
 
+= Next release (in development) =
+* New: a Family book block for the block editor and Site Editor. Choose the tree, person, ancestors or descendants, number of generations and link text, with a live preview. It uses the same printable book as the existing shortcode.
+
 = 4.4.0 =
 * Fix: automatically generated tree charts respect current page visibility and password protection. They are served without browser caching; obsolete static generated charts are removed so closing a person's page also removes their name from subsequent chart requests.
 * New: setup wizard for new sites — from a GEDCOM file (or the demo family that comes with the plugin) to a family tree website in four steps: pages with layout and privacy, photos, a front page of the tree and search. It opens after the first activation and stays available on Tools → RootsPersona.

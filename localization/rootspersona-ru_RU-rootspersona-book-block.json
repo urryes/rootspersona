@@ -1,0 +1,48 @@
+{
+  "translation-revision-date": "2026-11-14 00:00+0300",
+  "generator": "RootsPersona",
+  "source": "js/rootspersona-book-block.js",
+  "domain": "rootspersona",
+  "locale_data": {
+    "rootspersona": {
+      "": {
+        "domain": "rootspersona",
+        "lang": "ru_RU",
+        "plural-forms": "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
+      },
+      "Family book": [
+        "Семейная книга"
+      ],
+      "A link to the printable family book.": [
+        "Ссылка на семейную книгу для печати."
+      ],
+      "Tree (Batch Id)": [
+        "Древо (Batch Id)"
+      ],
+      "Person": [
+        "Человек"
+      ],
+      "The number of the person in the tree, as on the edit screen or in the GEDCOM file (for example I13).": [
+        "Номер человека в древе — как на экране правки или в файле GEDCOM (например, I13)."
+      ],
+      "Whom the book is about": [
+        "О ком книга"
+      ],
+      "Descendants of the person (children, grandchildren …)": [
+        "Потомки человека (дети, внуки …)"
+      ],
+      "Ancestors of the person (parents, grandparents …)": [
+        "Предки человека (родители, деды …)"
+      ],
+      "Generations": [
+        "Поколений"
+      ],
+      "Link text": [
+        "Текст ссылки"
+      ],
+      "Family book for printing": [
+        "Семейная книга для печати"
+      ]
+    }
+  }
+}

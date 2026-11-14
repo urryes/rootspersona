@@ -3310,6 +3310,7 @@ msgstr "От кого:"
 msgid "All suggestions:"
 msgstr "Все правки:"
 
+#: js/rootspersona-book-block.js
 #: php/class-RP-Suggest.php
 msgid "Person"
 msgstr "Человек"
@@ -3509,10 +3510,12 @@ msgstr "Предки: %s"
 msgid "Descendants of %s"
 msgstr "Потомки: %s"
 
+#: js/rootspersona-book-block.js
 #: php/class-RP-Book.php
 msgid "Family book for printing"
 msgstr "Семейная книга для печати"
 
+#: js/rootspersona-book-block.js
 #: php/class-RP-Book.php
 msgid "Family book"
 msgstr "Семейная книга"
@@ -3561,6 +3564,7 @@ msgstr "Книга о потомках или предках одного чел
 msgid "A link for visitors: [rootspersona_book_link batch=\"1\" root=\"I1\" type=\"desc\"] — they see only who they may see on the site."
 msgstr "Ссылка для посетителей: [rootspersona_book_link batch=\"1\" root=\"I1\" type=\"desc\"] — им видны только те, кого они могут видеть на сайте."
 
+#: js/rootspersona-book-block.js
 #: php/class-RP-Book.php
 msgid "Ancestors of the person (parents, grandparents …)"
 msgstr "Предки человека (родители, деды …)"
@@ -3581,6 +3585,7 @@ msgstr "Содержание"
 msgid "Days before and after today:"
 msgstr "Дней до и после сегодняшнего:"
 
+#: js/rootspersona-book-block.js
 #: php/class-RP-Book.php
 msgid "Descendants of the person (children, grandchildren …)"
 msgstr "Потомки человека (дети, внуки …)"
@@ -3589,6 +3594,7 @@ msgstr "Потомки человека (дети, внуки …)"
 msgid "Details hidden (a living person, or hidden on the site)"
 msgstr "Сведения скрыты (живой человек или скрыт на сайте)"
 
+#: js/rootspersona-book-block.js
 #: php/class-RP-Book.php
 msgid "Generations"
 msgstr "Поколений"
@@ -3621,6 +3627,7 @@ msgstr "Печать или PDF"
 msgid "The family tree on the site"
 msgstr "Родословное древо на сайте"
 
+#: js/rootspersona-book-block.js
 #: php/class-RP-Book.php
 msgid "The number of the person in the tree, as on the edit screen or in the GEDCOM file (for example I13)."
 msgstr "Номер человека в древе — как на экране правки или в файле GEDCOM (например, I13)."
@@ -3633,6 +3640,7 @@ msgstr "Это письмо по понедельникам присылает �
 msgid "This person is not in the tree, or their page is not public."
 msgstr "Этого человека нет в древе, или его страница не открыта."
 
+#: js/rootspersona-book-block.js
 #: php/class-RP-Book.php
 msgid "Tree (Batch Id)"
 msgstr "Древо (Batch Id)"
@@ -3641,6 +3649,7 @@ msgstr "Древо (Batch Id)"
 msgid "Tree (Batch Id, 0 = all):"
 msgstr "Древо (Batch Id, 0 — все):"
 
+#: js/rootspersona-book-block.js
 #: php/class-RP-Book.php
 msgid "Whom the book is about"
 msgstr "О ком книга"
@@ -3864,3 +3873,13 @@ msgstr "его %s"
 msgctxt "kinship chain"
 msgid "her %s"
 msgstr "её %s"
+
+
+#: js/rootspersona-book-block.js
+msgid "A link to the printable family book."
+msgstr "Ссылка на семейную книгу для печати."
+
+
+#: js/rootspersona-book-block.js
+msgid "Link text"
+msgstr "Текст ссылки"
