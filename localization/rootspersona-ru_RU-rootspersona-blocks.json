@@ -1,0 +1,96 @@
+{
+  "translation-revision-date": "2026-11-14 09:30+0300",
+  "generator": "RootsPersona",
+  "source": "js/rootspersona-blocks.js",
+  "domain": "rootspersona",
+  "locale_data": {
+    "rootspersona": {
+      "": {
+        "domain": "rootspersona",
+        "lang": "ru_RU",
+        "plural-forms": "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
+      },
+      "Tree chart": [
+        "Схема древа"
+      ],
+      "The uploaded or automatically drawn chart of the family tree.": [
+        "Загруженная или автоматически нарисованная схема родословного древа."
+      ],
+      "Family tree overview": [
+        "Обзор родословной"
+      ],
+      "People, surnames, places and remembrance days on one page.": [
+        "Люди, фамилии, места и памятные дни на одной странице."
+      ],
+      "Family tree search": [
+        "Поиск по родословной"
+      ],
+      "Search people and site posts with instant suggestions.": [
+        "Поиск людей и записей сайта с подсказками при вводе."
+      ],
+      "Relationship calculator": [
+        "Калькулятор родства"
+      ],
+      "Choose two people and find out how they are related.": [
+        "Выберите двух людей и узнайте, кем они приходятся друг другу."
+      ],
+      "Tree (Batch Id)": [
+        "Древо (Batch Id)"
+      ],
+      "Use 0 to include all trees.": [
+        "Укажите 0, чтобы показать все древа."
+      ],
+      "The tree number shown on the GEDCOM upload screen.": [
+        "Номер древа со страницы загрузки GEDCOM."
+      ],
+      "Chart source": [
+        "Источник схемы"
+      ],
+      "Uploaded chart (or drawn chart if none uploaded)": [
+        "Загруженная схема (если её нет — нарисованная)"
+      ],
+      "Chart drawn by RootsPersona": [
+        "Схема, нарисованная RootsPersona"
+      ],
+      "Chart height": [
+        "Высота схемы"
+      ],
+      "For example 600px or 80vh.": [
+        "Например, 600px или 80vh."
+      ],
+      "Chart width": [
+        "Ширина схемы"
+      ],
+      "Fit the block": [
+        "По ширине блока"
+      ],
+      "Extend beyond the text column": [
+        "Шире текстовой колонки"
+      ],
+      "Title": [
+        "Заголовок"
+      ],
+      "Leave empty for the default title.": [
+        "Оставьте пустым для стандартного заголовка."
+      ],
+      "Search field hint": [
+        "Подсказка в поле поиска"
+      ],
+      "Search people and the site…": [
+        "Поиск по людям и по сайту…"
+      ],
+      "Search results page URL": [
+        "Адрес страницы результатов поиска"
+      ],
+      "Leave empty to find the existing results page automatically.": [
+        "Оставьте пустым, чтобы найти существующую страницу результатов автоматически."
+      ],
+      "Refresh preview": [
+        "Обновить предпросмотр"
+      ],
+      "Preview uses your access to the tree. Visitors may see fewer people.": [
+        "В предпросмотре действуют ваши права доступа к древу. Посетителям могут быть видны не все люди."
+      ]
+    }
+  }
+}

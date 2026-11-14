@@ -61,13 +61,17 @@ If RootsPersona is your "system of record", people and their facts can be edited
 2. Go to Tools → RootsPersona → Upload GEDCOM and upload the file (.ged, .gdz or .zip) exported from your genealogy program.
 3. Choose who gets a page in Tools → RootsPersona → Add Uploaded Persons (select several people or the whole list). Pages are created under the parent page set in Settings → RootsPersona; any number of people can be added at once.
 4. If your program links photos to people, open Tools → RootsPersona → Upload photos and choose the photo folder (not needed for a .gdz or .zip with the photos).
-5. Make a front page for the tree with `[rootspersona_hub]` and a search box with `[rootspersona_search]` (see the FAQ), and add them to your menu.
+5. Add the Family tree overview and Family tree search blocks, or use `[rootspersona_hub]` and `[rootspersona_search]` (see the FAQ), and add the page to your menu.
 
 Choose the layout, colours, privacy rules and what each page shows in Settings → RootsPersona.
 
 When the tree changes, export it again from your program and upload it with the same Batch Id: the pages are updated, new people can get pages.
 
 == Frequently Asked Questions ==
+
+= Can I use the block editor and Site Editor? =
+
+Yes. Search for RootsPersona in the block inserter: Tree chart, Family tree overview, Family tree search, Relationship calculator and Family book. Select a block to choose its settings in the sidebar. The chart, overview, search and calculator have an interactive preview; changing a setting refreshes it, and Refresh preview reloads the current tree data. The book block previews the link to its printable book. All five work in pages, posts, templates and template parts in the Site Editor. On the site they use the same rendering and privacy rules as their shortcodes. The preview uses your own access to the tree; visitors may see fewer people. Existing shortcodes continue to work, including in Elementor.
 
 = Which GEDCOM versions and programs are supported? =
 
@@ -150,6 +154,8 @@ Upgrade to 2.4.0 first, then to the current version.
 == Changelog ==
 
 = Next release (in development) =
+* New: Tree chart, Family tree overview, Family tree search and Relationship calculator blocks with sidebar settings and interactive live previews, also in Site Editor templates and template parts. All five RootsPersona blocks use the current iframe block API on WordPress 6.3 or newer, while retaining compatibility with WordPress 6.0–6.2.
+* Fix: family tree overview links and page discovery recognise the hub block as well as its shortcode, including an overview placed in a page template.
 * New: a Family book block for the block editor and Site Editor. Choose the tree, person, ancestors or descendants, number of generations and link text, with a live preview. It uses the same printable book as the existing shortcode.
 
 = 4.4.0 =

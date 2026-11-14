@@ -6,11 +6,12 @@
 	var ServerSideRender = wp.serverSideRender.default || wp.serverSideRender;
 
 	wp.blocks.registerBlockType('rootspersona/book-link', {
-		apiVersion: 2,
+		apiVersion: window.rootspersonaBookBlock.apiVersion,
 		title: __('Family book', 'rootspersona'),
 		description: __('A link to the printable family book.', 'rootspersona'),
 		icon: 'book',
 		category: 'widgets',
+		keywords: ['RootsPersona', 'GEDCOM'],
 		attributes: {
 			batch: { type: 'integer', default: 1 },
 			root: { type: 'string', default: '' },

@@ -14,10 +14,13 @@ class Rootspersona_Book_Block {
 			true
 		);
 		wp_set_script_translations( 'rootspersona-book-block', 'rootspersona', ROOTSPERSONA_PLUGIN_DIR . 'localization' );
+		wp_localize_script( 'rootspersona-book-block', 'rootspersonaBookBlock', array(
+			'apiVersion' => version_compare( get_bloginfo( 'version' ), '6.3', '>=' ) ? 3 : 2,
+		) );
 		register_block_type(
 			'rootspersona/book-link',
 			array(
-				'api_version'     => 2,
+				'api_version'     => version_compare( get_bloginfo( 'version' ), '6.3', '>=' ) ? 3 : 2,
 				'editor_script'   => 'rootspersona-book-block',
 				'attributes'     => array(
 					'batch' => array( 'type' => 'integer', 'default' => 1 ),

@@ -281,6 +281,7 @@ require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Suggest.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Kinship.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Book.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Book-Block.php';
+require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Blocks.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Today.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Gedcom-Import-Session.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Persona-Factory.php';

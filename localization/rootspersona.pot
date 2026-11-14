@@ -1456,6 +1456,7 @@ msgstr ""
 msgid "Surname and/or Given name required."
 msgstr ""
 
+#: js/rootspersona-blocks.js
 #: php/class-RP-Search.php:499
 msgid "Search people and the site…"
 msgstr ""
@@ -2758,6 +2759,7 @@ msgstr ""
 msgid "Tree %s"
 msgstr ""
 
+#: js/rootspersona-blocks.js
 #: php/class-RP-Chart.php
 msgid "Tree chart"
 msgstr ""
@@ -3437,6 +3439,7 @@ msgstr ""
 msgid "Kept only in this browser."
 msgstr ""
 
+#: js/rootspersona-blocks.js
 #: php/class-RP-Kinship.php
 msgid "Relationship calculator"
 msgstr ""
@@ -3633,6 +3636,7 @@ msgstr ""
 msgid "This person is not in the tree, or their page is not public."
 msgstr ""
 
+#: js/rootspersona-blocks.js
 #: js/rootspersona-book-block.js
 #: php/class-RP-Book.php
 msgid "Tree (Batch Id)"
@@ -3871,4 +3875,112 @@ msgstr ""
 
 #: js/rootspersona-book-block.js
 msgid "Link text"
+msgstr ""
+
+#: js/rootspersona-blocks.js
+msgid "The uploaded or automatically drawn chart of the family tree."
+msgstr ""
+
+#: js/rootspersona-blocks.js
+msgid "Family tree overview"
+msgstr ""
+
+#: js/rootspersona-blocks.js
+msgid "People, surnames, places and remembrance days on one page."
+msgstr ""
+
+#: js/rootspersona-blocks.js
+msgid "Family tree search"
+msgstr ""
+
+#: js/rootspersona-blocks.js
+msgid "Search people and site posts with instant suggestions."
+msgstr ""
+
+#: js/rootspersona-blocks.js
+msgid "Choose two people and find out how they are related."
+msgstr ""
+
+#: js/rootspersona-blocks.js
+msgid "Use 0 to include all trees."
+msgstr ""
+
+#: js/rootspersona-blocks.js
+msgid "The tree number shown on the GEDCOM upload screen."
+msgstr ""
+
+#: js/rootspersona-blocks.js
+msgid "Chart source"
+msgstr ""
+
+#: js/rootspersona-blocks.js
+msgid "Uploaded chart (or drawn chart if none uploaded)"
+msgstr ""
+
+#: js/rootspersona-blocks.js
+msgid "Chart drawn by RootsPersona"
+msgstr ""
+
+#: js/rootspersona-blocks.js
+msgid "Chart height"
+msgstr ""
+
+#: js/rootspersona-blocks.js
+msgid "For example 600px or 80vh."
+msgstr ""
+
+#: js/rootspersona-blocks.js
+msgid "Chart width"
+msgstr ""
+
+#: js/rootspersona-blocks.js
+msgid "Fit the block"
+msgstr ""
+
+#: js/rootspersona-blocks.js
+msgid "Extend beyond the text column"
+msgstr ""
+
+#: js/rootspersona-blocks.js
+msgid "Title"
+msgstr ""
+
+#: js/rootspersona-blocks.js
+msgid "Leave empty for the default title."
+msgstr ""
+
+#: js/rootspersona-blocks.js
+msgid "Search field hint"
+msgstr ""
+
+#: js/rootspersona-blocks.js
+msgid "Search results page URL"
+msgstr ""
+
+#: js/rootspersona-blocks.js
+msgid "Leave empty to find the existing results page automatically."
+msgstr ""
+
+#: js/rootspersona-blocks.js
+msgid "Refresh preview"
+msgstr ""
+
+#: js/rootspersona-blocks.js
+msgid "Preview uses your access to the tree. Visitors may see fewer people."
+msgstr ""
+
+#: php/class-RP-Blocks.php
+msgid "You are not allowed to preview this block."
+msgstr ""
+
+#: php/class-RP-Blocks.php
+msgid "Unknown RootsPersona block."
+msgstr ""
+
+#: php/class-RP-Blocks.php
+msgid "Invalid block settings."
+msgstr ""
+
+#: php/class-RP-Blocks.php
+msgid "RootsPersona block preview"
 msgstr ""

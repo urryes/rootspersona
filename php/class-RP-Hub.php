@@ -33,6 +33,9 @@ class Rootspersona_Hub {
 	/** @var int Tree (batch) the blocks show; 0 = all. */
 	protected static $batch = 0;
 
+	/** URL of the page currently rendering a hub, including a hub in its template. */
+	protected static $current_url = '';
+
 	public static function init() {
 		foreach ( array( 'hub', 'faces', 'today', 'start', 'timeline', 'surnames', 'places' ) as $part ) {
 			add_shortcode( 'hub' === $part ? 'rootspersona_hub' : 'rootspersona_' . $part, array( __CLASS__, 'shortcode_' . $part ) );
@@ -372,19 +375,17 @@ class Rootspersona_Hub {
 	 * @return string URL or ''.
 	 */
 	public static function hub_url() {
-		static $url = null;
-		if ( null !== $url ) {
-			return $url;
+		if ( '' !== self::$current_url ) {
+			return self::$current_url;
 		}
 		$id = get_transient( 'rootspersona_hub_page' );
 		if ( false === $id ) {
 			global $wpdb;
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-			$id = (int) $wpdb->get_var( "SELECT ID FROM {$wpdb->posts} WHERE post_status = 'publish' AND post_type IN ('page','post') AND post_content LIKE '%[rootspersona_hub%' ORDER BY post_type = 'page' DESC, ID LIMIT 1" );
+			$id = (int) $wpdb->get_var( "SELECT ID FROM {$wpdb->posts} WHERE post_status = 'publish' AND post_type IN ('page','post') AND (post_content LIKE '%[rootspersona_hub%' OR post_content LIKE '%<!-- wp:rootspersona/hub%') ORDER BY post_type = 'page' DESC, ID LIMIT 1" );
 			set_transient( 'rootspersona_hub_page', $id, DAY_IN_SECONDS );
 		}
-		$url = $id ? (string) get_permalink( (int) $id ) : '';
-		return $url;
+		return $id ? (string) get_permalink( (int) $id ) : '';
 	}
 
 	/**
@@ -392,7 +393,7 @@ class Rootspersona_Hub {
 	 * @param WP_Post $post
 	 */
 	public static function forget_hub_page( $post_id, $post ) {
-		if ( $post && false !== strpos( (string) $post->post_content, '[rootspersona_hub' ) ) {
+		if ( $post && in_array( $post->post_type, array( 'page', 'post', 'wp_template', 'wp_template_part', 'wp_block' ), true ) ) {
 			delete_transient( 'rootspersona_hub_page' );
 		}
 	}
@@ -441,6 +442,9 @@ class Rootspersona_Hub {
 	/* ------------------------------------------------------------------ */
 
 	public static function shortcode_hub( $atts ) {
+		if ( is_singular() && ! is_admin() ) {
+			self::$current_url = (string) get_permalink( get_queried_object_id() );
+		}
 		self::use_batch( $atts );
 		$atts = shortcode_atts( array( 'title' => '', 'batch' => 0 ), $atts, 'rootspersona_hub' );
 		$req  = self::request();
@@ -1005,7 +1009,7 @@ class Rootspersona_Hub {
 			return null;
 		}
 		$post = get_queried_object();
-		if ( ! $post || false === strpos( (string) $post->post_content, '[rootspersona_hub' ) ) {
+		if ( ! $post || ( false === strpos( (string) $post->post_content, '[rootspersona_hub' ) && ! has_block( 'rootspersona/hub', $post ) ) ) {
 			return null;
 		}
 		if ( 'surname' === $req[0] ) {

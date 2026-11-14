@@ -1907,6 +1907,7 @@ msgstr "Опекунша"
 msgid "Foster father"
 msgstr "Опекун"
 
+#: js/rootspersona-blocks.js
 #: php/class-RP-Search.php:499
 msgid "Search people and the site…"
 msgstr "Поиск по людям и по сайту…"
@@ -2784,6 +2785,7 @@ msgstr "Это не SVG-файл."
 msgid "Tree %s"
 msgstr "Древо %s"
 
+#: js/rootspersona-blocks.js
 #: php/class-RP-Chart.php
 msgid "Tree chart"
 msgstr "Схема древа"
@@ -3443,6 +3445,7 @@ msgstr "Не удалось определить. Попробуйте ещё р
 msgid "Kept only in this browser."
 msgstr "Запоминается только в этом браузере."
 
+#: js/rootspersona-blocks.js
 #: php/class-RP-Kinship.php
 msgid "Relationship calculator"
 msgstr "Калькулятор родства"
@@ -3640,6 +3643,7 @@ msgstr "Это письмо по понедельникам присылает �
 msgid "This person is not in the tree, or their page is not public."
 msgstr "Этого человека нет в древе, или его страница не открыта."
 
+#: js/rootspersona-blocks.js
 #: js/rootspersona-book-block.js
 #: php/class-RP-Book.php
 msgid "Tree (Batch Id)"
@@ -3883,3 +3887,111 @@ msgstr "Ссылка на семейную книгу для печати."
 #: js/rootspersona-book-block.js
 msgid "Link text"
 msgstr "Текст ссылки"
+
+#: js/rootspersona-blocks.js
+msgid "The uploaded or automatically drawn chart of the family tree."
+msgstr "Загруженная или автоматически нарисованная схема родословного древа."
+
+#: js/rootspersona-blocks.js
+msgid "Family tree overview"
+msgstr "Обзор родословной"
+
+#: js/rootspersona-blocks.js
+msgid "People, surnames, places and remembrance days on one page."
+msgstr "Люди, фамилии, места и памятные дни на одной странице."
+
+#: js/rootspersona-blocks.js
+msgid "Family tree search"
+msgstr "Поиск по родословной"
+
+#: js/rootspersona-blocks.js
+msgid "Search people and site posts with instant suggestions."
+msgstr "Поиск людей и записей сайта с подсказками при вводе."
+
+#: js/rootspersona-blocks.js
+msgid "Choose two people and find out how they are related."
+msgstr "Выберите двух людей и узнайте, кем они приходятся друг другу."
+
+#: js/rootspersona-blocks.js
+msgid "Use 0 to include all trees."
+msgstr "Укажите 0, чтобы показать все древа."
+
+#: js/rootspersona-blocks.js
+msgid "The tree number shown on the GEDCOM upload screen."
+msgstr "Номер древа со страницы загрузки GEDCOM."
+
+#: js/rootspersona-blocks.js
+msgid "Chart source"
+msgstr "Источник схемы"
+
+#: js/rootspersona-blocks.js
+msgid "Uploaded chart (or drawn chart if none uploaded)"
+msgstr "Загруженная схема (если её нет — нарисованная)"
+
+#: js/rootspersona-blocks.js
+msgid "Chart drawn by RootsPersona"
+msgstr "Схема, нарисованная RootsPersona"
+
+#: js/rootspersona-blocks.js
+msgid "Chart height"
+msgstr "Высота схемы"
+
+#: js/rootspersona-blocks.js
+msgid "For example 600px or 80vh."
+msgstr "Например, 600px или 80vh."
+
+#: js/rootspersona-blocks.js
+msgid "Chart width"
+msgstr "Ширина схемы"
+
+#: js/rootspersona-blocks.js
+msgid "Fit the block"
+msgstr "По ширине блока"
+
+#: js/rootspersona-blocks.js
+msgid "Extend beyond the text column"
+msgstr "Шире текстовой колонки"
+
+#: js/rootspersona-blocks.js
+msgid "Title"
+msgstr "Заголовок"
+
+#: js/rootspersona-blocks.js
+msgid "Leave empty for the default title."
+msgstr "Оставьте пустым для стандартного заголовка."
+
+#: js/rootspersona-blocks.js
+msgid "Search field hint"
+msgstr "Подсказка в поле поиска"
+
+#: js/rootspersona-blocks.js
+msgid "Search results page URL"
+msgstr "Адрес страницы результатов поиска"
+
+#: js/rootspersona-blocks.js
+msgid "Leave empty to find the existing results page automatically."
+msgstr "Оставьте пустым, чтобы найти существующую страницу результатов автоматически."
+
+#: js/rootspersona-blocks.js
+msgid "Refresh preview"
+msgstr "Обновить предпросмотр"
+
+#: js/rootspersona-blocks.js
+msgid "Preview uses your access to the tree. Visitors may see fewer people."
+msgstr "В предпросмотре действуют ваши права доступа к древу. Посетителям могут быть видны не все люди."
+
+#: php/class-RP-Blocks.php
+msgid "You are not allowed to preview this block."
+msgstr "У вас нет прав для предпросмотра этого блока."
+
+#: php/class-RP-Blocks.php
+msgid "Unknown RootsPersona block."
+msgstr "Неизвестный блок RootsPersona."
+
+#: php/class-RP-Blocks.php
+msgid "Invalid block settings."
+msgstr "Некорректные настройки блока."
+
+#: php/class-RP-Blocks.php
+msgid "RootsPersona block preview"
+msgstr "Предпросмотр блока RootsPersona"
