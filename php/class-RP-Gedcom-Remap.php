@@ -197,6 +197,9 @@ class Rootspersona_Gedcom_Remap {
 				/* translators: 1: person number, 2: name on the site, 3: name in the file */
 				$examples[] = sprintf( __( '%1$s is %2$s on the site but %3$s in the file', 'rootspersona' ), $d[0], $d[1], $d[2] );
 			}
+			// Keep exception text unescaped: the import response is JSON and the
+			// progress UI inserts it using jQuery.text() (rootspersona-gedcom-import.js).
+			// phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Plain-text exception, escaped by the output consumer.
 			throw new Rootspersona_Gedcom_Mismatch(
 				sprintf(
 					/* translators: 1: number of people, 2: examples */
@@ -205,6 +208,7 @@ class Rootspersona_Gedcom_Remap {
 					implode( '; ', $examples )
 				)
 			);
+			// phpcs:enable WordPress.Security.EscapeOutput.ExceptionNotEscaped
 		}
 
 		/* Families: code, then the (renumbered) spouses, then one parent with the same children. */

@@ -357,6 +357,7 @@ class Rootspersona_Book {
 		// Contents.
 		$html .= '<nav class="rp-book__toc"><h2>' . esc_html__( 'Contents', 'rootspersona' ) . '</h2><ol>';
 		foreach ( $gens as $g => $list ) {
+			/* translators: %d: number of people in this generation. */
 			$html .= '<li><a href="#gen-' . (int) $g . '">' . esc_html( self::generation_title( $type, $g ) ) . '</a> <span>' . esc_html( sprintf( _n( '%d person', '%d people', count( $list ), 'rootspersona' ), count( $list ) ) ) . '</span></li>';
 		}
 		$html .= '<li><a href="#index">' . esc_html__( 'Index of names', 'rootspersona' ) . '</a></li></ol>';
@@ -574,10 +575,19 @@ class Rootspersona_Book {
 	}
 
 	private static function document( $title, $body ) {
-		$css = plugins_url( 'css/rootspersona-book.css', ROOTSPERSONA_PLUGIN_FILE ) . '?ver=' . rawurlencode( defined( 'ROOTSPERSONA_VERSION' ) ? ROOTSPERSONA_VERSION : '1' );
+		wp_enqueue_style(
+			'rootspersona-book',
+			plugins_url( 'css/rootspersona-book.css', ROOTSPERSONA_PLUGIN_FILE ),
+			array(),
+			defined( 'ROOTSPERSONA_VERSION' ) ? ROOTSPERSONA_VERSION : '1'
+		);
+		// This standalone print document has no theme header. Print only its stylesheet.
+		ob_start();
+		wp_styles()->do_items( array( 'rootspersona-book' ) );
+		$styles = ob_get_clean();
 		return '<!DOCTYPE html><html ' . get_language_attributes() . '><head><meta charset="' . esc_attr( get_bloginfo( 'charset' ) ) . '"/>'
 			. '<meta name="viewport" content="width=device-width, initial-scale=1"/><meta name="robots" content="noindex, nofollow"/>'
-			. '<title>' . esc_html( $title ) . '</title><link rel="stylesheet" href="' . esc_url( $css ) . '"/></head><body class="rp-book">'
+			. '<title>' . esc_html( $title ) . '</title>' . $styles . '</head><body class="rp-book">'
 			. '<div class="rp-book__bar"><button type="button" onclick="window.print()">' . esc_html__( 'Print or save as PDF', 'rootspersona' ) . '</button> '
 			. '<span>' . esc_html__( 'In the print window choose "Save as PDF" to get a file.', 'rootspersona' ) . '</span></div>'
 			. '<main class="rp-book__main">' . $body . '</main></body></html>';

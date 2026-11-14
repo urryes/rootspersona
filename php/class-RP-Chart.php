@@ -139,6 +139,7 @@ class Rootspersona_Chart {
 		sort( $batches, SORT_NUMERIC );
 		$html = '<div class="wrap"><h1>' . esc_html__( 'Tree chart', 'rootspersona' ) . '</h1>'
 			. '<p>' . esc_html__( 'Upload the chart of the whole tree drawn by your genealogy program as an SVG file. Every person on it whose name and years match the tree becomes a link to their page; the chart is shown on the site with zoom, drag and search by the [rootspersona_chart] shortcode.', 'rootspersona' ) . '</p>'
+			/* translators: %s: link to the page for drawing a tree chart. */
 			. '<p>' . sprintf( esc_html__( 'No chart from a program? The plugin can draw one from the tree: %s.', 'rootspersona' ), '<a href="' . esc_url( admin_url( 'tools.php?page=rootsPersona_tools&rootspage=chartdraw' ) ) . '">' . esc_html__( 'Draw the tree chart', 'rootspersona' ) . '</a>' ) . '</p>';
 		if ( empty( $batches ) ) {
 			return $html . '<p>' . esc_html__( 'No family tree has been imported yet.', 'rootspersona' ) . '</p></div>';

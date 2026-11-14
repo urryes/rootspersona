@@ -196,6 +196,7 @@ class Rootspersona_Wizard {
 			. ' data-batch="' . esc_attr( $batch ) . '"'
 			. ' data-people="' . esc_attr( wp_json_encode( array_values( $missing ) ) ) . '"'
 			. ' data-next="' . esc_url( self::url( $next, array( 'batch_id' => $batch ) ) ) . '"'
+			/* translators: 1: number of pages created, 2: total number of pages to create. */
 			. ' data-done-text="' . esc_attr__( 'Pages created: %1$d of %2$d', 'rootspersona' ) . '">';
 
 		echo '<h3>' . esc_html__( 'Layout of the pages', 'rootspersona' ) . '</h3><div class="rp-wizard__layouts">';
