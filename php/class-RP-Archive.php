@@ -183,6 +183,9 @@ function rootspersona_archive_media($id){
     }
     $rows=get_post_meta($id,'_rp_photo_tags',true);
     if(!$rows || !is_array($rows))return '';
+    $is_image = wp_attachment_is_image($id);
+    $picture = $is_image ? wp_get_attachment_image($id, 'large') : '';
+    if ($is_image && !$picture) return '';
     $names='';$frames='';
     foreach($rows as $tag){
         $page=$tag['person'];
@@ -197,8 +200,8 @@ function rootspersona_archive_media($id){
             $names.='<li id="'.esc_attr($key).'"><button type="button" class="rp-highlight">Показать на фото</button> '.$name.'</li>';
         }else{$names.='<li>'.$name.'</li>';}
     }
-    wp_enqueue_script('rp-photo-view',plugins_url('js/photo-view.js',ROOTSPERSONA_PLUGIN_FILE),array(),'1',true);
-    $image=wp_attachment_is_image($id)?'<div class="rp-tag-stage">'.wp_get_attachment_image($id,'large').$frames.'</div>':'';
+    wp_enqueue_script('rp-photo-view',plugins_url('js/photo-view.js',ROOTSPERSONA_PLUGIN_FILE),array(),'2',true);
+    $image=wp_attachment_is_image($id)?'<div class="rp-tag-stage">'.$picture.$frames.'</div>':'';
     return '<figure class="rp-tagged">'.$image.'<figcaption><a href="'.esc_url(wp_get_attachment_url($id)).'">'.esc_html(get_the_title($id)).'</a><ul>'.$names.'</ul></figcaption></figure>';
 }
 add_action('wp_enqueue_scripts',static function(){wp_enqueue_style('rp-photo-tags',plugins_url('css/photo-tags.css',ROOTSPERSONA_PLUGIN_FILE),array(),'1');});
