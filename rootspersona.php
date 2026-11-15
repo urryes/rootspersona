@@ -3,6 +3,8 @@
  Plugin Name: RootsPersona
  Description: Build one or more family history pages from a Gedcom file.
  Version: 4.5.0
+ Requires at least: 6.0
+ Requires PHP: 7.4
  Author: Yuriy Fisenko
  Author URI: https://urryes.ru/
 Text Domain: rootspersona

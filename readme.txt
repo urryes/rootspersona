@@ -35,6 +35,10 @@ Everything is free. No account, no external service, your data stays on your sit
 * Three layouts — Classic, Archive card and Chronicle — with colour sets and a live preview. A page can be printed in parts, so your own text, memoirs or audio can sit between them, in the block editor or in Elementor.
 * schema.org markup (Person) for search engines.
 
+= Family archive =
+
+Link a story, photograph or scanned letter to the people it concerns. In the Media Library, select a person to link to their page, or enter a name as a plain caption. Draw a region on a photograph to show the name on hover, keyboard focus or tap. Leave the region empty to associate the whole document with a person.
+
 = For visitors =
 
 * A front page for the tree: the tree in numbers, faces of the older generations, remembrance days around today, ways into the tree, births per decade, families by surname, places on a map.
@@ -153,17 +157,14 @@ Upgrade to 2.4.0 first, then to the current version.
 
 == Changelog ==
 
-= Next release (in development) =
+= 4.5.0 =
 * New: read-only REST API for paginated people (`/rootspersona/v1/persons`), a person card (`/persons/{batch}/{id}`) and bounded tree fragments (`/tree`). Responses respect the viewer's access and display hiding settings; hidden people are excluded from totals and relations. Existing search/kinship endpoints and administrative AJAX actions are unchanged. Developer reference: docs/rest-api.md.
 * New: Tree chart, Family tree overview, Family tree search and Relationship calculator blocks with sidebar settings and interactive live previews, also in Site Editor templates and template parts. All five RootsPersona blocks use the current iframe block API on WordPress 6.3 or newer, while retaining compatibility with WordPress 6.0–6.2.
 * Fix: family tree overview links and page discovery recognise the hub block as well as its shortcode, including an overview placed in a page template.
 * New: a Family book block for the block editor and Site Editor. Choose the tree, person, ancestors or descendants, number of generations and link text, with a live preview. It uses the same printable book as the existing shortcode.
-
-= 4.5.0 =
 * Link stories, photographs and scanned documents to people in the family tree.
 * Tag a person on a photograph. Hover, focus or tap to reveal their name and optional profile link. Media can also be linked without marking a region.
-* Add the tree chart, family hub, search, kinship calculator and family book link in the block editor.
-* Add viewer-scoped REST endpoints for persons and trees, and allow attachments with correction suggestions.
+* Allow attachments with correction suggestions.
 * Improve Russian translations and address WordPress Plugin Check findings.
 
 = 4.4.0 =
