@@ -4,7 +4,7 @@ Tags: genealogy, GEDCOM, family tree, ancestors, family history
 Requires at least: 6.0
 Requires PHP: 7.4
 Tested up to: 7.1
-Stable tag: 4.4.0
+Stable tag: 4.5.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -158,6 +158,13 @@ Upgrade to 2.4.0 first, then to the current version.
 * New: Tree chart, Family tree overview, Family tree search and Relationship calculator blocks with sidebar settings and interactive live previews, also in Site Editor templates and template parts. All five RootsPersona blocks use the current iframe block API on WordPress 6.3 or newer, while retaining compatibility with WordPress 6.0–6.2.
 * Fix: family tree overview links and page discovery recognise the hub block as well as its shortcode, including an overview placed in a page template.
 * New: a Family book block for the block editor and Site Editor. Choose the tree, person, ancestors or descendants, number of generations and link text, with a live preview. It uses the same printable book as the existing shortcode.
+
+= 4.5.0 =
+* Link stories, photographs and scanned documents to people in the family tree.
+* Tag a person on a photograph. Hover, focus or tap to reveal their name and optional profile link. Media can also be linked without marking a region.
+* Add the tree chart, family hub, search, kinship calculator and family book link in the block editor.
+* Add viewer-scoped REST endpoints for persons and trees, and allow attachments with correction suggestions.
+* Improve Russian translations and address WordPress Plugin Check findings.
 
 = 4.4.0 =
 * Fix: automatically generated tree charts respect current page visibility and password protection. They are served without browser caching; obsolete static generated charts are removed so closing a person's page also removes their name from subsequent chart requests.

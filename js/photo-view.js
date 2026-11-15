@@ -7,14 +7,41 @@ function togglePhotoRegion(button, open) {
         if (label) label.hidden = !selected;
     });
 }
+function regionFor(target) {
+    if (!(target instanceof Element)) return null;
+    const label = target.closest('.rp-face-label');
+    return label ? label.previousElementSibling : target.closest('.rp-face');
+}
+document.addEventListener('pointerover', event => {
+    const region = regionFor(event.target);
+    if (event.pointerType === 'mouse' && region) togglePhotoRegion(region, true);
+});
+document.addEventListener('pointerout', event => {
+    const region = regionFor(event.target);
+    if (event.pointerType === 'mouse' && region && region !== regionFor(event.relatedTarget))
+        togglePhotoRegion(region, false);
+});
 document.addEventListener('click', event => {
-    const region = event.target.closest('.rp-face');
-    if (region) togglePhotoRegion(region, region.getAttribute('aria-expanded') !== 'true');
+    const region = regionFor(event.target);
+    document.querySelectorAll('.rp-face[aria-expanded="true"]').forEach(open => {
+        if (open !== region) togglePhotoRegion(open, false);
+    });
+    if (region) togglePhotoRegion(region, true);
+});
+document.addEventListener('focusin', event => {
+    const region = regionFor(event.target);
+    if (region) togglePhotoRegion(region, true);
+});
+document.addEventListener('focusout', event => {
+    const region = regionFor(event.target);
+    if (region && region !== regionFor(event.relatedTarget)) togglePhotoRegion(region, false);
 });
 document.addEventListener('keydown', event => {
     if (event.key !== 'Escape') return;
-    const region = event.target.closest('.rp-tagged')?.querySelector('.rp-face[aria-expanded="true"]');
-    if (region) { togglePhotoRegion(region, false); region.focus(); }
+    document.querySelectorAll('.rp-face[aria-expanded="true"]').forEach(region => {
+        if (regionFor(document.activeElement) === region) region.focus();
+        togglePhotoRegion(region, false);
+    });
 });
 function hideUnavailablePhoto(image) {
     const figure = image.closest('.rp-tagged');

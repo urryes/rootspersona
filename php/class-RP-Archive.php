@@ -138,7 +138,12 @@ add_action('add_meta_boxes_attachment',static function($post){
         $image=wp_attachment_is_image($post->ID)?wp_get_attachment_image_url($post->ID,'large'):'';
         echo '<div id="rp-tag-editor" data-ajax="'.esc_url(admin_url('admin-ajax.php')).'">';
         if($image) echo '<div class="rp-tag-stage"><img src="'.esc_url($image).'" alt=""><div class="rp-tag-rect"></div></div>';
-        echo '<p>Выберите человека или введите подпись. Для рамки потяните от одного угла лица к другому.</p><div class="rp-tag-list"></div><button type="button" class="button rp-add-tag">Добавить человека</button><input type="hidden" name="rp_photo_tags" value="'.esc_attr(wp_json_encode(is_array($tags)?$tags:array())).'"></div>';
+        echo '<p>Нажмите «Добавить человека» и начните вводить имя. Выберите человека из подсказок, чтобы связать материал с его страницей. Если страницы нет, оставьте введённое имя как обычную подпись.</p>';
+        if ($image) {
+            echo '<p><strong>Человек на снимке.</strong> Выделите мышью или пальцем область на фотографии. При наведении или касании посетитель увидит имя.</p>';
+            echo '<p><strong>Материал связан с человеком.</strong> Оставьте снимок без рамки, например для скана письма. Имя появится под изображением. Кнопка «Без рамки» снимает выделение и сохраняет выбранное имя.</p>';
+        }
+        echo '<p>Чтобы сохранить изменения, нажмите «Обновить».</p><div class="rp-tag-list"></div><button type="button" class="button rp-add-tag">Добавить человека</button><input type="hidden" name="rp_photo_tags" value="'.esc_attr(wp_json_encode(is_array($tags)?$tags:array())).'"></div>';
     },'attachment','normal','high');
     wp_enqueue_script('rp-photo-tags',plugins_url('js/photo-tags.js',ROOTSPERSONA_PLUGIN_FILE),array(),'1',true);
     wp_enqueue_style('rp-photo-tags',plugins_url('css/photo-tags.css',ROOTSPERSONA_PLUGIN_FILE),array(),'1');
@@ -203,11 +208,12 @@ function rootspersona_archive_media($id){
             $frames.='<span hidden class="rp-face-label" id="'.esc_attr($key).'" style="left:'.min($x,55).'%;top:'.min($y+$h,80).'%">'.$name.'</span>';
         }else{$names.='<li>'.$name.'</li>';}
     }
-    wp_enqueue_script('rp-photo-view',plugins_url('js/photo-view.js',ROOTSPERSONA_PLUGIN_FILE),array(),'3',true);
+    wp_enqueue_script('rp-photo-view',plugins_url('js/photo-view.js',ROOTSPERSONA_PLUGIN_FILE),array(),'4',true);
     $image=wp_attachment_is_image($id)?'<div class="rp-tag-stage">'.$picture.$frames.'</div>':'';
-    return '<figure class="rp-tagged" data-rp-media="'.absint($id).'">'.$image.'<figcaption><a href="'.esc_url(wp_get_attachment_url($id)).'">'.esc_html(get_the_title($id)).'</a><ul>'.$names.'</ul></figcaption></figure>';
+    $caption=$names?'<figcaption><a href="'.esc_url(wp_get_attachment_url($id)).'">'.esc_html(get_the_title($id)).'</a><ul>'.$names.'</ul></figcaption>':'';
+    return '<figure class="rp-tagged" data-rp-media="'.absint($id).'">'.$image.$caption.'</figure>';
 }
-add_action('wp_enqueue_scripts',static function(){wp_enqueue_style('rp-photo-tags',plugins_url('css/photo-tags.css',ROOTSPERSONA_PLUGIN_FILE),array(),'3');});
+add_action('wp_enqueue_scripts',static function(){wp_enqueue_style('rp-photo-tags',plugins_url('css/photo-tags.css',ROOTSPERSONA_PLUGIN_FILE),array(),'5');});
 add_filter('render_block_core/image',static function($html,$block){
     $id=absint($block['attrs']['id']??0);
     $media=$id?rootspersona_archive_media($id):'';
