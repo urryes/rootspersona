@@ -3996,3 +3996,19 @@ msgstr ""
 #: php/class-RP-Suggest.php
 msgid "The attachment could not be accepted. Choose a JPEG, PNG or PDF up to 1 MB and send the form again."
 msgstr ""
+
+#, php-format
+msgid "People %1$d–%2$d of %3$d"
+msgstr ""
+
+msgid "No people found."
+msgstr ""
+
+msgid "Surname"
+msgstr ""
+
+msgid "Given name"
+msgstr ""
+
+msgid "Life dates"
+msgstr ""

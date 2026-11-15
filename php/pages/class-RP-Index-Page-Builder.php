@@ -54,17 +54,18 @@ class Rootspersona_Index_Page_Builder
         $xofy_start = (($options['page_nbr'] * $options['per_page'])
             - $options['per_page'] + 1);
         $xofy_end = $xofy_start + count($index) - 1;
-        $xofy = "<div class='xofy'>Displaying "
-            . esc_html( $xofy_start ) . ' - ' . esc_html( $xofy_end ) . "</div>";
+        $xofy = "<div class='xofy'>" . ( $index
+            ? sprintf( esc_html__( 'People %1$d–%2$d of %3$d', 'rootspersona' ), $xofy_start, $xofy_end, $cnt )
+            : esc_html__( 'No people found.', 'rootspersona' ) ) . "</div>";
         $hide_dates = $options['hide_dates'];
         $hdrcolor = ((isset($options['index_hdr_color']) && !empty($options['index_hdr_color']))
             ? esc_attr( $options['index_hdr_color'] ) : '#CCCCCC');
         $block = $pagination . $xofy;
         $block .= "<table id='personaIndexTable' cellpadding='0' cellspacing='0'>"
-            . "<tr><th  style='background-color:" . esc_attr( $hdrcolor ) . "' class='surname'>Surname</th>"
-            . "<th style='background-color:" . esc_attr( $hdrcolor ) . "' class='given'>Name</th>"
-            . "<th style='background-color:" . esc_attr( $hdrcolor ) . "' class='rp_dates'>Dates</th>"
-            . "<th style='background-color:" . esc_attr( $hdrcolor ) . "' class='page'>Link</th></tr>";
+            . "<tr><th  style='background-color:" . esc_attr( $hdrcolor ) . "' class='surname'>" . esc_html__( 'Surname', 'rootspersona' ) . "</th>"
+            . "<th style='background-color:" . esc_attr( $hdrcolor ) . "' class='given'>" . esc_html__( 'Given name', 'rootspersona' ) . "</th>"
+            . "<th style='background-color:" . esc_attr( $hdrcolor ) . "' class='rp_dates'>" . esc_html__( 'Life dates', 'rootspersona' ) . "</th>"
+            . "</tr>";
         $evenodd = 'even';
         $evencolor = ((isset($options['index_even_color']) && !empty($options['index_even_color']))
             ? esc_attr( $options['index_even_color'] ) : 'white');
@@ -73,12 +74,10 @@ class Rootspersona_Index_Page_Builder
         $evenoddcolor = $evencolor;
         foreach ($index AS $persona) {
             $block .= "<tr class='" . esc_attr( $evenodd ) . "'><td style='background-color:" . esc_attr( $evenoddcolor ) . "' class='surname'>"
-                . esc_html( $persona->surname ) . "</td><td style='background-color:" . esc_attr( $evenoddcolor ) . "' class='given'>"
+                . "<a href='" . esc_url( get_permalink( $persona->page ) ) . "'>" . esc_html( $persona->surname ?: $persona->given ) . "</a></td><td style='background-color:" . esc_attr( $evenoddcolor ) . "' class='given'>"
                 . esc_html( $persona->given ) . "</td><td style='background-color:" . esc_attr( $evenoddcolor ) . "' class='rp_dates'>"
                 . ($hide_dates == 1 ? ' ' : (esc_html( Rootspersona_Date::format( $persona->birth_date ) ) . ' - '
                     . esc_html( Rootspersona_Date::format( $persona->death_date ) )))
-                . "</td><td style='background-color:" . esc_attr( $evenoddcolor ) . "' class='page'><a href='" . esc_url( $home_url . "?page_id="
-                . $persona->page ) . "'>" . esc_html( $persona->page ) . "</a>"
                 . "</td></tr>";
             $evenodd = ($evenodd == 'even') ? 'odd' : 'even';
             $evenoddcolor = ($evenodd == 'even') ? $evencolor : $oddcolor;

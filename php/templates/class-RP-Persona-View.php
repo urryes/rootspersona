@@ -217,6 +217,10 @@ class Rootspersona_Persona_View {
 		if ( ! $private && ! empty( $p->page ) && is_numeric( $p->page ) && (int) $p->page > 0 ) {
 			$url = get_permalink( (int) $p->page );
 		}
+		$portrait = '';
+		if ( $url && empty( $options['hide_pictures'] ) ) {
+			$portrait = self::card_portrait( (int) $p->page, $p->id );
+		}
 		$hide_dates = ! empty( $options['hide_dates'] );
 		return array(
 			'id'       => (string) $p->id,
@@ -230,8 +234,28 @@ class Rootspersona_Persona_View {
 			'private'  => $private,
 			'url'      => $url ? $url : '',
 			'years'    => ( $private || $hide_dates ) ? '' : self::lifespan( $p->birth_date, $p->death_date ),
+			'portrait' => $portrait,
 			'monogram' => self::monogram( '' !== $surname ? $surname : $name ),
 		);
+	}
+
+	private static function card_portrait( $page_id, $person_id ) {
+		$page = get_post( $page_id );
+		if ( ! $page || ! is_post_publicly_viewable( $page ) || post_password_required( $page )
+			|| ( ! is_user_logged_in() && 'true' === get_post_meta( $page_id, 'permissions', true ) ) ) {
+			return '';
+		}
+		preg_match_all( '/\[rootsPersona\s+([^\]]+)\]/i', $page->post_content, $matches );
+		foreach ( $matches[1] as $attributes ) {
+			$atts = shortcode_parse_atts( rtrim( $attributes, '/' ) );
+			if ( empty( $atts['picfile1'] ) || (string) ( $atts['personid'] ?? '' ) !== (string) $person_id || ! empty( $atts['hide_pictures'] ) ) {
+				continue;
+			}
+			$url = html_entity_decode( $atts['picfile1'], ENT_QUOTES, 'UTF-8' );
+			$id  = attachment_url_to_postid( $url );
+			return ( $id ? wp_get_attachment_image_url( $id, 'thumbnail' ) : '' ) ?: $url;
+		}
+		return get_the_post_thumbnail_url( $page_id, 'thumbnail' ) ?: '';
 	}
 
 	/**

@@ -168,6 +168,14 @@
 	color: var(--rp-accent, #8a5a2b);
 }
 
+.rp-person img.rp-person__photo {
+	width: 48px;
+	height: 48px;
+	flex: 0 0 48px;
+	object-fit: cover;
+	border-radius: 50%;
+}
+
 .rp-person__avatar {
 	flex: 0 0 auto;
 	width: 2.4rem;

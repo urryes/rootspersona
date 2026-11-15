@@ -182,7 +182,10 @@ class Rootspersona_Persona_Templates {
 			// "adopted" / "foster child" next to whatever note the card already has.
 			$note = '' !== $note ? $p['pedigree'] . ' · ' . $note : $p['pedigree'];
 		}
-		$inner = '<span class="rp-person__avatar" aria-hidden="true">' . esc_html( $p['monogram'] ) . '</span>'
+		$avatar = empty( $p['portrait'] )
+			? '<span class="rp-person__avatar" aria-hidden="true">' . esc_html( $p['monogram'] ) . '</span>'
+			: '<img class="rp-person__photo" width="48" height="48" alt="" loading="lazy" src="' . esc_url( $p['portrait'] ) . '"/>';
+		$inner = $avatar
 			. '<span class="rp-person__body">'
 			. ( '' !== $rel ? '<span class="rp-person__rel">' . esc_html( $rel ) . '</span>' : '' )
 			. '<span class="rp-person__name">' . esc_html( $p['name'] ) . '</span>'

@@ -4007,3 +4007,19 @@ msgstr "Фото или документ (по желанию, JPEG, PNG или 
 #: php/class-RP-Suggest.php
 msgid "The attachment could not be accepted. Choose a JPEG, PNG or PDF up to 1 MB and send the form again."
 msgstr "Не удалось принять вложение. Выберите JPEG, PNG или PDF до 1 МБ и отправьте форму ещё раз."
+
+#, php-format
+msgid "People %1$d–%2$d of %3$d"
+msgstr "Персоны %1$d–%2$d из %3$d"
+
+msgid "No people found."
+msgstr "Никого не найдено."
+
+msgid "Surname"
+msgstr "Фамилия"
+
+msgid "Given name"
+msgstr "Имя"
+
+msgid "Life dates"
+msgstr "Годы жизни"
