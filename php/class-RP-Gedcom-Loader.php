@@ -137,10 +137,10 @@ class Rootspersona_Gedcom_Loader
         global $wpdb;
         // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
         $this->known     = array(
-            'indi' => array_flip((array) $wpdb->get_col($wpdb->prepare("SELECT id FROM {$this->t('indi')} WHERE batch_id = %d", $batch_id))),
-            'fam'  => array_flip((array) $wpdb->get_col($wpdb->prepare("SELECT id FROM {$this->t('fam')} WHERE batch_id = %d", $batch_id))),
+            'indi' => array_flip((array) $wpdb->get_col($wpdb->prepare("SELECT id FROM {$wpdb->prefix}rootspersona_indi WHERE batch_id = %d", $batch_id))),
+            'fam'  => array_flip((array) $wpdb->get_col($wpdb->prepare("SELECT id FROM {$wpdb->prefix}rootspersona_fam WHERE batch_id = %d", $batch_id))),
         );
-        $this->has_media = (bool) $wpdb->get_var($wpdb->prepare("SELECT 1 FROM {$this->t('media_link')} WHERE batch_id = %d LIMIT 1", $batch_id));
+        $this->has_media = (bool) $wpdb->get_var($wpdb->prepare("SELECT 1 FROM {$wpdb->prefix}rootspersona_media_link WHERE batch_id = %d LIMIT 1", $batch_id));
         // phpcs:enable
         $this->ged = new Rootspersona_Gedcom_Manager();
         return $this->ged->parse_with_budget($gedcom_file, $this, $resume_state, $time_budget_seconds);
@@ -181,7 +181,7 @@ class Rootspersona_Gedcom_Loader
         global $wpdb;
         $sys = $rec->source_system;
         // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-        $this->delete_addresses($wpdb->get_col($wpdb->prepare("SELECT corp_addr_id FROM {$this->t('header')} WHERE batch_id = %d", $this->batch_id)));
+        $this->delete_addresses($wpdb->get_col($wpdb->prepare("SELECT corp_addr_id FROM {$wpdb->prefix}rootspersona_header WHERE batch_id = %d", $this->batch_id)));
         $wpdb->delete($this->t('header'), array('batch_id' => $this->batch_id));
         $wpdb->insert($this->t('header'), array(
             'batch_id'           => $this->batch_id,
@@ -414,7 +414,7 @@ class Rootspersona_Gedcom_Loader
         if (isset($options['editMode']) && trim((string) $person->restriction) === '') {
             // The edit form has no RESN field: keep what the import stored.
             global $wpdb;
-            $indi->restriction_notice = $wpdb->get_var($wpdb->prepare("SELECT restriction_notice FROM {$this->t('indi')} WHERE id = %s AND batch_id = %d", $person->id, $this->batch_id)); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+            $indi->restriction_notice = $wpdb->get_var($wpdb->prepare("SELECT restriction_notice FROM {$wpdb->prefix}rootspersona_indi WHERE id = %s AND batch_id = %d", $person->id, $this->batch_id)); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
         }
         $indi->gender = $person->gender;
         $indi->perm_rec_file_nbr = $person->perm_rec_file_nbr;
@@ -490,7 +490,7 @@ class Rootspersona_Gedcom_Loader
                     }
                     $kept[(int) $name->seq_nbr] = (int) $name->name_id;
                 } else {
-                    $this->delete_cites($wpdb->get_col($wpdb->prepare("SELECT cite_id FROM {$this->t('name_cite')} WHERE name_id = %d", $name->name_id)));
+                    $this->delete_cites($wpdb->get_col($wpdb->prepare("SELECT cite_id FROM {$wpdb->prefix}rootspersona_name_cite WHERE name_id = %d", $name->name_id)));
                     $wpdb->delete($this->t('name_cite'), array('name_id' => $name->name_id));
                     $wpdb->delete($this->t('name_note'), array('name_id' => $name->name_id));
                 }
@@ -563,7 +563,7 @@ class Rootspersona_Gedcom_Loader
         // Names removed in the form: their citations and notes go with them.
         foreach ($kept as $old_id) {
             // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-            $this->delete_cites($wpdb->get_col($wpdb->prepare("SELECT cite_id FROM {$this->t('name_cite')} WHERE name_id = %d", $old_id)));
+            $this->delete_cites($wpdb->get_col($wpdb->prepare("SELECT cite_id FROM {$wpdb->prefix}rootspersona_name_cite WHERE name_id = %d", $old_id)));
             $wpdb->delete($this->t('name_cite'), array('name_id' => $old_id));
             $wpdb->delete($this->t('name_note'), array('name_id' => $old_id));
             // phpcs:enable
@@ -876,7 +876,7 @@ class Rootspersona_Gedcom_Loader
     {
         global $wpdb;
         // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-        $this->delete_addresses($wpdb->get_col($wpdb->prepare("SELECT addr_id FROM {$this->t('repo')} WHERE id = %s AND batch_id = %d", $rec->id, $this->batch_id)));
+        $this->delete_addresses($wpdb->get_col($wpdb->prepare("SELECT addr_id FROM {$wpdb->prefix}rootspersona_repo WHERE id = %s AND batch_id = %d", $rec->id, $this->batch_id)));
         $wpdb->replace($this->t('repo'), array(
             'id'              => mb_substr((string) $rec->id, 0, 22),
             'batch_id'        => $this->batch_id,
@@ -1011,7 +1011,7 @@ class Rootspersona_Gedcom_Loader
         global $wpdb;
         $table = $this->t('submitter');
         // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-        $this->delete_addresses($wpdb->get_col($wpdb->prepare("SELECT addr_id FROM {$table} WHERE id = %s AND batch_id = %d", $rec->id, $this->batch_id)));
+        $this->delete_addresses($wpdb->get_col($wpdb->prepare("SELECT addr_id FROM {$wpdb->prefix}rootspersona_submitter WHERE id = %s AND batch_id = %d", $rec->id, $this->batch_id)));
         $langs = is_array($rec->language) ? array_values($rec->language) : array($rec->language);
         $wpdb->replace($table, array(
             'id'              => $this->cut($rec->id, 22),
@@ -1143,7 +1143,7 @@ class Rootspersona_Gedcom_Loader
         global $wpdb;
         $ids = array_filter(array_map('intval', (array) $ids));
         if ($ids) {
-            $wpdb->query("DELETE FROM {$this->t('address')} WHERE id IN (" . implode(',', $ids) . ')');
+            $wpdb->query("DELETE FROM {$wpdb->prefix}rootspersona_address WHERE id IN (" . implode(',', $ids) . ')');
         }
     }
 
@@ -1198,6 +1198,7 @@ class Rootspersona_Gedcom_Loader
         foreach ($keys as $col => $val) {
             $where[] = $wpdb->prepare("`{$col}` = %s", $val);
         }
+        // phpcs:ignore PluginCheck.Security.DirectDB.UnescapedDBParameter -- Private callers pass fixed citation table and column names; all owner values are prepared above.
         $old = $this->fresh ? array() : $wpdb->get_col("SELECT cite_id FROM {$this->t($table)} WHERE " . implode(' AND ', $where));
         if ($old) {
             $wpdb->delete($this->t($table), $keys);
@@ -1221,7 +1222,7 @@ class Rootspersona_Gedcom_Loader
         if (!$ids) {
             return;
         }
-        $wpdb->query("DELETE FROM {$this->t('source_cite')} WHERE id IN (" . implode(',', $ids) . ')');
+        $wpdb->query("DELETE FROM {$wpdb->prefix}rootspersona_source_cite WHERE id IN (" . implode(',', $ids) . ')');
         $this->delete_media_links('C', $ids);
     }
 
@@ -1288,10 +1289,11 @@ class Rootspersona_Gedcom_Loader
         if (!$owners || false === $this->has_media) {
             return array();
         }
-        $in  = "'" . implode("','", array_map('esc_sql', $owners)) . "'";
-        $ids = $wpdb->get_col($wpdb->prepare("SELECT media_id FROM {$this->t('media_link')} WHERE owner_type = %s AND batch_id = %d AND owner_id IN ({$in})", $type, $this->batch_id));
+        $in = implode(',', array_fill(0, count($owners), '%s'));
+        $args = array_merge(array($type, $this->batch_id), array_values($owners));
+        $ids = $wpdb->get_col($wpdb->prepare("SELECT media_id FROM {$wpdb->prefix}rootspersona_media_link WHERE owner_type = %s AND batch_id = %d AND owner_id IN ({$in})", $args));
         if ($ids) {
-            $wpdb->query($wpdb->prepare("DELETE FROM {$this->t('media_link')} WHERE owner_type = %s AND batch_id = %d AND owner_id IN ({$in})", $type, $this->batch_id));
+            $wpdb->query($wpdb->prepare("DELETE FROM {$wpdb->prefix}rootspersona_media_link WHERE owner_type = %s AND batch_id = %d AND owner_id IN ({$in})", $args));
             if ($gc) {
                 $this->gc_media($ids);
             }
@@ -1309,7 +1311,7 @@ class Rootspersona_Gedcom_Loader
             if (0 !== strpos((string) $id, self::EMBEDDED)) {
                 continue;
             }
-            $used = $wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM {$this->t('media_link')} WHERE batch_id = %d AND media_id = %s", $this->batch_id, $id));
+            $used = $wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM {$wpdb->prefix}rootspersona_media_link WHERE batch_id = %d AND media_id = %s", $this->batch_id, $id));
             if (!(int) $used) {
                 $wpdb->delete($this->t('media_file'), array('media_id' => $id, 'batch_id' => $this->batch_id));
             }
@@ -1327,7 +1329,7 @@ class Rootspersona_Gedcom_Loader
         global $wpdb;
         // A file already uploaded to the site stays linked to its photo after a new import.
         $uploaded = array();
-        foreach ((array) $wpdb->get_results($wpdb->prepare("SELECT file_ref, wp_attachment_id FROM {$this->t('media_file')} WHERE media_id = %s AND batch_id = %d AND wp_attachment_id IS NOT NULL", $media_id, $this->batch_id), ARRAY_A) as $row) {
+        foreach ((array) $wpdb->get_results($wpdb->prepare("SELECT file_ref, wp_attachment_id FROM {$wpdb->prefix}rootspersona_media_file WHERE media_id = %s AND batch_id = %d AND wp_attachment_id IS NOT NULL", $media_id, $this->batch_id), ARRAY_A) as $row) {
             $uploaded[$row['file_ref']] = (int) $row['wp_attachment_id'];
         }
         $wpdb->delete($this->t('media_file'), array('media_id' => $media_id, 'batch_id' => $this->batch_id));
@@ -1393,12 +1395,12 @@ class Rootspersona_Gedcom_Loader
             return;
         }
         $in = implode(',', $ids);
-        $this->delete_addresses($wpdb->get_col("SELECT addr_id FROM {$this->t('event_detail')} WHERE id IN ({$in})"));
-        $this->delete_cites($wpdb->get_col("SELECT cite_id FROM {$this->t('event_cite')} WHERE event_id IN ({$in})"));
+        $this->delete_addresses($wpdb->get_col("SELECT addr_id FROM {$wpdb->prefix}rootspersona_event_detail WHERE id IN ({$in})"));
+        $this->delete_cites($wpdb->get_col("SELECT cite_id FROM {$wpdb->prefix}rootspersona_event_cite WHERE event_id IN ({$in})"));
         $this->delete_media_links('E', $ids);
-        $wpdb->query("DELETE FROM {$this->t('event_cite')} WHERE event_id IN ({$in})");
-        $wpdb->query("DELETE FROM {$this->t('event_note')} WHERE event_id IN ({$in})");
-        $wpdb->query("DELETE FROM {$this->t('event_detail')} WHERE id IN ({$in})");
+        $wpdb->query("DELETE FROM {$wpdb->prefix}rootspersona_event_cite WHERE event_id IN ({$in})");
+        $wpdb->query("DELETE FROM {$wpdb->prefix}rootspersona_event_note WHERE event_id IN ({$in})");
+        $wpdb->query("DELETE FROM {$wpdb->prefix}rootspersona_event_detail WHERE id IN ({$in})");
     }
 
     /**
@@ -1413,8 +1415,9 @@ class Rootspersona_Gedcom_Loader
     {
         global $wpdb;
         $bcol = 'indi_event' === $link ? 'indi_batch_id' : 'fam_batch_id';
+        // phpcs:ignore PluginCheck.Security.DirectDB.UnescapedDBParameter -- Private old_events callers pass literal indi_event/indi_id or fam_event/fam_id pairs.
         return $wpdb->get_results($wpdb->prepare(
-            "SELECT red.* FROM {$this->t($link)} l JOIN {$this->t('event_detail')} red ON red.id = l.event_id WHERE l.{$col} = %s AND l.{$bcol} = %d",
+            "SELECT red.* FROM {$this->t($link)} l JOIN {$wpdb->prefix}rootspersona_event_detail red ON red.id = l.event_id WHERE l.{$col} = %s AND l.{$bcol} = %d",
             $owner,
             $this->batch_id
         ), ARRAY_A);
@@ -1524,7 +1527,7 @@ class Rootspersona_Gedcom_Loader
     private function add_missing_children($family)
     {
         global $wpdb;
-        $have = array_flip((array) $wpdb->get_col($wpdb->prepare("SELECT child_id FROM {$this->t('fam_child')} WHERE fam_id = %s AND fam_batch_id = %d", $family->id, $this->batch_id))); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+        $have = array_flip((array) $wpdb->get_col($wpdb->prepare("SELECT child_id FROM {$wpdb->prefix}rootspersona_fam_child WHERE fam_id = %s AND fam_batch_id = %d", $family->id, $this->batch_id))); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
         foreach ($family->children as $child) {
             if (isset($have[(string) $child])) {
                 continue;
@@ -1594,8 +1597,10 @@ class Rootspersona_Gedcom_Loader
         if ($resn !== 'privacy' && $resn !== 'confidential') {
             return;
         }
-        $has = $wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM {$this->t('indi_option')} WHERE indi_id = %s AND indi_batch_id = %d", $person->id, $this->batch_id));
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Re-import must read current per-person privacy overrides before writing.
+        $has = $wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM {$wpdb->prefix}rootspersona_indi_option WHERE indi_id = %s AND indi_batch_id = %d", $person->id, $this->batch_id));
         if (!(int) $has) {
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- Custom GEDCOM privacy table has no WordPress metadata API.
             $wpdb->insert($this->t('indi_option'), array(
                 'indi_id'         => $person->id,
                 'indi_batch_id'   => $this->batch_id,

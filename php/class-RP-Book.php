@@ -104,7 +104,6 @@ class Rootspersona_Book {
 	 */
 	private static function load( $batch, $living ) {
 		global $wpdb;
-		$p       = $wpdb->prefix . 'rootspersona_';
 		$options = get_option( 'rootspersona_plugin' );
 		$options = is_array( $options ) ? $options : array();
 		$score   = Rootspersona_Persona_Helper::score_user();
@@ -114,7 +113,7 @@ class Rootspersona_Book {
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- bulk read of one tree; table names from $wpdb->prefix.
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT ri.id, ri.gender, ri.wp_page_id AS pg, ps.post_status AS st, ps.post_content AS c FROM {$p}indi ri LEFT JOIN {$wpdb->posts} ps ON ps.ID = ri.wp_page_id WHERE ri.batch_id = %d",
+				"SELECT ri.id, ri.gender, ri.wp_page_id AS pg, ps.post_status AS st, ps.post_content AS c FROM {$wpdb->prefix}rootspersona_indi ri LEFT JOIN {$wpdb->posts} ps ON ps.ID = ri.wp_page_id WHERE ri.batch_id = %d",
 				$batch
 			),
 			ARRAY_A
@@ -144,7 +143,7 @@ class Rootspersona_Book {
 				'fams'   => array(),
 			);
 		}
-		foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT rip.indi_id AS i, rnp.personal_name AS full, rnp.given, rnp.surname FROM {$p}indi_name rip JOIN {$p}name_personal rnp ON rnp.id = rip.name_id WHERE rip.indi_batch_id = %d ORDER BY rip.seq_nbr DESC", $batch ), ARRAY_A ) as $r ) {
+		foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT rip.indi_id AS i, rnp.personal_name AS full, rnp.given, rnp.surname FROM {$wpdb->prefix}rootspersona_indi_name rip JOIN {$wpdb->prefix}rootspersona_name_personal rnp ON rnp.id = rip.name_id WHERE rip.indi_batch_id = %d ORDER BY rip.seq_nbr DESC", $batch ), ARRAY_A ) as $r ) {
 			if ( isset( $t['people'][ $r['i'] ] ) ) {
 				$name                             = trim( trim( (string) $r['given'] ) . ' ' . trim( (string) $r['surname'] ) );
 				$t['people'][ $r['i'] ]['name']   = '' !== $name ? $name : trim( preg_replace( '/\s+/u', ' ', str_replace( '/', ' ', (string) $r['full'] ) ) );
@@ -152,7 +151,7 @@ class Rootspersona_Book {
 				$t['people'][ $r['i'] ]['given']   = trim( (string) $r['given'] );
 			}
 		}
-		foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT rie.indi_id AS i, red.event_type AS t, red.event_date AS d, red.place AS pl, red.classification AS cl FROM {$p}indi_event rie JOIN {$p}event_detail red ON red.id = rie.event_id WHERE rie.indi_batch_id = %d ORDER BY red.id", $batch ), ARRAY_A ) as $r ) {
+		foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT rie.indi_id AS i, red.event_type AS t, red.event_date AS d, red.place AS pl, red.classification AS cl FROM {$wpdb->prefix}rootspersona_indi_event rie JOIN {$wpdb->prefix}rootspersona_event_detail red ON red.id = rie.event_id WHERE rie.indi_batch_id = %d ORDER BY red.id", $batch ), ARRAY_A ) as $r ) {
 			if ( ! isset( $t['people'][ $r['i'] ] ) ) {
 				continue;
 			}
@@ -167,12 +166,12 @@ class Rootspersona_Book {
 			$x['events'][] = array( 'type' => $type, 'raw' => (string) $r['t'], 'date' => (string) $r['d'], 'place' => trim( (string) $r['pl'] ), 'text' => 'Y' === (string) $r['cl'] ? '' : trim( (string) $r['cl'] ) );
 			unset( $x );
 		}
-		foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT n.indi_id AS i, COALESCE(NULLIF(n.note, ''), rn.submitter_text) AS note FROM {$p}indi_note n LEFT JOIN {$p}note rn ON rn.id = n.note_rec_id AND rn.batch_id = n.indi_batch_id WHERE n.indi_batch_id = %d ORDER BY n.id", $batch ), ARRAY_A ) as $r ) {
+		foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT n.indi_id AS i, COALESCE(NULLIF(n.note, ''), rn.submitter_text) AS note FROM {$wpdb->prefix}rootspersona_indi_note n LEFT JOIN {$wpdb->prefix}rootspersona_note rn ON rn.id = n.note_rec_id AND rn.batch_id = n.indi_batch_id WHERE n.indi_batch_id = %d ORDER BY n.id", $batch ), ARRAY_A ) as $r ) {
 			if ( isset( $t['people'][ $r['i'] ] ) && '' !== trim( (string) $r['note'] ) ) {
 				$t['people'][ $r['i'] ]['notes'][] = (string) $r['note'];
 			}
 		}
-		foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT id, spouse1 AS h, spouse2 AS w FROM {$p}fam WHERE batch_id = %d", $batch ), ARRAY_A ) as $f ) {
+		foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT id, spouse1 AS h, spouse2 AS w FROM {$wpdb->prefix}rootspersona_fam WHERE batch_id = %d", $batch ), ARRAY_A ) as $f ) {
 			$t['fams'][ $f['id'] ] = array( 'h' => (string) $f['h'], 'w' => (string) $f['w'], 'c' => array(), 'marr' => null );
 			foreach ( array( 'h', 'w' ) as $s ) {
 				if ( isset( $t['people'][ $f[ $s ] ] ) ) {
@@ -180,13 +179,13 @@ class Rootspersona_Book {
 				}
 			}
 		}
-		foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT fam_id AS f, child_id AS c FROM {$p}fam_child WHERE fam_batch_id = %d", $batch ), ARRAY_A ) as $c ) {
+		foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT fam_id AS f, child_id AS c FROM {$wpdb->prefix}rootspersona_fam_child WHERE fam_batch_id = %d", $batch ), ARRAY_A ) as $c ) {
 			if ( isset( $t['fams'][ $c['f'] ] ) && isset( $t['people'][ $c['c'] ] ) ) {
 				$t['fams'][ $c['f'] ]['c'][] = $c['c'];
 				$t['parents'][ $c['c'] ]     = $c['f'];
 			}
 		}
-		foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT rfe.fam_id AS f, red.event_date AS d, red.place AS pl FROM {$p}fam_event rfe JOIN {$p}event_detail red ON red.id = rfe.event_id WHERE rfe.fam_batch_id = %d AND UPPER(red.event_type) = 'MARRIAGE'", $batch ), ARRAY_A ) as $m ) {
+		foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT rfe.fam_id AS f, red.event_date AS d, red.place AS pl FROM {$wpdb->prefix}rootspersona_fam_event rfe JOIN {$wpdb->prefix}rootspersona_event_detail red ON red.id = rfe.event_id WHERE rfe.fam_batch_id = %d AND UPPER(red.event_type) = 'MARRIAGE'", $batch ), ARRAY_A ) as $m ) {
 			if ( isset( $t['fams'][ $m['f'] ] ) && null === $t['fams'][ $m['f'] ]['marr'] ) {
 				$t['fams'][ $m['f'] ]['marr'] = array( 'date' => (string) $m['d'], 'place' => trim( (string) $m['pl'] ) );
 			}

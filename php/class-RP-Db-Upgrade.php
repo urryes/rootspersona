@@ -129,6 +129,7 @@ class Rootspersona_Db_Upgrade {
 
 	private static function query( $sql ) {
 		global $wpdb;
+		// phpcs:ignore PluginCheck.Security.DirectDB.UnescapedDBParameter -- Private schema migration uses only literal DDL definitions and identifiers derived from the configured prefix and fixed internal names.
 		$r = $wpdb->query( $sql );
 		if ( false === $r && class_exists( 'Rootspersona_Log' ) && method_exists( 'Rootspersona_Log', 'error' ) ) {
 			Rootspersona_Log::error( 'Table upgrade failed: ' . $wpdb->last_error );
@@ -146,6 +147,7 @@ class Rootspersona_Db_Upgrade {
 	 */
 	private static function column( $table, $column ) {
 		global $wpdb;
+		// phpcs:ignore PluginCheck.Security.DirectDB.UnescapedDBParameter -- Private schema migration uses only literal DDL definitions and identifiers derived from the configured prefix and fixed internal names.
 		return $wpdb->get_row( $wpdb->prepare( "SHOW COLUMNS FROM `{$table}` LIKE %s", $column ), ARRAY_A );
 	}
 
@@ -166,6 +168,7 @@ class Rootspersona_Db_Upgrade {
 
 	private static function add_index( $table, $name, $columns ) {
 		global $wpdb;
+		// phpcs:ignore PluginCheck.Security.DirectDB.UnescapedDBParameter -- Private schema migration uses only literal DDL definitions and identifiers derived from the configured prefix and fixed internal names.
 		if ( $wpdb->get_var( $wpdb->prepare( "SHOW INDEX FROM `{$table}` WHERE Key_name = %s", $name ) ) ) {
 			return true;
 		}
@@ -191,6 +194,7 @@ class Rootspersona_Db_Upgrade {
 	 */
 	private static function primary_key( $table ) {
 		global $wpdb;
+		// phpcs:ignore PluginCheck.Security.DirectDB.UnescapedDBParameter -- Private schema migration uses only literal DDL definitions and identifiers derived from the configured prefix and fixed internal names.
 		$rows = $wpdb->get_results( "SHOW INDEX FROM `{$table}` WHERE Key_name = 'PRIMARY'", ARRAY_A );
 		$cols = array();
 		foreach ( (array) $rows as $r ) {

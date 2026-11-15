@@ -3251,7 +3251,7 @@ msgid "Suggest a correction"
 msgstr ""
 
 #: php/class-RP-Suggest.php
-msgid "Do you know more about this person, or is something wrong — a date, a name, a place, a relative? Write it here; the keeper of the family tree will check it and add it to the tree. Photos and documents can be sent later in reply."
+msgid "Do you know more about this person, or is something wrong — a date, a name, a place, a relative? Write it here; the keeper of the family tree will check it and add it to the tree."
 msgstr ""
 
 #: php/class-RP-Suggest.php
@@ -3987,4 +3987,12 @@ msgstr ""
 
 #: php/class-RP-Rest.php
 msgid "Person not found."
+msgstr ""
+
+#: php/class-RP-Suggest.php
+msgid "Optional photo or document (JPEG, PNG or PDF, up to 1 MB)"
+msgstr ""
+
+#: php/class-RP-Suggest.php
+msgid "The attachment could not be accepted. Choose a JPEG, PNG or PDF up to 1 MB and send the form again."
 msgstr ""

@@ -302,9 +302,10 @@ class Rootspersona_Media_Import {
 		if ( ! $url || ! $media_ids ) {
 			return $out;
 		}
-		$in = "'" . implode( "','", array_map( 'esc_sql', array_keys( $media_ids ) ) ) . "'";
+		$in = implode( ',', array_fill( 0, count( $media_ids ), '%s' ) );
+		$args = array_merge( array( $batch ), array_keys( $media_ids ) );
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		$links = $wpdb->get_results( $wpdb->prepare( "SELECT owner_type, owner_id, seq_nbr, media_id FROM {$wpdb->prefix}rootspersona_media_link WHERE batch_id = %d AND media_id IN ({$in}) ORDER BY owner_type DESC, seq_nbr", $batch ), ARRAY_A );
+		$links = $wpdb->get_results( $wpdb->prepare( "SELECT owner_type, owner_id, seq_nbr, media_id FROM {$wpdb->prefix}rootspersona_media_link WHERE batch_id = %d AND media_id IN ({$in}) ORDER BY owner_type DESC, seq_nbr", $args ), ARRAY_A );
 		$targets = array(); // indi id => is portrait
 		foreach ( (array) $links as $l ) {
 			$caption = $media_ids[ $l['media_id'] ];
@@ -475,7 +476,7 @@ class Rootspersona_Media_Import {
 			};
 			$data = $walk( $data );
 			if ( $changed ) {
-				$wpdb->update( $wpdb->postmeta, array( 'meta_value' => wp_json_encode( $data ) ), array( 'meta_id' => $r['meta_id'] ) );
+				update_metadata_by_mid( 'post', (int) $r['meta_id'], wp_json_encode( $data ) );
 				delete_post_meta( (int) $r['post_id'], '_elementor_element_cache' );
 				$n++;
 			}

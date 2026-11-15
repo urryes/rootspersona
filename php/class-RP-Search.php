@@ -266,7 +266,7 @@ class Rootspersona_Search {
 		}
 		$hits = array();
 		foreach ( $sql as $query ) {
-			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- prepared above; live search.
+			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Each query in the local list was prepared above, including search terms.
 			foreach ( (array) $wpdb->get_results( $query, ARRAY_A ) as $row ) {
 				$hits[ $row['b'] . '|' . $row['i'] ] = (int) $row['pg'];
 			}
@@ -467,6 +467,7 @@ class Rootspersona_Search {
 		);
 		if ( $parent ) {
 			$args['post_parent__not_in'] = array( $parent );
+			// phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_post__not_in -- Exclude private pages or the directory landing page before WordPress computes pagination.
 			$args['post__not_in']        = array( $parent );
 		}
 		$query = new WP_Query( $args );

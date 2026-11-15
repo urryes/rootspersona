@@ -71,7 +71,7 @@ class Rootspersona_Wizard {
 		if ( $t !== $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $t ) ) ) {
 			return 0;
 		}
-		return (int) ( null === $batch ? $wpdb->get_var( "SELECT COUNT(*) FROM {$t}" ) : $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$t} WHERE batch_id = %d", $batch ) ) );
+		return (int) ( null === $batch ? $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}rootspersona_indi" ) : $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}rootspersona_indi WHERE batch_id = %d", $batch ) ) );
 		// phpcs:enable
 	}
 

@@ -1,0 +1,224 @@
+<?php
+/**
+ * Plugin Name: RootsPersona — связи семейных публикаций (офисный просмотр)
+ */
+defined( 'ABSPATH' ) || exit;
+
+// Store the stable WordPress persona page ID; RootsPersona preserves it on re-import.
+add_action( 'add_meta_boxes_post', static function ( $post ) {
+    if ( use_block_editor_for_post( $post ) ) return;
+    add_meta_box( 'rp_story_people', 'Люди из семейного древа', static function ( $post ) {
+        wp_nonce_field( 'rp_story_people', 'rp_story_nonce' );
+        $keys = array( '_rp_story_about' => 'О ком материал', '_rp_story_mentions' => 'Кто упоминается' );
+        foreach ( $keys as $key => $label ) {
+            echo '<fieldset><legend>' . esc_html( $label ) . '</legend>';
+            foreach ( get_post_meta( $post->ID, $key ) as $person ) {
+                echo '<label style="display:block"><input type="checkbox" checked name="' . esc_attr( $key ) . '[]" value="' . absint( $person ) . '"> ' . esc_html( get_the_title( $person ) ) . '</label>';
+            }
+            echo '<input class="rp-name-search" data-key="' . esc_attr( $key ) . '" aria-label="Поиск человека по имени" placeholder="Начните вводить имя"><div class="rp-name-results"></div></fieldset>';
+        }
+        ?>
+        <script>
+        document.querySelectorAll('.rp-name-search').forEach(input=>{
+            let sequence=0;
+            input.oninput=async()=>{
+                const n=++sequence,q=input.value.trim(),out=input.nextElementSibling;
+                out.replaceChildren();
+                if(q.length<2)return;
+                const url=new URL(ajaxurl,location.href);
+                url.searchParams.set('action','rp_story_lookup');url.searchParams.set('q',q);
+                try {
+                    const list=await (await fetch(url)).json();
+                    if(n!==sequence)return;
+                    list.forEach(item=>{
+                        const b=document.createElement('button'); b.type='button';b.textContent=item.label;
+                        b.onclick=()=>{
+                            const field=input.closest('fieldset');
+                            let cb=[...field.querySelectorAll('input[type=checkbox]')].find(c=>c.value===String(item.id));
+                            if(!cb){cb=document.createElement('input');cb.type='checkbox';cb.name=input.dataset.key+'[]';cb.value=item.id;
+                                const label=document.createElement('label');label.style.display='block';label.append(cb,' '+item.label);input.before(label);}
+                            cb.checked=true;input.value='';++sequence;out.replaceChildren();
+                        };out.append(b);
+                    });
+                } catch {if(n===sequence)out.textContent='Не удалось загрузить список.';}
+            };
+        });
+        </script>
+        <?php
+    }, 'post', 'side' );
+} );
+add_action( 'wp_ajax_rp_story_lookup', static function () {
+    if ( ! current_user_can( 'edit_pages' ) ) wp_send_json( array(), 403 );
+    global $wpdb;
+    $q = isset( $_GET['q'] ) ? sanitize_text_field( wp_unslash( $_GET['q'] ) ) : '';
+    if ( '' === $q ) wp_send_json( array() );
+    $rows = $wpdb->get_results( $wpdb->prepare(
+        "SELECT p.ID AS id,p.post_title AS label FROM {$wpdb->posts} p WHERE p.post_status='publish' AND p.post_title LIKE %s AND EXISTS (SELECT 1 FROM {$wpdb->prefix}rootspersona_indi i WHERE i.wp_page_id=p.ID) ORDER BY p.post_title,p.ID LIMIT 20",
+        '%' . $wpdb->esc_like( $q ) . '%'
+    ) );
+    wp_send_json( array_values( array_filter( $rows, static function ( $r ) { return current_user_can( 'edit_post', $r->id ); } ) ) );
+} );
+add_action( 'save_post_post', static function ( $id ) {
+    if ( ! isset( $_POST['rp_story_nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['rp_story_nonce'] ) ), 'rp_story_people' )
+        || ! current_user_can( 'edit_post', $id ) || ! current_user_can( 'edit_pages' ) || wp_is_post_autosave( $id ) ) return;
+    global $wpdb;
+    foreach ( array( '_rp_story_about', '_rp_story_mentions' ) as $key ) {
+        $new = array_unique( array_filter( array_map( 'absint', (array) ( $_POST[$key] ?? array() ) ) ) );
+        foreach ( get_post_meta( $id, $key ) as $old ) {
+            if ( current_user_can( 'edit_post', $old ) && ! in_array( (int) $old, $new, true ) ) delete_post_meta( $id, $key, $old );
+        }
+        foreach ( array_diff( $new, get_post_meta( $id, $key ) ) as $person ) {
+            if ( current_user_can( 'edit_post', $person ) && $wpdb->get_var( $wpdb->prepare( "SELECT 1 FROM {$wpdb->prefix}rootspersona_indi WHERE wp_page_id=%d LIMIT 1", $person ) ) ) add_post_meta( $id, $key, $person );
+        }
+    }
+} );
+function rootspersona_story_links( $id, $key ) {
+    $posts = get_posts( array( 'post_type'=>'post', 'post_status'=>'publish', 'posts_per_page'=>-1, 'has_password'=>false, 'meta_key'=>$key, 'meta_value'=>(string)$id, 'suppress_filters'=>false ) );
+    $out='';
+    foreach ( $posts as $story ) {
+        if ( !is_user_logged_in() && 'true'===get_post_meta($story->ID,'permissions',true) ) continue;
+        $out.='<li><a href="'.esc_url(get_permalink($story)).'">'.esc_html(get_the_title($story)).'</a></li>';
+    }
+    return $out;
+}
+add_filter( 'the_content', static function ( $content ) {
+    if ( !is_page() || !in_the_loop() || !is_main_query() || post_password_required() || !class_exists('Rootspersona_Persona_Helper') ) return $content;
+    $id=get_the_ID();
+    if ( !is_user_logged_in() && 'true'===get_post_meta($id,'permissions',true) ) return $content;
+    $helper='Rootspersona_Persona_Helper';
+    if ( in_array( $id, array_map('intval',$helper::get_private_page_ids($helper::score_user())),true ) ) return $content;
+    foreach ( array('_rp_story_about'=>'Воспоминания и статьи','_rp_story_mentions'=>'Упоминания в публикациях') as $key=>$label ) {
+        $list=rootspersona_story_links($id,$key);
+        if($list) $content.='<section class="rpa-preview" data-family-stories="'.esc_attr($key).'"><h3>'.esc_html($label).'</h3><ul>'.$list.'</ul></section>';
+    }
+    return $content;
+}, 99 );
+add_filter( 'the_content', static function ( $content ) {
+    if ( !is_singular('post') || !in_the_loop() || !is_main_query() || post_password_required() || !class_exists('Rootspersona_Rest') ) return $content;
+    global $wpdb;
+    $links=array();
+    foreach(array_unique(array_merge(get_post_meta(get_the_ID(),'_rp_story_about'),get_post_meta(get_the_ID(),'_rp_story_mentions'))) as $page){
+        $person=$wpdb->get_row($wpdb->prepare("SELECT id,batch_id FROM {$wpdb->prefix}rootspersona_indi WHERE wp_page_id=%d LIMIT 1",$page));
+        if(!$person) continue;
+        $request=new WP_REST_Request('GET','/rootspersona/v1/persons/'.(int)$person->batch_id.'/'.rawurlencode($person->id));
+        $response=rest_do_request($request);
+        if(200!==$response->get_status())continue;
+        $links[]='<a href="'.esc_url(get_permalink($page)).'">'.esc_html(get_the_title($page)).'</a>';
+    }
+    return $links ? $content.'<p>Люди из семейного древа: '.implode(', ',$links).'</p>' : $content;
+},100);
+
+add_action( 'init', static function () {
+    foreach ( array('_rp_story_about','_rp_story_mentions') as $key ) {
+        register_post_meta('post',$key,array('type'=>'integer','single'=>false,'show_in_rest'=>true,
+            'auth_callback'=>static function($allowed,$key,$id){return current_user_can('edit_pages') && current_user_can('edit_post',$id);}));
+    }
+} );
+add_action('enqueue_block_editor_assets',static function(){
+    wp_enqueue_script('rp-archive-editor',plugins_url('js/archive-editor.js',ROOTSPERSONA_PLUGIN_FILE),
+        array('wp-plugins','wp-edit-post','wp-editor','wp-element','wp-components','wp-html-entities','wp-data','wp-block-editor','wp-compose','wp-hooks'),'1',true);
+    wp_localize_script('rp-archive-editor','rpArchive',array('ajax'=>admin_url('admin-ajax.php'),'edit'=>admin_url('post.php')));
+});
+function rootspersona_tag_editor_url($id){
+    return add_query_arg(array('post'=>$id,'action'=>'edit'),admin_url('post.php')).'#rp-photo-tags';
+}
+add_filter('attachment_fields_to_edit',static function($fields,$post){
+    if(current_user_can('edit_post',$post->ID)){
+        $fields['rp_people']=array('label'=>'Люди из древа','input'=>'html','html'=>'<a target="_blank" rel="noopener" href="'.esc_url(rootspersona_tag_editor_url($post->ID)).'">Отметить людей</a>');
+    }
+    return $fields;
+},10,2);
+add_action('add_meta_boxes_attachment',static function($post){
+    add_meta_box('rp-photo-tags','Люди из семейного древа',static function($post){
+        $tags=get_post_meta($post->ID,'_rp_photo_tags',true);
+        wp_nonce_field('rp_tags_'.$post->ID,'rp_tags_nonce');
+        $image=wp_attachment_is_image($post->ID)?wp_get_attachment_image_url($post->ID,'large'):'';
+        echo '<div id="rp-tag-editor" data-ajax="'.esc_url(admin_url('admin-ajax.php')).'">';
+        if($image) echo '<div class="rp-tag-stage"><img src="'.esc_url($image).'" alt=""><div class="rp-tag-rect"></div></div>';
+        echo '<p>Выберите человека или введите подпись. Для рамки потяните от одного угла лица к другому.</p><div class="rp-tag-list"></div><button type="button" class="button rp-add-tag">Добавить человека</button><input type="hidden" name="rp_photo_tags" value="'.esc_attr(wp_json_encode(is_array($tags)?$tags:array())).'"></div>';
+    },'attachment','normal','high');
+    wp_enqueue_script('rp-photo-tags',plugins_url('js/photo-tags.js',ROOTSPERSONA_PLUGIN_FILE),array(),'1',true);
+    wp_enqueue_style('rp-photo-tags',plugins_url('css/photo-tags.css',ROOTSPERSONA_PLUGIN_FILE),array(),'1');
+});
+add_action('edit_attachment',static function($id){
+    if(!isset($_POST['rp_tags_nonce'],$_POST['rp_photo_tags']) || !current_user_can('edit_post',$id)
+        || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['rp_tags_nonce'])),'rp_tags_'.$id))return;
+    $rows=json_decode(wp_unslash($_POST['rp_photo_tags']),true);
+    if(!is_array($rows))return;
+    $clean=array();
+    foreach($rows as $row){
+        if(!is_array($row))return;
+        $person=absint($row['person']??0);
+        $label=sanitize_text_field($row['label']??'');
+        if(!$person && ''===$label)continue;
+        $rect=null;
+        if(isset($row['rect']) && is_array($row['rect']) && count($row['rect'])===4){
+            $rect=array_map('floatval',array_values($row['rect']));
+            if(min($rect)<0 || $rect[2]<=0 || $rect[3]<=0 || $rect[0]+$rect[2]>1.00001 || $rect[1]+$rect[3]>1.00001)$rect=null;
+        }
+        $clean[]=array('person'=>$person,'label'=>$label,'rect'=>$rect);
+    }
+    update_post_meta($id,'_rp_photo_tags',wp_slash($clean));
+    $old=get_post_meta($id,'_rp_tagged_page');
+    $new=array_filter(array_unique(array_column($clean,'person')));
+    foreach(array_diff($old,$new) as $page)delete_post_meta($id,'_rp_tagged_page',$page);
+    foreach(array_diff($new,$old) as $page)add_post_meta($id,'_rp_tagged_page',$page);
+});
+function rootspersona_archive_visible_person($page){
+    global $wpdb;
+    static $visible=array();
+    if(!isset($visible[$page])){
+        $person=$wpdb->get_row($wpdb->prepare("SELECT id,batch_id FROM {$wpdb->prefix}rootspersona_indi WHERE wp_page_id=%d LIMIT 1",$page));
+        $visible[$page]=$person && rest_do_request('/rootspersona/v1/persons/'.(int)$person->batch_id.'/'.rawurlencode($person->id))->get_status()===200;
+    }
+    return $visible[$page];
+}
+function rootspersona_archive_media($id){
+    $file=get_post($id);
+    if(!$file || 'attachment'!==$file->post_type || !is_post_publicly_viewable($file) || post_password_required($file))return '';
+    if($file->post_parent){
+        $parent=get_post($file->post_parent);
+        if(!$parent || !is_post_publicly_viewable($parent) || post_password_required($parent)
+            || (!is_user_logged_in() && get_post_meta($parent->ID,'permissions',true)==='true'))return '';
+    }
+    $rows=get_post_meta($id,'_rp_photo_tags',true);
+    if(!$rows || !is_array($rows))return '';
+    $names='';$frames='';
+    foreach($rows as $tag){
+        $page=$tag['person'];
+        // A shared original may itself identify a hidden person.
+        if($page && !rootspersona_archive_visible_person($page))return '';
+        $label=esc_html($page?get_the_title($page):$tag['label']);
+        $name=$page?'<a href="'.esc_url(get_permalink($page)).'">'.$label.'</a>':$label;
+        if($tag['rect'] && wp_attachment_is_image($id)){
+            $key=wp_unique_id('rp-face-');
+            list($x,$y,$w,$h)=array_map(static function($v){return round(100*$v,4);},$tag['rect']);
+            $frames.='<button type="button" class="rp-face" data-name="'.esc_attr($key).'" aria-label="'.esc_attr(wp_strip_all_tags($label)).'" style="left:'.$x.'%;top:'.$y.'%;width:'.$w.'%;height:'.$h.'%"></button>';
+            $names.='<li id="'.esc_attr($key).'"><button type="button" class="rp-highlight">Показать на фото</button> '.$name.'</li>';
+        }else{$names.='<li>'.$name.'</li>';}
+    }
+    wp_enqueue_script('rp-photo-view',plugins_url('js/photo-view.js',ROOTSPERSONA_PLUGIN_FILE),array(),'1',true);
+    $image=wp_attachment_is_image($id)?'<div class="rp-tag-stage">'.wp_get_attachment_image($id,'large').$frames.'</div>':'';
+    return '<figure class="rp-tagged">'.$image.'<figcaption><a href="'.esc_url(wp_get_attachment_url($id)).'">'.esc_html(get_the_title($id)).'</a><ul>'.$names.'</ul></figcaption></figure>';
+}
+add_action('wp_enqueue_scripts',static function(){wp_enqueue_style('rp-photo-tags',plugins_url('css/photo-tags.css',ROOTSPERSONA_PLUGIN_FILE),array(),'1');});
+add_filter('render_block_core/image',static function($html,$block){
+    $id=absint($block['attrs']['id']??0);
+    $media=$id?rootspersona_archive_media($id):'';
+    return $media ? $html . '<details><summary>Люди на фотографии</summary>' . $media . '</details>' : $html;
+},10,2);
+add_filter('the_content',static function($content){
+    if(!is_page() || !in_the_loop() || !is_main_query() || post_password_required())return $content;
+    $ids=get_posts(array('post_type'=>'attachment','post_status'=>'inherit','fields'=>'ids','posts_per_page'=>-1,'meta_key'=>'_rp_tagged_page','meta_value'=>get_the_ID()));
+    $media='';
+    foreach($ids as $id)$media.=rootspersona_archive_media($id);
+    return $media?$content.'<section><h3>Фотографии и документы</h3>'.$media.'</section>':$content;
+},101);
+add_filter('rest_prepare_post',static function($response,$post,$request){
+    if('edit'!==$request['context'] || (!current_user_can('edit_post',$post->ID) || !current_user_can('edit_pages'))){
+        $data=$response->get_data();
+        unset($data['meta']['_rp_story_about'],$data['meta']['_rp_story_mentions']);
+        $response->set_data($data);
+    }
+    return $response;
+},10,3);

@@ -283,6 +283,7 @@ require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Book.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Book-Block.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Blocks.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Rest.php';
+require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Archive.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Today.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Gedcom-Import-Session.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Persona-Factory.php';
@@ -1351,6 +1352,7 @@ if ( ! class_exists( 'Roots_Persona' ) ) {
             if ( $post_type === $type ) {
                 $ids = Rootspersona_Persona_Helper::get_guest_private_page_ids();
                 if ( $ids ) {
+                    // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_post__not_in -- Exclude private pages or the directory landing page before WordPress computes pagination.
                     $args['post__not_in'] = array_merge( isset( $args['post__not_in'] ) ? (array) $args['post__not_in'] : array(), $ids );
                 }
             }
@@ -1390,6 +1392,7 @@ if ( ! class_exists( 'Roots_Persona' ) ) {
                     isset( $query_args['post_parent__not_in'] ) ? (array) $query_args['post_parent__not_in'] : array(),
                     array( $parent )
                 );
+                // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_post__not_in -- Exclude private pages or the directory landing page before WordPress computes pagination.
                 $query_args['post__not_in'] = array_merge(
                     isset( $query_args['post__not_in'] ) ? (array) $query_args['post__not_in'] : array(),
                     array( $parent )

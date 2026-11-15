@@ -84,7 +84,6 @@ class Rootspersona_Hub {
 	 */
 	protected static function build( $score ) {
 		global $wpdb;
-		$p       = $wpdb->prefix . 'rootspersona_';
 		$options = get_option( 'rootspersona_plugin' );
 		$options = is_array( $options ) ? $options : array();
 		$out     = array(
@@ -103,8 +102,9 @@ class Rootspersona_Hub {
 		$members = ( Rootspersona_Persona_Helper::GUEST === (int) $score )
 			? " AND NOT EXISTS (SELECT 1 FROM {$wpdb->postmeta} pm WHERE pm.post_id = ps.ID AND pm.meta_key = 'permissions' AND pm.meta_value = 'true')"
 			: '';
+		// phpcs:ignore PluginCheck.Security.DirectDB.UnescapedDBParameter -- Guest restriction is a fixed internal SQL clause; batch filters use integers only.
 		$rows   = $wpdb->get_results(
-			"SELECT ri.id AS i, ri.batch_id AS b, ri.gender AS g, ri.wp_page_id AS pg, ps.post_content AS c FROM {$p}indi ri"
+			"SELECT ri.id AS i, ri.batch_id AS b, ri.gender AS g, ri.wp_page_id AS pg, ps.post_content AS c FROM {$wpdb->prefix}rootspersona_indi ri"
 			. " JOIN {$wpdb->posts} ps ON ps.ID = ri.wp_page_id AND ps.post_status = 'publish' WHERE 1=1" . $members . $only,
 			ARRAY_A
 		);
@@ -134,7 +134,7 @@ class Rootspersona_Hub {
 			return $out;
 		}
 
-		foreach ( $wpdb->get_results( "SELECT rip.indi_batch_id AS b, rip.indi_id AS i, rnp.given AS given, rnp.surname AS surname, rnp.personal_name AS full FROM {$p}indi_name rip JOIN {$p}name_personal rnp ON rnp.id = rip.name_id WHERE rip.seq_nbr = 1", ARRAY_A ) as $r ) {
+		foreach ( $wpdb->get_results( "SELECT rip.indi_batch_id AS b, rip.indi_id AS i, rnp.given AS given, rnp.surname AS surname, rnp.personal_name AS full FROM {$wpdb->prefix}rootspersona_indi_name rip JOIN {$wpdb->prefix}rootspersona_name_personal rnp ON rnp.id = rip.name_id WHERE rip.seq_nbr = 1", ARRAY_A ) as $r ) {
 			$k = $r['b'] . '|' . $r['i'];
 			if ( isset( $people[ $k ] ) ) {
 				$name              = trim( trim( (string) $r['given'] ) . ' ' . trim( (string) $r['surname'] ) );
@@ -143,7 +143,7 @@ class Rootspersona_Hub {
 			}
 		}
 		$places = array();
-		foreach ( $wpdb->get_results( "SELECT rie.indi_batch_id AS b, rie.indi_id AS i, red.event_type AS t, red.event_date AS d, red.place AS pl, red.place_lat AS la, red.place_long AS lo FROM {$p}indi_event rie JOIN {$p}event_detail red ON red.id = rie.event_id", ARRAY_A ) as $r ) {
+		foreach ( $wpdb->get_results( "SELECT rie.indi_batch_id AS b, rie.indi_id AS i, red.event_type AS t, red.event_date AS d, red.place AS pl, red.place_lat AS la, red.place_long AS lo FROM {$wpdb->prefix}rootspersona_indi_event rie JOIN {$wpdb->prefix}rootspersona_event_detail red ON red.id = rie.event_id", ARRAY_A ) as $r ) {
 			$k = $r['b'] . '|' . $r['i'];
 			if ( ! isset( $people[ $k ] ) ) {
 				continue;
@@ -187,13 +187,13 @@ class Rootspersona_Hub {
 		$parents  = array();
 		$families = array();
 		$fam      = array();
-		foreach ( $wpdb->get_results( "SELECT id, batch_id AS b, spouse1 AS h, spouse2 AS w FROM {$p}fam", ARRAY_A ) as $f ) {
+		foreach ( $wpdb->get_results( "SELECT id, batch_id AS b, spouse1 AS h, spouse2 AS w FROM {$wpdb->prefix}rootspersona_fam", ARRAY_A ) as $f ) {
 			$fam[ $f['b'] . '|' . $f['id'] ] = $f;
 			if ( isset( $people[ $f['b'] . '|' . $f['h'] ] ) || isset( $people[ $f['b'] . '|' . $f['w'] ] ) ) {
 				$out['families']++;
 			}
 		}
-		foreach ( $wpdb->get_results( "SELECT fam_id AS f, fam_batch_id AS b, child_id AS c FROM {$p}fam_child", ARRAY_A ) as $c ) {
+		foreach ( $wpdb->get_results( "SELECT fam_id AS f, fam_batch_id AS b, child_id AS c FROM {$wpdb->prefix}rootspersona_fam_child", ARRAY_A ) as $c ) {
 			$fk = $c['b'] . '|' . $c['f'];
 			if ( ! isset( $fam[ $fk ] ) ) {
 				continue;
@@ -206,7 +206,7 @@ class Rootspersona_Hub {
 			}
 		}
 		$marriages = array();
-		foreach ( $wpdb->get_results( "SELECT rfe.fam_id AS f, rfe.fam_batch_id AS b, red.event_date AS d FROM {$p}fam_event rfe JOIN {$p}event_detail red ON red.id = rfe.event_id WHERE UPPER(red.event_type) = 'MARRIAGE'", ARRAY_A ) as $m ) {
+		foreach ( $wpdb->get_results( "SELECT rfe.fam_id AS f, rfe.fam_batch_id AS b, red.event_date AS d FROM {$wpdb->prefix}rootspersona_fam_event rfe JOIN {$wpdb->prefix}rootspersona_event_detail red ON red.id = rfe.event_id WHERE UPPER(red.event_type) = 'MARRIAGE'", ARRAY_A ) as $m ) {
 			$fk  = $m['b'] . '|' . $m['f'];
 			$iso = Rootspersona_Date::to_iso( $m['d'] );
 			if ( 10 === strlen( $iso ) && isset( $fam[ $fk ] ) ) {

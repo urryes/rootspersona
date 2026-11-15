@@ -334,14 +334,13 @@ class Rootspersona_Gedcom_Remap {
 	 */
 	protected static function site( $batch ) {
 		global $wpdb;
-		$p   = $wpdb->prefix . 'rootspersona_';
 		$b   = (int) $batch;
 		$out = array(
 			'people'   => array(),
 			'families' => array(),
 		);
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT ri.id, ri.gender, ri.uid, rnp.given, rnp.surname FROM {$p}indi ri LEFT JOIN {$p}indi_name rip ON rip.indi_id = ri.id AND rip.indi_batch_id = ri.batch_id AND rip.seq_nbr = 1 LEFT JOIN {$p}name_personal rnp ON rnp.id = rip.name_id WHERE ri.batch_id = %d", $b ), ARRAY_A ) as $r ) {
+		foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT ri.id, ri.gender, ri.uid, rnp.given, rnp.surname FROM {$wpdb->prefix}rootspersona_indi ri LEFT JOIN {$wpdb->prefix}rootspersona_indi_name rip ON rip.indi_id = ri.id AND rip.indi_batch_id = ri.batch_id AND rip.seq_nbr = 1 LEFT JOIN {$wpdb->prefix}rootspersona_name_personal rnp ON rnp.id = rip.name_id WHERE ri.batch_id = %d", $b ), ARRAY_A ) as $r ) {
 			$out['people'][ $r['id'] ] = array(
 				'uid'   => trim( (string) $r['uid'] ),
 				'sex'   => strtoupper( (string) $r['gender'] ),
@@ -352,12 +351,12 @@ class Rootspersona_Gedcom_Remap {
 				'year'  => 0,
 			);
 		}
-		foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT rie.indi_id AS i, red.event_date AS d FROM {$p}indi_event rie JOIN {$p}event_detail red ON red.id = rie.event_id WHERE rie.indi_batch_id = %d AND UPPER(red.event_type) = 'BIRTH'", $b ), ARRAY_A ) as $r ) {
+		foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT rie.indi_id AS i, red.event_date AS d FROM {$wpdb->prefix}rootspersona_indi_event rie JOIN {$wpdb->prefix}rootspersona_event_detail red ON red.id = rie.event_id WHERE rie.indi_batch_id = %d AND UPPER(red.event_type) = 'BIRTH'", $b ), ARRAY_A ) as $r ) {
 			if ( isset( $out['people'][ $r['i'] ] ) && ! $out['people'][ $r['i'] ]['year'] ) {
 				$out['people'][ $r['i'] ]['year'] = Rootspersona_Persona_Helper::year_of( (string) $r['d'] );
 			}
 		}
-		foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT id, uid, spouse1, spouse2 FROM {$p}fam WHERE batch_id = %d", $b ), ARRAY_A ) as $r ) {
+		foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT id, uid, spouse1, spouse2 FROM {$wpdb->prefix}rootspersona_fam WHERE batch_id = %d", $b ), ARRAY_A ) as $r ) {
 			$out['families'][ $r['id'] ] = array(
 				'uid' => trim( (string) $r['uid'] ),
 				'h'   => (string) $r['spouse1'],
@@ -365,7 +364,7 @@ class Rootspersona_Gedcom_Remap {
 				'c'   => array(),
 			);
 		}
-		foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT fam_id AS f, child_id AS c FROM {$p}fam_child WHERE fam_batch_id = %d", $b ), ARRAY_A ) as $r ) {
+		foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT fam_id AS f, child_id AS c FROM {$wpdb->prefix}rootspersona_fam_child WHERE fam_batch_id = %d", $b ), ARRAY_A ) as $r ) {
 			if ( isset( $out['families'][ $r['f'] ] ) ) {
 				$out['families'][ $r['f'] ]['c'][] = (string) $r['c'];
 			}

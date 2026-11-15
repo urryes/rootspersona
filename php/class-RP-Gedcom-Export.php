@@ -198,7 +198,6 @@ class Rootspersona_Gedcom_Export {
 	 */
 	public function build( $batch, $exclude_private = false, $format = '551' ) {
 		global $wpdb;
-		$p     = $wpdb->prefix . 'rootspersona_';
 		$batch = (int) $batch;
 		$this->out        = array();
 		$this->notes_used = array();
@@ -211,53 +210,54 @@ class Rootspersona_Gedcom_Export {
 		$this->excluded   = $exclude_private ? $this->private_ids( $batch ) : array();
 
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- bulk export; table names from $wpdb->prefix.
-		$indis = $wpdb->get_results( $wpdb->prepare( "SELECT ri.id, ri.gender, ri.restriction_notice, ri.uid, ri.wp_page_id, IFNULL(rio.privacy_code,'') AS privacy FROM {$p}indi ri LEFT JOIN {$p}indi_option rio ON rio.indi_id = ri.id AND rio.indi_batch_id = ri.batch_id WHERE ri.batch_id = %d ORDER BY ri.id", $batch ), ARRAY_A );
-		$names = $this->group( $wpdb->get_results( $wpdb->prepare( "SELECT rip.indi_id AS owner, rnp.* FROM {$p}indi_name rip JOIN {$p}name_personal rnp ON rnp.id = rip.name_id WHERE rip.indi_batch_id = %d ORDER BY rip.seq_nbr", $batch ), ARRAY_A ) );
-		$name_cites = $this->group( $wpdb->get_results( $wpdb->prepare( "SELECT rnc.name_id AS owner, rsc.* FROM {$p}name_cite rnc JOIN {$p}source_cite rsc ON rsc.id = rnc.cite_id WHERE rsc.source_batch_id = %d", $batch ), ARRAY_A ) );
-		$name_notes = $this->group( $wpdb->get_results( "SELECT name_id AS owner, note_rec_id, note FROM {$p}name_note", ARRAY_A ) );
-		$i_events   = $this->group( $wpdb->get_results( $wpdb->prepare( "SELECT rie.indi_id AS owner, red.* FROM {$p}indi_event rie JOIN {$p}event_detail red ON red.id = rie.event_id WHERE rie.indi_batch_id = %d ORDER BY red.id", $batch ), ARRAY_A ) );
-		$f_events   = $this->group( $wpdb->get_results( $wpdb->prepare( "SELECT rfe.fam_id AS owner, red.* FROM {$p}fam_event rfe JOIN {$p}event_detail red ON red.id = rfe.event_id WHERE rfe.fam_batch_id = %d ORDER BY red.id", $batch ), ARRAY_A ) );
-		$ev_cites   = $this->group( $wpdb->get_results( $wpdb->prepare( "SELECT rec.event_id AS owner, rsc.* FROM {$p}event_cite rec JOIN {$p}source_cite rsc ON rsc.id = rec.cite_id WHERE rsc.source_batch_id = %d", $batch ), ARRAY_A ) );
-		$ev_notes   = $this->group( $wpdb->get_results( "SELECT event_id AS owner, note_rec_id, note FROM {$p}event_note", ARRAY_A ) );
-		$i_notes    = $this->group( $wpdb->get_results( $wpdb->prepare( "SELECT indi_id AS owner, note_rec_id, note FROM {$p}indi_note WHERE indi_batch_id = %d ORDER BY id", $batch ), ARRAY_A ) );
-		$f_notes    = $this->group( $wpdb->get_results( $wpdb->prepare( "SELECT fam_id AS owner, note_rec_id, note FROM {$p}fam_note WHERE fam_batch_id = %d ORDER BY id", $batch ), ARRAY_A ) );
-		$i_cites    = $this->group( $wpdb->get_results( $wpdb->prepare( "SELECT ric.indi_id AS owner, rsc.* FROM {$p}indi_cite ric JOIN {$p}source_cite rsc ON rsc.id = ric.cite_id WHERE ric.indi_batch_id = %d", $batch ), ARRAY_A ) );
-		$f_cites    = $this->group( $wpdb->get_results( $wpdb->prepare( "SELECT rfc.fam_id AS owner, rsc.* FROM {$p}fam_cite rfc JOIN {$p}source_cite rsc ON rsc.id = rfc.cite_id WHERE rfc.fam_batch_id = %d", $batch ), ARRAY_A ) );
-		$links      = $this->group( $wpdb->get_results( $wpdb->prepare( "SELECT indi_id AS owner, fam_id, link_type, pedigree FROM {$p}indi_fam WHERE indi_batch_id = %d", $batch ), ARRAY_A ) );
-		$fams       = $wpdb->get_results( $wpdb->prepare( "SELECT id, spouse1, spouse2, restriction_notice, uid FROM {$p}fam WHERE batch_id = %d ORDER BY id", $batch ), ARRAY_A );
-		$children   = $this->group( $wpdb->get_results( $wpdb->prepare( "SELECT fam_id AS owner, child_id FROM {$p}fam_child WHERE fam_batch_id = %d", $batch ), ARRAY_A ) );
-		$sources    = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$p}source WHERE batch_id = %d ORDER BY id", $batch ), ARRAY_A );
-		$src_notes  = $this->group( $wpdb->get_results( $wpdb->prepare( "SELECT source_id AS owner, note_rec_id, note FROM {$p}source_note WHERE source_batch_id = %d", $batch ), ARRAY_A ) );
-		$repos      = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$p}repo WHERE batch_id = %d ORDER BY id", $batch ), ARRAY_A );
+		$indis = $wpdb->get_results( $wpdb->prepare( "SELECT ri.id, ri.gender, ri.restriction_notice, ri.uid, ri.wp_page_id, IFNULL(rio.privacy_code,'') AS privacy FROM {$wpdb->prefix}rootspersona_indi ri LEFT JOIN {$wpdb->prefix}rootspersona_indi_option rio ON rio.indi_id = ri.id AND rio.indi_batch_id = ri.batch_id WHERE ri.batch_id = %d ORDER BY ri.id", $batch ), ARRAY_A );
+		$names = $this->group( $wpdb->get_results( $wpdb->prepare( "SELECT rip.indi_id AS owner, rnp.* FROM {$wpdb->prefix}rootspersona_indi_name rip JOIN {$wpdb->prefix}rootspersona_name_personal rnp ON rnp.id = rip.name_id WHERE rip.indi_batch_id = %d ORDER BY rip.seq_nbr", $batch ), ARRAY_A ) );
+		$name_cites = $this->group( $wpdb->get_results( $wpdb->prepare( "SELECT rnc.name_id AS owner, rsc.* FROM {$wpdb->prefix}rootspersona_name_cite rnc JOIN {$wpdb->prefix}rootspersona_source_cite rsc ON rsc.id = rnc.cite_id WHERE rsc.source_batch_id = %d", $batch ), ARRAY_A ) );
+		$name_notes = $this->group( $wpdb->get_results( "SELECT name_id AS owner, note_rec_id, note FROM {$wpdb->prefix}rootspersona_name_note", ARRAY_A ) );
+		$i_events   = $this->group( $wpdb->get_results( $wpdb->prepare( "SELECT rie.indi_id AS owner, red.* FROM {$wpdb->prefix}rootspersona_indi_event rie JOIN {$wpdb->prefix}rootspersona_event_detail red ON red.id = rie.event_id WHERE rie.indi_batch_id = %d ORDER BY red.id", $batch ), ARRAY_A ) );
+		$f_events   = $this->group( $wpdb->get_results( $wpdb->prepare( "SELECT rfe.fam_id AS owner, red.* FROM {$wpdb->prefix}rootspersona_fam_event rfe JOIN {$wpdb->prefix}rootspersona_event_detail red ON red.id = rfe.event_id WHERE rfe.fam_batch_id = %d ORDER BY red.id", $batch ), ARRAY_A ) );
+		$ev_cites   = $this->group( $wpdb->get_results( $wpdb->prepare( "SELECT rec.event_id AS owner, rsc.* FROM {$wpdb->prefix}rootspersona_event_cite rec JOIN {$wpdb->prefix}rootspersona_source_cite rsc ON rsc.id = rec.cite_id WHERE rsc.source_batch_id = %d", $batch ), ARRAY_A ) );
+		$ev_notes   = $this->group( $wpdb->get_results( "SELECT event_id AS owner, note_rec_id, note FROM {$wpdb->prefix}rootspersona_event_note", ARRAY_A ) );
+		$i_notes    = $this->group( $wpdb->get_results( $wpdb->prepare( "SELECT indi_id AS owner, note_rec_id, note FROM {$wpdb->prefix}rootspersona_indi_note WHERE indi_batch_id = %d ORDER BY id", $batch ), ARRAY_A ) );
+		$f_notes    = $this->group( $wpdb->get_results( $wpdb->prepare( "SELECT fam_id AS owner, note_rec_id, note FROM {$wpdb->prefix}rootspersona_fam_note WHERE fam_batch_id = %d ORDER BY id", $batch ), ARRAY_A ) );
+		$i_cites    = $this->group( $wpdb->get_results( $wpdb->prepare( "SELECT ric.indi_id AS owner, rsc.* FROM {$wpdb->prefix}rootspersona_indi_cite ric JOIN {$wpdb->prefix}rootspersona_source_cite rsc ON rsc.id = ric.cite_id WHERE ric.indi_batch_id = %d", $batch ), ARRAY_A ) );
+		$f_cites    = $this->group( $wpdb->get_results( $wpdb->prepare( "SELECT rfc.fam_id AS owner, rsc.* FROM {$wpdb->prefix}rootspersona_fam_cite rfc JOIN {$wpdb->prefix}rootspersona_source_cite rsc ON rsc.id = rfc.cite_id WHERE rfc.fam_batch_id = %d", $batch ), ARRAY_A ) );
+		$links      = $this->group( $wpdb->get_results( $wpdb->prepare( "SELECT indi_id AS owner, fam_id, link_type, pedigree FROM {$wpdb->prefix}rootspersona_indi_fam WHERE indi_batch_id = %d", $batch ), ARRAY_A ) );
+		$fams       = $wpdb->get_results( $wpdb->prepare( "SELECT id, spouse1, spouse2, restriction_notice, uid FROM {$wpdb->prefix}rootspersona_fam WHERE batch_id = %d ORDER BY id", $batch ), ARRAY_A );
+		$children   = $this->group( $wpdb->get_results( $wpdb->prepare( "SELECT fam_id AS owner, child_id FROM {$wpdb->prefix}rootspersona_fam_child WHERE fam_batch_id = %d", $batch ), ARRAY_A ) );
+		$sources    = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$wpdb->prefix}rootspersona_source WHERE batch_id = %d ORDER BY id", $batch ), ARRAY_A );
+		$src_notes  = $this->group( $wpdb->get_results( $wpdb->prepare( "SELECT source_id AS owner, note_rec_id, note FROM {$wpdb->prefix}rootspersona_source_note WHERE source_batch_id = %d", $batch ), ARRAY_A ) );
+		$repos      = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$wpdb->prefix}rootspersona_repo WHERE batch_id = %d ORDER BY id", $batch ), ARRAY_A );
 		// Shared notes are keyed by their GEDCOM id only, so a second tree with the same
 		// ids shares the rows: any batch is used, this batch's text wins.
-		$shared     = $wpdb->get_results( $wpdb->prepare( "SELECT id, submitter_text AS text FROM {$p}note ORDER BY ( batch_id = %d ), id", $batch ), ARRAY_A );
-		$header     = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$p}header WHERE batch_id = %d LIMIT 1", $batch ), ARRAY_A );
+		$shared     = $wpdb->get_results( $wpdb->prepare( "SELECT id, submitter_text AS text FROM {$wpdb->prefix}rootspersona_note ORDER BY ( batch_id = %d ), id", $batch ), ARRAY_A );
+		$header     = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$wpdb->prefix}rootspersona_header WHERE batch_id = %d LIMIT 1", $batch ), ARRAY_A );
 		$submitter  = null;
 		if ( $header && '' !== (string) $header['submitter_id'] ) {
-			$submitter = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$p}submitter WHERE batch_id = %d AND id = %s", $batch, $header['submitter_id'] ), ARRAY_A );
+			$submitter = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$wpdb->prefix}rootspersona_submitter WHERE batch_id = %d AND id = %s", $batch, $header['submitter_id'] ), ARRAY_A );
 		}
 		if ( ! $submitter ) {
-			$submitter = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$p}submitter WHERE batch_id = %d LIMIT 1", $batch ), ARRAY_A );
+			$submitter = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$wpdb->prefix}rootspersona_submitter WHERE batch_id = %d LIMIT 1", $batch ), ARRAY_A );
 		}
-		$repo_notes = $this->group( $wpdb->get_results( $wpdb->prepare( "SELECT repo_id AS owner, note_rec_id, note FROM {$p}repo_note WHERE repo_batch_id = %d ORDER BY id", $batch ), ARRAY_A ) );
-		$src_repos  = $this->group( $wpdb->get_results( $wpdb->prepare( "SELECT source_id AS owner, repo_id, call_number, media_type, notes FROM {$p}source_repo WHERE source_batch_id = %d ORDER BY seq_nbr", $batch ), ARRAY_A ) );
-		$media      = $this->group( $wpdb->get_results( $wpdb->prepare( "SELECT media_id AS owner, file_ref, form, media_type, title, notes, wp_attachment_id FROM {$p}media_file WHERE batch_id = %d ORDER BY media_id, seq_nbr", $batch ), ARRAY_A ) );
+		$repo_notes = $this->group( $wpdb->get_results( $wpdb->prepare( "SELECT repo_id AS owner, note_rec_id, note FROM {$wpdb->prefix}rootspersona_repo_note WHERE repo_batch_id = %d ORDER BY id", $batch ), ARRAY_A ) );
+		$src_repos  = $this->group( $wpdb->get_results( $wpdb->prepare( "SELECT source_id AS owner, repo_id, call_number, media_type, notes FROM {$wpdb->prefix}rootspersona_source_repo WHERE source_batch_id = %d ORDER BY seq_nbr", $batch ), ARRAY_A ) );
+		$media      = $this->group( $wpdb->get_results( $wpdb->prepare( "SELECT media_id AS owner, file_ref, form, media_type, title, notes, wp_attachment_id FROM {$wpdb->prefix}rootspersona_media_file WHERE batch_id = %d ORDER BY media_id, seq_nbr", $batch ), ARRAY_A ) );
 		$this->media_links = array();
-		foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT owner_type, owner_id, media_id FROM {$p}media_link WHERE batch_id = %d ORDER BY seq_nbr", $batch ), ARRAY_A ) as $ml ) {
+		foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT owner_type, owner_id, media_id FROM {$wpdb->prefix}rootspersona_media_link WHERE batch_id = %d ORDER BY seq_nbr", $batch ), ARRAY_A ) as $ml ) {
 			$this->media_links[ $ml['owner_type'] . '|' . $ml['owner_id'] ][] = $ml['media_id'];
 		}
 		// Addresses of events, repositories, the submitter and the header.
 		$this->addresses = array();
 		$addr_ids = array_merge(
-			$wpdb->get_col( $wpdb->prepare( "SELECT red.addr_id FROM {$p}indi_event l JOIN {$p}event_detail red ON red.id = l.event_id WHERE l.indi_batch_id = %d AND red.addr_id IS NOT NULL", $batch ) ),
-			$wpdb->get_col( $wpdb->prepare( "SELECT red.addr_id FROM {$p}fam_event l JOIN {$p}event_detail red ON red.id = l.event_id WHERE l.fam_batch_id = %d AND red.addr_id IS NOT NULL", $batch ) ),
+			$wpdb->get_col( $wpdb->prepare( "SELECT red.addr_id FROM {$wpdb->prefix}rootspersona_indi_event l JOIN {$wpdb->prefix}rootspersona_event_detail red ON red.id = l.event_id WHERE l.indi_batch_id = %d AND red.addr_id IS NOT NULL", $batch ) ),
+			$wpdb->get_col( $wpdb->prepare( "SELECT red.addr_id FROM {$wpdb->prefix}rootspersona_fam_event l JOIN {$wpdb->prefix}rootspersona_event_detail red ON red.id = l.event_id WHERE l.fam_batch_id = %d AND red.addr_id IS NOT NULL", $batch ) ),
 			wp_list_pluck( $repos, 'addr_id' ),
 			$submitter ? array( $submitter['addr_id'] ) : array()
 		);
 		$addr_ids = array_filter( array_map( 'intval', $addr_ids ) );
 		if ( $addr_ids ) {
-			foreach ( (array) $wpdb->get_results( "SELECT * FROM {$p}address WHERE id IN (" . implode( ',', $addr_ids ) . ')', ARRAY_A ) as $a ) {
+			$slots = implode( ',', array_fill( 0, count( $addr_ids ), '%d' ) );
+			foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$wpdb->prefix}rootspersona_address WHERE id IN ($slots)", array_values( $addr_ids ) ), ARRAY_A ) as $a ) {
 				$this->addresses[ (int) $a['id'] ] = $a;
 			}
 		}
@@ -866,7 +866,6 @@ class Rootspersona_Gedcom_Export {
 	 */
 	protected function private_ids( $batch ) {
 		global $wpdb;
-		$p       = $wpdb->prefix . 'rootspersona_';
 		$options = get_option( 'rootspersona_plugin' );
 		$options = is_array( $options ) ? $options : array();
 		$options += array(
@@ -874,10 +873,10 @@ class Rootspersona_Gedcom_Export {
 			'privacy_default' => false,
 		);
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		$rows  = $wpdb->get_results( $wpdb->prepare( "SELECT ri.id, IFNULL(rio.privacy_code,'Def') AS privacy FROM {$p}indi ri LEFT JOIN {$p}indi_option rio ON rio.indi_id = ri.id AND rio.indi_batch_id = ri.batch_id WHERE ri.batch_id = %d", $batch ), ARRAY_A );
+		$rows  = $wpdb->get_results( $wpdb->prepare( "SELECT ri.id, IFNULL(rio.privacy_code,'Def') AS privacy FROM {$wpdb->prefix}rootspersona_indi ri LEFT JOIN {$wpdb->prefix}rootspersona_indi_option rio ON rio.indi_id = ri.id AND rio.indi_batch_id = ri.batch_id WHERE ri.batch_id = %d", $batch ), ARRAY_A );
 		// Pages the site reserves for members ("permissions" page setting).
-		$members = $wpdb->get_col( $wpdb->prepare( "SELECT ri.id FROM {$p}indi ri JOIN {$wpdb->postmeta} pm ON pm.post_id = ri.wp_page_id AND pm.meta_key = 'permissions' AND pm.meta_value = 'true' WHERE ri.batch_id = %d", $batch ) );
-		$dates = $wpdb->get_results( $wpdb->prepare( "SELECT rie.indi_id AS id, red.event_type AS t, red.event_date AS d FROM {$p}indi_event rie JOIN {$p}event_detail red ON red.id = rie.event_id WHERE rie.indi_batch_id = %d AND (UPPER(red.event_type) LIKE 'BIRT%%' OR UPPER(red.event_type) LIKE 'DEAT%%')", $batch ), ARRAY_A );
+		$members = $wpdb->get_col( $wpdb->prepare( "SELECT ri.id FROM {$wpdb->prefix}rootspersona_indi ri JOIN {$wpdb->postmeta} pm ON pm.post_id = ri.wp_page_id AND pm.meta_key = 'permissions' AND pm.meta_value = 'true' WHERE ri.batch_id = %d", $batch ) );
+		$dates = $wpdb->get_results( $wpdb->prepare( "SELECT rie.indi_id AS id, red.event_type AS t, red.event_date AS d FROM {$wpdb->prefix}rootspersona_indi_event rie JOIN {$wpdb->prefix}rootspersona_event_detail red ON red.id = rie.event_id WHERE rie.indi_batch_id = %d AND (UPPER(red.event_type) LIKE 'BIRT%%' OR UPPER(red.event_type) LIKE 'DEAT%%')", $batch ), ARRAY_A );
 		// phpcs:enable
 		$bd = array();
 		foreach ( $dates as $d ) {

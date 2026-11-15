@@ -3257,8 +3257,8 @@ msgid "Suggest a correction"
 msgstr "Предложить правку"
 
 #: php/class-RP-Suggest.php
-msgid "Do you know more about this person, or is something wrong — a date, a name, a place, a relative? Write it here; the keeper of the family tree will check it and add it to the tree. Photos and documents can be sent later in reply."
-msgstr "Знаете об этом человеке больше или заметили ошибку — в дате, имени, месте, родственниках? Напишите здесь: хранитель древа проверит и внесёт. Фотографии и документы можно будет прислать потом, в ответном письме."
+msgid "Do you know more about this person, or is something wrong — a date, a name, a place, a relative? Write it here; the keeper of the family tree will check it and add it to the tree."
+msgstr "Знаете об этом человеке больше или заметили ошибку — в дате, имени, месте, родственниках? Напишите здесь: хранитель древа проверит и внесёт."
 
 #: php/class-RP-Suggest.php
 msgid "What should be corrected or added"
@@ -3999,3 +3999,11 @@ msgstr "Предпросмотр блока RootsPersona"
 #: php/class-RP-Rest.php
 msgid "Person not found."
 msgstr "Человек не найден."
+
+#: php/class-RP-Suggest.php
+msgid "Optional photo or document (JPEG, PNG or PDF, up to 1 MB)"
+msgstr "Фото или документ (по желанию, JPEG, PNG или PDF, до 1 МБ)"
+
+#: php/class-RP-Suggest.php
+msgid "The attachment could not be accepted. Choose a JPEG, PNG or PDF up to 1 MB and send the form again."
+msgstr "Не удалось принять вложение. Выберите JPEG, PNG или PDF до 1 МБ и отправьте форму ещё раз."

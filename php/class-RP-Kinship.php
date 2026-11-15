@@ -132,15 +132,14 @@ class Rootspersona_Kinship {
 			return self::$graphs[ $batch ];
 		}
 		global $wpdb;
-		$p = $wpdb->prefix . 'rootspersona_';
 		$g = array( 'sex' => array(), 'page' => array(), 'parents' => array(), 'children' => array(), 'spouses' => array() );
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- three reads per request; table names from $wpdb->prefix.
-		foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT id, gender, wp_page_id FROM {$p}indi WHERE batch_id = %d", $batch ), ARRAY_A ) as $r ) {
+		foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT id, gender, wp_page_id FROM {$wpdb->prefix}rootspersona_indi WHERE batch_id = %d", $batch ), ARRAY_A ) as $r ) {
 			$g['sex'][ $r['id'] ]  = strtoupper( (string) $r['gender'] );
 			$g['page'][ $r['id'] ] = (int) $r['wp_page_id'];
 		}
 		$fams = array();
-		foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT id, spouse1, spouse2 FROM {$p}fam WHERE batch_id = %d", $batch ), ARRAY_A ) as $r ) {
+		foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT id, spouse1, spouse2 FROM {$wpdb->prefix}rootspersona_fam WHERE batch_id = %d", $batch ), ARRAY_A ) as $r ) {
 			$pair = array_values( array_filter( array( (string) $r['spouse1'], (string) $r['spouse2'] ), 'strlen' ) );
 			$pair = array_values( array_filter( $pair, function ( $id ) use ( $g ) { return isset( $g['sex'][ $id ] ); } ) );
 			$fams[ $r['id'] ] = $pair;
@@ -149,7 +148,7 @@ class Rootspersona_Kinship {
 				$g['spouses'][ $pair[1] ][] = $pair[0];
 			}
 		}
-		foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT fam_id, child_id FROM {$p}fam_child WHERE fam_batch_id = %d", $batch ), ARRAY_A ) as $r ) {
+		foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT fam_id, child_id FROM {$wpdb->prefix}rootspersona_fam_child WHERE fam_batch_id = %d", $batch ), ARRAY_A ) as $r ) {
 			$c = (string) $r['child_id'];
 			if ( ! isset( $fams[ $r['fam_id'] ] ) || ! isset( $g['sex'][ $c ] ) ) {
 				continue;
@@ -391,13 +390,12 @@ class Rootspersona_Kinship {
 		if ( ! $ids ) {
 			return array();
 		}
-		$p   = $wpdb->prefix . 'rootspersona_';
 		$in  = implode( ',', array_fill( 0, count( $ids ), '%s' ) );
 		$out = array();
 		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT rip.indi_id AS i, rnp.personal_name AS full FROM {$p}indi_name rip JOIN {$p}name_personal rnp ON rnp.id = rip.name_id"
+				"SELECT rip.indi_id AS i, rnp.personal_name AS full FROM {$wpdb->prefix}rootspersona_indi_name rip JOIN {$wpdb->prefix}rootspersona_name_personal rnp ON rnp.id = rip.name_id"
 				. " WHERE rip.indi_batch_id = %d AND rip.indi_id IN ($in) ORDER BY rip.seq_nbr DESC",
 				array_merge( array( $batch ), $ids )
 			),

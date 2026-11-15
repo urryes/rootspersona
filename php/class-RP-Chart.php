@@ -432,14 +432,13 @@ class Rootspersona_Chart {
 	 */
 	private static function person_label( $batch, $id ) {
 		global $wpdb;
-		$p = $wpdb->prefix . 'rootspersona_';
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		$name = $wpdb->get_var( $wpdb->prepare( "SELECT rnp.personal_name FROM {$p}indi ri JOIN {$p}indi_name rin ON rin.indi_id = ri.id AND rin.indi_batch_id = ri.batch_id JOIN {$p}name_personal rnp ON rnp.id = rin.name_id WHERE ri.batch_id = %d AND ri.id = %s ORDER BY rin.seq_nbr LIMIT 1", $batch, $id ) );
+		$name = $wpdb->get_var( $wpdb->prepare( "SELECT rnp.personal_name FROM {$wpdb->prefix}rootspersona_indi ri JOIN {$wpdb->prefix}rootspersona_indi_name rin ON rin.indi_id = ri.id AND rin.indi_batch_id = ri.batch_id JOIN {$wpdb->prefix}rootspersona_name_personal rnp ON rnp.id = rin.name_id WHERE ri.batch_id = %d AND ri.id = %s ORDER BY rin.seq_nbr LIMIT 1", $batch, $id ) );
 		if ( null === $name ) {
 			return '';
 		}
 		$years = array( 'BIRTH' => '', 'DEATH' => '' );
-		foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT UPPER(red.event_type) AS t, red.event_date AS d FROM {$p}indi_event rie JOIN {$p}event_detail red ON red.id = rie.event_id WHERE rie.indi_batch_id = %d AND rie.indi_id = %s AND UPPER(red.event_type) IN ('BIRTH','DEATH')", $batch, $id ), ARRAY_A ) as $r ) {
+		foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT UPPER(red.event_type) AS t, red.event_date AS d FROM {$wpdb->prefix}rootspersona_indi_event rie JOIN {$wpdb->prefix}rootspersona_event_detail red ON red.id = rie.event_id WHERE rie.indi_batch_id = %d AND rie.indi_id = %s AND UPPER(red.event_type) IN ('BIRTH','DEATH')", $batch, $id ), ARRAY_A ) as $r ) {
 			if ( '' === $years[ $r['t'] ] ) {
 				$years[ $r['t'] ] = Rootspersona_Persona_View::year( $r['d'] );
 			}
@@ -888,13 +887,12 @@ class Rootspersona_Chart {
 	 */
 	private static function families( $batch ) {
 		global $wpdb;
-		$p    = $wpdb->prefix . 'rootspersona_';
 		$fams = array();
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT id, spouse1, spouse2 FROM {$p}fam WHERE batch_id = %d", $batch ), ARRAY_A ) as $r ) {
+		foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT id, spouse1, spouse2 FROM {$wpdb->prefix}rootspersona_fam WHERE batch_id = %d", $batch ), ARRAY_A ) as $r ) {
 			$fams[ $r['id'] ] = array( 'p' => array_filter( array( (string) $r['spouse1'], (string) $r['spouse2'] ), 'strlen' ), 'c' => array() );
 		}
-		foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT fam_id, child_id FROM {$p}fam_child WHERE fam_batch_id = %d", $batch ), ARRAY_A ) as $r ) {
+		foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT fam_id, child_id FROM {$wpdb->prefix}rootspersona_fam_child WHERE fam_batch_id = %d", $batch ), ARRAY_A ) as $r ) {
 			if ( isset( $fams[ $r['fam_id'] ] ) ) {
 				$fams[ $r['fam_id'] ]['c'][] = (string) $r['child_id'];
 			}
@@ -936,10 +934,9 @@ class Rootspersona_Chart {
 	 */
 	private static function people( $batch ) {
 		global $wpdb;
-		$p   = $wpdb->prefix . 'rootspersona_';
 		$out = array();
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		$rows = $wpdb->get_results( $wpdb->prepare( "SELECT ri.id, ri.wp_page_id, rnp.given, rnp.surname, rnp.nickname, rnp.personal_name FROM {$p}indi ri LEFT JOIN {$p}indi_name rin ON rin.indi_id = ri.id AND rin.indi_batch_id = ri.batch_id LEFT JOIN {$p}name_personal rnp ON rnp.id = rin.name_id WHERE ri.batch_id = %d", $batch ), ARRAY_A );
+		$rows = $wpdb->get_results( $wpdb->prepare( "SELECT ri.id, ri.wp_page_id, rnp.given, rnp.surname, rnp.nickname, rnp.personal_name FROM {$wpdb->prefix}rootspersona_indi ri LEFT JOIN {$wpdb->prefix}rootspersona_indi_name rin ON rin.indi_id = ri.id AND rin.indi_batch_id = ri.batch_id LEFT JOIN {$wpdb->prefix}rootspersona_name_personal rnp ON rnp.id = rin.name_id WHERE ri.batch_id = %d", $batch ), ARRAY_A );
 		$pages = array();
 		foreach ( (array) $rows as $r ) {
 			$id = $r['id'];
@@ -965,7 +962,7 @@ class Rootspersona_Chart {
 				$out[ $id ]['keys'][ $w ] = $w;
 			}
 		}
-		foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT rie.indi_id AS i, UPPER(red.event_type) AS t, red.event_date AS d FROM {$p}indi_event rie JOIN {$p}event_detail red ON red.id = rie.event_id WHERE rie.indi_batch_id = %d AND UPPER(red.event_type) IN ('BIRTH','DEATH')", $batch ), ARRAY_A ) as $r ) {
+		foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT rie.indi_id AS i, UPPER(red.event_type) AS t, red.event_date AS d FROM {$wpdb->prefix}rootspersona_indi_event rie JOIN {$wpdb->prefix}rootspersona_event_detail red ON red.id = rie.event_id WHERE rie.indi_batch_id = %d AND UPPER(red.event_type) IN ('BIRTH','DEATH')", $batch ), ARRAY_A ) as $r ) {
 			if ( isset( $out[ $r['i'] ] ) && preg_match( '/\b(\d{3,4})\b(?!.*\b\d{3,4}\b)/', (string) $r['d'], $m ) ) {
 				$k = 'BIRTH' === $r['t'] ? 'birth' : 'death';
 				if ( null === $out[ $r['i'] ][ $k ] ) {

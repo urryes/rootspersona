@@ -43,7 +43,7 @@ Everything is free. No account, no external service, your data stays on your sit
 * Family book: the descendants or the ancestors of one person as a book to print or save as PDF — title page, contents, a chapter per generation with numbered people (1.2.3 for descendants, Ahnentafel for ancestors), dates, places, biography, photo, marriages, children and an index of names (Tools → Family book).
 * This day in the family: a widget with the birthdays, wedding days and days of remembrance around today, and a letter every Monday with those of the coming week.
 * "How are you related?": a visitor marks themselves once ("This is me"), and every persona page tells how its person is related to them — great-grandfather, second cousin once removed, wife of a first cousin — with the chain of people between; any two people can be compared. Russian sites get the Russian terms (двоюродный дядя, внучатый племянник, свёкор, деверь…).
-* "Suggest a correction" at the end of a persona page: relatives write what is wrong or missing, the note comes to the keeper of the tree (switch it on in Settings → RootsPersona → Pages and other).
+* "Suggest a correction" at the end of a persona page: relatives write what is wrong or missing, they can attach one JPEG, PNG or PDF up to 1 MB for private review under Tools → Suggested corrections; the note comes to the keeper of the tree (switch it on in Settings → RootsPersona → Pages and other).
 
 = Privacy =
 

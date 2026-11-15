@@ -175,6 +175,7 @@ class Rootspersona_Search_Index {
 		$members = ( Rootspersona_Persona_Helper::GUEST === (int) $uscore )
 			? " WHERE NOT EXISTS (SELECT 1 FROM {$wpdb->postmeta} pm WHERE pm.post_id = ps.ID AND pm.meta_key = 'permissions' AND pm.meta_value = 'true')"
 			: '';
+		// phpcs:ignore PluginCheck.Security.DirectDB.UnescapedDBParameter -- Guest restriction is a fixed internal SQL clause; batch filters use integers only.
 		$rows = $wpdb->get_results(
 			"SELECT ri.id AS i, ri.batch_id AS b, ri.wp_page_id AS pg FROM {$p}rootspersona_indi ri"
 			. " JOIN {$wpdb->posts} ps ON ps.ID = ri.wp_page_id AND ps.post_status = 'publish'"
@@ -300,6 +301,7 @@ class Rootspersona_Search_Index {
 		);
 		if ( $parent ) {
 			$args['post_parent__not_in'] = array( $parent );
+			// phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_post__not_in -- Exclude private pages or the directory landing page before WordPress computes pagination.
 			$args['post__not_in']        = array( $parent );
 		}
 		$home  = untrailingslashit( home_url() );

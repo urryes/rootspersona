@@ -24,6 +24,7 @@ class Rootspersona_Suggest {
 	const STATUS_NEW  = 'rp_new';
 	const STATUS_DONE = 'rp_done';
 	const MAX_TEXT    = 5000;
+	const FILE_LIMIT  = 1048576;
 	const PER_HOUR    = 5;
 
 	/** @var bool The form is printed once per page, whatever the number of shortcode parts. */
@@ -34,6 +35,7 @@ class Rootspersona_Suggest {
 		add_action( 'admin_post_' . self::ACTION, array( __CLASS__, 'handle' ) );
 		add_action( 'admin_post_nopriv_' . self::ACTION, array( __CLASS__, 'handle' ) );
 		add_action( 'admin_post_' . self::MARK_ACTION, array( __CLASS__, 'handle_mark' ) );
+		add_action( 'admin_post_rp_suggest_download', array( __CLASS__, 'download' ) );
 		add_filter( 'manage_' . self::POST_TYPE . '_posts_columns', array( __CLASS__, 'columns' ) );
 		add_action( 'manage_' . self::POST_TYPE . '_posts_custom_column', array( __CLASS__, 'column' ), 10, 2 );
 		add_filter( 'post_row_actions', array( __CLASS__, 'row_actions' ), 10, 2 );
@@ -140,10 +142,12 @@ class Rootspersona_Suggest {
 		}
 		$out .= '<details class="rp-suggest__box"' . ( '' !== $sent && 'sent' !== $sent ? ' open' : '' ) . '>'
 			. '<summary class="rp-suggest__toggle">' . esc_html__( 'Suggest a correction', 'rootspersona' ) . '</summary>'
-			. '<form class="rp-suggest__form" method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">'
-			. '<p class="rp-suggest__hint">' . esc_html__( 'Do you know more about this person, or is something wrong — a date, a name, a place, a relative? Write it here; the keeper of the family tree will check it and add it to the tree. Photos and documents can be sent later in reply.', 'rootspersona' ) . '</p>'
+			. '<form class="rp-suggest__form" method="post" enctype="multipart/form-data" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">'
+			. '<p class="rp-suggest__hint">' . esc_html__( 'Do you know more about this person, or is something wrong — a date, a name, a place, a relative? Write it here; the keeper of the family tree will check it and add it to the tree.', 'rootspersona' ) . '</p>'
 			. '<p><label for="rp-suggest-text">' . esc_html__( 'What should be corrected or added', 'rootspersona' ) . '</label>'
 			. '<textarea id="rp-suggest-text" name="rp_text" rows="5" maxlength="' . (int) self::MAX_TEXT . '" required></textarea></p>'
+			. '<p><label for="rp-suggest-file">' . esc_html__( 'Optional photo or document (JPEG, PNG or PDF, up to 1 MB)', 'rootspersona' ) . '</label>'
+			. '<input id="rp-suggest-file" type="file" name="rp_file" accept=".jpg,.jpeg,.png,.pdf"/></p>'
 			. '<p class="rp-suggest__row"><span><label for="rp-suggest-name">' . esc_html__( 'Your name', 'rootspersona' ) . '</label>'
 			. '<input type="text" id="rp-suggest-name" name="rp_name" maxlength="100" autocomplete="name"/></span>'
 			. '<span><label for="rp-suggest-contact">' . esc_html__( 'E-mail or phone, for questions', 'rootspersona' ) . '</label>'
@@ -176,6 +180,8 @@ class Rootspersona_Suggest {
 
 	private static function error_text( $code ) {
 		switch ( $code ) {
+			case 'file':
+				return __( 'The attachment could not be accepted. Choose a JPEG, PNG or PDF up to 1 MB and send the form again.', 'rootspersona' );
 			case 'empty':
 				return __( 'Please write what should be corrected or added.', 'rootspersona' );
 			case 'limit':
@@ -242,6 +248,21 @@ class Rootspersona_Suggest {
 		}
 		set_transient( $key, $cnt + 1, HOUR_IN_SECONDS );
 
+		$file = isset( $_FILES['rp_file'] ) ? $_FILES['rp_file'] : null;
+		$data = '';
+		if ( null !== $file && ( ! isset( $file['error'] ) || UPLOAD_ERR_NO_FILE !== $file['error'] ) ) {
+			if ( ! isset( $file['error'], $file['tmp_name'], $file['name'] ) || UPLOAD_ERR_OK !== $file['error']
+				|| ! is_string( $file['tmp_name'] ) || ! is_string( $file['name'] ) || ! is_uploaded_file( $file['tmp_name'] ) ) {
+				$fail( 'file' );
+			}
+			$data = file_get_contents( $file['tmp_name'], false, null, 0, self::FILE_LIMIT + 1 );
+			$filename = sanitize_file_name( $file['name'] );
+			if ( ! is_string( $data ) || '' === $data || strlen( $data ) > self::FILE_LIMIT
+				|| ! self::valid_file( $file['tmp_name'], $filename, $data ) ) {
+				$fail( 'file' );
+			}
+		}
+
 		$person_name = get_the_title( $page_id );
 		$post_id     = wp_insert_post(
 			array(
@@ -263,8 +284,44 @@ class Rootspersona_Suggest {
 		if ( is_wp_error( $post_id ) || ! $post_id ) {
 			$fail( 'error' );
 		}
+		if ( '' !== $data ) {
+			// Private post meta has no public URL and is deleted with its suggestion.
+			if ( ! add_post_meta( $post_id, '_rp_file_data', base64_encode( $data ), true )
+				|| ! add_post_meta( $post_id, '_rp_file_name', wp_slash( $filename ), true ) ) {
+				wp_delete_post( $post_id, true );
+				$fail( 'error' );
+			}
+		}
 		self::notify( $post_id, $person_name, $text, $name, $contact, $back );
 		wp_safe_redirect( add_query_arg( 'rp_suggest', 'sent', $back ) . '#rp-suggest' );
+		exit;
+	}
+
+	private static function valid_file( $path, $name, $data ) {
+		$ext = strtolower( pathinfo( $name, PATHINFO_EXTENSION ) );
+		if ( 'pdf' === $ext ) {
+			return 0 === strpos( $data, '%PDF-' ) && false !== strpos( substr( $data, -1024 ), '%%EOF' );
+		}
+		$types = array( 'jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'png' => 'image/png' );
+		return isset( $types[ $ext ] ) && $types[ $ext ] === wp_get_image_mime( $path );
+	}
+
+	public static function download() {
+		$id = isset( $_GET['post'] ) ? absint( $_GET['post'] ) : 0;
+		check_admin_referer( 'rp_suggest_download_' . $id );
+		if ( self::POST_TYPE !== get_post_type( $id ) || ! current_user_can( 'edit_others_pages' ) || ! current_user_can( 'edit_post', $id ) ) {
+			wp_die( '', '', array( 'response' => 403 ) );
+		}
+		$name = get_post_meta( $id, '_rp_file_name', true );
+		$data = base64_decode( get_post_meta( $id, '_rp_file_data', true ), true );
+		if ( ! $name || ! $data ) {
+			wp_die( '', '', array( 'response' => 404 ) );
+		}
+		nocache_headers();
+		header( 'X-Content-Type-Options: nosniff' );
+		header( 'Content-Type: application/octet-stream' );
+		header( "Content-Disposition: attachment; filename*=UTF-8''" . rawurlencode( $name ) );
+		echo $data;
 		exit;
 	}
 
@@ -327,6 +384,11 @@ class Rootspersona_Suggest {
 		$new     = array();
 		if ( $page_id && get_permalink( $page_id ) ) {
 			$new['rp_view'] = '<a href="' . esc_url( get_permalink( $page_id ) ) . '">' . esc_html__( 'Open the page', 'rootspersona' ) . '</a>';
+		}
+		$file = get_post_meta( $post->ID, '_rp_file_name', true );
+		if ( $file && current_user_can( 'edit_others_pages' ) ) {
+			$url = wp_nonce_url( admin_url( 'admin-post.php?action=rp_suggest_download&post=' . $post->ID ), 'rp_suggest_download_' . $post->ID );
+			$new['rp_file'] = '<a href="' . esc_url( $url ) . '">' . esc_html( $file ) . '</a>';
 		}
 		$to   = self::STATUS_DONE === $post->post_status ? self::STATUS_NEW : self::STATUS_DONE;
 		$link = wp_nonce_url( admin_url( 'admin-post.php?action=' . self::MARK_ACTION . '&post=' . $post->ID . '&to=' . $to ), self::MARK_ACTION . '_' . $post->ID );
