@@ -7,3 +7,8 @@
 .rp-tagged li.rp-selected,.rp-tag-row[data-selected=true]{background:#faf1d9;color:#292419}
 .rp-tag-row{padding:8px;margin-block:6px}
 .rp-tagged figcaption li{margin:.4em 0}
+
+.rp-tagged .rp-face[aria-expanded=true]{outline:3px solid #dba82f}
+.rp-tagged .rp-face-label{position:absolute;z-index:2;max-width:45%;padding:.4em .6em;background:#163452;color:white;line-height:1.35;border-radius:4px}
+.rp-face-label a{color:white;text-decoration:underline}
+.rp-tagged .rp-face-label[hidden]{display:none}

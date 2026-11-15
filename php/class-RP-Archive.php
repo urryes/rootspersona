@@ -52,9 +52,12 @@ add_action( 'wp_ajax_rp_story_lookup', static function () {
     global $wpdb;
     $q = isset( $_GET['q'] ) ? sanitize_text_field( wp_unslash( $_GET['q'] ) ) : '';
     if ( '' === $q ) wp_send_json( array() );
+    $words = preg_split('/\s+/u', trim($q), 6);
+    $conditions = implode(' AND ', array_fill(0, count($words), 'p.post_title LIKE %s'));
+    $patterns = array_map(static function ($word) use ($wpdb) { return '%' . $wpdb->esc_like($word) . '%'; }, $words);
     $rows = $wpdb->get_results( $wpdb->prepare(
-        "SELECT p.ID AS id,p.post_title AS label FROM {$wpdb->posts} p WHERE p.post_status='publish' AND p.post_title LIKE %s AND EXISTS (SELECT 1 FROM {$wpdb->prefix}rootspersona_indi i WHERE i.wp_page_id=p.ID) ORDER BY p.post_title,p.ID LIMIT 20",
-        '%' . $wpdb->esc_like( $q ) . '%'
+        "SELECT p.ID AS id,p.post_title AS label FROM {$wpdb->posts} p WHERE p.post_status='publish' AND {$conditions} AND EXISTS (SELECT 1 FROM {$wpdb->prefix}rootspersona_indi i WHERE i.wp_page_id=p.ID) ORDER BY p.post_title,p.ID LIMIT 20",
+        $patterns
     ) );
     wp_send_json( array_values( array_filter( $rows, static function ( $r ) { return current_user_can( 'edit_post', $r->id ); } ) ) );
 } );
@@ -196,25 +199,31 @@ function rootspersona_archive_media($id){
         if($tag['rect'] && wp_attachment_is_image($id)){
             $key=wp_unique_id('rp-face-');
             list($x,$y,$w,$h)=array_map(static function($v){return round(100*$v,4);},$tag['rect']);
-            $frames.='<button type="button" class="rp-face" data-name="'.esc_attr($key).'" aria-label="'.esc_attr(wp_strip_all_tags($label)).'" style="left:'.$x.'%;top:'.$y.'%;width:'.$w.'%;height:'.$h.'%"></button>';
-            $names.='<li id="'.esc_attr($key).'"><button type="button" class="rp-highlight">Показать на фото</button> '.$name.'</li>';
+            $frames.='<button type="button" class="rp-face" aria-controls="'.esc_attr($key).'" aria-expanded="false" aria-label="'.esc_attr(wp_strip_all_tags($label)).'" style="left:'.$x.'%;top:'.$y.'%;width:'.$w.'%;height:'.$h.'%"></button>';
+            $frames.='<span hidden class="rp-face-label" id="'.esc_attr($key).'" style="left:'.min($x,55).'%;top:'.min($y+$h,80).'%">'.$name.'</span>';
         }else{$names.='<li>'.$name.'</li>';}
     }
-    wp_enqueue_script('rp-photo-view',plugins_url('js/photo-view.js',ROOTSPERSONA_PLUGIN_FILE),array(),'2',true);
+    wp_enqueue_script('rp-photo-view',plugins_url('js/photo-view.js',ROOTSPERSONA_PLUGIN_FILE),array(),'3',true);
     $image=wp_attachment_is_image($id)?'<div class="rp-tag-stage">'.$picture.$frames.'</div>':'';
-    return '<figure class="rp-tagged">'.$image.'<figcaption><a href="'.esc_url(wp_get_attachment_url($id)).'">'.esc_html(get_the_title($id)).'</a><ul>'.$names.'</ul></figcaption></figure>';
+    return '<figure class="rp-tagged" data-rp-media="'.absint($id).'">'.$image.'<figcaption><a href="'.esc_url(wp_get_attachment_url($id)).'">'.esc_html(get_the_title($id)).'</a><ul>'.$names.'</ul></figcaption></figure>';
 }
-add_action('wp_enqueue_scripts',static function(){wp_enqueue_style('rp-photo-tags',plugins_url('css/photo-tags.css',ROOTSPERSONA_PLUGIN_FILE),array(),'1');});
+add_action('wp_enqueue_scripts',static function(){wp_enqueue_style('rp-photo-tags',plugins_url('css/photo-tags.css',ROOTSPERSONA_PLUGIN_FILE),array(),'3');});
 add_filter('render_block_core/image',static function($html,$block){
     $id=absint($block['attrs']['id']??0);
     $media=$id?rootspersona_archive_media($id):'';
-    return $media ? $html . '<details><summary>Люди на фотографии</summary>' . $media . '</details>' : $html;
+    if (!$media) return $html;
+    if (preg_match('~<figcaption\b[^>]*>.*?</figcaption>~is',$html,$caption)) {
+        $media=str_replace('</figure>', $caption[0].'</figure>', $media);
+    }
+    return $media;
 },10,2);
 add_filter('the_content',static function($content){
     if(!is_page() || !in_the_loop() || !is_main_query() || post_password_required())return $content;
     $ids=get_posts(array('post_type'=>'attachment','post_status'=>'inherit','fields'=>'ids','posts_per_page'=>-1,'meta_key'=>'_rp_tagged_page','meta_value'=>get_the_ID()));
     $media='';
-    foreach($ids as $id)$media.=rootspersona_archive_media($id);
+    foreach($ids as $id){
+        if(strpos($content,'data-rp-media="'.absint($id).'"')===false)$media.=rootspersona_archive_media($id);
+    }
     return $media?$content.'<section><h3>Фотографии и документы</h3>'.$media.'</section>':$content;
 },101);
 add_filter('rest_prepare_post',static function($response,$post,$request){
