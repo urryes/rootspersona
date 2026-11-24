@@ -400,8 +400,19 @@ class Rootspersona_Persona_Factory
             $persona->pictexts[$arr_idx] = isset($options["picfile{$idx}_text"]) ? $options["picfile{$idx}_text"] : '';
         }
 
-        // Biography / GEDCOM notes (same source as the public page). get_with_options() loads these;
-        // get_for_edit() is used when System of Record is off and previously omitted them — leaving the bio editor empty.
+        // The editor needs only immediate relatives, regardless of which sections a public page shows.
+        if (!empty($options['is_system_of_record']) && !empty($persona->id)) {
+            $persona->facts = Rootspersona_Dao_Factory::get_rp_persona_dao()->get_persona_events($id, $batch_id);
+            foreach (array(2 => $persona->father, 3 => $persona->mother) as $slot => $parent) {
+                if ($parent) {
+                    $persona->ancestors[$slot] = $this->get_persona($parent, $batch_id, $uscore, $options);
+                }
+            }
+            $persona->marriages = $this->get_marriages($persona, $uscore, $options);
+            foreach ((array) $persona->marriages as $key => $family) {
+                $persona->marriages[$key]['children'] = $this->get_children($family['fams'], $batch_id, $options);
+            }
+        }
         if (isset($persona->id) && $persona->id !== '' && $persona->id !== '0') {
             $loaded_notes = Rootspersona_Dao_Factory::get_rp_indi_note_dao()
                 ->query_by_indi_id($persona->id, $batch_id);

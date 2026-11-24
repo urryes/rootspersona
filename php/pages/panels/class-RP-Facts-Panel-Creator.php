@@ -61,72 +61,86 @@ class Rootspersona_Facts_Panel_Creator
         return $block;
     }
 
-    public static function create_for_edit($facts, $options)
-    {
-        $del = plugin_dir_url( dirname( __DIR__, 3 ) . '/rootspersona.php' ) . 'images/delete-icon.png';
-
-        $block = '<div class="rp_truncate">'
-            . '<div class="rp_header" style="overflow:hidden;">'
-            . "<input type='hidden' name='imgPath' id='imgPath' value='"
-            . plugin_dir_url( dirname( __DIR__, 3 ) . '/rootspersona.php' ) . "images/'>";
-        $block .= '<table style="margin:10px 5px;"><thead>'
-            . '<tr><th>Fact/Event</th><th>Date</th><th>Place</th><th>Notes</th><th></th></tr>'
-            . '</thead><tbody id="facts">';
-        $cnt = isset($facts)?count($facts):0;
-        for ($idx = 0; $idx < $cnt; $idx++) {
-            $block .= '<tr>';
-            //Fact
-            $block .= '<td><input type="text" class="claimType" name="rp_claimtype_' . (int) $idx . '" value="';
-            if (isset($facts[$idx]['type'])
-                && !empty($facts[$idx]['type'])
-            ) {
-                $block .= esc_attr( $facts[$idx]['type'] );
+    public static function create_for_edit($facts, $options) {
+        $types = array(
+            'Birth' => _x('Birth', 'life event', 'rootspersona'),
+            'Death' => _x('Death', 'life event', 'rootspersona'),
+            'Marriage' => _x('Marriage', 'life event', 'rootspersona'),
+            'Adoption' => __('Adoption', 'rootspersona'),
+            'Adult Christening' => __('Adult Christening', 'rootspersona'),
+            'Annulment' => __('Annulment', 'rootspersona'),
+            'Baptism' => __('Baptism', 'rootspersona'),
+            'Bar Mitzvah' => __('Bar Mitzvah', 'rootspersona'),
+            'Bas Mitzvah' => __('Bas Mitzvah', 'rootspersona'),
+            'Blessing' => __('Blessing', 'rootspersona'),
+            'Burial' => __('Burial', 'rootspersona'),
+            'Caste' => __('Caste', 'rootspersona'),
+            'Census' => __('Census', 'rootspersona'),
+            'Christening' => __('Christening', 'rootspersona'),
+            'Confirmation' => __('Confirmation', 'rootspersona'),
+            'Cremation' => __('Cremation', 'rootspersona'),
+            'Divorce' => __('Divorce', 'rootspersona'),
+            'Divorce Filed' => __('Divorce Filed', 'rootspersona'),
+            'Education' => __('Education', 'rootspersona'),
+            'Emmigration' => __('Emigration', 'rootspersona'),
+            'Engagement' => __('Engagement', 'rootspersona'),
+            'Event' => __('Event', 'rootspersona'),
+            'Fact' => __('Fact', 'rootspersona'),
+            'First Communion' => __('First Communion', 'rootspersona'),
+            'Graduation' => __('Graduation', 'rootspersona'),
+            'Head of House' => __('Head of House', 'rootspersona'),
+            'Immigration' => __('Immigration', 'rootspersona'),
+            'Marriage Bann' => __('Marriage Bann', 'rootspersona'),
+            'Marriage Contract' => __('Marriage Contract', 'rootspersona'),
+            'Marriage License' => __('Marriage License', 'rootspersona'),
+            'Marriage Settlement' => __('Marriage Settlement', 'rootspersona'),
+            'Nationality' => __('Nationality', 'rootspersona'),
+            'Naturalization' => __('Naturalization', 'rootspersona'),
+            'Nobility Title' => __('Nobility Title', 'rootspersona'),
+            'Occupation' => __('Occupation', 'rootspersona'),
+            'Ordnance' => __('Ordination', 'rootspersona'),
+            'Possessions' => __('Possessions', 'rootspersona'),
+            'Probate' => __('Probate', 'rootspersona'),
+            'Religion' => __('Religion', 'rootspersona'),
+            'Residence' => __('Residence', 'rootspersona'),
+            'Retirement' => __('Retirement', 'rootspersona'),
+            'Social Security Nbr' => __('Social Security Nbr', 'rootspersona'),
+            'Will' => __('Will', 'rootspersona'),
+        );
+        $row = static function ($index, $fact) use ($types) {
+            $type = (string) ($fact['type'] ?? '');
+            $choices = $types;
+            if ('Marriage Constract' === $type) {
+                $type = 'Marriage Contract';
             }
-            $block .= '"/></td>';
-            //Date
-            $block .= '<td><input type="text" name="rp_claimdate_' . (int) $idx . '" value="';
-            if (isset($facts[$idx]['date'])
-                && !empty($facts[$idx]['date'])
-            ) {
-                // Raw GEDCOM date: stripping the calendar escape here lost it on save.
-                $block .= esc_attr( $facts[$idx]['date'] );
-            }
-            $block .= '"/></td>';
-            //Place
-            $block .= '<td><input type="text" name="rp_claimplace_' . (int) $idx . '" value="';
-            if (isset($facts[$idx]['place'])
-                && !empty($facts[$idx]['place'])
-            ) {
-                $block .= esc_attr( $facts[$idx]['place'] );
-            }
-            $block .= '"/></td>';
-            //Notes
-            $block .= '<td><textarea cols="30" rows="1" name="rp_classification_' . (int) $idx . '">';
-            if (isset($facts[$idx]['cause'])
-                && !empty($facts[$idx]['cause'])
-            ) {
-                $block .= esc_textarea( $facts[$idx]['cause'] );
-            }
-            $block .= '</textarea>';
-            $block .= '<td>'
-                . '<img alt="Delete" src="' . esc_url( $del ) . '" class="delFacts"/>'
-                . '</td>';
-            $block .= '</tr>';
-        }
-        $block .= '<tr>';
-        //Fact
-        $block .= '<td><input id="newclaim" name="newclaim" type="text" class="claimType" value=""/></td>';
-        //Date
-        $block .= '<td><input id="newdate" name="newdate" type="text" value=""/></td>';
-        //Place
-        $block .= '<td><input id="newplace" name="newplace" type="text" value=""/></td>';
-        //Notes
-        $block .= '<td><textarea id="newclassification" name="newclassification" type="text" cols="30" rows="1"/></textarea></td>';
-        $block .= '<td id="newbutton">'
-            . '</td>';
-        $block .= '</tr>';
-        $block .= '</tbody></table></div></div>';
-
-        return $block;
+            $custom = '' !== $type && !isset($choices[$type]);
+            ?>
+            <div class="rp-event">
+                <label><?php esc_html_e('Event type', 'rootspersona'); ?>
+                    <select name="rp_claimtype_<?php echo esc_attr($index); ?>" class="rp-event-type">
+                        <?php foreach ($choices as $value => $label) : ?>
+                            <option value="<?php echo esc_attr($value); ?>" <?php selected($type ?: 'Birth', $value); ?>><?php echo esc_html($label); ?></option>
+                        <?php endforeach; ?>
+                        <option value="__custom" <?php selected($custom); ?>><?php esc_html_e('Custom event', 'rootspersona'); ?></option>
+                    </select></label>
+                <label class="rp-custom-type" <?php echo $custom ? '' : 'hidden'; ?>><?php esc_html_e('Event name', 'rootspersona'); ?>
+                    <input type="text" name="rp_customtype_<?php echo esc_attr($index); ?>" value="<?php echo esc_attr($custom ? $type : ''); ?>"></label>
+                <label><?php esc_html_e('Date', 'rootspersona'); ?><input type="text" name="rp_claimdate_<?php echo esc_attr($index); ?>" value="<?php echo esc_attr($fact['date'] ?? ''); ?>"></label>
+                <label><?php esc_html_e('Place', 'rootspersona'); ?><input type="text" name="rp_claimplace_<?php echo esc_attr($index); ?>" value="<?php echo esc_attr($fact['place'] ?? ''); ?>"></label>
+                <label><?php esc_html_e('Notes', 'rootspersona'); ?><textarea rows="2" name="rp_classification_<?php echo esc_attr($index); ?>"><?php echo esc_textarea($fact['cause'] ?? ''); ?></textarea></label>
+                <button type="button" class="button-link rp-remove-event"><?php esc_html_e('Remove event', 'rootspersona'); ?></button>
+            </div>
+            <?php
+        };
+        ob_start();
+        ?>
+        <section class="rp-editor-section" id="rp-events"><h2><?php esc_html_e('Life events', 'rootspersona'); ?></h2>
+            <div class="rp-event-list"><?php foreach ((array) $facts as $index => $fact) { $row($index, $fact); } ?></div>
+            <template id="rp-event-template"><?php $row('__INDEX__', array()); ?></template>
+            <button type="button" class="button" id="rp-add-event"><?php esc_html_e('Add event', 'rootspersona'); ?></button>
+        </section>
+        <?php
+        return ob_get_clean();
     }
+
 }

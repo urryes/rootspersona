@@ -44,7 +44,7 @@ class Rootspersona_Indi_Note_Mysql_Dao extends Rootspersona_Mysql_DAO
 
     public function query_by_indi_id($id, $batch_id)
     {
-        $sql = 'SELECT * FROM rootspersona_indi_note WHERE indi_id = ? AND indi_batch_id = ?';
+        $sql = 'SELECT * FROM rootspersona_indi_note WHERE indi_id = ? AND indi_batch_id = ? ORDER BY id';
         $sql_query = new Rootspersona_Sql_Query($sql);
         $sql_query->set($id);
         $sql_query->set_number($batch_id);
@@ -88,7 +88,7 @@ class Rootspersona_Indi_Note_Mysql_Dao extends Rootspersona_Mysql_DAO
         $sql_query->set($rp_indi_note->indi_id);
         $sql_query->set_number($rp_indi_note->indi_batch_id);
         $sql_query->set($rp_indi_note->note_rec_id);
-        $sql_query->set(str_replace("'", "''", $rp_indi_note->note ?? ''));
+        $sql_query->set($rp_indi_note->note ?? '');
         $id = $this->execute_insert($sql_query);
         $rp_indi_note->id = $id;
         return $id;
@@ -106,7 +106,7 @@ class Rootspersona_Indi_Note_Mysql_Dao extends Rootspersona_Mysql_DAO
         $sql_query->set($rp_indi_note->indi_id);
         $sql_query->set_number($rp_indi_note->indi_batch_id);
         $sql_query->set($rp_indi_note->note_rec_id);
-        $sql_query->set(str_replace("'", "''", $rp_indi_note->note ?? ''));
+        $sql_query->set($rp_indi_note->note ?? '');
         $sql_query->set_number($rp_indi_note->id);
         return $this->execute_update($sql_query);
     }

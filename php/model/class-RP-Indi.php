@@ -14,6 +14,7 @@ class Rootspersona_Indi
 {
     var $id;
     var $batch_id;
+    var $wp_page_id;
     var $restriction_notice;
     var $gender;
     var $perm_rec_file_nbr;

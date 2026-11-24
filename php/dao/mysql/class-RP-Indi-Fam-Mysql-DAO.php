@@ -41,7 +41,7 @@ class Rootspersona_Indi_Fam_Mysql_Dao extends Rootspersona_Mysql_DAO
         $sql_query->set_number($indi_batch_id);
         $sql_query->set($fam_id);
         $sql_query->set_number($fam_batch_id);
-        $sql_query->set_number($link_type);
+        $sql_query->set($link_type);
         return $this->get_row($sql_query);
     }
 
@@ -57,7 +57,7 @@ class Rootspersona_Indi_Fam_Mysql_Dao extends Rootspersona_Mysql_DAO
         $sql_query->set_number($indi_batch_id);
         $sql_query->set($fam_id);
         $sql_query->set_number($fam_batch_id);
-        $sql_query->set_number($link_type);
+        $sql_query->set($link_type);
         return $this->execute_update($sql_query);
     }
 

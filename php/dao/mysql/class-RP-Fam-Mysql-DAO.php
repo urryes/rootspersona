@@ -22,7 +22,7 @@ class Rootspersona_Fam_Mysql_Dao extends Rootspersona_Mysql_DAO
     { // Modified by Horacio (Declaration of "class extends arguments" should be compatible with parent class)
         $sql = 'SELECT * FROM rootspersona_fam WHERE id = ?  AND batch_id = ? ';
         $sql_query = new Rootspersona_Sql_Query($sql);
-        $sql_query->set_number($id);
+        $sql_query->set($id);
         $sql_query->set_number($batch_id);
         return $this->get_row($sql_query);
     }
@@ -35,7 +35,7 @@ class Rootspersona_Fam_Mysql_Dao extends Rootspersona_Mysql_DAO
     { // Modified by Horacio (Declaration of "class extends arguments" should be compatible with parent class)
         $sql = 'DELETE FROM rootspersona_fam WHERE id = ?  AND batch_id = ? ';
         $sql_query = new Rootspersona_Sql_Query($sql);
-        $sql_query->set_number($id);
+        $sql_query->set($id);
         $sql_query->set_number($batch_id);
         return $this->execute_update($sql_query);
     }

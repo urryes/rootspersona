@@ -153,6 +153,99 @@ class Rootspersona_Persona_Mysql_Dao extends Rootspersona_Mysql_DAO
         return $suggestions;
     }
 
+    /**
+     * Structured matches for the admin editor. Older AJAX clients still use get_family_list().
+     */
+    public function editor_relatives($term, $batch, $role, $current) {
+        global $wpdb;
+        $words = preg_split('/\s+/u', trim($term), -1, PREG_SPLIT_NO_EMPTY);
+        if (!$words || !in_array($role, array('father', 'mother', 'pair', 'spouse'), true)) {
+            return array();
+        }
+        $name = "COALESCE(NULLIF(TRIM(CONCAT_WS(' ',p.given,p.surname)),''),NULLIF(p.personal_name,''),i.id)";
+        $people = "SELECT i.id, i.batch_id, i.gender, $name AS display_name FROM rootspersona_indi i
+            JOIN rootspersona_indi_name n ON n.indi_id=i.id AND n.indi_batch_id=i.batch_id AND n.seq_nbr=1
+            JOIN rootspersona_name_personal p ON p.id=n.name_id";
+        $rows = array();
+        if ('pair' !== $role) {
+            $sql = "SELECT a.id, a.display_name, a.gender FROM ($people) a WHERE a.batch_id=? AND a.id<>?";
+            if ('father' === $role || 'mother' === $role) {
+                $sql .= " AND (a.gender IS NULL OR a.gender<>?)";
+            }
+            $sql .= str_repeat(' AND a.display_name LIKE ?', count($words)) . ' ORDER BY a.display_name, a.id LIMIT 40';
+            $q = new Rootspersona_Sql_Query($sql);
+            $q->set_number($batch);
+            $q->set($current);
+            if ('spouse' !== $role) {
+                $q->set('father' === $role ? 'F' : 'M');
+            }
+            foreach ($words as $word) {
+                $q->set('%' . $wpdb->esc_like($word) . '%');
+            }
+            foreach (Rootspersona_Query_Executor::execute($q) as $row) {
+                $rows[] = array('kind' => 'person', 'id' => $row['id'], 'label' => $row['display_name']);
+            }
+        }
+        if ('pair' === $role || 'spouse' === $role) {
+            $sql = "SELECT f.id, a.id AS father_id, a.display_name AS father, b.id AS mother_id, b.display_name AS mother
+                FROM rootspersona_fam f
+                LEFT JOIN ($people) a ON a.id=f.spouse1 AND a.batch_id=f.indi_batch_id_1
+                LEFT JOIN ($people) b ON b.id=f.spouse2 AND b.batch_id=f.indi_batch_id_2
+                WHERE f.batch_id=? AND (NULLIF(f.spouse1,'') IS NULL OR f.spouse1<>?) AND (NULLIF(f.spouse2,'') IS NULL OR f.spouse2<>?)";
+            $sql .= 'pair' === $role ? ' AND a.id IS NOT NULL AND b.id IS NOT NULL' :
+                " AND ((NULLIF(f.spouse1,'') IS NULL AND b.id IS NOT NULL) OR (NULLIF(f.spouse2,'') IS NULL AND a.id IS NOT NULL))";
+            $sql .= str_repeat(" AND CONCAT_WS(' ',a.display_name,b.display_name) LIKE ?", count($words))
+                . ' ORDER BY COALESCE(a.display_name,b.display_name), b.display_name, f.id LIMIT 40';
+            $q = new Rootspersona_Sql_Query($sql);
+            $q->set_number($batch);
+            $q->set($current);
+            $q->set($current);
+            foreach ($words as $word) {
+                $q->set('%' . $wpdb->esc_like($word) . '%');
+            }
+            foreach (Rootspersona_Query_Executor::execute($q) as $family) {
+                if ('pair' === $role) {
+                    $rows[] = array('kind' => 'pair', 'id' => $family['id'], 'father' => $family['father'],
+                        'mother' => $family['mother'], 'father_id' => $family['father_id'], 'mother_id' => $family['mother_id'],
+                        'label' => $family['father'] . ' · ' . $family['mother']);
+                } else {
+                    $rows[] = array('kind' => 'open_family', 'id' => $family['id'],
+                        'spouse_id' => $family['father_id'] ?: $family['mother_id'], 'seq' => $family['father_id'] ? 1 : 2,
+                        'label' => $family['father'] ?: $family['mother']);
+                }
+            }
+        }
+        $ids = array_column(array_filter($rows, static function ($r) { return 'person' === $r['kind']; }), 'id');
+        if ($ids) {
+            $marks = implode(',', array_fill(0, count($ids), '?'));
+            $q = new Rootspersona_Sql_Query("SELECT l.indi_id, d.event_type, d.event_date, d.place FROM rootspersona_indi_event l
+                JOIN rootspersona_event_detail d ON d.id=l.event_id WHERE l.indi_batch_id=? AND l.indi_id IN ($marks)
+                AND d.event_type IN ('Birth','Death','BIRT','DEAT') ORDER BY d.id");
+            $q->set_number($batch);
+            foreach ($ids as $id) {
+                $q->set($id);
+            }
+            $details = array();
+            foreach (Rootspersona_Query_Executor::execute($q) as $event) {
+                $key = 0 === stripos($event['event_type'], 'bir') ? 'birth' : 'death';
+                $id = $event['indi_id'];
+                if (!empty($event['event_date']) && empty($details[$id][$key])) {
+                    $details[$id][$key] = $event['event_date'];
+                }
+                if ('birth' === $key && !empty($event['place']) && empty($details[$id]['place'])) {
+                    $details[$id]['place'] = $event['place'];
+                }
+            }
+            foreach ($rows as &$row) {
+                if ('person' === $row['kind'] && isset($details[$row['id']])) {
+                    $row += $details[$row['id']];
+                }
+            }
+            unset($row);
+        }
+        return $rows;
+    }
+
     public function get_top_x_surnames($cnt)
     {
         if (!isset($cnt) || empty($cnt)) $cnt = 10;
@@ -263,6 +356,8 @@ class Rootspersona_Persona_Mysql_Dao extends Rootspersona_Mysql_DAO
         $sql_query->set($privacy);
         $sql_query->set($privacy == 'Exc' ? $name : '');
         $result = $this->execute_update($sql_query);
+        // Editing one person can also change the parents and spouses cached for other family members.
+        unset(self::$_pcache[$batch_id]);
         delete_transient(Rootspersona_Persona_Helper::GUEST_PRIVATE_PAGES);
         return $result;
     }

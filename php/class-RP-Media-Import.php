@@ -386,6 +386,58 @@ class Rootspersona_Media_Import {
 		return 'placed';
 	}
 
+    /**
+     * Read or replace photo attributes on this person's shortcodes, preserving the surrounding page
+     * and each widget's part, template and custom attributes.
+     */
+    public static function editor_photo_tags($text, $id, $batch, $photos = null, &$found = array()) {
+        return preg_replace_callback('/(?<!\[)\[rootsPersona\b([^\]]*)\](?!\])/i', static function ($match) use ($id, $batch, $photos, &$found) {
+            $atts = array();
+            foreach (self::parse_atts($match[1]) as $pair) { $atts[strtolower($pair[0])] = $pair[1]; }
+            if ((string) ($atts['personid'] ?? '') !== (string) $id || (int) ($atts['batchid'] ?? 1) !== (int) $batch) { return $match[0]; }
+            $part = strtolower($atts['part'] ?? 'all');
+            $accept = static function ($name) use ($part) {
+                if (!preg_match('/^pic(?:cap|file)(\d+)(?:_(?:desc|caption|text|text_format))?$/iD', $name, $m)) { return false; }
+                return 'all' === $part || ((int) $m[1] === 1 ? 'intro' === $part : in_array($part, array('photos','rest'), true));
+            };
+            foreach ($atts as $name => $val) {
+                if ($accept($name)) { $found[$name] = html_entity_decode($val, ENT_QUOTES, 'UTF-8'); }
+            }
+            if (null === $photos) { return $match[0]; }
+            $body = $match[1];
+            $end = preg_match('/\s*\/\s*$/', $body, $tail) ? $tail[0] : '';
+            if ($end) { $body = substr($body, 0, -strlen($end)); }
+            // Match whole attributes so photo-like strings inside another value stay literal.
+            $body = preg_replace_callback('/\s+([\w-]+)\s*=\s*(?:"[^"]*"|\'[^\']*\'|[^\s\'"]+)/', static function ($attr) use ($accept) {
+                return $accept($attr[1]) ? '' : $attr[0];
+            }, $body);
+            foreach ($photos as $name => $value) {
+                if ($accept($name)) { $body .= ' ' . $name . "='" . self::att_value(esc_attr($value)) . "'"; }
+            }
+            return '[rootsPersona' . $body . $end . ']';
+        }, $text);
+    }
+
+    public static function editor_builder_photos($page, $id, $batch, $photos = null) {
+        $found = array();
+        if ('builder' !== get_post_meta($page, '_elementor_edit_mode', true)) { return $found; }
+        $raw = get_post_meta($page, '_elementor_data', true);
+        $data = is_string($raw) ? json_decode($raw, true) : $raw;
+        if (!is_array($data)) { return $found; }
+        $changed = false;
+        array_walk_recursive($data, static function (&$value) use ($id, $batch, $photos, &$found, &$changed) {
+            if (is_string($value) && false !== stripos($value, '[rootsPersona')) {
+                $new = self::editor_photo_tags($value, $id, $batch, $photos, $found);
+                if ($new !== $value) { $value = $new; $changed = true; }
+            }
+        });
+        if ($changed) {
+            update_post_meta($page, '_elementor_data', wp_slash(wp_json_encode($data)));
+            delete_post_meta($page, '_elementor_element_cache');
+        }
+        return $found;
+    }
+
 	private static function tag( $atts ) {
 		$tag = '[rootsPersona';
 		foreach ( $atts as $a ) {

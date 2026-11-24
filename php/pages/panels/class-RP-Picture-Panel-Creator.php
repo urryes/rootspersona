@@ -166,84 +166,51 @@ class Rootspersona_Picture_Panel_Creator
      * @param array $options
      * @return string
      */
-    public static function create_for_edit($persona, $options)
-    {
-        $default = $options['plugin_url'] . '/images/boy-silhouette.gif';
-        if (isset($persona->gender) && $persona->gender == 'F') {
-            $default = $options['plugin_url'] . '/images/girl-silhouette.gif';
-        }
-        $block = '<div class="rp_truncate">'
-            . Rootspersona_Persona_Helper::get_banner($options, 'Picture Gallery')
-            . '<div class="rp_pictures">';
-
-        // The photos the page has, then free places; "Add photo" makes more.
-        $last = 0;
-        foreach ((array) $persona->picfiles as $k => $f) {
-            if ($k > 0 && trim((string) $f) !== '' && strpos($f, '-silhouette.gif') === false) {
-                $last = max($last, (int) $k);
-            }
-        }
-        $cnt = max(6, $last + 3);
-        for ($idx = 1; $idx <= $cnt; $idx++) {
-            $stored = isset ($persona->picfiles[$idx]) ? $persona->picfiles[$idx] : $default;
-            $full = $stored;
-            $full_for_link = $stored;
-
-            // Try to show thumbnail in admin as well and recover full-size URL
-            $thumb = $stored;
-            if (function_exists('attachment_url_to_postid')) {
-                $att_id = attachment_url_to_postid($stored);
-                if ($att_id) {
-                    // Prefer FULL URL in the hidden input so saving updates shortcode correctly.
-                    $full_img = wp_get_attachment_image_src($att_id, 'full');
-                    if ($full_img && is_array($full_img) && !empty($full_img[0])) {
-                        $full_for_link = $full_img[0];
-                        $full = $full_img[0];
-                    }
-                    $img = wp_get_attachment_image_src($att_id, 'thumbnail');
-                    if ($img && is_array($img) && !empty($img[0])) {
-                        $thumb = $img[0];
-                    }
+    public static function create_for_edit($persona, $options) {
+        $row = static function ($index, $file, $slot) use ($persona) {
+            $portrait = 1 === $index;
+            $thumb = $file;
+            if ($file) {
+                $attachment = attachment_url_to_postid($file);
+                if ($attachment) {
+                    $thumb = wp_get_attachment_image_url($attachment, 'thumbnail') ?: $file;
                 }
             }
-
-            // Fallback: if attachment not resolved, попробуем убрать -WxH у миниатюры для полного URL.
-            if ($full === $stored) {
-                if (preg_match('~^(.*)-\d+x\d+(\.[^.]+)$~', $stored, $m)) {
-                    $candidate = $m[1] . $m[2];
-                    $full = $candidate;
-                }
-            }
-
-            $i = $idx + 1;
-            $fallback = esc_url($default);
-            
-            // Индивидуальные настройки для этого слота фото
-            $show_desc = isset($persona->picdescs[$idx]) && $persona->picdescs[$idx] == '1';
-            $show_cap  = isset($persona->piccaptions[$idx]) && $persona->piccaptions[$idx] == '1';
-            $pictext_format = isset($persona->pictext_formats[$idx]) && $persona->pictext_formats[$idx] === 'txt' ? 'txt' : 'html';
-            
-            $block .= '<div class="rp_picture" style="text-align:center;margin-bottom:15px;">'
-                . '<a href="' . esc_url($full_for_link) . '"><img id="img_' . $i . '" class="rp-edit-pic" width="100px" src="' . esc_url($thumb) . '" data-fallback="' . $fallback . '"/></a>'
-                . '<input id="img_path_' . $i . '" type="hidden" name="img_path_' . $i . '" value="' . esc_attr($full) . '"/>'
-                . '<br/><input class="submitPersonForm" id="img_' . $i . '_upload_button" type="button" value="Browse" />'
-                . '<div class="rp_caption"><textarea id="cap_' . $i . '" name="cap_' . $i . '" cols="12" rows="2">'
-                . (isset($persona->piccaps[$idx]) ? esc_textarea($persona->piccaps[$idx]) : '&#160;')
-                . '</textarea></div>'
-                . '<div style="margin-top:6px;text-align:left;font-size:11px;border-top:1px solid #ddd;padding-top:4px;">'
-                . '<div style="margin-bottom:2px;"><label><input type="checkbox" name="rp_show_picdesc_' . $i . '" value="1"' . ($show_desc ? ' checked="checked"' : '') . ' /> ' . __('Description', 'rootspersona') . '</label></div>'
-                . '<div style="margin-bottom:2px;"><label><input type="checkbox" name="rp_show_piccaption_' . $i . '" value="1"' . ($show_cap ? ' checked="checked"' : '') . ' /> ' . __('Caption', 'rootspersona') . '</label></div>'
-                . '<div style="margin-top:4px;">'
-                . '<label style="margin-right:4px;"><input type="radio" name="rp_pictext_format_' . $i . '" value="txt"' . ($pictext_format === 'txt' ? ' checked="checked"' : '') . ' /> TXT</label>'
-                . '<label><input type="radio" name="rp_pictext_format_' . $i . '" value="html"' . ($pictext_format === 'html' ? ' checked="checked"' : '') . ' /> HTML</label>'
-                . '</div>'
-                . '</div>'
-                . '</div>';
-        }
-
-        $block .= '</div>'
-            . '<p><input type="button" class="submitPersonForm rp-add-picture" value="' . esc_attr__('Add photo', 'rootspersona') . '" /></p>'
-            . "</div>";
-        return $block;
+            $caption = $persona->piccaps[$slot] ?? '';
+            $format = $persona->pictext_formats[$slot] ?? 'html';
+            ?>
+            <div class="rp-photo" data-slot="<?php echo esc_attr($index); ?>">
+                <?php if ($portrait) : ?><h3><?php esc_html_e('Portrait', 'rootspersona'); ?></h3><?php endif; ?>
+                <input type="hidden" name="img_path_<?php echo esc_attr($index); ?>" value="<?php echo esc_attr($file); ?>">
+                <input type="hidden" name="rp_pictext_<?php echo esc_attr($index); ?>" value="<?php echo esc_attr($persona->pictexts[$slot] ?? ''); ?>">
+                <a class="rp-photo-preview" <?php if ($file) : ?>href="<?php echo esc_url($file); ?>"<?php else : ?>hidden<?php endif; ?>><img alt="<?php esc_attr_e('Photo preview', 'rootspersona'); ?>" <?php if ($file) : ?>src="<?php echo esc_url($thumb); ?>"<?php endif; ?>></a>
+                <button type="button" class="button rp-choose-photo"><?php echo esc_html($portrait ? __('Choose portrait', 'rootspersona') : __('Choose a photo', 'rootspersona')); ?></button>
+                <div class="rp-photo-options" <?php echo $file || trim($caption) ? '' : 'hidden'; ?>>
+                    <label><?php esc_html_e('Photo caption', 'rootspersona'); ?><textarea rows="2" name="cap_<?php echo esc_attr($index); ?>"><?php echo esc_textarea($caption); ?></textarea></label>
+                    <label><input type="checkbox" name="rp_show_picdesc_<?php echo esc_attr($index); ?>" value="1" <?php checked($persona->picdescs[$slot] ?? '', '1'); ?>> <?php esc_html_e('Show description', 'rootspersona'); ?></label>
+                    <label><input type="checkbox" name="rp_show_piccaption_<?php echo esc_attr($index); ?>" value="1" <?php checked($persona->piccaptions[$slot] ?? '', '1'); ?>> <?php esc_html_e('Show caption', 'rootspersona'); ?></label>
+                    <fieldset><legend><?php esc_html_e('Text format', 'rootspersona'); ?></legend>
+                        <label><input type="radio" name="rp_pictext_format_<?php echo esc_attr($index); ?>" value="txt" <?php checked($format, 'txt'); ?>> <?php esc_html_e('Plain text', 'rootspersona'); ?></label>
+                        <label><input type="radio" name="rp_pictext_format_<?php echo esc_attr($index); ?>" value="html" <?php checked($format, 'html'); ?>> <?php esc_html_e('HTML markup', 'rootspersona'); ?></label>
+                    </fieldset>
+                </div>
+            </div>
+            <?php
+        };
+        $files = (array) $persona->picfiles;
+        $slots = array_unique(array_merge(array(0), array_keys($files), array_keys((array) $persona->piccaps)));
+        sort($slots, SORT_NUMERIC);
+        ob_start(); ?>
+        <section class="rp-editor-section"><h2><?php esc_html_e('Photos', 'rootspersona'); ?></h2>
+            <div class="rp-photos"><?php foreach ($slots as $slot) {
+                $file = $files[$slot] ?? '';
+                if (false !== strpos($file, '-silhouette.gif')) { $file = ''; }
+                if (0 === $slot || $file || !empty($persona->piccaps[$slot])) { $row($slot + 1, $file, $slot); }
+            } ?></div>
+            <template id="rp-photo-template"><?php $row('__INDEX__', '', -1); ?></template>
+            <button type="button" class="button" id="rp-add-photo"><?php esc_html_e('Add photo', 'rootspersona'); ?></button>
+        </section>
+        <?php return ob_get_clean();
     }
+
 }

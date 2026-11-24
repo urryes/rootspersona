@@ -3878,11 +3878,9 @@ msgctxt "kinship chain"
 msgid "her %s"
 msgstr "её %s"
 
-
 #: js/rootspersona-book-block.js
 msgid "A link to the printable family book."
 msgstr "Ссылка на семейную книгу для печати."
-
 
 #: js/rootspersona-book-block.js
 msgid "Link text"
@@ -4023,3 +4021,315 @@ msgstr "Имя"
 
 msgid "Life dates"
 msgstr "Годы жизни"
+
+msgid "Adult Christening"
+msgstr "Крещение во взрослом возрасте"
+
+msgid "Annulment"
+msgstr "Аннулирование брака"
+
+msgid "Bar Mitzvah"
+msgstr "Бар-мицва"
+
+msgid "Bas Mitzvah"
+msgstr "Бат-мицва"
+
+msgid "Blessing"
+msgstr "Благословение"
+
+msgid "Caste"
+msgstr "Каста"
+
+msgid "Christening"
+msgstr "Крестины"
+
+msgid "Confirmation"
+msgstr "Конфирмация"
+
+msgid "Cremation"
+msgstr "Кремация"
+
+msgid "Divorce Filed"
+msgstr "Заявление о разводе"
+
+msgid "Engagement"
+msgstr "Помолвка"
+
+msgid "Event"
+msgstr "Событие"
+
+msgid "Fact"
+msgstr "Факт"
+
+msgid "First Communion"
+msgstr "Первое причастие"
+
+msgid "Graduation"
+msgstr "Окончание учёбы"
+
+msgid "Head of House"
+msgstr "Глава семьи"
+
+msgid "Marriage Bann"
+msgstr "Оглашение о браке"
+
+msgid "Marriage Contract"
+msgstr "Брачный договор"
+
+msgid "Marriage License"
+msgstr "Разрешение на брак"
+
+msgid "Marriage Settlement"
+msgstr "Брачное соглашение"
+
+msgid "Nationality"
+msgstr "Национальность"
+
+msgid "Naturalization"
+msgstr "Получение гражданства"
+
+msgid "Nobility Title"
+msgstr "Дворянский титул"
+
+msgid "Possessions"
+msgstr "Имущество"
+
+msgid "Probate"
+msgstr "Утверждение завещания"
+
+msgid "Retirement"
+msgstr "Выход на пенсию"
+
+msgid "Social Security Nbr"
+msgstr "Номер социального страхования"
+
+msgid "Will"
+msgstr "Завещание"
+
+msgid "Ordination"
+msgstr "Рукоположение"
+
+msgid "Persona editor"
+msgstr "Редактор персоны"
+
+msgid "Personal details"
+msgstr "Личные данные"
+
+msgid "New person"
+msgstr "Новая персона"
+
+msgid "Given names"
+msgstr "Имя и отчество"
+
+msgid "Nickname"
+msgstr "Прозвище"
+
+msgid "Name prefix"
+msgstr "Обращение или титул перед именем"
+
+msgid "Name suffix"
+msgstr "Добавление после имени"
+
+msgid "Full name"
+msgstr "Полное имя"
+
+msgid "Sex"
+msgstr "Пол"
+
+msgid "Male"
+msgstr "Мужской"
+
+msgid "Female"
+msgstr "Женский"
+
+msgid "Additional names and tree identifiers"
+msgstr "Дополнительные имена и номера в древе"
+
+msgid "Person ID"
+msgstr "Номер персоны"
+
+msgid "Tree number"
+msgstr "Номер древа"
+
+msgid "Father not specified"
+msgstr "Отец не указан"
+
+msgid "Mother not specified"
+msgstr "Мать не указана"
+
+msgid "Choose a father"
+msgstr "Выбрать отца"
+
+msgid "Choose a mother"
+msgstr "Выбрать мать"
+
+msgid "Choose a parent couple"
+msgstr "Выбрать пару родителей"
+
+msgid "Choose both parents from one family"
+msgstr "Выбрать обоих родителей из одной семьи"
+
+msgid "Remove parent links"
+msgstr "Убрать связь с родителями"
+
+msgid "Spouses and children"
+msgstr "Супруги и дети"
+
+msgid "Remove spouse link"
+msgstr "Убрать связь с супругом"
+
+msgid "Choose a spouse"
+msgstr "Выбрать супруга или супругу"
+
+msgid "Search by name"
+msgstr "Поиск по имени"
+
+msgid "Enter a first name or surname"
+msgstr "Введите имя или фамилию"
+
+msgid "Existing family"
+msgstr "Существующая семья"
+
+msgid "Event type"
+msgstr "Вид события"
+
+msgid "Event name"
+msgstr "Название события"
+
+msgid "Custom event"
+msgstr "Другое событие"
+
+msgid "Place"
+msgstr "Место"
+
+msgid "Remove event"
+msgstr "Убрать событие"
+
+msgid "Life events"
+msgstr "События жизни"
+
+msgid "Add event"
+msgstr "Добавить событие"
+
+msgid "Biography text"
+msgstr "Текст биографии"
+
+msgid "Note %d"
+msgstr "Заметка %d"
+
+msgid "Plain text"
+msgstr "Обычный текст"
+
+msgid "HTML markup"
+msgstr "Разметка HTML"
+
+msgid "Text format"
+msgstr "Формат текста"
+
+msgid "Portrait"
+msgstr "Портрет"
+
+msgid "Photo preview"
+msgstr "Предпросмотр фотографии"
+
+msgid "Choose portrait"
+msgstr "Выбрать портрет"
+
+msgid "Choose a photo"
+msgstr "Выбрать фотографию"
+
+msgid "Use this photo"
+msgstr "Использовать фотографию"
+
+msgid "Photo caption"
+msgstr "Подпись к фотографии"
+
+msgid "Show description"
+msgstr "Показывать описание"
+
+msgid "Show caption"
+msgstr "Показывать подпись"
+
+msgid "Visibility"
+msgstr "Кто видит страницу"
+
+msgid "Use the tree privacy settings"
+msgstr "По настройкам древа"
+
+msgid "Visible to administrators only"
+msgstr "Только администраторы"
+
+msgid "Visible to signed-in users"
+msgstr "Пользователи, которые вошли на сайт"
+
+msgid "Visible to everyone, including for living people"
+msgstr "Все посетители, в том числе для ныне живущих персон"
+
+msgid "Exclude this person"
+msgstr "Исключить персону из публикации"
+
+msgid "Remove the page and exclude this person from future imports?"
+msgstr "Убрать страницу с сайта и исключить персону из следующих загрузок?"
+
+msgid "Discard changes"
+msgstr "Отменить изменения"
+
+msgid "Unsaved changes"
+msgstr "Есть несохранённые изменения"
+
+msgid "Saving changes…"
+msgstr "Сохраняю изменения…"
+
+msgid "Changes saved."
+msgstr "Изменения сохранены."
+
+msgid "Could not save changes. Please try again."
+msgstr "Не удалось сохранить изменения. Попробуйте ещё раз."
+
+msgid "Search failed. Please try again."
+msgstr "Не удалось выполнить поиск. Попробуйте ещё раз."
+
+msgid "No matches. Try another name."
+msgstr "Совпадений нет. Попробуйте другое имя или фамилию."
+
+msgid "Matches found: %d. Use the arrow keys to choose."
+msgstr "Найдено вариантов: %d. Используйте стрелки для выбора."
+
+msgid "Edit tree data"
+msgstr "Редактировать данные древа"
+
+msgid "Enter a name for the custom event."
+msgstr "Введите название события."
+
+msgid "The family has changed. Reload the editor and choose the relationship again."
+msgstr "Сведения о семье изменились. Обновите редактор и выберите связь ещё раз."
+
+msgid "Could not create the person page."
+msgstr "Не удалось создать страницу персоны."
+
+msgid "Could not update the person page."
+msgstr "Не удалось обновить страницу персоны."
+
+msgid "Could not move the page to the Trash."
+msgstr "Не удалось переместить страницу в корзину."
+
+msgid "Person page not found."
+msgstr "Страница персоны не найдена."
+
+msgid "Error saving record."
+msgstr "Не удалось сохранить данные персоны."
+
+msgid "RootsPersona tools"
+msgstr "Инструменты RootsPersona"
+
+msgctxt "life event"
+msgid "Birth"
+msgstr "Рождение"
+
+msgctxt "life event"
+msgid "Death"
+msgstr "Смерть"
+
+msgctxt "life event"
+msgid "Marriage"
+msgstr "Брак"

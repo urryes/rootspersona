@@ -307,116 +307,75 @@ class Rootspersona_Group_Sheet_Panel_Creator
         return $block;
     }
 
-    public static function create_for_edit($persona, $options)
-    {
-        $father = '';
-        $mother = '';
-        $fid = '';
-        $mid = '';
-
-        $block = '<div class="rp_truncate">'
-            . '<div class="rp_header" style="overflow:hidden;margin:10px;">'
-            . '<input type="hidden" id="rp_famc" name="rp_famc" value="' . esc_attr( $persona->famc ) . '">';
-
-        //if(isset($persona->ancestors)) {
-        if (isset($persona->ancestors[2])) {
-            $father = $persona->ancestors[2]->full_name;
-            $fid = $persona->ancestors[2]->id;
-        }
-        if (isset($persona->ancestors[3])) {
-            $mother = $persona->ancestors[3]->full_name;
-            $mid = $persona->ancestors[2]->id;
-        }
-
-
-        $u = 'style="display:none;"';
-        $l1 = '';
-        $l2 = '';
-        if ((isset($persona->ancestors[2]) && $persona->ancestors[2]->full_name != '?')) {
-            $l1 = 'style="display:none;"';
-            $u = '';
-        }
-        if ((isset($persona->ancestors[3]) && $persona->ancestors[3]->full_name != '?')) {
-            $l2 = 'style="display:none;"';
-            $u = '';
-        }
-
-        $block .= '<div><span style="font-weight:bold;font-size:14px;display:inline-block;width:20.6em;">Parents:</span>'
-            . '<input id="rp_unlink_parents" name="rp_unlink_parents" class="submitPersonForm js-rp-unlink-parents" type="button" value="'
-            . __('Unlink from Parents', 'rootspersona') . '" ' . $u . '>'
-            . '<input id="rp_link_parents1" name="rp_link_parents1" class="submitPersonForm js-rp-link-parents" type="button" data-seq="1" value="'
-            . __('Link to a Father', 'rootspersona') . '" ' . $l1 . '>'
-            . '<input id="rp_link_parents2" name="rp_link_parents2" class="submitPersonForm js-rp-link-parents" type="button" data-seq="2" value="'
-            . __('Link to a Mother', 'rootspersona') . '" ' . $l2 . '>'
-            . "<input id='rp_father_id' name='rp_father_id' type='hidden'/>"
-            . "<input id='rp_mother_id' name='rp_mother_id' type='hidden'/>"
-            . "<input style='display:none;' id='parental_text' name='parental_text' type='text' width='120'/>"
-            . "<input style='display:none;' id='parental_gender' name='parental_gender' type='hidden'/></div>"
-            . '<div style="margin-left:10px;"><span style="font-weight:bold;font-style:italic;display:inline-block;width:5em;">Father: </span>'
-            . '<span id="rp_father">' . esc_html( $father ) . '</span></div>'
-            . '<div style="margin-left:10px;"><span style="font-weight:bold;font-style:italic;display:inline-block;width:5em;">Mother: </span>'
-            . '<span id="rp_mother">' . esc_html( $mother ) . '</span></div>';
-        //}
-
-        if ($persona->fams == null) {
-            $cnt = (isset($persona->marriages) ? count($persona->marriages) : 0);
-            $block .= '<div style="margin-top:10px;">'
-                . '<span style="font-weight:bold;font-size:14px;">Family Groups:</span></div>';
-
-            for ($idx = 0; $idx < $cnt; $idx++) {
-                $marriage = $persona->marriages[$idx];
-
-                $associated = '';
-                $sid = '';
-                $sseq = '';
-                if ($marriage['spouse1']->id == $persona->id) {
-                    $associated = $marriage['spouse2']->full_name;
-                    $sid = $marriage['spouse2']->id;
-                    $sseq = 2;
-                } else {
-                    $associated = $marriage['spouse1']->full_name;
-                    $sid = $marriage['spouse1']->id;
-                    $sseq = 1;
-                }
-                $block .= '<div id="rp_group_' . $idx . '" name="rp_group_' . $idx . '">'
-                    . '<div style="margin-left:10px;"><span style="display:inline-block;width:23.5em;">Family ' . esc_html( $marriage['fams'] ) . '</span>'
-                    . '<input type="hidden" id="rp_sseq_' . (int) $idx . '" name="rp_sseq_' . (int) $idx . '" value="' . esc_attr( $sseq ) . '">'
-                    . '<input type="hidden" id="rp_sid_' . (int) $idx . '" name="rp_sid_' . (int) $idx . '" value="' . esc_attr( $sid ) . '">'
-                    . '<input type="hidden" class="rp_fams" id="rp_fams_' . (int) $idx . '" name="rp_fams_' . (int) $idx . '" value="' . esc_attr( $marriage['fams'] ) . '">'
-                    . '<input id="rp_fams_unlink_' . $idx . '" name="rp_fams_unlink_' . $idx . '" class="submitPersonForm js-rp-unlink-spouse" type="button" data-fid="rp_fams_' . $idx . '" value="'
-                    . __('Unlink from this Spouse', 'rootspersona') . '"></div>'
-                    . '<div style="margin-left:20px;"><span style="font-weight:bold;font-style:italic;display:inline-block;width:5em;">Spouse: </span>' . esc_html( $associated ) . '</div>';
-                if(!empty($marriage['children'])) {
-                    $cnt2 = count($marriage['children']);
-
-                    if ($cnt2 > 0) {
-                        $block .= '<div style="margin-left:20px;font-weight:bold;font-style:italic;display:inline-block;width:5em;">Children: </div>';
-                        for ($idx2 = 0; $idx2 < $cnt2; $idx2++) {
-                            $child = $marriage['children'][$idx2];
-                            $child->full_name;
-                            $block .= '<div style="margin-left:40px;">' . esc_html( $child->full_name ) . '</div>';
-                        }
-                    }
-                    $block .= '</div>';
-                }
-            }
-            $block .= '<div><span style="display:inline-block;width:24em;">&#160;</span>'
-                . '<input id="spousal_link" name="spousal_link" class="submitPersonForm js-rp-link-spouse" type="button" value="'
-                . __('Link to a Spouse', 'rootspersona')
-                . '">'
-                . "<input style='display:none;' id='spousal_text' name='spousal_text' type='text' width='120'/></div>";
-        } else if ($persona->fams == '-1') {
-            $block .= '<input type="hidden" id="rp_sseq_0" name="rp_sseq_0" value="' . esc_attr( $persona->sseq ) . '">'
-                . '<input type="hidden" id="rp_child_0" name="rp_child_0" value="' . esc_attr( $persona->child ) . '">';
-        } else {
-            $block .= '<input type="hidden" id="rp_sseq_0" name="rp_sseq_0" value="' . esc_attr( $persona->sseq ) . '">'
-                . '<input type="hidden" id="rp_sid_0" name="rp_sid_0" value="' . esc_attr( $persona->spouse ) . '">'
-                . '<input type="hidden" class="rp_fams" id="rp_fams_0" name="rp_fams_0" value="' . esc_attr( $persona->fams ) . '">'
-                . '<input type="hidden" id="rp_child_0" name="rp_child_0" value="' . esc_attr( $persona->child ) . '">';
-        }
-
-        $block .= '</div></div>';
-        return $block;
+    public static function create_for_edit($persona, $options) {
+        $father = $persona->ancestors[2]->full_name ?? '';
+        $mother = $persona->ancestors[3]->full_name ?? '';
+        $has_father = '' !== $father && '?' !== $father;
+        $has_mother = '' !== $mother && '?' !== $mother;
+        ob_start();
+        ?>
+        <section class="rp-editor-section rp-family-editor">
+            <h2><?php esc_html_e('Family', 'rootspersona'); ?></h2>
+            <input type="hidden" name="rp_famc" id="rp_famc" value="<?php echo esc_attr($persona->famc); ?>">
+            <input type="hidden" name="rp_original_famc" value="<?php echo esc_attr($persona->famc); ?>">
+            <input type="hidden" name="rp_father_id" id="rp_father_id">
+            <input type="hidden" name="rp_mother_id" id="rp_mother_id">
+            <div class="rp-parents">
+            <?php foreach (array('father', 'mother') as $role) :
+                $known = 'father' === $role ? $has_father : $has_mother;
+                $name = 'father' === $role ? $father : $mother;
+                $empty = 'father' === $role ? __('Father not specified', 'rootspersona') : __('Mother not specified', 'rootspersona');
+                ?>
+                <div><h3><?php echo esc_html('father' === $role ? __('Father', 'rootspersona') : __('Mother', 'rootspersona')); ?></h3>
+                    <p id="rp_<?php echo esc_attr($role); ?>" data-id="<?php echo esc_attr($known ? ('father' === $role ? $persona->father : $persona->mother) : ''); ?>"><?php echo esc_html($known ? $name : $empty); ?></p>
+                    <button type="button" class="button" data-relative="<?php echo esc_attr($role); ?>" aria-controls="rp-relative-picker" aria-expanded="false" <?php echo $known ? 'hidden' : ''; ?>>
+                        <?php echo esc_html('father' === $role ? __('Choose a father', 'rootspersona') : __('Choose a mother', 'rootspersona')); ?></button>
+                </div>
+            <?php endforeach; ?>
+            </div>
+            <button type="button" class="button-link" data-relative="pair" aria-controls="rp-relative-picker" aria-expanded="false" <?php echo $has_father || $has_mother ? 'hidden' : ''; ?>><?php esc_html_e('Choose both parents from one family', 'rootspersona'); ?></button>
+            <button type="button" class="button-link" id="rp-clear-parents" <?php echo $has_father || $has_mother || $persona->famc ? '' : 'hidden'; ?>><?php esc_html_e('Remove parent links', 'rootspersona'); ?></button>
+            <div id="rp-parent-search-anchor"></div>
+            <?php if (empty($persona->fams)) : ?>
+                <h3><?php esc_html_e('Spouses and children', 'rootspersona'); ?></h3>
+                <input type="hidden" name="rp_original_spouses" value="<?php echo esc_attr(wp_json_encode(array_column((array) $persona->marriages, 'fams'))); ?>">
+                <div id="rp-marriages">
+                <?php foreach ((array) $persona->marriages as $i => $family) :
+                    $seq = $family['spouse1']->id === $persona->id ? 2 : 1;
+                    $other = $family['spouse' . $seq];
+                    ?>
+                    <div class="rp-marriage">
+                        <input type="hidden" name="rp_sseq_<?php echo (int) $i; ?>" value="<?php echo (int) $seq; ?>">
+                        <input type="hidden" name="rp_sid_<?php echo (int) $i; ?>" value="<?php echo esc_attr($other->id); ?>">
+                        <input type="hidden" name="rp_fams_<?php echo (int) $i; ?>" value="<?php echo esc_attr($family['fams']); ?>">
+                        <strong><?php echo esc_html($other->full_name ?: __('Unknown', 'rootspersona')); ?></strong>
+                        <button type="button" class="button-link rp-remove-spouse"><?php esc_html_e('Remove spouse link', 'rootspersona'); ?></button>
+                        <?php if (!empty($family['children'])) : ?>
+                            <p><?php esc_html_e('Children', 'rootspersona'); ?></p><ul>
+                            <?php foreach ($family['children'] as $child) : ?><li><?php echo esc_html($child->full_name); ?></li><?php endforeach; ?>
+                            </ul>
+                        <?php endif; ?>
+                    </div>
+                <?php endforeach; ?></div>
+                <button type="button" class="button" data-relative="spouse" aria-controls="rp-relative-picker" aria-expanded="false"><?php esc_html_e('Choose a spouse', 'rootspersona'); ?></button>
+            <?php else : ?>
+                <input type="hidden" name="rp_sseq_0" value="<?php echo esc_attr($persona->sseq); ?>">
+                <input type="hidden" name="rp_child_0" value="<?php echo esc_attr($persona->child); ?>">
+                <?php if ('-1' !== (string) $persona->fams) : ?>
+                    <input type="hidden" name="rp_sid_0" value="<?php echo esc_attr($persona->spouse); ?>">
+                    <input type="hidden" name="rp_fams_0" value="<?php echo esc_attr($persona->fams); ?>">
+                <?php endif; ?>
+            <?php endif; ?>
+            <div id="rp-spouse-search-anchor"></div>
+            <div id="rp-relative-picker" hidden>
+                <label for="rp-relative-term" id="rp-relative-label"><?php esc_html_e('Search by name', 'rootspersona'); ?></label>
+                <input type="search" id="rp-relative-term" autocomplete="off" placeholder="<?php esc_attr_e('Enter a first name or surname', 'rootspersona'); ?>">
+                <button type="button" class="button-link" id="rp-close-search"><?php esc_html_e('Close', 'rootspersona'); ?></button>
+                <span class="description" role="status" id="rp-search-status"></span>
+            </div>
+        </section>
+        <?php
+        return ob_get_clean();
     }
 
     /**

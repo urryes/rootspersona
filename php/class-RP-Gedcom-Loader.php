@@ -411,22 +411,27 @@ class Rootspersona_Gedcom_Loader
         $indi->id = $person->id;
         $indi->batch_id = $this->batch_id;
         $indi->restriction_notice = $person->restriction;
-        if (isset($options['editMode']) && trim((string) $person->restriction) === '') {
-            // The edit form has no RESN field: keep what the import stored.
-            global $wpdb;
-            $indi->restriction_notice = $wpdb->get_var($wpdb->prepare("SELECT restriction_notice FROM {$wpdb->prefix}rootspersona_indi WHERE id = %s AND batch_id = %d", $person->id, $this->batch_id)); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+        $existing = null;
+        if (isset($options['editMode']) && !empty($person->id)) {
+            $existing = Rootspersona_Dao_Factory::get_rp_indi_dao()->load($person->id, $this->batch_id);
+            if ($existing) { $indi->restriction_notice = $existing->restriction_notice; }
         }
-        $indi->gender = $person->gender;
+        $indi->gender = $existing && !empty($options['keep_names']) ? $existing->gender : $person->gender;
         $indi->perm_rec_file_nbr = $person->perm_rec_file_nbr;
         $indi->anc_rec_file_nbr = $person->anc_file_nbr;
         $indi->auto_rec_id = $person->auto_rec_id;
         $indi->ged_change_date = $person->change_date->date;
+        if ($existing) {
+            foreach (array('perm_rec_file_nbr', 'anc_rec_file_nbr', 'auto_rec_id', 'ged_change_date') as $column) {
+                $indi->$column = $existing->$column;
+            }
+        }
         if ($this->add_only && isset($this->known['indi'][(string) $person->id])) {
             // Already in the tree: left as it is, only linked to families that are new.
             $this->link_new_families($person);
             return $person;
         }
-        if (isset($this->known['indi'][(string) $person->id])) {
+        if ($existing || isset($this->known['indi'][(string) $person->id])) {
             $need_update = true;
         } else {
             try {
@@ -449,10 +454,10 @@ class Rootspersona_Gedcom_Loader
             }
         }
         $this->fresh = $this->fresh_batch && !$need_update && !isset($options['editMode']);
-        $this->update_names($person, $options);
-        $this->update_indi_events($person, $options);
-        $this->update_family_links($person, $options);
-        $this->update_notes($person);
+        if (empty($options['keep_names'])) { $this->update_names($person, $options); }
+        if (empty($options['keep_events'])) { $this->update_indi_events($person, $options); }
+        if (empty($options['keep_family'])) { $this->update_family_links($person, $options); }
+        if (empty($options['keep_bio'])) { $this->update_notes($person); }
         if (!isset($options['editMode'])) {
             // The edit form does not carry these: only a GEDCOM import replaces them.
             $this->replace_cites('indi_cite', array('indi_id' => $person->id, 'indi_batch_id' => $this->batch_id), $person->citations);
@@ -479,6 +484,7 @@ class Rootspersona_Gedcom_Loader
         $edit = isset($options['editMode']);
         // Citations and notes of the names: replaced by an import; kept (by position) when the person is edited.
         $kept = array();
+        $name_metadata = array();
         $old_names = $this->fresh ? null : Rootspersona_Dao_Factory::get_rp_indi_name_dao()->load_list($person->id, $this->batch_id);
         if ($old_names != null && count($old_names) > 0) {
             foreach ($old_names as $name) {
@@ -489,6 +495,7 @@ class Rootspersona_Gedcom_Loader
                         continue;
                     }
                     $kept[(int) $name->seq_nbr] = (int) $name->name_id;
+                    $name_metadata[(int) $name->seq_nbr] = Rootspersona_Dao_Factory::get_rp_name_personal_dao()->load($name->name_id);
                 } else {
                     $this->delete_cites($wpdb->get_col($wpdb->prepare("SELECT cite_id FROM {$wpdb->prefix}rootspersona_name_cite WHERE name_id = %d", $name->name_id)));
                     $wpdb->delete($this->t('name_cite'), array('name_id' => $name->name_id));
@@ -503,20 +510,13 @@ class Rootspersona_Gedcom_Loader
         foreach ($person->names as $p_name) {
             $name = new Rootspersona_Name_Personal();
             $name->personal_name = mb_substr((string) $p_name->get_name(),0,119);
-            $name->name_type = $p_name->rp_name->type;
+            $name->name_type = $name_metadata[$seq]->name_type ?? $p_name->rp_name->type;
             $name->prefix = $p_name->rp_name->pieces->prefix;
-            $g_name = trim($p_name->rp_name->get_given()); // Modified by Horacio to delete trailing space from given name in GEDCOM file
-            $name->given = $g_name === null ? '' : $g_name;
-            if (strpos($g_name, '-') !== false) { // Added by Horacio to uppercase hyphenated names (begins)
-                $two_words = explode('-', $g_name);
-                $name->given = mb_convert_case($two_words[0], MB_CASE_TITLE, "UTF-8") . '-' . mb_convert_case($two_words[1], MB_CASE_TITLE, "UTF-8");
-            } else {                               // Added by Horacio to uppercase hyphenated names (end)
-                $name->given = mb_convert_case($g_name === null ? '' : $g_name, MB_CASE_TITLE, "UTF-8"); // Modified by Horacio to uppercase the first character of each word
-            } // Added by Horacio [End]
+            $name->given = mb_convert_case(trim((string) $p_name->rp_name->get_given()), MB_CASE_TITLE, 'UTF-8');
             $nick = $p_name->rp_name->pieces->nick_name;
             $nick = is_string( $nick ) ? trim( $nick ) : '';
             $name->nickname = mb_convert_case( $nick, MB_CASE_TITLE, "UTF-8" ); // Modified by Horacio to delete trailing space from given name in GEDCOM file + the first character of each word
-            $name->surname_prefix = $p_name->rp_name->pieces->surname_prefix;
+            $name->surname_prefix = $name_metadata[$seq]->surname_prefix ?? $p_name->rp_name->pieces->surname_prefix;
             $s_name = trim($p_name->rp_name->get_surname()); // Modified by Horacio to delete trailing space from given name in GEDCOM file
             $name->surname = mb_convert_case($s_name === null ? '' : $s_name, MB_CASE_TITLE, "UTF-8"); // Modified by Horacio to uppercase the first character of each word
             $name->suffix = $p_name->rp_name->pieces->suffix;
@@ -643,6 +643,10 @@ class Rootspersona_Gedcom_Loader
 
     function update_family_links($person, $options)
     {
+        if (isset($options['editMode'], $options['original_spouses'])) {
+            $this->update_editor_links($person, $options);
+            return;
+        }
         if (!$this->fresh) {
             Rootspersona_Dao_Factory::get_rp_indi_fam_dao()->delete_by_indi($person->id, $this->batch_id);
         }
@@ -750,6 +754,101 @@ class Rootspersona_Gedcom_Loader
      *
      * @param Rootspersona_Individual_Record $person
      */
+    private function update_editor_links($person, $options) {
+        global $wpdb;
+        $batch = $this->batch_id;
+        $id = $person->id;
+        $families = Rootspersona_Dao_Factory::get_rp_fam_dao();
+        $links = Rootspersona_Dao_Factory::get_rp_indi_fam_dao();
+        $individuals = Rootspersona_Dao_Factory::get_rp_indi_dao();
+        $fail = static function () { throw new RuntimeException(__('The family has changed. Reload the editor and choose the relationship again.', 'rootspersona')); };
+        $member = static function ($relative) use ($individuals, $batch, $id, $fail) {
+            if (!$relative || $relative === $id || !$individuals->load($relative, $batch)) { $fail(); }
+        };
+        $link = static function ($who, $family, $type) use ($batch, $links) {
+            if (!$who || $links->load($who, $batch, $family, $batch, $type)) { return; }
+            $row = new Rootspersona_Indi_Fam();
+            $row->indi_id = $who; $row->indi_batch_id = $batch;
+            $row->fam_id = $family; $row->fam_batch_id = $batch; $row->link_type = $type;
+            $links->insert($row);
+        };
+        $parental = $person->parental ?? null;
+        $old = $options['original_famc'];
+        $target = $person->child_family_links[0]->family_id ?? '';
+        if ($parental) {
+            foreach (array($parental->husband, $parental->wife) as $parent) {
+                if ($parent) { $member($parent); }
+            }
+            if ($parental->husband && $parental->husband === $parental->wife) { $fail(); }
+            $parental->batch_id = $batch;
+            if ('-1' === $parental->id) {
+                $parental->id = null;
+                $target = $this->add_fam($parental, $options);
+            } else {
+                $target = $parental->id;
+                $family = $families->load($target, $batch);
+                if (!$family) { $fail(); }
+                if ($parental->husband) {
+                    if ($family->spouse1 && $family->spouse1 !== $parental->husband || $family->spouse2 === $parental->husband) { $fail(); }
+                    $families->update_spouse1($parental);
+                }
+                if ($parental->wife) {
+                    if ($family->spouse2 && $family->spouse2 !== $parental->wife || $family->spouse1 === $parental->wife) { $fail(); }
+                    $families->update_spouse2($parental);
+                }
+            }
+            $link($parental->husband, $target, 'S');
+            $link($parental->wife, $target, 'S');
+        }
+        if ($old !== (string) $target) {
+            if ($old) {
+                $links->delete($id, $batch, $old, $batch, 'C');
+                $wpdb->delete($this->t('fam_child'), array('child_id' => $id, 'indi_batch_id' => $batch, 'fam_id' => $old, 'fam_batch_id' => $batch));
+            }
+            if ($target) {
+                $family = $families->load($target, $batch);
+                if (!$family || $family->spouse1 === $id || $family->spouse2 === $id) { $fail(); }
+                $link($id, $target, 'C');
+                $record = new Rootspersona_Family_Record();
+                $record->id = $target; $record->children = array($id);
+                $this->add_missing_children($record);
+            }
+        }
+
+        $kept = array();
+        foreach ((array) $person->spouse_family_links as $spouse) {
+            $family_id = $spouse->family_id;
+            if ($family_id && in_array($family_id, $options['original_spouses'], true)) {
+                $kept[] = $family_id;
+                continue;
+            }
+            $member($spouse->spouse_id);
+            $record = new Rootspersona_Family_Record();
+            $record->id = $family_id;
+            $record->batch_id = $batch;
+            $other_is_father = 1 === (int) $spouse->spouse_seq;
+            $record->husband = $other_is_father ? $spouse->spouse_id : $id;
+            $record->wife = $other_is_father ? $id : $spouse->spouse_id;
+            if ($family_id) {
+                $family = $families->load($family_id, $batch);
+                if (!$family || ($other_is_father ? ($family->spouse1 !== $spouse->spouse_id || $family->spouse2) : ($family->spouse2 !== $spouse->spouse_id || $family->spouse1))) { $fail(); }
+                if ($other_is_father) { $families->update_spouse2($record); } else { $families->update_spouse1($record); }
+            } else {
+                $family_id = $this->add_fam($record, $options);
+            }
+            $link($id, $family_id, 'S');
+            $link($spouse->spouse_id, $family_id, 'S');
+            $kept[] = $family_id;
+        }
+        foreach (array_diff($options['original_spouses'], $kept) as $removed) {
+            $keys = array('id' => $removed, 'batch_id' => $batch);
+            foreach (array(1, 2) as $slot) {
+                $wpdb->update($this->t('fam'), array('spouse' . $slot => null, 'indi_batch_id_' . $slot => null), $keys + array('spouse' . $slot => $id));
+            }
+            $links->delete($id, $batch, $removed, $batch, 'S');
+        }
+    }
+
     function update_notes($person)
     {
         if (!$this->fresh) {
@@ -1457,6 +1556,9 @@ class Rootspersona_Gedcom_Loader
                 'place_lat'      => $same_place ? $row['place_lat'] : null,
                 'place_long'     => $same_place ? $row['place_long'] : null,
                 'addr_id'        => $row['addr_id'],
+                'resp_agency'    => $row['resp_agency'],
+                'religious_aff'  => $row['religious_aff'],
+                'restriction_notice' => $row['restriction_notice'],
             ), array('id' => $new_id));
             $wpdb->update($this->t('event_detail'), array('addr_id' => null), array('id' => $old));
             $wpdb->update($this->t('event_cite'), array('event_id' => $new_id), array('event_id' => $old));

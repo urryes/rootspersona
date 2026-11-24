@@ -2792,7 +2792,6 @@ msgstr ""
 msgid "Zoom out"
 msgstr ""
 
-
 #: php/class-RP-Chart.php
 #, php-format
 msgid "Photos: %1$d of %2$d found."
@@ -4011,4 +4010,316 @@ msgid "Given name"
 msgstr ""
 
 msgid "Life dates"
+msgstr ""
+
+msgid "Adult Christening"
+msgstr ""
+
+msgid "Annulment"
+msgstr ""
+
+msgid "Bar Mitzvah"
+msgstr ""
+
+msgid "Bas Mitzvah"
+msgstr ""
+
+msgid "Blessing"
+msgstr ""
+
+msgid "Caste"
+msgstr ""
+
+msgid "Christening"
+msgstr ""
+
+msgid "Confirmation"
+msgstr ""
+
+msgid "Cremation"
+msgstr ""
+
+msgid "Divorce Filed"
+msgstr ""
+
+msgid "Engagement"
+msgstr ""
+
+msgid "Event"
+msgstr ""
+
+msgid "Fact"
+msgstr ""
+
+msgid "First Communion"
+msgstr ""
+
+msgid "Graduation"
+msgstr ""
+
+msgid "Head of House"
+msgstr ""
+
+msgid "Marriage Bann"
+msgstr ""
+
+msgid "Marriage Contract"
+msgstr ""
+
+msgid "Marriage License"
+msgstr ""
+
+msgid "Marriage Settlement"
+msgstr ""
+
+msgid "Nationality"
+msgstr ""
+
+msgid "Naturalization"
+msgstr ""
+
+msgid "Nobility Title"
+msgstr ""
+
+msgid "Possessions"
+msgstr ""
+
+msgid "Probate"
+msgstr ""
+
+msgid "Retirement"
+msgstr ""
+
+msgid "Social Security Nbr"
+msgstr ""
+
+msgid "Will"
+msgstr ""
+
+msgid "Ordination"
+msgstr ""
+
+msgid "Persona editor"
+msgstr ""
+
+msgid "Personal details"
+msgstr ""
+
+msgid "New person"
+msgstr ""
+
+msgid "Given names"
+msgstr ""
+
+msgid "Nickname"
+msgstr ""
+
+msgid "Name prefix"
+msgstr ""
+
+msgid "Name suffix"
+msgstr ""
+
+msgid "Full name"
+msgstr ""
+
+msgid "Sex"
+msgstr ""
+
+msgid "Male"
+msgstr ""
+
+msgid "Female"
+msgstr ""
+
+msgid "Additional names and tree identifiers"
+msgstr ""
+
+msgid "Person ID"
+msgstr ""
+
+msgid "Tree number"
+msgstr ""
+
+msgid "Father not specified"
+msgstr ""
+
+msgid "Mother not specified"
+msgstr ""
+
+msgid "Choose a father"
+msgstr ""
+
+msgid "Choose a mother"
+msgstr ""
+
+msgid "Choose a parent couple"
+msgstr ""
+
+msgid "Choose both parents from one family"
+msgstr ""
+
+msgid "Remove parent links"
+msgstr ""
+
+msgid "Spouses and children"
+msgstr ""
+
+msgid "Remove spouse link"
+msgstr ""
+
+msgid "Choose a spouse"
+msgstr ""
+
+msgid "Search by name"
+msgstr ""
+
+msgid "Enter a first name or surname"
+msgstr ""
+
+msgid "Existing family"
+msgstr ""
+
+msgid "Event type"
+msgstr ""
+
+msgid "Event name"
+msgstr ""
+
+msgid "Custom event"
+msgstr ""
+
+msgid "Place"
+msgstr ""
+
+msgid "Remove event"
+msgstr ""
+
+msgid "Life events"
+msgstr ""
+
+msgid "Add event"
+msgstr ""
+
+msgid "Biography text"
+msgstr ""
+
+msgid "Note %d"
+msgstr ""
+
+msgid "Plain text"
+msgstr ""
+
+msgid "HTML markup"
+msgstr ""
+
+msgid "Text format"
+msgstr ""
+
+msgid "Portrait"
+msgstr ""
+
+msgid "Photo preview"
+msgstr ""
+
+msgid "Choose portrait"
+msgstr ""
+
+msgid "Choose a photo"
+msgstr ""
+
+msgid "Use this photo"
+msgstr ""
+
+msgid "Photo caption"
+msgstr ""
+
+msgid "Show description"
+msgstr ""
+
+msgid "Show caption"
+msgstr ""
+
+msgid "Visibility"
+msgstr ""
+
+msgid "Use the tree privacy settings"
+msgstr ""
+
+msgid "Visible to administrators only"
+msgstr ""
+
+msgid "Visible to signed-in users"
+msgstr ""
+
+msgid "Visible to everyone, including for living people"
+msgstr ""
+
+msgid "Exclude this person"
+msgstr ""
+
+msgid "Remove the page and exclude this person from future imports?"
+msgstr ""
+
+msgid "Discard changes"
+msgstr ""
+
+msgid "Unsaved changes"
+msgstr ""
+
+msgid "Saving changes…"
+msgstr ""
+
+msgid "Changes saved."
+msgstr ""
+
+msgid "Could not save changes. Please try again."
+msgstr ""
+
+msgid "Search failed. Please try again."
+msgstr ""
+
+msgid "No matches. Try another name."
+msgstr ""
+
+msgid "Matches found: %d. Use the arrow keys to choose."
+msgstr ""
+
+msgid "Edit tree data"
+msgstr ""
+
+msgid "Enter a name for the custom event."
+msgstr ""
+
+msgid "The family has changed. Reload the editor and choose the relationship again."
+msgstr ""
+
+msgid "Could not create the person page."
+msgstr ""
+
+msgid "Could not update the person page."
+msgstr ""
+
+msgid "Could not move the page to the Trash."
+msgstr ""
+
+msgid "Person page not found."
+msgstr ""
+
+msgid "Error saving record."
+msgstr ""
+
+msgid "RootsPersona tools"
+msgstr ""
+
+msgctxt "life event"
+msgid "Birth"
+msgstr ""
+
+msgctxt "life event"
+msgid "Death"
+msgstr ""
+
+msgctxt "life event"
+msgid "Marriage"
 msgstr ""

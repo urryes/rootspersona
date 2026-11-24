@@ -9,7 +9,7 @@ class Rootspersona_Bio_Panel_Creator
     private const BIO_FORMAT_PREFIX = '<!--rp_bio_format:';
     private const BIO_FORMAT_SUFFIX = "-->\n";
 
-    private static function extract_format_and_body($note)
+    public static function extract_format_and_body($note)
     {
         // Default to HTML: historically the Biography textarea stored HTML without an explicit format marker.
         // The marker is added on save; when absent, we must treat existing content as HTML.
@@ -25,14 +25,6 @@ class Rootspersona_Bio_Panel_Creator
         }
         $format = ($format === 'txt') ? 'txt' : 'html';
         return array($format, $body);
-    }
-
-    private static function render_format_controls($format)
-    {
-        return '<div class="rp_bio_format" style="margin:0 0 6px 0;">'
-            . '<label><input type="radio" name="rp_bio_format" value="txt" ' . checked($format, 'txt', false) . '> TXT</label>'
-            . '<label style="margin-left:10px;"><input type="radio" name="rp_bio_format" value="html" ' . checked($format, 'html', false) . '> HTML</label>'
-            . '</div>';
     }
 
     /**
@@ -59,25 +51,21 @@ class Rootspersona_Bio_Panel_Creator
         return $block;
     }
 
-    public static function create_for_edit($notes, $options)
-    {
-        $block = '<section class="rp_truncate">'
-            . Rootspersona_Persona_Helper::get_banner($options, __('Biography', 'rootspersona'))
-            . '<div class="rp_bio" style="margin:10px; 0px !important;">';
-        $cnt = isset($notes)?count($notes):0;
-        $format = 'html';
-        if ($cnt > 0) {
-            list($format, $body) = self::extract_format_and_body($notes[0]->note);
-        }
-        $block .= self::render_format_controls($format);
-        if ($cnt == 0) {
-            $block .= '<textarea id="rp_bio" name="rp_bio" cols="120" rows="5"></textarea><br/>';
-        }
-        for ($idx = 0; $idx < $cnt; $idx++) {
-            list($format, $body) = self::extract_format_and_body($notes[$idx]->note);
-            $block .= '<textarea id="rp_bio" name="rp_bio" cols="120" rows="5">' . esc_textarea($body) . '</textarea><br/>';
-        }
-        $block .= '</div></section>';
-        return $block;
+    public static function create_for_edit($notes, $options) {
+        ob_start(); ?>
+        <section id="rp-biography" class="rp-editor-section"><h2><?php esc_html_e('Biography', 'rootspersona'); ?></h2>
+        <?php foreach ($notes ?: array(null) as $i => $note) :
+            list($format, $body) = self::extract_format_and_body($note->note ?? '');
+            $suffix = $i ? '_' . $i : '';
+            ?>
+            <fieldset><legend><?php echo esc_html($i ? sprintf(__('Note %d', 'rootspersona'), $i + 1) : __('Biography text', 'rootspersona')); ?></legend>
+                <label><input type="radio" name="rp_bio_format<?php echo esc_attr($suffix); ?>" value="txt" <?php checked($format, 'txt'); ?>> <?php esc_html_e('Plain text', 'rootspersona'); ?></label>
+                <label><input type="radio" name="rp_bio_format<?php echo esc_attr($suffix); ?>" value="html" <?php checked($format, 'html'); ?>> <?php esc_html_e('HTML markup', 'rootspersona'); ?></label>
+                <input type="hidden" name="rp_bio_ref<?php echo esc_attr($suffix); ?>" value="<?php echo esc_attr($note->note_rec_id ?? ''); ?>">
+                <textarea name="rp_bio<?php echo esc_attr($suffix); ?>" id="rp_bio<?php echo esc_attr($suffix); ?>" aria-label="<?php esc_attr_e('Biography text', 'rootspersona'); ?>" rows="5"><?php echo esc_textarea($body); ?></textarea>
+            </fieldset>
+        <?php endforeach; ?></section>
+        <?php return ob_get_clean();
     }
+
 }

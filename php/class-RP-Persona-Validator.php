@@ -20,6 +20,9 @@ class Rootspersona_Persona_Validator
             $indi->id = trim(esc_attr($form['personId']));
             $is_update = true;
         }
+        if (empty($form['personId']) && !empty($form['rp_batch_id'])) {
+            $form['batchId'] = absint($form['rp_batch_id']);
+        }
         if (isset($form['batchId']) && !empty($form['batchId'])) {
             $indi->batch_id = trim(esc_attr($form['batchId']));
             $is_update = true;
@@ -49,12 +52,7 @@ class Rootspersona_Persona_Validator
                 $is_update = true;
             }
             if (isset($form['rp_first']) && !empty($form['rp_first'])) {
-                if (strpos($form['rp_first'], '-') !== false) { // Added by Horacio to uppercase hyphenated names (begins)
-                    $two_words = explode('-', trim(esc_attr($form['rp_first'])));
-                    $name->rp_name->pieces->given = mb_convert_case($two_words[0], MB_CASE_TITLE, "UTF-8") . '-' . mb_convert_case($two_words[1], MB_CASE_TITLE, "UTF-8");
-                } else {                                         // Added by Horacio to uppercase hyphenated names (end)
-                    $name->rp_name->pieces->given = mb_convert_case(trim(esc_attr($form['rp_first'])), MB_CASE_TITLE, "UTF-8"); // Modified by Horacio to delete trailing space from given name in form + uppercase the first character of each word
-                } // Added by Horacio [End If]
+                $name->rp_name->pieces->given = mb_convert_case(trim(esc_attr($form['rp_first'])), MB_CASE_TITLE, 'UTF-8');
                 $is_update = true;
                 $isName = true;
             } else { // Added by Horacio to not leave given name empty
@@ -92,21 +90,34 @@ class Rootspersona_Persona_Validator
         }
 
         // Biography (indi notes): allow save from the edit form for all modes, not only System of Record.
-        if (array_key_exists('rp_bio', $form)) {
+        if (array_key_exists('rp_bio', $form) && empty($options['keep_bio'])) {
             $indi->notes = array();
-            $bio_raw  = wp_unslash((string) $form['rp_bio']);
-            $bio_trim = trim($bio_raw);
-            if ($bio_trim !== '') {
-                $note       = new Rootspersona_Note();
-                $bio_format = isset($form['rp_bio_format']) ? trim(esc_attr($form['rp_bio_format'])) : 'html';
-                $bio_format = ($bio_format === 'html') ? 'html' : 'txt';
-                $bio        = $bio_raw;
-                if ($bio_format === 'html') {
-                    $bio = current_user_can('unfiltered_html')
-                        ? $bio
-                        : wp_kses_post($bio);
+            foreach ($form as $field => $value) {
+                if (!preg_match('/^rp_bio(_[0-9]+)?$/D', $field, $match)) {
+                    continue;
                 }
-                $note->text  = '<!--rp_bio_format:' . $bio_format . "-->\n" . trim($bio);
+                $suffix = $match[1] ?? '';
+                $ref = sanitize_text_field($form['rp_bio_ref' . $suffix] ?? '');
+                $body = (string) $value;
+                if ('' === trim($body) && '' === $ref) {
+                    continue;
+                }
+                $note = new Rootspersona_Note();
+                $note->id = $ref ?: null;
+                $format = 'txt' === ($form['rp_bio_format' . $suffix] ?? 'html') ? 'txt' : 'html';
+                if ('html' === $format && !current_user_can('unfiltered_html')) {
+                    $body = wp_kses_post($body);
+                }
+                $note->text = '' === $body ? '' : '<!--rp_bio_format:' . $format . "-->\n" . trim($body);
+                if ('' !== $ref && '' !== $body) {
+                    $shared = Rootspersona_Dao_Factory::get_rp_note_dao()->load($ref, $indi->batch_id);
+                    if ($shared) {
+                        list($source_format, $source_text) = Rootspersona_Bio_Panel_Creator::extract_format_and_body($shared->submitter_text);
+                        if ($format === $source_format && trim($body) === trim($source_text)) {
+                            $note->text = ''; // Keep the reference live when another biography entry changes.
+                        }
+                    }
+                }
                 $indi->notes[] = $note;
             }
             $is_update = true;
@@ -120,8 +131,16 @@ class Rootspersona_Persona_Validator
             $sfx = strrpos($fields[$i], '_');
             $sfx = substr($fields[$i], $sfx + 1);
             if (isset($form['rp_claimtype_' . $sfx]) && !empty($form['rp_claimtype_' . $sfx])) {
-                $ev->type = trim(esc_attr($form['rp_claimtype_' . $sfx]));
-                $ev->tag = $this->my_array_val_search($ev->type, $ev->_TYPES);
+                $raw_type = $form['rp_claimtype_' . $sfx];
+                if ('__custom' === $raw_type) {
+                    $raw_type = $form['rp_customtype_' . $sfx] ?? '';
+                    if ('' === trim($raw_type)) {
+                        $options = $this->set_error('error', $options, __('Enter a name for the custom event.', 'rootspersona'));
+                        continue;
+                    }
+                }
+                $ev->type = trim(esc_attr($raw_type));
+                $ev->tag = 'Marriage Contract' === $ev->type ? 'MARC' : $this->my_array_val_search($ev->type, $ev->_TYPES);
                 if ($ev->tag === false) {
                     $fact = new Rootspersona_Fact();
                     $fact->tag = $this->my_array_val_search($ev->type, $fact->_TYPES);
@@ -221,7 +240,7 @@ class Rootspersona_Persona_Validator
 
             $fmt_for_cap = (isset($form['rp_pictext_format_' . $sfx]) && $form['rp_pictext_format_' . $sfx] === 'txt') ? 'txt' : 'html';
             if (isset($form['cap_' . $sfx]) && $form['cap_' . $sfx] !== '') {
-                $cap_body = wp_unslash($form['cap_' . $sfx]);
+                $cap_body = (string) $form['cap_' . $sfx];
                 if ($fmt_for_cap === 'html') {
                     $cap_body = current_user_can('unfiltered_html') ? $cap_body : wp_kses_post($cap_body);
                 } else {
@@ -246,30 +265,25 @@ class Rootspersona_Persona_Validator
             $indi->piccaptions[$arr_idx] = (isset($form['rp_show_piccaption_' . $sfx]) && $form['rp_show_piccaption_' . $sfx] == '1') ? '1' : '0';
             $indi->pictext_formats[$arr_idx] = (isset($form['rp_pictext_format_' . $sfx]) && $form['rp_pictext_format_' . $sfx] === 'txt') ? 'txt' : 'html';
             
-            // Пользовательский текст отключён: используем только штатное поле cap_* (выше).
-            $indi->pictexts[$arr_idx] = '';
+            // Older shortcodes can carry separate image text alongside the caption.
+            $text = (string) ($form['rp_pictext_' . $sfx] ?? '');
+            $indi->pictexts[$arr_idx] = current_user_can('unfiltered_html') ? $text : wp_kses_post($text);
         }
 
         if ($isSOR) {
             if (isset($form['rp_famc']) && !empty($form['rp_famc'])) {
                 $famlink = new Rootspersona_Family_Link();
                 $famlink->family_id = trim(esc_attr($form['rp_famc']));
-                if ($famlink->family_id != '-1') {
+                if ('-1' !== $famlink->family_id) {
                     $indi->child_family_links[] = $famlink;
-                    if (isset($form['rp_father_id']) && !empty($form['rp_father_id'])) {
-                        $indi->parental = new Rootspersona_Family_Record();
-                        $indi->parental->id = $famlink->family_id;
-                        $indi->parental->husband = $form['rp_father_id'];
-                    } else if (isset($form['rp_mother_id']) && !empty($form['rp_mother_id'])) {
-                        $indi->parental = new Rootspersona_Family_Record();
-                        $indi->parental->id = $famlink->family_id;
-                        $indi->parental->wife = $form['rp_mother_id'];
-                    }
-                } else {
+                }
+                $father = sanitize_text_field($form['rp_father_id'] ?? '');
+                $mother = sanitize_text_field($form['rp_mother_id'] ?? '');
+                if ($father || $mother) {
                     $indi->parental = new Rootspersona_Family_Record();
-                    $indi->parental->id = '-1';
-                    $indi->parental->husband = $form['rp_father_id'];
-                    $indi->parental->wife = $form['rp_mother_id'];
+                    $indi->parental->id = $famlink->family_id;
+                    $indi->parental->husband = $father ?: null;
+                    $indi->parental->wife = $mother ?: null;
                 }
                 $is_update = true;
             }

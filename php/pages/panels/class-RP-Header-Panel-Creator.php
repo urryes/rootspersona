@@ -270,125 +270,44 @@ class Rootspersona_Header_Panel_Creator
         return $block;
     }
 
-    public static function create_for_edit($persona, $options)
-    {
-        $isSOR = ($options['is_system_of_record'] == '1' ? true : false);
-        $tempPic = '';
-        $block = '<div class="rp_truncate">'
-            . '<div class="rp_header" style="overflow:hidden;">'
-            . '<div class="rp_picture" style="text-align:center;width:120px;overflow:hidden;float:left;padding-bottom:10px;">';
-        if (isset($persona->picfiles[0])) {
-            $block .= '<a style="margin-bottom:0px;" href="' . $persona->picfiles[0]
-                . '"><img id="img_1" name="img_1" src="'
-                . $persona->picfiles[0] . '"';
-            $tempPic = $persona->picfiles[0];
-
-        } else {
-            $block .= "<a style='margin-bottom:0px;' href='" . $options['plugin_url'] . "/images/";
-            if (isset($persona->gender)
-                && $persona->gender == 'F'
-            ) {
-                $block .= "/girl-silhouette.gif'><img id='img_1' name='img_1' src='"
-                    . $options['plugin_url'] . "/images/girl-silhouette.gif'";
-            } else {
-                $block .= "/boy-silhouette.gif'><img id='img_1' name='img_1' src='"
-                    . $options['plugin_url'] . "/images/boy-silhouette.gif'";
+    public static function create_for_edit($persona, $options) {
+        $editable = !empty($options['is_system_of_record']);
+        $gender = in_array($persona->gender, array('F', 'M'), true) ? $persona->gender : 'U';
+        $fields = array('rp_first' => array(__('Given names', 'rootspersona'), $persona->given),
+            'rp_last' => array(__('Surname', 'rootspersona'), $persona->surname));
+        $extra = array('rp_middle' => array(__('Nickname', 'rootspersona'), $persona->nickname),
+            'rp_prefix' => array(__('Name prefix', 'rootspersona'), $persona->prefix),
+            'rp_suffix' => array(__('Name suffix', 'rootspersona'), $persona->suffix));
+        if (!empty($persona->id) && empty($persona->given) && empty($persona->surname)) {
+            $fields = array('rp_full' => array(__('Full name', 'rootspersona'), $persona->full_name));
+            $extra = array();
+        }
+        $inputs = static function ($group) {
+            foreach ($group as $key => $field) {
+                echo '<label>' . esc_html($field[0]) . '<input type="text" name="' . esc_attr($key) . '" id="' . esc_attr($key) . '" value="' . esc_attr($field[1]) . '"></label>';
             }
-        }
-
-        $block .= ' class="rp_headerbox" style="padding-bottom:0px;margin-bottom:0px ! important;"/>'
-            . '</a><input id="img_path_1" type="hidden" name="img_path_1" value="' . $tempPic . '" />'
-            . '<input class="submitPersonForm" id="img_1_upload_button" type="button" value="Browse" />';
-
-        // Индивидуальные настройки только для главного фото (picfile1 / img_path_1)
-        $idx0 = 0;
-        $show_desc_1 = isset($persona->picdescs[$idx0]) && $persona->picdescs[$idx0] == '1';
-        $show_cap_1  = isset($persona->piccaptions[$idx0]) && $persona->piccaptions[$idx0] == '1';
-        $pictext_format_1 = isset($persona->pictext_formats[$idx0]) && $persona->pictext_formats[$idx0] === 'txt' ? 'txt' : 'html';
-        $header_caption_value = isset($persona->piccaps[$idx0]) ? $persona->piccaps[$idx0] : '';
-
-        $block .= '<div class="rp_caption" style="margin-top:6px;"><label for="cap_1" style="display:block;font-size:11px;margin-bottom:2px;">' . __('Caption (native description)', 'rootspersona') . '</label>'
-            . '<textarea id="cap_1" name="cap_1" cols="24" rows="2" style="width:100%;max-width:280px;box-sizing:border-box;">' . esc_textarea($header_caption_value) . '</textarea></div>'
-            . '<div style="margin-top:6px;text-align:left;font-size:11px;border-top:1px solid #ddd;padding-top:4px;">'
-            . '<div style="margin-bottom:2px;"><label><input type="checkbox" name="rp_show_picdesc_1" value="1"' . ($show_desc_1 ? ' checked="checked"' : '') . ' /> ' . __('Description', 'rootspersona') . '</label></div>'
-            . '<div style="margin-bottom:2px;"><label><input type="checkbox" name="rp_show_piccaption_1" value="1"' . ($show_cap_1 ? ' checked="checked"' : '') . ' /> ' . __('Caption', 'rootspersona') . '</label></div>'
-            . '<div style="margin-top:4px;">'
-            . '<label style="margin-right:4px;"><input type="radio" name="rp_pictext_format_1" value="txt"' . ($pictext_format_1 === 'txt' ? ' checked="checked"' : '') . ' /> TXT</label>'
-            . '<label><input type="radio" name="rp_pictext_format_1" value="html"' . ($pictext_format_1 === 'html' ? ' checked="checked"' : '') . ' /> HTML</label>'
-            . '</div>'
-            . '</div></div>'
-            . '<div class="rp_headerbox" style="float:left;padding:5px;">'
-            . '<span class="rp_headerbox" style="color:#7c7c7c;display:block;margin-bottom:10px;">Id: <span id="rp_id" style="color:black">'
-            . (isset($persona->id) ? $persona->id : 'TBD')
-            . '</span>&#160;&#160;Batch Id: ';
-
-        if ($isSOR && empty($persona->id)) {
-            $block .= "<input id='rp_batch_id' name='rp_batch_id' type='text' size='2' value='1'>";
-        } else {
-            $block .= (isset($persona->batch_id) ? $persona->batch_id : '&#160;');
-
-        }
-        $block .= '</span>';
-        if ($isSOR) {
-            if (!empty($persona->surname) || empty($persona->id)) {
-                $block .= "<label class='label6' for='rp_prefix'>Title"
-                    . ":</label>"
-                    . "<input id='rp_prefix' name='rp_prefix' type='text' size='6' value='"
-                    . $persona->prefix . "' >"
-                    . "<span style='font-size:smaller;font-style:italic;margin-left:10px;'>(Rev., Col., Dr., etc...)</span>"
-                    . "<br/>"
-                    . "<label class='label6' id='section_label' for='rp_first'>Given:</label>"
-                    . "<input id='rp_first' name='rp_first' type='text' size='28' value='"
-                    . $persona->given . "' >"
-                    . "<label class='label4' for='rp_middle'>Nick:</label>"
-                    . "<input id='rp_middle' name='rp_middle' type='text' size='28' value='"
-                    //AMSmith  increased size from 6 to 28
-                    . $persona->nickname . "' >"
-                    . "<br/>"
-                    . "<label class='label6' for='rp_last' >SurName:</label>"
-                    . "<input id='rp_last' name='rp_last' type='text' size='28' value='"
-                    . $persona->surname . "' >"
-                    . "<label class='label4' for='rp_suffix'>Suffix"
-                    . ":</label>"
-                    . "<input id='rp_suffix' name='rp_suffix' type='text' size='6' value='"
-                    . $persona->suffix . "' >"
-                    . "<span style='margin-right:4px;font-size:smaller;font-style:italic;margin-left:10px;'>(Sr., Jr., etc...)</span>";
-            } else {
-                $block .= "<label class='label6' for='rp_last' >Full Name:</label>"
-                    . "<input id='rp_full' name='rp_full' type='text' size='40' value='"
-                    . (isset($persona->full_name) ? $persona->full_name : '') . "' >";
-            }
-        } else {
-            $block .= '<span class="rp_headerbox" style="margin-top:15px;">'
-                . (isset($persona->full_name) ? $persona->full_name : '&#160;')
-                . '</span>';
-        }
-
-        if ($isSOR) {
-            $m = '';
-            $f = '';
-            $u = 'checked';
-            if (isset($persona->gender)) {
-                if ($persona->gender == 'F') {
-                    $f = 'checked';
-                    $m = '';
-                    $u = '';
-                } else if ($persona->gender == 'M') {
-                    $f = '';
-                    $m = 'checked';
-                    $u = '';
-                }
-            }
-            $block .= '<br/><span style="margin:10px 5px 5px 5px;display:block">'
-                . '<input type="radio" name="pickgender" id="male" value="M" ' . $m . '/>Male'
-                . '&#160;&#160;<input type="radio" name="pickgender" id="female" value="F" ' . $f . '/>Female'
-                . '&#160;&#160;<input type="radio" name="pickgender" id="unknown" value="U" ' . $u . '/>Unknown'
-                . '</span>';
-        }
-
-        $block .= '</div></div></div>';
-
-        return $block;
+        };
+        ob_start();
+        ?>
+        <section class="rp-editor-section rp-person-details">
+            <h2><?php esc_html_e('Personal details', 'rootspersona'); ?></h2>
+            <?php if ($editable) : ?>
+                <div class="rp-fields"><?php $inputs($fields); ?></div>
+                <fieldset class="rp-gender"><legend><?php esc_html_e('Sex', 'rootspersona'); ?></legend>
+                <?php foreach (array('M' => __('Male', 'rootspersona'), 'F' => __('Female', 'rootspersona'), 'U' => __('Unknown', 'rootspersona')) as $value => $label) : ?>
+                    <label><input type="radio" name="pickgender" value="<?php echo esc_attr($value); ?>" <?php checked($gender, $value); ?>> <?php echo esc_html($label); ?></label>
+                <?php endforeach; ?></fieldset>
+            <?php endif; ?>
+            <details <?php echo empty($persona->id) ? 'open' : ''; ?>><summary><?php esc_html_e('Additional names and tree identifiers', 'rootspersona'); ?></summary>
+                <?php if ($editable && $extra) : ?><div class="rp-fields"><?php $inputs($extra); ?></div><?php endif; ?>
+                <p><?php esc_html_e('Person ID', 'rootspersona'); ?> <span id="rp_id"><?php echo esc_html($persona->id ?: '—'); ?></span></p>
+                <?php if ($editable && empty($persona->id)) : ?>
+                    <label><?php esc_html_e('Tree number', 'rootspersona'); ?><input type="number" min="1" id="rp_batch_id" name="rp_batch_id" value="<?php echo esc_attr($persona->batch_id ?: 1); ?>"></label>
+                <?php else : ?><p><?php esc_html_e('Tree number', 'rootspersona'); ?> <?php echo esc_html($persona->batch_id); ?></p><?php endif; ?>
+            </details>
+        </section>
+        <?php
+        return ob_get_clean();
     }
 
     /**

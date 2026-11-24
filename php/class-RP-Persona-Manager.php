@@ -46,6 +46,17 @@ class Rootspersona_Persona_Manager
     function process_form($parms, $options)
     {
         $isSOR = ($options['is_system_of_record'] == '1' ? true : false);
+        if (!empty($parms['personId'])) {
+            foreach (array('family', 'names', 'events', 'bio', 'photos') as $part) {
+                $options['keep_' . $part] = '1' === ($parms['rp_keep_' . $part] ?? '0');
+            }
+        }
+        if (array_key_exists('rp_original_famc', $parms)) {
+            $options['original_famc'] = sanitize_text_field($parms['rp_original_famc']);
+            if (array_key_exists('rp_original_spouses', $parms)) {
+                $options['original_spouses'] = array_map('sanitize_text_field', (array) json_decode($parms['rp_original_spouses'], true));
+            }
+        }
         $validator = new Rootspersona_Persona_Validator();
         $ret = $validator->validate($parms, $options);
         $options = $ret[1];
@@ -53,9 +64,9 @@ class Rootspersona_Persona_Manager
             $r = array();
             if ( isset( $options['errors'] ) && is_array( $options['errors'] ) && ! empty( $options['errors'] ) ) {
                 $first_error = reset( $options['errors'] );
-                $r['error'] = is_string( $first_error ) ? $first_error : 'Error saving record.';
+                $r['error'] = is_string( $first_error ) ? $first_error : __( 'Error saving record.', 'rootspersona' );
             } else {
-                $r['error'] = 'Error saving record.';
+                $r['error'] = __( 'Error saving record.', 'rootspersona' );
             }
             return $r;
         }
@@ -68,7 +79,7 @@ class Rootspersona_Persona_Manager
             } else {
                 $indi = $ret[0];
                 // Without SOR we skip process_individual(); still persist biography notes when the form sends rp_bio.
-                if (isset($indi->id) && !empty($indi->id) && array_key_exists('rp_bio', $parms)) {
+                if (isset($indi->id) && !empty($indi->id) && array_key_exists('rp_bio', $parms) && empty($options['keep_bio'])) {
                     $note_handler = new Rootspersona_Gedcom_Loader();
                     $note_handler->batch_id = $indi->batch_id;
                     $note_handler->update_notes($indi);
@@ -87,126 +98,60 @@ class Rootspersona_Persona_Manager
                             $indi->page = $db_page;
                         }
                     }
-                    if ( ! isset( $page ) || $page === '' || (string) $page === '0' ) {
-                        $title = Rootspersona_Dao_Factory::get_rp_persona_dao()
-                            ->get_fullname($indi->id, $indi->batch_id);
-                        $content = "[rootsPersona personId='$indi->id' batchId='$indi->batch_id'"; // Modified by Horacio [personId]
-                        $pic_n = 0;
-                        foreach (array((array) $indi->images) as $list) {
-                            if ($list) {
-                                $pic_n = max($pic_n, max(array_keys($list)) + 1);
-                            }
-                        }
-                        for ($i = 1; $i <= $pic_n; $i++) {
-                            $pf = 'picfile' . $i;
-                            if (isset($indi->images[$i - 1])) {
-                                $img_value = trim((string)$indi->images[$i - 1]);
-                                if ($img_value !== '1' && preg_match('/^(https?:)?\/\//i', $img_value)) {
-                                    $content = $content . ' ' . $pf . "='" . esc_attr($img_value) . "'";
-                                }
-                                $pc = 'piccap' . $i;
-                                if (isset($indi->captions[$i - 1])) {
-                                    $content = $content . ' ' . $pc . "='" . Rootspersona_Media_Import::att_value(esc_attr($indi->captions[$i - 1])) . "'";
-                                }
-                            }
-
-                            // Индивидуальные настройки фото - сохраняем, если они установлены
-                            $idx = $i - 1; // Индекс в массивах: для picfile1 -> idx=0, для picfile2 -> idx=1, и т.д.
-                            if (isset($indi->picdescs[$idx]) && $indi->picdescs[$idx] == '1') {
-                                $content .= " picfile{$i}_desc='1'";
-                            }
-                            if (isset($indi->piccaptions[$idx]) && $indi->piccaptions[$idx] == '1') {
-                                $content .= " picfile{$i}_caption='1'";
-                            }
-                            if (isset($indi->pictext_formats[$idx])) {
-                                $fmt = $indi->pictext_formats[$idx] === 'html' ? 'html' : 'txt';
-                                $content .= " picfile{$i}_text_format='" . $fmt . "'";
-                            }
-                            if (isset($indi->pictexts[$idx]) && $indi->pictexts[$idx] !== '') {
-                                $content .= " picfile{$i}_text='" . Rootspersona_Media_Import::att_value(esc_attr($indi->pictexts[$idx])) . "'";
-                            }
-                        }
-
-                        $content = $content . "/]";
-                        $page_id = Rootspersona_Persona_Helper::add_page( $indi->id, $title, $options, $indi->batch_id, null, $content );
-                        $indi->page = $page_id;
-                        if ($page_id != false) {
-                            Rootspersona_Dao_Factory::get_rp_indi_dao()
-                                ->update_page($indi->id, $indi->batch_id, $page_id);
-
-                            Rootspersona_Dao_Factory::get_rp_persona_dao()
-                                ->update_persona_privacy($indi->id, $indi->batch_id, $indi->privacy, '');
-
-                        }
-                    } else if ($indi->privacy != 'Exc') {
-                        $my_post = array();
-                        $my_post['ID'] = $page;
-
-                        if ($isSOR) {
-                            $title = Rootspersona_Dao_Factory::get_rp_persona_dao()
-                                ->get_fullname($indi->id, $indi->batch_id);
-                            $my_post['post_title'] = $title;
-                        }
-                        $content = "[rootsPersona personId='$indi->id' batchId='$indi->batch_id'"; // Modified by Horacio [personId]
-                        $pic_n = 0;
-                        foreach (array((array) $indi->images) as $list) {
-                            if ($list) {
-                                $pic_n = max($pic_n, max(array_keys($list)) + 1);
-                            }
-                        }
-                        for ($i = 1; $i <= $pic_n; $i++) {
-                            $pf = 'picfile' . $i;
-                            if (isset($indi->images[$i - 1])) {
-                                $img_value = trim((string)$indi->images[$i - 1]);
-                                if ($img_value !== '1' && preg_match('/^(https?:)?\/\//i', $img_value)) {
-                                    $content = $content . ' ' . $pf . "='" . esc_attr($img_value) . "'";
-                                }
-                                $pc = 'piccap' . $i;
-                                if (isset($indi->captions[$i - 1])) {
-                                    $content = $content . ' ' . $pc . "='" . Rootspersona_Media_Import::att_value(esc_attr($indi->captions[$i - 1])) . "'";
-                                }
-                            }
-
-                            // Индивидуальные настройки фото - сохраняем, если они установлены
-                            $idx = $i - 1; // Индекс в массивах: для picfile1 -> idx=0, для picfile2 -> idx=1, и т.д.
-                            if (isset($indi->picdescs[$idx]) && $indi->picdescs[$idx] == '1') {
-                                $content .= " picfile{$i}_desc='1'";
-                            }
-                            if (isset($indi->piccaptions[$idx]) && $indi->piccaptions[$idx] == '1') {
-                                $content .= " picfile{$i}_caption='1'";
-                            }
-                            if (isset($indi->pictext_formats[$idx])) {
-                                $fmt = $indi->pictext_formats[$idx] === 'html' ? 'html' : 'txt';
-                                $content .= " picfile{$i}_text_format='" . $fmt . "'";
-                            }
-                            if (isset($indi->pictexts[$idx]) && $indi->pictexts[$idx] !== '') {
-                                $content .= " picfile{$i}_text='" . Rootspersona_Media_Import::att_value(esc_attr($indi->pictexts[$idx])) . "'";
-                            }
-                        }
-                        $content = $content . "/]";
-                        $my_post['post_content'] = $content;
-                        wp_update_post($my_post);
-                        Rootspersona_Dao_Factory::get_rp_persona_dao()
-                            ->update_persona_privacy($indi->id, $indi->batch_id, $indi->privacy, '');
-                    } else {
-                        wp_delete_post($page);
-                        Rootspersona_Dao_Factory::get_rp_persona_dao()
-                            ->delete_persona($indi->id, $indi->batch_id);
-                        $r = array();
-                        $r['error'] = 'Persona deleted.';
-                        return $r;
+                    $dao = Rootspersona_Dao_Factory::get_rp_persona_dao();
+                    $title = $dao->get_fullname($indi->id, $indi->batch_id);
+                    $photos = array();
+                    foreach ((array) $indi->images as $index => $image) {
+                        $n = $index + 1;
+                        $photos['picfile' . $n] = $image;
+                        if (isset($indi->captions[$index])) { $photos['piccap' . $n] = $indi->captions[$index]; }
+                        if (!empty($indi->picdescs[$index])) { $photos["picfile{$n}_desc"] = '1'; }
+                        if (!empty($indi->piccaptions[$index])) { $photos["picfile{$n}_caption"] = '1'; }
+                        $photos["picfile{$n}_text_format"] = $indi->pictext_formats[$index] ?? 'html';
+                        if (!empty($indi->pictexts[$index])) { $photos["picfile{$n}_text"] = $indi->pictexts[$index]; }
                     }
-
+                    if ('Exc' === $indi->privacy) {
+                        if ($page && !wp_trash_post($page)) {
+                            return array('error' => __('Could not move the page to the Trash.', 'rootspersona'));
+                        }
+                        Rootspersona_Dao_Factory::get_rp_indi_dao()->update_page($indi->id, $indi->batch_id, null);
+                        $dao->update_persona_privacy($indi->id, $indi->batch_id, 'Exc', $title);
+                    } elseif (!$page) {
+                        $tag = "[rootsPersona personId='" . esc_attr($indi->id) . "' batchId='" . esc_attr($indi->batch_id) . "' /]";
+                        $content = Rootspersona_Media_Import::editor_photo_tags($tag, $indi->id, $indi->batch_id, $photos);
+                        $page = Rootspersona_Persona_Helper::add_page($indi->id, $title, $options, $indi->batch_id, null, $content);
+                        if (!$page || is_wp_error($page)) { return array('error' => __('Could not create the person page.', 'rootspersona')); }
+                        $indi->page = $page;
+                        Rootspersona_Dao_Factory::get_rp_indi_dao()->update_page($indi->id, $indi->batch_id, $page);
+                        $dao->update_persona_privacy($indi->id, $indi->batch_id, $indi->privacy, '');
+                    } else {
+                        $post = get_post($page);
+                        if (!$post) { return array('error' => __('Person page not found.', 'rootspersona')); }
+                        $update = array('ID' => $post->ID);
+                        if ($isSOR && empty($options['keep_names'])) { $update['post_title'] = $title; }
+                        if (empty($options['keep_photos'])) {
+                            $content = Rootspersona_Media_Import::editor_photo_tags($post->post_content, $indi->id, $indi->batch_id, $photos);
+                            if ($content !== $post->post_content) { $update['post_content'] = $content; }
+                            Rootspersona_Media_Import::editor_builder_photos($post->ID, $indi->id, $indi->batch_id, $photos);
+                        }
+                        if (count($update) > 1 && is_wp_error(wp_update_post(wp_slash($update), true))) {
+                            return array('error' => __('Could not update the person page.', 'rootspersona'));
+                        }
+                        $dao->update_persona_privacy($indi->id, $indi->batch_id, $indi->privacy, '');
+                    }
                 }
             } else {
                 $r = array();
-                $r['error'] = 'Error saving record.';
+                $r['error'] = __( 'Error saving record.', 'rootspersona' );
                 return $r;
             }
 
         $r = array();
         $r['rp_id'] = $indi->id;
         $r['rp_page'] = $indi->page;
+        $r['batch'] = $indi->batch_id;
+        $r['editor_url'] = 'Exc' === $indi->privacy ? admin_url('tools.php?page=rootsPersona_tools') :
+            Rootspersona_Edit_Page_Builder::editor_url($indi->id, $indi->batch_id, $indi->page);
         if (isset($indi->parental->id) && !empty($indi->parental->id)) {
             $r['rp_famc'] = $indi->parental->id;
         }
