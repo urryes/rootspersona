@@ -731,18 +731,12 @@ if ( ! class_exists( 'Roots_Persona' ) ) {
                 } else if (isset( $_POST['form_action'] ) ) {
                     $mgr = new Rootspersona_Persona_Manager();
                     $form_action = sanitize_key( wp_unslash( $_POST['form_action'] ) );
-                    if ( 'getfamilies' === strtolower( $form_action ) ) {
-                        $term = '';
-                        if ( isset( $_POST['datastr']['term'] ) ) {
-                            $term = sanitize_text_field( wp_unslash( $_POST['datastr']['term'] ) );
-                        }
-						$response = $mgr->process_getfamilies( $term, $options );
-                    } else if ( 'getspouses' === strtolower( $form_action ) ) {
-                        $term = '';
-                        if ( isset( $_POST['datastr']['term'] ) ) {
-                            $term = sanitize_text_field( wp_unslash( $_POST['datastr']['term'] ) );
-                        }
-						$response = $mgr->process_getspouses( $term, $options );
+                    if ( 'getfamilies' === $form_action || 'getspouses' === $form_action ) {
+                        $term = isset( $_POST['datastr']['term'] ) ? sanitize_text_field( wp_unslash( $_POST['datastr']['term'] ) ) : '';
+                        $options['batch_id'] = isset( $_POST['datastr']['batch_id'] ) ? absint( $_POST['datastr']['batch_id'] ) : 1;
+                        $response = ( 'getfamilies' === $form_action )
+                            ? $mgr->process_getfamilies( $term, $options )
+                            : $mgr->process_getspouses( $term, $options );
                     } else if ( 'importgedcomchunk' === strtolower( $form_action ) ) {
                         $token = isset( $_POST['token'] ) ? sanitize_text_field( wp_unslash( $_POST['token'] ) ) : '';
                         $response = $mgr->process_import_gedcom_chunk( $token );
@@ -1597,7 +1591,7 @@ if ( ! class_exists( 'Roots_Persona' ) ) {
                 'rootsUtilities',
                 plugins_url( 'js/rootsUtilities.js', __FILE__ ),
                 array( 'jquery' ),
-                $this->persona_version,
+                (string) filemtime( ROOTSPERSONA_PLUGIN_DIR . 'js/rootsUtilities.js' ),
                 true
             );
 			wp_localize_script(
@@ -1607,6 +1601,7 @@ if ( ! class_exists( 'Roots_Persona' ) ) {
 					'ajaxurl'       => admin_url( 'admin-ajax.php' ),
 					'nonce'         => wp_create_nonce( 'rootspersona_action_nonce' ),
 					'utilityNonce'  => wp_create_nonce( 'rootspersona_utility_action' ),
+					'lookupError'   => __( '✗ Network error.', 'rootspersona' ),
 				)
 			);
             wp_register_script(

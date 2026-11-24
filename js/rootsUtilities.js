@@ -349,14 +349,13 @@ function unlinkparents(fid) {
 }
 
 function linkparents(seq) {
-    if(jQuery('#parental_text').is(':visible')) {
-        jQuery('#parental_text').css('display','none');
-        jQuery('#parental_text').val('');
-        jQuery('#parental_gender').val('');
-    } else {
-        jQuery('#parental_text').css('display','inline');
-        jQuery('#parental_gender').css('display','inline');
-        jQuery('#parental_gender').val(seq);
+    var input = jQuery('#parental_text');
+    var role = jQuery('#parental_gender');
+    var close = input.is(':visible') && role.val() === seq;
+    role.val(close ? '' : seq);
+    input.val('').toggle(!close);
+    if (!close) {
+        input.trigger('focus');
     }
 }
 
@@ -817,12 +816,13 @@ jQuery(document).ready(function() {
             var name;
             var type = this.id.replace('_text','');
             var end = ui.item.value.indexOf(')');
-            var idParm = ui.item.value.substr(1, (end-1)).split('-');
+            var separator = ui.item.value.indexOf('-');
+            var idParm = [ui.item.value.slice(1, separator), ui.item.value.slice(separator + 1, end)];
             if(type == 'parental' && idParm[0] == 'F') {
                 jQuery('#rp_famc').val(idParm[1]);
-                nameParm = ui.item.value.substr(end+2).split('&')
-                jQuery('#rp_father').html(nameParm[0]);
-                jQuery('#rp_mother').html(nameParm[1]);
+                nameParm = ui.item.value.slice(end + 2).split(' & ');
+                jQuery('#rp_father').text(nameParm[0]);
+                jQuery('#rp_mother').text(nameParm[1]);
                 jQuery('#rp_unlink_parents').css('display','inline');
                 jQuery('#rp_link_parents1').css('display','none');
                 jQuery('#rp_link_parents2').css('display','none');
@@ -836,14 +836,13 @@ jQuery(document).ready(function() {
                 var id = el.val();
                 if ( id == '') id = '-1';
                 el.val(id);
-                nameParm = ui.item.value.split(')');
-                name = nameParm[1].substr(1);
+                name = ui.item.value.slice(end + 2);
                 if(jQuery('#parental_gender').val() == '1') {
-                    jQuery('#rp_father').html(name);
+                    jQuery('#rp_father').text(name);
                     jQuery('#rp_father_id').val(idParm[1]);
                     jQuery('#rp_link_parents1').css('display','none');
                 } else {
-                    jQuery('#rp_mother').html(name);
+                    jQuery('#rp_mother').text(name);
                     jQuery('#rp_mother_id').val(idParm[1]);
                     jQuery('#rp_link_parents2').css('display','none');
                 }
@@ -879,8 +878,7 @@ jQuery(document).ready(function() {
                     seq++;
                     el = jQuery('#rp_sseq_' + seq);
                 }
-                nameParm = ui.item.value.split(')');
-                name = nameParm[1].substr(1);
+                name = ui.item.value.slice(end + 2);
                 block = '<div id="rp_group_' + seq + '" name="rp_group_' + seq + '">'
                     + '<div style="margin-left:10px;"><span style="display:inline-block;width:23.5em;">Family</span>'
                     + '<input type="hidden" id="rp_sseq_' + seq + '" name="rp_sseq_'+ seq + '">'
@@ -895,110 +893,60 @@ jQuery(document).ready(function() {
                 jQuery('#spousal_text').css('display','none');
                 jQuery('#spousal_link').css('display','none');
             }
+            return false;
     }
 
-    function rp_autoCompleteParental(req, add){
-        document.body.style.cursor = "wait";
-        jQuery('#parental_text').css('cursor','wait');
-        var nonceField = jQuery('#_wpnonce');
-        if (nonceField.length === 0) {
-            nonceField = jQuery('#editPersonaForm input[name="_wpnonce"]');
-        }
-        var nonce = nonceField.val();
-        var data = {
-            action: 'rootspersona_action',
-            datastr: req,
-            form_action: 'getFamilies',
-            _wpnonce: nonce
-        };
-        var acUrl = rootspersonaPersonaAjaxUrl();
-        if (!acUrl) {
-            document.body.style.cursor = "default";
-            jQuery('#parental_text').css('cursor','default');
-            add([]);
+    function initRelativeLookup(selector, action) {
+        var input = jQuery(selector);
+        if (!input.length) {
             return;
         }
-        jQuery.post(acUrl, data, function(data) {
-            //create array for response objects
-            var suggestions = [];
+        var form = input.closest('form');
+        var status = jQuery('<span role="status"></span>').insertAfter(input);
+        input.autocomplete({
+            minLength: 1,
+            position: { my: 'left top', at: 'left bottom', collision: 'fit flipfit' },
+            select: rp_autoSelectPerson,
+            source: function (request, respond) {
+                var url = rootspersonaPersonaAjaxUrl();
+                status.empty();
 
-            //process response
-            rows = jQuery.parseJSON(data);
-            if( rows !== undefined && rows != null ) {
-                jQuery.each(rows, function(idx, row){
-                  if(idx == 'error') {
-                      alert(row);
-                  } else {
-                    suggestions.push(row.name);
-                  }
+                function failed(reply) {
+                    if (input.val() === request.term) {
+                        var message = reply && (reply.data ? reply.data.error : reply.error);
+                        var fallback = typeof rootspersonaPersonaAjax !== 'undefined' && rootspersonaPersonaAjax.lookupError;
+                        status.text(message || fallback || 'Search failed.');
+                    }
+                    respond([]);
+                }
+
+                if (!url) {
+                    failed();
+                    return;
+                }
+                jQuery.post(url, {
+                    action: 'rootspersona_action',
+                    form_action: action,
+                    datastr: { term: request.term, batch_id: form.find('[name="batchId"]').val() },
+                    _wpnonce: form.find('[name="_wpnonce"]').val()
+                }, null, 'json').done(function (rows) {
+                    if (!Array.isArray(rows)) {
+                        failed(rows);
+                        return;
+                    }
+                    respond(jQuery.map(rows, function (row) {
+                        return row && typeof row.name === 'string' ? row.name : null;
+                    }));
+                }).fail(function (xhr) {
+                    failed(xhr.responseJSON);
                 });
             }
-
-            //pass array to callback
-            add(suggestions);
-
-            document.body.style.cursor = "default";
-            jQuery('#parental_text').css('cursor','default');
-        });
-    }
-
-    function rp_autoCompleteSpousal(req, add){
-        document.body.style.cursor = "wait";
-        jQuery('#spousal_text').css('cursor','wait');
-        var nonceField = jQuery('#_wpnonce');
-        if (nonceField.length === 0) {
-            nonceField = jQuery('#editPersonaForm input[name="_wpnonce"]');
-        }
-        var nonce = nonceField.val();
-        var data = {
-            action: 'rootspersona_action',
-            datastr: req,
-            form_action: 'getSpouses',
-            _wpnonce: nonce
-        };
-        var acUrlSp = rootspersonaPersonaAjaxUrl();
-        if (!acUrlSp) {
-            document.body.style.cursor = "default";
-            jQuery('#spousal_text').css('cursor','default');
-            add([]);
-            return;
-        }
-        jQuery.post(acUrlSp, data, function(data) {
-            //create array for response objects
-            var suggestions = [];
-
-            //process response
-            rows = jQuery.parseJSON(data);
-            if( rows !== undefined && rows != null ) {
-                jQuery.each(rows, function(idx, row){
-                  if(idx == 'error') {
-                      alert(row);
-                  } else {
-                    suggestions.push(row.name);
-                  }
-                });
-            }
-
-            //pass array to callback
-            add(suggestions);
-
-            document.body.style.cursor = "default";
-            jQuery('#spousal_text').css('cursor','default');
         });
     }
 
     if (rpHasAutocomplete) {
-        jQuery('#parental_text').autocomplete({
-            source: rp_autoCompleteParental,
-            select: rp_autoSelectPerson,
-            minLength: 1
-        });
-
-        jQuery('#spousal_text').autocomplete({
-            source: rp_autoCompleteSpousal,
-            select: rp_autoSelectPerson,
-            minLength: 1
-        });
+        initRelativeLookup('#parental_text', 'getFamilies');
+        initRelativeLookup('#spousal_text', 'getSpouses');
     }
 
     document.body.style.cursor = "default";

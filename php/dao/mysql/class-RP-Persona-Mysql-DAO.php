@@ -26,19 +26,19 @@ class Rootspersona_Persona_Mysql_Dao extends Rootspersona_Mysql_DAO
     public function get_family_list($term, $options)
     {
         $sql = " SELECT concat('I','-',ri.id) AS id,"
-            . " concat(rnp.surname,',',rnp.given) AS name"
+            . " concat(rnp.surname,', ',rnp.given) AS name"
             . " FROM rootspersona_indi ri"
             . " JOIN rootspersona_indi_name rip"
             . " ON ri.id = rip.indi_id"
             . " AND ri.batch_id = rip.indi_batch_id"
             . " JOIN rootspersona_name_personal rnp"
             . " ON rip.name_id = rnp.id"
-            . " WHERE ri.batch_id = '1'"
+            . " WHERE ri.batch_id = ?"
             . " AND rip.seq_nbr = 1"
             . " AND upper(rnp.surname) LIKE ?"
             . " UNION"
             . " SELECT concat('F','-',rf.id) AS id,"
-            . " concat(rnp.surname,',',rnp.given,' & ',rnp2.surname,',',rnp2.given) AS name"
+            . " concat(rnp.surname,', ',rnp.given,' & ',rnp2.surname,', ',rnp2.given) AS name"
             . " FROM rootspersona_fam rf"
             . " JOIN rootspersona_indi_name rip"
             . " ON rf.spouse1 = rip.indi_id"
@@ -50,20 +50,12 @@ class Rootspersona_Persona_Mysql_Dao extends Rootspersona_Mysql_DAO
             . " AND rf.indi_batch_id_2 = rip2.indi_batch_id"
             . " JOIN rootspersona_name_personal rnp2"
             . " ON rip2.name_id = rnp2.id"
-            . " WHERE rf.indi_batch_id_1 = '1'"
-            . " AND rf.spouse1 IN (SELECT ri.id AS id"
-            . " FROM rootspersona_indi ri"
-            . " JOIN rootspersona_indi_name rip"
-            . " ON ri.id = rip.indi_id"
-            . " AND ri.batch_id = rip.indi_batch_id"
-            . " JOIN rootspersona_name_personal rnp"
-            . " ON rip.name_id = rnp.id"
-            . " WHERE ri.batch_id = '1'"
-            . " AND rip.seq_nbr = 1"
-            . " AND upper(rnp.surname) LIKE ?)"
+            . " WHERE rf.batch_id = ? AND rf.indi_batch_id_1 = rf.batch_id"
+            . " AND rip.seq_nbr = 1 AND rip2.seq_nbr = 1"
+            . " AND upper(rnp.surname) LIKE ?"
             . " UNION"
             . " SELECT concat('F','-',rf.id) AS id,"
-            . " concat(rnp.surname,',',rnp.given,' & ',rnp2.surname,',',rnp2.given) AS name"
+            . " concat(rnp2.surname,', ',rnp2.given,' & ',rnp.surname,', ',rnp.given) AS name"
             . " FROM rootspersona_fam rf"
             . " JOIN rootspersona_indi_name rip"
             . " ON rf.spouse2 = rip.indi_id"
@@ -75,32 +67,12 @@ class Rootspersona_Persona_Mysql_Dao extends Rootspersona_Mysql_DAO
             . " AND rf.indi_batch_id_1 = rip2.indi_batch_id"
             . " JOIN rootspersona_name_personal rnp2"
             . " ON rip2.name_id = rnp2.id"
-            . " WHERE rf.indi_batch_id_2 = '1'"
-            . " AND rf.spouse2 IN (SELECT ri.id AS id"
-            . " FROM rootspersona_indi ri"
-            . " JOIN rootspersona_indi_name rip"
-            . " ON ri.id = rip.indi_id"
-            . " AND ri.batch_id = rip.indi_batch_id"
-            . " JOIN rootspersona_name_personal rnp"
-            . " ON rip.name_id = rnp.id"
-            . " WHERE ri.batch_id = '1'"
-            . " AND rip.seq_nbr = 1"
-            . " AND upper(rnp.surname) LIKE ?)"
+            . " WHERE rf.batch_id = ? AND rf.indi_batch_id_2 = rf.batch_id"
+            . " AND rip.seq_nbr = 1 AND rip2.seq_nbr = 1"
+            . " AND upper(rnp.surname) LIKE ?"
             . " ORDER BY name";
 
-
-        $sql_query = new Rootspersona_Sql_Query($sql);
-        $sql_query->set($term . '%');
-        $sql_query->set($term . '%');
-        $sql_query->set($term . '%');
-        $tab = Rootspersona_Query_Executor::execute($sql_query);
-        $ret = array();
-        for ($i = 0; $i < count($tab); $i++) {
-            $ret[$i] = array();
-            $ret[$i]['name'] = '(' . $tab[$i]['id'] . ') '
-                . $tab[$i]['name'];
-        }
-        return $ret;
+        return $this->relative_suggestions($sql, $term, $options);
     }
 
     public function get_spouses_list($term, $options)
@@ -113,7 +85,7 @@ class Rootspersona_Persona_Mysql_Dao extends Rootspersona_Mysql_DAO
             . " AND ri.batch_id = rip.indi_batch_id"
             . " JOIN rootspersona_name_personal rnp"
             . " ON rip.name_id = rnp.id"
-            . " WHERE ri.batch_id = '1'"
+            . " WHERE ri.batch_id = ?"
             . " AND rip.seq_nbr = 1"
             . " AND upper(rnp.surname) LIKE ?"
             . " UNION"
@@ -125,7 +97,7 @@ class Rootspersona_Persona_Mysql_Dao extends Rootspersona_Mysql_DAO
             . " AND rf.indi_batch_id_1 = rip.indi_batch_id"
             . " JOIN rootspersona_name_personal rnp"
             . " ON rip.name_id = rnp.id"
-            . " WHERE rf.indi_batch_id_1 = '1'"
+            . " WHERE rf.batch_id = ? AND rf.indi_batch_id_1 = rf.batch_id"
             . " AND rf.spouse2 IS NULL"
             . " AND rf.spouse1 IN (SELECT ri.id AS id"
             . " FROM rootspersona_indi ri"
@@ -134,7 +106,7 @@ class Rootspersona_Persona_Mysql_Dao extends Rootspersona_Mysql_DAO
             . " AND ri.batch_id = rip.indi_batch_id"
             . " JOIN rootspersona_name_personal rnp"
             . " ON rip.name_id = rnp.id"
-            . " WHERE ri.batch_id = '1'"
+            . " WHERE ri.batch_id = rf.batch_id"
             . " AND rip.seq_nbr = 1"
             . " AND upper(rnp.surname) LIKE ?)"
             . " UNION"
@@ -146,7 +118,7 @@ class Rootspersona_Persona_Mysql_Dao extends Rootspersona_Mysql_DAO
             . " AND rf.indi_batch_id_2 = rip.indi_batch_id"
             . " JOIN rootspersona_name_personal rnp"
             . " ON rip.name_id = rnp.id"
-            . " WHERE rf.indi_batch_id_2 = '1'"
+            . " WHERE rf.batch_id = ? AND rf.indi_batch_id_2 = rf.batch_id"
             . " AND rf.spouse1 IS NULL"
             . " AND rf.spouse2 IN (SELECT ri.id AS id"
             . " FROM rootspersona_indi ri"
@@ -155,24 +127,30 @@ class Rootspersona_Persona_Mysql_Dao extends Rootspersona_Mysql_DAO
             . " AND ri.batch_id = rip.indi_batch_id"
             . " JOIN rootspersona_name_personal rnp"
             . " ON rip.name_id = rnp.id"
-            . " WHERE ri.batch_id = '1'"
+            . " WHERE ri.batch_id = rf.batch_id"
             . " AND rip.seq_nbr = 1"
             . " AND upper(rnp.surname) LIKE ?)"
             . " ORDER BY name";
 
+        return $this->relative_suggestions($sql, $term, $options);
+    }
 
-        $sql_query = new Rootspersona_Sql_Query($sql);
-        $sql_query->set($term . '%');
-        $sql_query->set($term . '%');
-        $sql_query->set($term . '%');
-        $tab = Rootspersona_Query_Executor::execute($sql_query);
-        $ret = array();
-        for ($i = 0; $i < count($tab); $i++) {
-            $ret[$i] = array();
-            $ret[$i]['name'] = '(' . $tab[$i]['id'] . ') '
-                . $tab[$i]['name'];
+    private function relative_suggestions($sql, $term, $options)
+    {
+        global $wpdb;
+        $batch_id = isset($options['batch_id']) ? (int) $options['batch_id'] : 1;
+        $prefix = $wpdb->esc_like($term) . '%';
+        $query = new Rootspersona_Sql_Query($sql);
+        // Each UNION branch looks up the same prefix in the same tree.
+        for ($branch = 0; $branch < 3; $branch++) {
+            $query->set_number($batch_id);
+            $query->set($prefix);
         }
-        return $ret;
+        $suggestions = array();
+        foreach (Rootspersona_Query_Executor::execute($query) as $row) {
+            $suggestions[] = array('name' => '(' . $row['id'] . ') ' . $row['name']);
+        }
+        return $suggestions;
     }
 
     public function get_top_x_surnames($cnt)
