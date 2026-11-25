@@ -16,6 +16,8 @@ RootsPersona turns the GEDCOM file of your genealogy program into a family histo
 
 Everything is free. No account, no external service, your data stays on your site.
 
+[Try RootsPersona in your browser](https://rootspersona.org/demo/) with a sample family, or visit the [RootsPersona documentation and support site](https://rootspersona.org/) for help with your own tree.
+
 = From your genealogy program =
 
 * GEDCOM 5.5, 5.5.1 and 7.0 / 7.1 from any program, also as a GEDZIP archive (.gdz) or a .zip with the photos.
@@ -59,6 +61,8 @@ Link a story, photograph or scanned letter to the people it concerns. In the Med
 
 If RootsPersona is your "system of record", people and their facts can be edited online and new people added, without a genealogy program.
 
+In Pages → All Pages, administrators can choose **Edit tree data** under a person's name. Use the persona editor to change their biography, portrait, gallery or visibility. If you keep your tree on the site, you can also edit names and events, or search for a father, mother, existing parent couple or spouse. Choose the matching relative and press **Save**. To change the page layout or the text you added in WordPress or Elementor, use the usual page editor.
+
 == Installation ==
 
 1. Install RootsPersona from Plugins → Add New, and activate it. A setup wizard opens and walks you through the steps below; you can also try everything first with a demo family that comes with the plugin and remove it with one click.
@@ -72,6 +76,14 @@ Choose the layout, colours, privacy rules and what each page shows in Settings �
 When the tree changes, export it again from your program and upload it with the same Batch Id: the pages are updated, new people can get pages.
 
 == Frequently Asked Questions ==
+
+= Can I try RootsPersona before installing it? =
+
+Open the [demo page](https://rootspersona.org/demo/), choose your language and launch the demo. WordPress Playground starts a separate WordPress site in your browser with RootsPersona and the fictional Ashworth family already loaded (20 people, 7 families and 6 generations). Open Thomas Ashworth from the family tree overview to explore his page, or open the tree chart. You can try the plugin without uploading a GEDCOM file or changing your own site. The demo page shows which plugin version it runs.
+
+= Why does my link checker report HTTP 403 for the demo page? =
+
+Open the demo page in a browser. For an automated check of rootspersona.org, send a GET request with a nonempty User-Agent header. Requests without that header can receive HTTP 403 before WordPress Playground starts.
 
 = Can I use the block editor and Site Editor? =
 
