@@ -170,6 +170,7 @@ Upgrade to 2.4.0 first, then to the current version.
 == Changelog ==
 
 = 4.6.0 =
+* Fixed the sex field in the persona editor. It displays the value imported from GEDCOM and saves a new selection even when the person's name stays the same. Sites that keep their tree in an external genealogy program see the imported value as read-only.
 * Open the redesigned persona editor from Pages → All Pages using Edit tree data. Edit biographies, portraits, photos and visibility in one form. Sites that maintain their tree in WordPress can also edit names, events and family relationships. Saving tree data preserves the WordPress page content and Elementor layout.
 * Fixed the lookup for parents and spouses. Search within the person's GEDCOM batch and choose a father, mother or existing parent couple. Added Russian translations for the editor.
 * Family cards show portraits when available. The person index has translatable labels and descriptive page links.
