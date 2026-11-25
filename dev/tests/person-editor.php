@@ -176,6 +176,40 @@ try {
         return json_decode($json, true);
     };
     $postFields = array('batchId' => $batch, 'rp_original_famc' => '', 'rp_original_spouses' => '[]') + $keep + $fields;
+    $selectedSex = static function ($id) use ($batch, $editorOptions) {
+        $person = (new Rootspersona_Persona_Factory())->get_for_edit($id, $batch, $editorOptions);
+        $html = wp_kses(Rootspersona_Header_Panel_Creator::create_for_edit($person, $editorOptions), Rootspersona_Edit_Page_Builder::allowed_html());
+        $tags = new WP_HTML_Tag_Processor($html);
+        $selected = array();
+        while ($tags->next_tag('input')) {
+            if ('pickgender' === $tags->get_attribute('name') && null !== $tags->get_attribute('checked')) {
+                $selected[] = $tags->get_attribute('value');
+            }
+        }
+        return $selected;
+    };
+    $imported = new Rootspersona_Individual_Record();
+    $imported->parse_tree(array(array('0 @EDImported@ INDI', array(array('1 NAME Sam /Editor/'), array('1 SEX f')))), '5.5.1');
+    $loader = new Rootspersona_Gedcom_Loader();
+    $loader->batch_id = $batch;
+    $loader->process_individual($imported, $options);
+    $check($selectedSex('EDImported') === array('F'), 'the editor selects the sex imported from GEDCOM, including lowercase');
+    $external = array('is_system_of_record' => '0') + $editorOptions;
+    $externalPerson = (new Rootspersona_Persona_Factory())->get_for_edit('EDImported', $batch, $external);
+    $externalPanel = Rootspersona_Header_Panel_Creator::create_for_edit($externalPerson, $external);
+    $check(strpos($externalPanel, esc_html__('Female', 'rootspersona')) !== false && strpos($externalPanel, 'name="pickgender"') === false,
+        'the external GEDCOM mode displays imported sex as read-only');
+    $check($selectedSex('EDChild') === array('M'), 'the editor selects the stored male sex');
+    foreach (array('F', 'X', 'U', 'M') as $sex) {
+        $response = $ajax(array('pickgender' => $sex, 'rp_keep_names' => '1', 'rp_keep_family' => '1') + $postFields);
+        $stored = Rootspersona_Dao_Factory::get_rp_indi_dao()->load('EDChild', $batch);
+        $check(isset($response['editor_url']) && $stored->gender === $sex && $selectedSex('EDChild') === array($sex),
+            'changing sex to ' . $sex . ' saves independently of names and is selected on reopening');
+    }
+    $rename = array('rp_keep_names' => '0', 'rp_keep_family' => '1') + $postFields;
+    unset($rename['pickgender']);
+    $ajax($rename);
+    $check($selectedSex('EDChild') === array('M'), 'saving a name without submitting sex preserves the stored value');
     $reply = $ajax(array('rp_famc' => $family, 'privacy_grp' => 'Pvt') + $postFields);
     $check(isset($reply['editor_url']) && $reply['rp_id'] === 'EDChild' && $dao->get_persona_privacy('EDChild', $batch) === 'Pvt'
         && $links->load('EDChild', $batch, $family, $batch, 'C'), 'authenticated AJAX saves an existing pair and returns the canonical editor address');

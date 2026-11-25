@@ -12,7 +12,7 @@ jQuery(function ($) {
         family: '.rp-family-editor', names: '.rp-person-details',
         events: '#rp-events', bio: '#rp-biography', photos: '.rp-photos'
     };
-    const signature = selector => $(form).find(selector).find(':input[name]').serialize();
+    const signature = selector => $(form).find(selector).find(':input[name]').not('[name="pickgender"]').serialize();
     const initial = Object.fromEntries(Object.entries(sections).map(([key, selector]) => [key, signature(selector)]));
     const snapshot = () => $(form).serialize();
     const baseline = snapshot();
@@ -217,6 +217,10 @@ jQuery(function ($) {
         event.preventDefault();
         if (saving || (field('privacy_grp').value === 'Exc' && !window.confirm(t.exclude))) return;
         const fields = Object.fromEntries(new FormData(form));
+        // Omit an unchanged selection to preserve the imported value, including an absent SEX tag.
+        if (originalPerson && form.querySelector('[name="pickgender"]:checked')?.defaultChecked) {
+            delete fields.pickgender;
+        }
         for (const [group, selector] of Object.entries(sections)) {
             fields['rp_keep_' + group] = originalPerson && initial[group] === signature(selector) ? '1' : '0';
         }

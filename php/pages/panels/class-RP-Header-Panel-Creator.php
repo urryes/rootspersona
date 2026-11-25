@@ -272,7 +272,11 @@ class Rootspersona_Header_Panel_Creator
 
     public static function create_for_edit($persona, $options) {
         $editable = !empty($options['is_system_of_record']);
-        $gender = in_array($persona->gender, array('F', 'M'), true) ? $persona->gender : 'U';
+        $sex_labels = array('M' => __('Male', 'rootspersona'), 'F' => __('Female', 'rootspersona'), 'X' => 'X (GEDCOM)', 'U' => __('Unknown', 'rootspersona'));
+        $gender = strtoupper(trim((string) $persona->gender));
+        if (!isset($sex_labels[$gender])) {
+            $gender = 'U';
+        }
         $fields = array('rp_first' => array(__('Given names', 'rootspersona'), $persona->given),
             'rp_last' => array(__('Surname', 'rootspersona'), $persona->surname));
         $extra = array('rp_middle' => array(__('Nickname', 'rootspersona'), $persona->nickname),
@@ -294,9 +298,11 @@ class Rootspersona_Header_Panel_Creator
             <?php if ($editable) : ?>
                 <div class="rp-fields"><?php $inputs($fields); ?></div>
                 <fieldset class="rp-gender"><legend><?php esc_html_e('Sex', 'rootspersona'); ?></legend>
-                <?php foreach (array('M' => __('Male', 'rootspersona'), 'F' => __('Female', 'rootspersona'), 'U' => __('Unknown', 'rootspersona')) as $value => $label) : ?>
+                <?php foreach ($sex_labels as $value => $label) : ?>
                     <label><input type="radio" name="pickgender" value="<?php echo esc_attr($value); ?>" <?php checked($gender, $value); ?>> <?php echo esc_html($label); ?></label>
                 <?php endforeach; ?></fieldset>
+            <?php else : ?>
+                <p><?php esc_html_e('Sex', 'rootspersona'); ?>: <?php echo esc_html($sex_labels[$gender]); ?></p>
             <?php endif; ?>
             <details <?php echo empty($persona->id) ? 'open' : ''; ?>><summary><?php esc_html_e('Additional names and tree identifiers', 'rootspersona'); ?></summary>
                 <?php if ($editable && $extra) : ?><div class="rp-fields"><?php $inputs($extra); ?></div><?php endif; ?>

@@ -416,7 +416,7 @@ class Rootspersona_Gedcom_Loader
             $existing = Rootspersona_Dao_Factory::get_rp_indi_dao()->load($person->id, $this->batch_id);
             if ($existing) { $indi->restriction_notice = $existing->restriction_notice; }
         }
-        $indi->gender = $existing && !empty($options['keep_names']) ? $existing->gender : $person->gender;
+        $indi->gender = $person->gender ?? ($existing->gender ?? null);
         $indi->perm_rec_file_nbr = $person->perm_rec_file_nbr;
         $indi->anc_rec_file_nbr = $person->anc_file_nbr;
         $indi->auto_rec_id = $person->auto_rec_id;

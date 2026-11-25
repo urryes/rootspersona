@@ -83,8 +83,8 @@ class Rootspersona_Persona_Validator
             if ($isName == false) {
                 $options = $this->set_error('error', $options, __('Surname and/or Given name required.', 'rootspersona'));
             }
-            if (isset($form['pickgender']) && !empty($form['pickgender'])) {
-                $indi->gender = trim(esc_attr($form['pickgender']));
+            if (isset($form['pickgender']) && in_array($form['pickgender'], array('M', 'F', 'X', 'U'), true)) {
+                $indi->gender = $form['pickgender'];
                 $is_update = true;
             }
         }
