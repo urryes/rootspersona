@@ -4,7 +4,7 @@ Tags: genealogy, GEDCOM, family tree, ancestors, family history
 Requires at least: 6.0
 Requires PHP: 7.4
 Tested up to: 7.1
-Stable tag: 4.5.0
+Stable tag: 4.6.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -168,6 +168,12 @@ Upgrade to 2.4.0 first, then to the current version.
 9. Settings → Privacy: who counts as living, what visitors see, a page for private people.
 
 == Changelog ==
+
+= 4.6.0 =
+* Open the redesigned persona editor from Pages → All Pages using Edit tree data. Edit biographies, portraits, photos and visibility in one form. Sites that maintain their tree in WordPress can also edit names, events and family relationships. Saving tree data preserves the WordPress page content and Elementor layout.
+* Fixed the lookup for parents and spouses. Search within the person's GEDCOM batch and choose a father, mother or existing parent couple. Added Russian translations for the editor.
+* Family cards show portraits when available. The person index has translatable labels and descriptive page links.
+* Added links to the support site and to a WordPress Playground demo with a sample family.
 
 = 4.5.0 =
 * New: read-only REST API for paginated people (`/rootspersona/v1/persons`), a person card (`/persons/{batch}/{id}`) and bounded tree fragments (`/tree`). Responses respect the viewer's access and display hiding settings; hidden people are excluded from totals and relations. Existing search/kinship endpoints and administrative AJAX actions are unchanged. Developer reference: docs/rest-api.md.
