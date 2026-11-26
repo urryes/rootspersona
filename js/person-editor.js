@@ -215,7 +215,7 @@ jQuery(function ($) {
 
     $(form).on('submit', function (event) {
         event.preventDefault();
-        if (saving || (field('privacy_grp').value === 'Exc' && !window.confirm(t.exclude))) return;
+        if (saving || (field('privacy_grp').value === 'Exc' && !window.confirm(t.confirmExclusion))) return;
         const fields = Object.fromEntries(new FormData(form));
         // Omit an unchanged selection to preserve the imported value, including an absent SEX tag.
         if (originalPerson && form.querySelector('[name="pickgender"]:checked')?.defaultChecked) {

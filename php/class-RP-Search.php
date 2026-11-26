@@ -226,42 +226,31 @@ class Rootspersona_Search {
 	 */
 	protected static function match_term( $t, $options ) {
 		global $wpdb;
-		$p    = $wpdb->prefix;
 		$like = '%' . $wpdb->esc_like( $t ) . '%';
-		$norm = function ( $col ) {
-			return "REPLACE(REPLACE($col,'ё','е'),'Ё','Е')";
-		};
-		// Persona pages reserved for members are not offered to visitors.
-		$members = is_user_logged_in() ? '' : " AND NOT EXISTS (SELECT 1 FROM {$wpdb->postmeta} pm WHERE pm.post_id = ps.ID AND pm.meta_key = 'permissions' AND pm.meta_value = 'true')";
-		$page    = " JOIN {$p}rootspersona_indi ri ON ri.id = %ID% AND ri.batch_id = %BATCH%"
-			. " JOIN {$wpdb->posts} ps ON ps.ID = ri.wp_page_id AND ps.post_status = 'publish'";
-
+		$member = (int) is_user_logged_in();
 		$sql = array();
-		// Names (every NAME record) and nicknames.
 		$sql[] = $wpdb->prepare(
-			'SELECT ri.batch_id AS b, ri.id AS i, ri.wp_page_id AS pg'
-			. " FROM {$p}rootspersona_indi_name rip"
-			. " JOIN {$p}rootspersona_name_personal rnp ON rnp.id = rip.name_id"
-			. str_replace( array( '%ID%', '%BATCH%' ), array( 'rip.indi_id', 'rip.indi_batch_id' ), $page )
-			. ' WHERE (' . $norm( 'rnp.personal_name' ) . ' LIKE %s OR ' . $norm( 'rnp.nickname' ) . ' LIKE %s)' . $members,
-			$like,
-			$like
+			"SELECT ri.batch_id AS b, ri.id AS i, ri.wp_page_id AS pg
+			FROM {$wpdb->prefix}rootspersona_indi_name rip
+			JOIN {$wpdb->prefix}rootspersona_name_personal rnp ON rnp.id = rip.name_id
+			JOIN {$wpdb->prefix}rootspersona_indi ri ON ri.id = rip.indi_id AND ri.batch_id = rip.indi_batch_id
+			JOIN {$wpdb->posts} ps ON ps.ID = ri.wp_page_id AND ps.post_status = 'publish'
+			WHERE (REPLACE(REPLACE(rnp.personal_name,'ё','е'),'Ё','Е') LIKE %s OR REPLACE(REPLACE(rnp.nickname,'ё','е'),'Ё','Е') LIKE %s)
+			AND (%d = 1 OR NOT EXISTS (SELECT 1 FROM {$wpdb->postmeta} pm WHERE pm.post_id = ps.ID AND pm.meta_key = 'permissions' AND pm.meta_value = 'true'))",
+			$like, $like, $member
 		);
-		$event_join = " FROM {$p}rootspersona_indi_event rie"
-			. " JOIN {$p}rootspersona_event_detail red ON red.id = rie.event_id"
-			. str_replace( array( '%ID%', '%BATCH%' ), array( 'rie.indi_id', 'rie.indi_batch_id' ), $page );
-		if ( empty( $options['hide_places'] ) && ! ctype_digit( $t ) ) {
+		$by_place = empty( $options['hide_places'] ) && ! ctype_digit( $t );
+		$by_year  = empty( $options['hide_dates'] ) && preg_match( '/^\d{3,4}$/', $t );
+		if ( $by_place || $by_year ) {
 			$sql[] = $wpdb->prepare(
-				'SELECT ri.batch_id AS b, ri.id AS i, ri.wp_page_id AS pg' . $event_join
-				. ' WHERE ' . $norm( 'red.place' ) . ' LIKE %s' . $members,
-				$like
-			);
-		}
-		if ( empty( $options['hide_dates'] ) && preg_match( '/^\d{3,4}$/', $t ) ) {
-			$sql[] = $wpdb->prepare(
-				'SELECT ri.batch_id AS b, ri.id AS i, ri.wp_page_id AS pg' . $event_join
-				. ' WHERE red.event_date LIKE %s' . $members,
-				$like
+				"SELECT ri.batch_id AS b, ri.id AS i, ri.wp_page_id AS pg
+				FROM {$wpdb->prefix}rootspersona_indi_event rie
+				JOIN {$wpdb->prefix}rootspersona_event_detail red ON red.id = rie.event_id
+				JOIN {$wpdb->prefix}rootspersona_indi ri ON ri.id = rie.indi_id AND ri.batch_id = rie.indi_batch_id
+				JOIN {$wpdb->posts} ps ON ps.ID = ri.wp_page_id AND ps.post_status = 'publish'
+				WHERE ((%d = 1 AND REPLACE(REPLACE(red.place,'ё','е'),'Ё','Е') LIKE %s) OR (%d = 1 AND red.event_date LIKE %s))
+				AND (%d = 1 OR NOT EXISTS (SELECT 1 FROM {$wpdb->postmeta} pm WHERE pm.post_id = ps.ID AND pm.meta_key = 'permissions' AND pm.meta_value = 'true'))",
+				(int) $by_place, $like, (int) $by_year, $like, $member
 			);
 		}
 		$hits = array();
@@ -281,17 +270,28 @@ class Rootspersona_Search {
 	 * @return array
 	 */
 	public static function published() {
-		static $pages = null;
-		if ( null === $pages ) {
-			global $wpdb;
-			$members = is_user_logged_in() ? '' : " AND NOT EXISTS (SELECT 1 FROM {$wpdb->postmeta} pm WHERE pm.post_id = ps.ID AND pm.meta_key = 'permissions' AND pm.meta_value = 'true')";
-			$pages   = array();
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- once per request; table names from $wpdb->prefix.
-			foreach ( (array) $wpdb->get_results( "SELECT ri.batch_id AS b, ri.id AS i, ri.wp_page_id AS pg FROM {$wpdb->prefix}rootspersona_indi ri JOIN {$wpdb->posts} ps ON ps.ID = ri.wp_page_id AND ps.post_status = 'publish'" . $members, ARRAY_A ) as $r ) {
+		global $wpdb;
+		static $cache = array();
+		$member = (int) is_user_logged_in();
+		$key = $wpdb->prefix . ':' . $member;
+		if ( ! isset( $cache[ $key ] ) ) {
+			$pages = array();
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Cached per site and visibility for this request.
+			$rows = $wpdb->get_results(
+				$wpdb->prepare(
+					"SELECT ri.batch_id AS b, ri.id AS i, ri.wp_page_id AS pg FROM {$wpdb->prefix}rootspersona_indi ri
+					JOIN {$wpdb->posts} ps ON ps.ID = ri.wp_page_id AND ps.post_status = 'publish'
+					WHERE %d = 1 OR NOT EXISTS (SELECT 1 FROM {$wpdb->postmeta} pm WHERE pm.post_id = ps.ID AND pm.meta_key = 'permissions' AND pm.meta_value = 'true')",
+					$member
+				),
+				ARRAY_A
+			);
+			foreach ( (array) $rows as $r ) {
 				$pages[ $r['b'] . '|' . $r['i'] ] = (int) $r['pg'];
 			}
+			$cache[ $key ] = $pages;
 		}
-		return $pages;
+		return $cache[ $key ];
 	}
 
 	/**
@@ -332,7 +332,7 @@ class Rootspersona_Search {
 						"SELECT rie.indi_id AS i, red.event_type AS type, red.event_date AS dt, red.place AS place"
 						. " FROM {$p}rootspersona_indi_event rie JOIN {$p}rootspersona_event_detail red ON red.id = rie.event_id"
 						. " WHERE rie.indi_batch_id = %d AND rie.indi_id IN ($in)"
-						. " AND (UPPER(red.event_type) LIKE 'BIRT%%' OR UPPER(red.event_type) LIKE 'DEAT%%' OR UPPER(red.event_type) LIKE 'BURI%%')",
+						. " AND LEFT(UPPER(red.event_type), 4) IN ('BIRT', 'DEAT', 'BURI')",
 						array_merge( array( $batch ), $chunk )
 					),
 					ARRAY_A

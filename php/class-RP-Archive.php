@@ -15,7 +15,7 @@ add_action( 'add_meta_boxes_post', static function ( $post ) {
             foreach ( get_post_meta( $post->ID, $key ) as $person ) {
                 echo '<label style="display:block"><input type="checkbox" checked name="' . esc_attr( $key ) . '[]" value="' . absint( $person ) . '"> ' . esc_html( get_the_title( $person ) ) . '</label>';
             }
-            echo '<input class="rp-name-search" data-key="' . esc_attr( $key ) . '" aria-label="Поиск человека по имени" placeholder="Начните вводить имя"><div class="rp-name-results"></div></fieldset>';
+            echo '<input class="rp-name-search" data-lookup="' . esc_url( rootspersona_story_lookup_url() ) . '" data-key="' . esc_attr( $key ) . '" aria-label="Поиск человека по имени" placeholder="Начните вводить имя"><div class="rp-name-results"></div></fieldset>';
         }
         ?>
         <script>
@@ -25,7 +25,7 @@ add_action( 'add_meta_boxes_post', static function ( $post ) {
                 const n=++sequence,q=input.value.trim(),out=input.nextElementSibling;
                 out.replaceChildren();
                 if(q.length<2)return;
-                const url=new URL(ajaxurl,location.href);
+                const url=new URL(input.dataset.lookup);
                 url.searchParams.set('action','rp_story_lookup');url.searchParams.set('q',q);
                 try {
                     const list=await (await fetch(url)).json();
@@ -47,15 +47,22 @@ add_action( 'add_meta_boxes_post', static function ( $post ) {
         <?php
     }, 'post', 'side' );
 } );
+function rootspersona_story_lookup_url() {
+    return add_query_arg( '_ajax_nonce', wp_create_nonce( 'rp_story_lookup' ), admin_url( 'admin-ajax.php' ) );
+}
+
 add_action( 'wp_ajax_rp_story_lookup', static function () {
+    check_ajax_referer( 'rp_story_lookup' );
     if ( ! current_user_can( 'edit_pages' ) ) wp_send_json( array(), 403 );
     global $wpdb;
-    $q = isset( $_GET['q'] ) ? sanitize_text_field( wp_unslash( $_GET['q'] ) ) : '';
+    $q = isset( $_GET['q'] ) && is_string( $_GET['q'] ) ? sanitize_text_field( wp_unslash( $_GET['q'] ) ) : '';
     if ( '' === $q ) wp_send_json( array() );
     $words = preg_split('/\s+/u', trim($q), 6);
     $conditions = implode(' AND ', array_fill(0, count($words), 'p.post_title LIKE %s'));
     $patterns = array_map(static function ($word) use ($wpdb) { return '%' . $wpdb->esc_like($word) . '%'; }, $words);
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Per-keystroke lookup joins the genealogy table and checks edit access for the current user.
     $rows = $wpdb->get_results( $wpdb->prepare(
+        // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- Each generated condition is the same literal LIKE %s with one escaped word in $patterns.
         "SELECT p.ID AS id,p.post_title AS label FROM {$wpdb->posts} p WHERE p.post_status='publish' AND {$conditions} AND EXISTS (SELECT 1 FROM {$wpdb->prefix}rootspersona_indi i WHERE i.wp_page_id=p.ID) ORDER BY p.post_title,p.ID LIMIT 20",
         $patterns
     ) );
@@ -64,18 +71,18 @@ add_action( 'wp_ajax_rp_story_lookup', static function () {
 add_action( 'save_post_post', static function ( $id ) {
     if ( ! isset( $_POST['rp_story_nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['rp_story_nonce'] ) ), 'rp_story_people' )
         || ! current_user_can( 'edit_post', $id ) || ! current_user_can( 'edit_pages' ) || wp_is_post_autosave( $id ) ) return;
-    global $wpdb;
     foreach ( array( '_rp_story_about', '_rp_story_mentions' ) as $key ) {
         $new = array_unique( array_filter( array_map( 'absint', (array) ( $_POST[$key] ?? array() ) ) ) );
         foreach ( get_post_meta( $id, $key ) as $old ) {
             if ( current_user_can( 'edit_post', $old ) && ! in_array( (int) $old, $new, true ) ) delete_post_meta( $id, $key, $old );
         }
         foreach ( array_diff( $new, get_post_meta( $id, $key ) ) as $person ) {
-            if ( current_user_can( 'edit_post', $person ) && $wpdb->get_var( $wpdb->prepare( "SELECT 1 FROM {$wpdb->prefix}rootspersona_indi WHERE wp_page_id=%d LIMIT 1", $person ) ) ) add_post_meta( $id, $key, $person );
+            if ( current_user_can( 'edit_post', $person ) && rootspersona_archive_person_for_page( $person ) ) add_post_meta( $id, $key, $person );
         }
     }
 } );
 function rootspersona_story_links( $id, $key ) {
+    // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key, WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- These repeatable post meta fields store the publication-to-person relationship.
     $posts = get_posts( array( 'post_type'=>'post', 'post_status'=>'publish', 'posts_per_page'=>-1, 'has_password'=>false, 'meta_key'=>$key, 'meta_value'=>(string)$id, 'suppress_filters'=>false ) );
     $out='';
     foreach ( $posts as $story ) {
@@ -98,10 +105,9 @@ add_filter( 'the_content', static function ( $content ) {
 }, 99 );
 add_filter( 'the_content', static function ( $content ) {
     if ( !is_singular('post') || !in_the_loop() || !is_main_query() || post_password_required() || !class_exists('Rootspersona_Rest') ) return $content;
-    global $wpdb;
     $links=array();
     foreach(array_unique(array_merge(get_post_meta(get_the_ID(),'_rp_story_about'),get_post_meta(get_the_ID(),'_rp_story_mentions'))) as $page){
-        $person=$wpdb->get_row($wpdb->prepare("SELECT id,batch_id FROM {$wpdb->prefix}rootspersona_indi WHERE wp_page_id=%d LIMIT 1",$page));
+        $person = rootspersona_archive_person_for_page( $page );
         if(!$person) continue;
         $request=new WP_REST_Request('GET','/rootspersona/v1/persons/'.(int)$person->batch_id.'/'.rawurlencode($person->id));
         $response=rest_do_request($request);
@@ -120,7 +126,7 @@ add_action( 'init', static function () {
 add_action('enqueue_block_editor_assets',static function(){
     wp_enqueue_script('rp-archive-editor',plugins_url('js/archive-editor.js',ROOTSPERSONA_PLUGIN_FILE),
         array('wp-plugins','wp-edit-post','wp-editor','wp-element','wp-components','wp-html-entities','wp-data','wp-block-editor','wp-compose','wp-hooks'),'1',true);
-    wp_localize_script('rp-archive-editor','rpArchive',array('ajax'=>admin_url('admin-ajax.php'),'edit'=>admin_url('post.php')));
+    wp_localize_script('rp-archive-editor','rpArchive',array('ajax'=>rootspersona_story_lookup_url(),'edit'=>admin_url('post.php')));
 });
 function rootspersona_tag_editor_url($id){
     return add_query_arg(array('post'=>$id,'action'=>'edit'),admin_url('post.php')).'#rp-photo-tags';
@@ -136,7 +142,7 @@ add_action('add_meta_boxes_attachment',static function($post){
         $tags=get_post_meta($post->ID,'_rp_photo_tags',true);
         wp_nonce_field('rp_tags_'.$post->ID,'rp_tags_nonce');
         $image=wp_attachment_is_image($post->ID)?wp_get_attachment_image_url($post->ID,'large'):'';
-        echo '<div id="rp-tag-editor" data-ajax="'.esc_url(admin_url('admin-ajax.php')).'">';
+        echo '<div id="rp-tag-editor" data-ajax="'.esc_url(rootspersona_story_lookup_url()).'">';
         if($image) echo '<div class="rp-tag-stage"><img src="'.esc_url($image).'" alt=""><div class="rp-tag-rect"></div></div>';
         echo '<p>Нажмите «Добавить человека» и начните вводить имя. Выберите человека из подсказок, чтобы связать материал с его страницей. Если страницы нет, оставьте введённое имя как обычную подпись.</p>';
         if ($image) {
@@ -151,6 +157,8 @@ add_action('add_meta_boxes_attachment',static function($post){
 add_action('edit_attachment',static function($id){
     if(!isset($_POST['rp_tags_nonce'],$_POST['rp_photo_tags']) || !current_user_can('edit_post',$id)
         || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['rp_tags_nonce'])),'rp_tags_'.$id))return;
+    if (!is_string($_POST['rp_photo_tags'])) return;
+    // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Parse JSON before sanitizing the person ID, label and rectangle separately.
     $rows=json_decode(wp_unslash($_POST['rp_photo_tags']),true);
     if(!is_array($rows))return;
     $clean=array();
@@ -172,14 +180,21 @@ add_action('edit_attachment',static function($id){
     foreach(array_diff($old,$new) as $page)delete_post_meta($id,'_rp_tagged_page',$page);
     foreach(array_diff($new,$old) as $page)add_post_meta($id,'_rp_tagged_page',$page);
 });
-function rootspersona_archive_visible_person($page){
+function rootspersona_archive_person_for_page( $page ) {
     global $wpdb;
-    static $visible=array();
-    if(!isset($visible[$page])){
-        $person=$wpdb->get_row($wpdb->prepare("SELECT id,batch_id FROM {$wpdb->prefix}rootspersona_indi WHERE wp_page_id=%d LIMIT 1",$page));
-        $visible[$page]=$person && rest_do_request('/rootspersona/v1/persons/'.(int)$person->batch_id.'/'.rawurlencode($person->id))->get_status()===200;
+    static $people = array();
+    $page = absint( $page );
+    $key = $wpdb->prefix . ':' . $page;
+    if ( ! array_key_exists( $key, $people ) ) {
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- The page mapping lives in the genealogy table and is cached for this request.
+        $people[ $key ] = $wpdb->get_row( $wpdb->prepare( "SELECT id,batch_id FROM {$wpdb->prefix}rootspersona_indi WHERE wp_page_id=%d LIMIT 1", $page ) );
     }
-    return $visible[$page];
+    return $people[ $key ];
+}
+
+function rootspersona_archive_visible_person($page){
+    $person = rootspersona_archive_person_for_page( $page );
+    return $person && rest_do_request('/rootspersona/v1/persons/'.(int)$person->batch_id.'/'.rawurlencode($person->id))->get_status()===200;
 }
 function rootspersona_archive_media($id){
     $file=get_post($id);
@@ -225,6 +240,7 @@ add_filter('render_block_core/image',static function($html,$block){
 },10,2);
 add_filter('the_content',static function($content){
     if(!is_page() || !in_the_loop() || !is_main_query() || post_password_required())return $content;
+    // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key, WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- Fetch attachments linked to this person through the repeatable tag field.
     $ids=get_posts(array('post_type'=>'attachment','post_status'=>'inherit','fields'=>'ids','posts_per_page'=>-1,'meta_key'=>'_rp_tagged_page','meta_value'=>get_the_ID()));
     $media='';
     foreach($ids as $id){

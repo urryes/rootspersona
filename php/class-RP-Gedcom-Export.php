@@ -257,6 +257,7 @@ class Rootspersona_Gedcom_Export {
 		$addr_ids = array_filter( array_map( 'intval', $addr_ids ) );
 		if ( $addr_ids ) {
 			$slots = implode( ',', array_fill( 0, count( $addr_ids ), '%d' ) );
+			// phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- One integer placeholder per address ID.
 			foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$wpdb->prefix}rootspersona_address WHERE id IN ($slots)", array_values( $addr_ids ) ), ARRAY_A ) as $a ) {
 				$this->addresses[ (int) $a['id'] ] = $a;
 			}
@@ -876,7 +877,7 @@ class Rootspersona_Gedcom_Export {
 		$rows  = $wpdb->get_results( $wpdb->prepare( "SELECT ri.id, IFNULL(rio.privacy_code,'Def') AS privacy FROM {$wpdb->prefix}rootspersona_indi ri LEFT JOIN {$wpdb->prefix}rootspersona_indi_option rio ON rio.indi_id = ri.id AND rio.indi_batch_id = ri.batch_id WHERE ri.batch_id = %d", $batch ), ARRAY_A );
 		// Pages the site reserves for members ("permissions" page setting).
 		$members = $wpdb->get_col( $wpdb->prepare( "SELECT ri.id FROM {$wpdb->prefix}rootspersona_indi ri JOIN {$wpdb->postmeta} pm ON pm.post_id = ri.wp_page_id AND pm.meta_key = 'permissions' AND pm.meta_value = 'true' WHERE ri.batch_id = %d", $batch ) );
-		$dates = $wpdb->get_results( $wpdb->prepare( "SELECT rie.indi_id AS id, red.event_type AS t, red.event_date AS d FROM {$wpdb->prefix}rootspersona_indi_event rie JOIN {$wpdb->prefix}rootspersona_event_detail red ON red.id = rie.event_id WHERE rie.indi_batch_id = %d AND (UPPER(red.event_type) LIKE 'BIRT%%' OR UPPER(red.event_type) LIKE 'DEAT%%')", $batch ), ARRAY_A );
+		$dates = $wpdb->get_results( $wpdb->prepare( "SELECT rie.indi_id AS id, red.event_type AS t, red.event_date AS d FROM {$wpdb->prefix}rootspersona_indi_event rie JOIN {$wpdb->prefix}rootspersona_event_detail red ON red.id = rie.event_id WHERE rie.indi_batch_id = %d AND (UPPER(red.event_type) LIKE %s OR UPPER(red.event_type) LIKE %s)", $batch, 'BIRT%', 'DEAT%' ), ARRAY_A );
 		// phpcs:enable
 		$bd = array();
 		foreach ( $dates as $d ) {

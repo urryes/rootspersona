@@ -171,15 +171,13 @@ class Rootspersona_Search_Index {
 		$dates   = empty( $options['hide_dates'] );
 
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- bulk read at index build; table names from $wpdb->prefix.
-		// Pages reserved for members are left out for visitors only.
-		$members = ( Rootspersona_Persona_Helper::GUEST === (int) $uscore )
-			? " WHERE NOT EXISTS (SELECT 1 FROM {$wpdb->postmeta} pm WHERE pm.post_id = ps.ID AND pm.meta_key = 'permissions' AND pm.meta_value = 'true')"
-			: '';
-		// phpcs:ignore PluginCheck.Security.DirectDB.UnescapedDBParameter -- Guest restriction is a fixed internal SQL clause; batch filters use integers only.
 		$rows = $wpdb->get_results(
-			"SELECT ri.id AS i, ri.batch_id AS b, ri.wp_page_id AS pg FROM {$p}rootspersona_indi ri"
-			. " JOIN {$wpdb->posts} ps ON ps.ID = ri.wp_page_id AND ps.post_status = 'publish'"
-			. $members,
+			$wpdb->prepare(
+				"SELECT ri.id AS i, ri.batch_id AS b, ri.wp_page_id AS pg FROM {$wpdb->prefix}rootspersona_indi ri
+				JOIN {$wpdb->posts} ps ON ps.ID = ri.wp_page_id AND ps.post_status = 'publish'
+				WHERE %d = 1 OR NOT EXISTS (SELECT 1 FROM {$wpdb->postmeta} pm WHERE pm.post_id = ps.ID AND pm.meta_key = 'permissions' AND pm.meta_value = 'true')",
+				(int) ( Rootspersona_Persona_Helper::GUEST !== (int) $uscore )
+			),
 			ARRAY_A
 		);
 		if ( count( $rows ) > (int) apply_filters( 'rootspersona_search_index_max_people', self::MAX_PEOPLE ) ) {

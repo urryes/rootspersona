@@ -301,7 +301,7 @@ class Rootspersona_Book {
 			return;
 		}
 		$batch  = isset( $_GET['batch'] ) ? absint( $_GET['batch'] ) : 1;
-		$root   = isset( $_GET['root'] ) ? self::clean_id( wp_unslash( $_GET['root'] ) ) : '';
+		$root   = isset( $_GET['root'] ) && is_string( $_GET['root'] ) ? self::clean_id( sanitize_text_field( wp_unslash( $_GET['root'] ) ) ) : '';
 		$type   = isset( $_GET['type'] ) && 'anc' === $_GET['type'] ? 'anc' : 'desc';
 		$gen    = isset( $_GET['gen'] ) ? max( 1, min( self::MAX_GEN, (int) $_GET['gen'] ) ) : 10;
 		$photos = ! empty( $_GET['photos'] );

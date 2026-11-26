@@ -248,6 +248,7 @@ class Rootspersona_Suggest {
 		}
 		set_transient( $key, $cnt + 1, HOUR_IN_SECONDS );
 
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Signed form checked above; verify upload origin, size, filename and actual file type below.
 		$file = isset( $_FILES['rp_file'] ) ? $_FILES['rp_file'] : null;
 		$data = '';
 		if ( null !== $file && ( ! isset( $file['error'] ) || UPLOAD_ERR_NO_FILE !== $file['error'] ) ) {
@@ -321,7 +322,7 @@ class Rootspersona_Suggest {
 		header( 'X-Content-Type-Options: nosniff' );
 		header( 'Content-Type: application/octet-stream' );
 		header( "Content-Disposition: attachment; filename*=UTF-8''" . rawurlencode( $name ) );
-		echo $data;
+		echo $data; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Binary attachment response; HTML escaping would corrupt its bytes.
 		exit;
 	}
 

@@ -57,8 +57,10 @@ class Rootspersona_Bio_Panel_Creator
         <?php foreach ($notes ?: array(null) as $i => $note) :
             list($format, $body) = self::extract_format_and_body($note->note ?? '');
             $suffix = $i ? '_' . $i : '';
+            /* translators: %d: Position of the note in the biography. */
+            $legend = $i ? sprintf(__('Note %d', 'rootspersona'), $i + 1) : __('Biography text', 'rootspersona');
             ?>
-            <fieldset><legend><?php echo esc_html($i ? sprintf(__('Note %d', 'rootspersona'), $i + 1) : __('Biography text', 'rootspersona')); ?></legend>
+            <fieldset><legend><?php echo esc_html($legend); ?></legend>
                 <label><input type="radio" name="rp_bio_format<?php echo esc_attr($suffix); ?>" value="txt" <?php checked($format, 'txt'); ?>> <?php esc_html_e('Plain text', 'rootspersona'); ?></label>
                 <label><input type="radio" name="rp_bio_format<?php echo esc_attr($suffix); ?>" value="html" <?php checked($format, 'html'); ?>> <?php esc_html_e('HTML markup', 'rootspersona'); ?></label>
                 <input type="hidden" name="rp_bio_ref<?php echo esc_attr($suffix); ?>" value="<?php echo esc_attr($note->note_rec_id ?? ''); ?>">

@@ -44,7 +44,7 @@ class Rootspersona_Edit_Page_Builder
             $ids = array_unique(array_merge(array($post->ID), wp_parse_id_list(wp_list_pluck((array) ($wp_query->posts ?? array()), 'ID'))));
             $pages += array_fill_keys($ids, null);
             $marks = implode(',', array_fill(0, count($ids), '%d'));
-            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Once per displayed page list; the placeholders are generated from its size.
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- Once per displayed page list; the placeholders are generated from its size.
             foreach ($wpdb->get_results($wpdb->prepare("SELECT id,batch_id,wp_page_id FROM {$wpdb->prefix}rootspersona_indi WHERE wp_page_id IN ($marks)", $ids)) as $row) {
                 $pages[$row->wp_page_id] = $row;
             }
@@ -81,14 +81,16 @@ class Rootspersona_Edit_Page_Builder
             'dirty' => __('Unsaved changes', 'rootspersona'), 'saving' => __('Saving changes…', 'rootspersona'),
             'saved' => __('Changes saved.', 'rootspersona'), 'failed' => __('Could not save changes. Please try again.', 'rootspersona'),
             'failedSearch' => __('Search failed. Please try again.', 'rootspersona'), 'searching' => __('Searching…', 'rootspersona'),
-            'empty' => __('No matches. Try another name.', 'rootspersona'), 'results' => __('Matches found: %d. Use the arrow keys to choose.', 'rootspersona'),
+            'empty' => __('No matches. Try another name.', 'rootspersona'),
+            /* translators: %d: Number of matching people. */
+            'results' => __('Matches found: %d. Use the arrow keys to choose.', 'rootspersona'),
             'father' => __('Choose a father', 'rootspersona'), 'mother' => __('Choose a mother', 'rootspersona'),
             'pair' => __('Choose a parent couple', 'rootspersona'), 'spouse' => __('Choose a spouse', 'rootspersona'),
             'noFather' => __('Father not specified', 'rootspersona'), 'noMother' => __('Mother not specified', 'rootspersona'),
             'openFamily' => __('Existing family', 'rootspersona'), 'unlinkSpouse' => __('Remove spouse link', 'rootspersona'),
             'spouseLabel' => __('Spouse', 'rootspersona'), 'view' => __('View page', 'rootspersona'),
             'choosePhoto' => __('Choose a photo', 'rootspersona'), 'usePhoto' => __('Use this photo', 'rootspersona'),
-            'exclude' => __('Remove the page and exclude this person from future imports?', 'rootspersona'),
+            'confirmExclusion' => __('Remove the page and exclude this person from future imports?', 'rootspersona'),
         ));
     }
 
@@ -117,19 +119,22 @@ class Rootspersona_Edit_Page_Builder
                     </div>
                     <span id="rp-editor-status" role="status"><?php echo esc_html($msg); ?></span>
                 </header>
-                <?php if ($is_sor && !empty($persona->id)) { echo Rootspersona_Group_Sheet_Panel_Creator::create_for_edit($persona, $options); } ?>
-                <?php echo Rootspersona_Header_Panel_Creator::create_for_edit($persona, $options); ?>
-                <?php if ($is_sor) {
-                    if (empty($persona->id)) { echo Rootspersona_Group_Sheet_Panel_Creator::create_for_edit($persona, $options); }
-                    echo Rootspersona_Facts_Panel_Creator::create_for_edit($persona->facts, $options);
-                } ?>
-                <?php echo Rootspersona_Bio_Panel_Creator::create_for_edit($persona->notes, $options); ?>
-                <?php echo Rootspersona_Picture_Panel_Creator::create_for_edit($persona, $options); ?>
-                <?php echo $this->create_privacy_panel($persona, $options); ?>
-            </form>
-        </div>
         <?php
-        return ob_get_clean();
+        $html = ob_get_clean();
+        if ($is_sor && !empty($persona->id)) {
+            $html .= Rootspersona_Group_Sheet_Panel_Creator::create_for_edit($persona, $options);
+        }
+        $html .= Rootspersona_Header_Panel_Creator::create_for_edit($persona, $options);
+        if ($is_sor) {
+            if (empty($persona->id)) {
+                $html .= Rootspersona_Group_Sheet_Panel_Creator::create_for_edit($persona, $options);
+            }
+            $html .= Rootspersona_Facts_Panel_Creator::create_for_edit($persona->facts, $options);
+        }
+        $html .= Rootspersona_Bio_Panel_Creator::create_for_edit($persona->notes, $options);
+        $html .= Rootspersona_Picture_Panel_Creator::create_for_edit($persona, $options);
+        $html .= $this->create_privacy_panel($persona, $options);
+        return $html . '</form></div>';
     }
 
     function create_privacy_panel($persona, $options) {

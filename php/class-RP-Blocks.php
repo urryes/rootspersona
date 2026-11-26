@@ -89,6 +89,7 @@ class Rootspersona_Blocks {
 		if ( ! isset( $definitions[ $name ] ) ) {
 			wp_die( esc_html__( 'Unknown RootsPersona block.', 'rootspersona' ), '', array( 'response' => 400 ) );
 		}
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Decode the JSON before validating and sanitizing each attribute against the block schema below.
 		$input = isset( $_GET['attributes'] ) && is_string( $_GET['attributes'] ) ? json_decode( wp_unslash( $_GET['attributes'] ), true ) : null;
 		if ( ! is_array( $input ) ) {
 			wp_die( esc_html__( 'Invalid block settings.', 'rootspersona' ), '', array( 'response' => 400 ) );
@@ -107,6 +108,7 @@ class Rootspersona_Blocks {
 		header( 'X-Robots-Tag: noindex, nofollow', true );
 		header( 'Content-Type: text/html; charset=' . get_bloginfo( 'charset' ) );
 		if ( ! defined( 'IFRAME_REQUEST' ) ) {
+			// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound -- WordPress core iframe flag.
 			define( 'IFRAME_REQUEST', true );
 		}
 		show_admin_bar( false );

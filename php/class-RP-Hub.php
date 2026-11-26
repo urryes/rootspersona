@@ -96,16 +96,16 @@ class Rootspersona_Hub {
 			'places'    => array(),
 			'marriages' => array(),
 		);
-		$only    = self::$batch ? ' AND ri.batch_id = ' . (int) self::$batch : '';
-
-		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- bulk read for the cached hub data; table names from $wpdb->prefix.
-		$members = ( Rootspersona_Persona_Helper::GUEST === (int) $score )
-			? " AND NOT EXISTS (SELECT 1 FROM {$wpdb->postmeta} pm WHERE pm.post_id = ps.ID AND pm.meta_key = 'permissions' AND pm.meta_value = 'true')"
-			: '';
-		// phpcs:ignore PluginCheck.Security.DirectDB.UnescapedDBParameter -- Guest restriction is a fixed internal SQL clause; batch filters use integers only.
-		$rows   = $wpdb->get_results(
-			"SELECT ri.id AS i, ri.batch_id AS b, ri.gender AS g, ri.wp_page_id AS pg, ps.post_content AS c FROM {$wpdb->prefix}rootspersona_indi ri"
-			. " JOIN {$wpdb->posts} ps ON ps.ID = ri.wp_page_id AND ps.post_status = 'publish' WHERE 1=1" . $members . $only,
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Bulk read for the cached hub data; table names from $wpdb->prefix.
+		$rows = $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT ri.id AS i, ri.batch_id AS b, ri.gender AS g, ri.wp_page_id AS pg, ps.post_content AS c
+				FROM {$wpdb->prefix}rootspersona_indi ri
+				JOIN {$wpdb->posts} ps ON ps.ID = ri.wp_page_id AND ps.post_status = 'publish'
+				WHERE (%d = 0 OR ri.batch_id = %d)
+				AND (%d = 1 OR NOT EXISTS (SELECT 1 FROM {$wpdb->postmeta} pm WHERE pm.post_id = ps.ID AND pm.meta_key = 'permissions' AND pm.meta_value = 'true'))",
+				self::$batch, self::$batch, (int) ( Rootspersona_Persona_Helper::GUEST !== (int) $score )
+			),
 			ARRAY_A
 		);
 		$hidden = array_flip( Rootspersona_Persona_Helper::get_private_page_ids( $score ) );

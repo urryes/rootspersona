@@ -55,6 +55,7 @@ class Rootspersona_Index_Page_Builder
             - $options['per_page'] + 1);
         $xofy_end = $xofy_start + count($index) - 1;
         $xofy = "<div class='xofy'>" . ( $index
+            /* translators: 1: First person displayed, 2: Last person displayed, 3: Total number of people. */
             ? sprintf( esc_html__( 'People %1$d–%2$d of %3$d', 'rootspersona' ), $xofy_start, $xofy_end, $cnt )
             : esc_html__( 'No people found.', 'rootspersona' ) ) . "</div>";
         $hide_dates = $options['hide_dates'];

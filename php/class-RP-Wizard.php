@@ -99,8 +99,9 @@ class Rootspersona_Wizard {
 
 	private static function batch() {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- navigation between steps.
-		if ( isset( $_GET['batch_id'] ) ) {
-			return absint( wp_unslash( $_GET['batch_id'] ) );
+		$requested = isset( $_GET['batch_id'] ) ? absint( wp_unslash( $_GET['batch_id'] ) ) : null;
+		if ( null !== $requested ) {
+			return $requested;
 		}
 		$ids = self::people() ? Rootspersona_Dao_Factory::get_rp_persona_dao()->get_batch_ids() : array();
 		sort( $ids, SORT_NUMERIC );

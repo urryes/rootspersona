@@ -771,14 +771,20 @@ if ( ! class_exists( 'Roots_Persona' ) ) {
                             }
                         }
                         if ( 'updatepersona' === $form_action ) {
+                            // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Transaction boundaries for one atomic editor save across multiple genealogy tables.
                             $wpdb->query( 'START TRANSACTION' );
                             try {
                                 $response = $mgr->process_form( $form, $options );
-                                $wpdb->query( isset( $response['error'] ) ? 'ROLLBACK' : 'COMMIT' );
+                                if ( isset( $response['error'] ) ) {
+                                    $wpdb->query( 'ROLLBACK' );
+                                } else {
+                                    $wpdb->query( 'COMMIT' );
+                                }
                             } catch ( Throwable $failure ) {
                                 $wpdb->query( 'ROLLBACK' );
                                 throw $failure;
                             }
+                            // phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
                         }
                     }
 

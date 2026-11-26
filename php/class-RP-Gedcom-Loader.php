@@ -761,7 +761,7 @@ class Rootspersona_Gedcom_Loader
         $families = Rootspersona_Dao_Factory::get_rp_fam_dao();
         $links = Rootspersona_Dao_Factory::get_rp_indi_fam_dao();
         $individuals = Rootspersona_Dao_Factory::get_rp_indi_dao();
-        $fail = static function () { throw new RuntimeException(__('The family has changed. Reload the editor and choose the relationship again.', 'rootspersona')); };
+        $fail = static function () { throw new RuntimeException(esc_html__('The family has changed. Reload the editor and choose the relationship again.', 'rootspersona')); };
         $member = static function ($relative) use ($individuals, $batch, $id, $fail) {
             if (!$relative || $relative === $id || !$individuals->load($relative, $batch)) { $fail(); }
         };
@@ -803,6 +803,7 @@ class Rootspersona_Gedcom_Loader
         if ($old !== (string) $target) {
             if ($old) {
                 $links->delete($id, $batch, $old, $batch, 'C');
+                // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Remove this child from this specific family and batch.
                 $wpdb->delete($this->t('fam_child'), array('child_id' => $id, 'indi_batch_id' => $batch, 'fam_id' => $old, 'fam_batch_id' => $batch));
             }
             if ($target) {
@@ -843,6 +844,7 @@ class Rootspersona_Gedcom_Loader
         foreach (array_diff($options['original_spouses'], $kept) as $removed) {
             $keys = array('id' => $removed, 'batch_id' => $batch);
             foreach (array(1, 2) as $slot) {
+                // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Clear only the matching spouse slot in the selected family.
                 $wpdb->update($this->t('fam'), array('spouse' . $slot => null, 'indi_batch_id_' . $slot => null), $keys + array('spouse' . $slot => $id));
             }
             $links->delete($id, $batch, $removed, $batch, 'S');
@@ -1390,8 +1392,10 @@ class Rootspersona_Gedcom_Loader
         }
         $in = implode(',', array_fill(0, count($owners), '%s'));
         $args = array_merge(array($type, $this->batch_id), array_values($owners));
+        // phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- Two fixed parameters plus one generated %s per owner.
         $ids = $wpdb->get_col($wpdb->prepare("SELECT media_id FROM {$wpdb->prefix}rootspersona_media_link WHERE owner_type = %s AND batch_id = %d AND owner_id IN ({$in})", $args));
         if ($ids) {
+            // phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- Two fixed parameters plus one generated %s per owner.
             $wpdb->query($wpdb->prepare("DELETE FROM {$wpdb->prefix}rootspersona_media_link WHERE owner_type = %s AND batch_id = %d AND owner_id IN ({$in})", $args));
             if ($gc) {
                 $this->gc_media($ids);

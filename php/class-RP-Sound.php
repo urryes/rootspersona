@@ -160,12 +160,11 @@ class Rootspersona_Sound {
 			return $map;
 		}
 		global $wpdb;
-		$p    = $wpdb->prefix;
 		$sets = array();
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- bulk read, cached below; table names from $wpdb->prefix.
 		$rows = $wpdb->get_results(
 			"SELECT rip.indi_batch_id AS b, rip.indi_id AS i, rnp.personal_name AS full, rnp.nickname AS nick"
-			. " FROM {$p}rootspersona_indi_name rip JOIN {$p}rootspersona_name_personal rnp ON rnp.id = rip.name_id",
+			. " FROM {$wpdb->prefix}rootspersona_indi_name rip JOIN {$wpdb->prefix}rootspersona_name_personal rnp ON rnp.id = rip.name_id",
 			ARRAY_A
 		);
 		foreach ( (array) $rows as $r ) {
