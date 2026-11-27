@@ -107,6 +107,12 @@ div.rp_header div.rp_headerbox {
     float: left;
 }
 
+div.rp_header h2.rp-persona-title {
+    display: inline;
+    margin: 0;
+}
+
+div.rp_header h2.rp-persona-title,
 div.rp_header span.rp_headerbox {
     font-size: larger;
     font-weight: bold;

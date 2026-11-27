@@ -161,6 +161,7 @@ class Rootspersona_Upload_Page_Builder
             . '</div>'
             . "<p id='rp-gedcom-status' style='margin-top:10px;'>" . esc_html__( 'Starting…', 'rootspersona' ) . '</p>'
             . "<input type='button' id='rp-gedcom-cancel' class='button' value='" . esc_attr__( 'Cancel', 'rootspersona' ) . "'/>"
+            . ' <a class="button" href="' . esc_url( Rootspersona_Log::download_url() ) . '">' . esc_html__( 'Download log', 'rootspersona' ) . '</a>'
             . '</div>'
             /* translators: %d: seconds spent server-side per processing step. */
             . "<p style='color:#666;font-style:italic;margin-top:10px;'>" . esc_html( Rootspersona_I18n::sprintf( __( 'Step time: %d sec.', 'rootspersona' ), (int) $step_seconds ) ) . '</p>'

@@ -99,7 +99,7 @@ class Rootspersona_Gedcom_Import_Session {
 				if ( ! $wp_filesystem->move( $unpacked['ged'], $dest, true ) ) {
 					throw new Exception( esc_html__( 'Could not store the uploaded GEDCOM file for processing.', 'rootspersona' ) );
 				}
-			} catch ( Exception $e ) {
+			} catch ( Throwable $e ) {
 				$this->delete_file( $dest );
 				Rootspersona_Gedcom_Zip::remove( $media_dir );
 				throw $e;
@@ -115,7 +115,7 @@ class Rootspersona_Gedcom_Import_Session {
 			// GEDCOM 7 is read through its 5.5.1 form.
 			$v7 = Rootspersona_Gedcom7::to_551( $dest );
 			$remap    = Rootspersona_Gedcom_Remap::prepare( $dest, $batch_id, $force, $mode );
-		} catch ( Exception $e ) {
+		} catch ( Throwable $e ) {
 			$this->delete_file( $dest );
 			Rootspersona_Gedcom_Zip::remove( $media_dir );
 			throw $e;
@@ -191,7 +191,13 @@ class Rootspersona_Gedcom_Import_Session {
 
 		$time_budget = $this->clamp_budget( isset( $state['time_budget'] ) ? $state['time_budget'] : null );
 		if ( isset( $state['phase'] ) && 'photos' === $state['phase'] ) {
-			return $this->photo_chunk( $state, $key, $time_budget );
+			try {
+				return $this->photo_chunk( $state, $key, $time_budget );
+			} catch ( Throwable $e ) {
+				Rootspersona_Log::error( 'Archive photo import stopped: ' . Rootspersona_Log::describe_exception( $e ) );
+				$this->cancel( $token );
+				return array( 'error' => $e->getMessage() );
+			}
 		}
 		// phpcs:ignore Squiz.PHP.DiscouragedFunctions.Discouraged -- one chunk of a long-running GEDCOM import.
 		set_time_limit( $time_budget + 20 );
@@ -224,10 +230,9 @@ class Rootspersona_Gedcom_Import_Session {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 			$wpdb->query( 'ROLLBACK' );
 			Rootspersona_Log::error( 'Import stopped after ' . (int) $state['processed'] . ' records (batch ' . $state['batch_id'] . '): ' . Rootspersona_Log::describe_exception( $e ) );
-			$this->delete_file( $state['file'] );
-			delete_transient( $key );
+			$this->cancel( $token );
 			return array(
-				'error' => $e->getMessage() . ' ' . esc_html__( 'Details were saved to the RootsPersona log: open the Upload GEDCOM File page and use "Download log".', 'rootspersona' ),
+				'error' => $e->getMessage() . ' ' . __( 'Details were saved to the RootsPersona log: open the Upload GEDCOM File page and use "Download log".', 'rootspersona' ),
 			);
 		}
 
@@ -306,6 +311,9 @@ class Rootspersona_Gedcom_Import_Session {
 		$state = get_transient( $key );
 		if ( is_array( $state ) && ! empty( $state['file'] ) ) {
 			$this->delete_file( $state['file'] );
+			if ( ! empty( $state['media_dir'] ) ) {
+				Rootspersona_Gedcom_Zip::remove( $state['media_dir'] );
+			}
 		}
 		delete_transient( $key );
 		return array( 'cancelled' => true );

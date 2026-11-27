@@ -1162,6 +1162,9 @@ if ( ! class_exists( 'Roots_Persona' ) ) {
                             $import_token = $session->start( $fileName, $batch_id, $step_seconds, ! empty( $_POST['rp_force_numbers'] ), isset( $_POST['rp_upload_mode'] ) ? sanitize_key( wp_unslash( $_POST['rp_upload_mode'] ) ) : 'update' );
                         } catch ( Rootspersona_Gedcom_Mismatch $e ) {
                             $msg = $e->getMessage();
+                        } catch ( Throwable $e ) {
+                            Rootspersona_Log::error( 'Preparing GEDCOM upload failed: ' . Rootspersona_Log::describe_exception( $e ) );
+                            $msg = $e->getMessage();
                         }
                     }
                 }
@@ -1472,7 +1475,7 @@ if ( ! class_exists( 'Roots_Persona' ) ) {
                     plugins_url( 'css/ancestors.css',__FILE__ ), false, '1.0', 'screen' );
             wp_enqueue_style( 'rootsPersona-2' );
             wp_register_style( 'rootsPersona-3',
-                    plugins_url( 'css/person.css',__FILE__ ), false, '1.0', 'screen' );
+                    plugins_url( 'css/person.css',__FILE__ ), false, $this->persona_version, 'screen' );
             wp_enqueue_style( 'rootsPersona-3' );
             wp_register_style( 'rootsPersona-4',
                     plugins_url( 'css/indexTable.css',__FILE__ ), false, '1.0', 'screen' );

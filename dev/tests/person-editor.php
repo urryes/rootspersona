@@ -60,8 +60,8 @@ try {
         'photos' => '[rootsPersona personId=EDChild batchId=113 part=photos /]', 'other' => $other);
     update_post_meta($page, '_elementor_edit_mode', 'builder');
     update_post_meta($page, '_elementor_data', wp_slash(wp_json_encode($widgets)));
-    $fields = array('personId' => 'EDChild', 'persona_page' => $page, 'rp_first' => 'Jean-Pierre-Marie', 'rp_last' => 'Editor (Alias)',
-        'rp_prefix' => 'Dr.', 'rp_middle' => 'Nick', 'rp_suffix' => 'Jr.', 'pickgender' => 'M', 'privacy_grp' => 'Mbr',
+    $fields = array('personId' => 'EDChild', 'persona_page' => $page, 'rp_first' => 'Jean-Pierre-Marie', 'rp_last' => 'de Arana Ybarrondo',
+        'rp_prefix' => 'Dr.', 'rp_middle' => 'McP', 'rp_suffix' => 'Jr.', 'pickgender' => 'M', 'privacy_grp' => 'Mbr',
         'rp_claimtype_0' => 'Birth', 'rp_claimdate_0' => 'ABT 1901', 'rp_claimplace_0' => 'Town', 'rp_classification_0' => 'Birth note',
         'rp_claimtype_1' => '__custom', 'rp_customtype_1' => 'Служба', 'rp_claimdate_1' => 'BEF 1925',
         'rp_bio' => "Editor's note", 'rp_bio_format' => 'txt', 'rp_bio_1' => '<b>Second note</b>', 'rp_bio_format_1' => 'html',
@@ -70,7 +70,7 @@ try {
         'img_path_9' => 'https://example.invalid/gallery.jpg', 'cap_9' => 'Gallery');
     $save($fields);
     $person = $dao->get_persona('EDChild', $batch);
-    $check($person->given === 'Jean-Pierre-Marie' && $person->nickname === 'Nick' && $person->prefix === 'Dr.' && $person->suffix === 'Jr.',
+    $check($person->given === 'Jean-Pierre-Marie' && $person->surname === 'de Arana Ybarrondo' && $person->nickname === 'McP' && $person->prefix === 'Dr.' && $person->suffix === 'Jr.',
         'compound given names, nicknames, prefixes and suffixes round trip');
     $actual = get_post($page)->post_content;
     $check(strpos($actual, $head) === 0 && substr($actual, -strlen($tail)) === $tail && strpos($actual, $other) !== false
@@ -193,6 +193,18 @@ try {
     $loader = new Rootspersona_Gedcom_Loader();
     $loader->batch_id = $batch;
     $loader->process_individual($imported, $options);
+    $file = wp_tempnam('rootspersona-name-test.ged');
+    try {
+        file_put_contents($file, "0 HEAD\n1 SOUR TEST\n1 GEDC\n2 VERS 5.5.1\n2 FORM LINEAGE-LINKED\n1 CHAR UTF-8\n"
+            . "0 @B1@ SUBN\n1 SUBM @U1@\n0 @U1@ SUBM\n1 NAME Archive keeper\n"
+            . "0 @EDParticle@ INDI\n1 NAME Pedro /de Arana Ybarrondo/\n2 GIVN Pedro\n2 SURN de Arana Ybarrondo\n2 NICK McP\n0 TRLR\n");
+        $result = $loader->load_tables_chunk($file, $batch, null, 30);
+        $record = $dao->get_persona('EDParticle', $batch);
+        $check($result['done'] && $record->surname === 'de Arana Ybarrondo' && $record->nickname === 'McP',
+            'GEDCOM import continues after SUBN and preserves surname particles and mixed case');
+    } finally {
+        wp_delete_file($file);
+    }
     $check($selectedSex('EDImported') === array('F'), 'the editor selects the sex imported from GEDCOM, including lowercase');
     $external = array('is_system_of_record' => '0') + $editorOptions;
     $externalPerson = (new Rootspersona_Persona_Factory())->get_for_edit('EDImported', $batch, $external);

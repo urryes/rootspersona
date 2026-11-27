@@ -52,22 +52,18 @@ class Rootspersona_Persona_Validator
                 $is_update = true;
             }
             if (isset($form['rp_first']) && !empty($form['rp_first'])) {
-                $name->rp_name->pieces->given = mb_convert_case(trim(esc_attr($form['rp_first'])), MB_CASE_TITLE, 'UTF-8');
+                $name->rp_name->pieces->given = trim(esc_attr($form['rp_first']));
                 $is_update = true;
                 $isName = true;
             } else { // Added by Horacio to not leave given name empty
                 $name->rp_name->pieces->given = '?'; // Added by Horacio to not leave given name empty
             }
             if (isset($form['rp_middle']) && !empty($form['rp_middle'])) {
-                $name->rp_name->pieces->nick_name = mb_convert_case(trim(esc_attr($form['rp_middle'])), MB_CASE_TITLE, "UTF-8");
-                // above line corrected by AMSmith to update column nick_name from rp_middle
-               //Previous code was missing nick_name ====
-               // $name->rp_name->pieces->given .= " " . mb_convert_case(trim(esc_attr($form['rp_middle'])), MB_CASE_TITLE, "UTF-8");
-               // Modified by Horacio to delete trailing space from given name in form + uppercase the first character of each word
+                $name->rp_name->pieces->nick_name = trim(esc_attr($form['rp_middle']));
                 $is_update = true;
             }
             if (isset($form['rp_last']) && !empty($form['rp_last'])) {
-                $name->rp_name->pieces->surname = mb_convert_case(trim(esc_attr($form['rp_last'])), MB_CASE_TITLE, "UTF-8");  // Modified by Horacio to delete trailing space from given name in form + uppercase the first character of each word
+                $name->rp_name->pieces->surname = trim(esc_attr($form['rp_last']));
                 $is_update = true;
                 $isName = true;
             }

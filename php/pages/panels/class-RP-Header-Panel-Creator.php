@@ -152,8 +152,8 @@ class Rootspersona_Header_Panel_Creator
             $block .= '<div float:left;"><a href="' . esc_url($default) . '" class="rp_lightbox" rel="rp-gallery-' . esc_attr($persona->id) . '" title="' . esc_attr($lb_plain_1) . '" data-rp-lightbox-html="' . esc_attr($lb_html_1) . '">'
                 . '<img class="rp_headerbox" src="' . esc_url($thumb) . '" ' . $imgprop . $pframe_color . '/></a></div>'
                 . '<div class="rp_headerbox">'
-                . '<span class="rp_headerbox" id="hdr_name" itemprop="name">'
-                . esc_html( $persona->full_name ) . '</span>'
+                . '<h2 class="rp_headerbox rp-persona-title" id="hdr_name" itemprop="name"><span>'
+                . esc_html( $persona->full_name ) . '</span></h2>'
                 . self::other_names_html( $persona )
                 . '<span class="rp_headerbox" style="padding-left:15px;text-align:right;color:#EBDDE2;display:none;">'
                 . esc_html( $persona->id ) . '</span>';
@@ -216,8 +216,8 @@ class Rootspersona_Header_Panel_Creator
             $block .= '<a href="' . esc_url($default) . '" class="rp_lightbox" rel="rp-gallery-' . esc_attr($persona->id) . '" title="' . esc_attr($lb_plain_1) . '" data-rp-lightbox-html="' . esc_attr($lb_html_1) . '">'
                 . '<img class="rp_headerbox rp_biopic" ' . $pframe_color
                 . ' src="'
-                . esc_url($thumb) . '"/></a><span class="rp_headerbox"  itemprop="name" style="margin-bottom:5px !important;">'
-                . esc_html( $persona->full_name ) . '</span>' . self::other_names_html( $persona ) . '<br/>';
+                . esc_url($thumb) . '"/></a><h2 class="rp_headerbox rp-persona-title" itemprop="name"><span>'
+                . esc_html( $persona->full_name ) . '</span></h2>' . self::other_names_html( $persona ) . '<br/>';
             if (!$options['hide_dates']) {
                 $bd = (string) ( $persona->birth_date ?? '' );
                 $dd = (string) ( $persona->death_date ?? '' );

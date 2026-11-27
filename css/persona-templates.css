@@ -38,8 +38,13 @@
 	box-sizing: border-box;
 }
 
-.rp-tpl :where(h2, h3, h4) {
+/* The name uses the theme's heading face; sites can still override the text via --rp-font-heading. */
+.rp-persona-title > span,
+.rp-tpl :where(h2:not(.rp-persona-title), h3, h4) {
 	font-family: var(--rp-font-heading, inherit);
+}
+
+.rp-tpl :where(h2, h3, h4) {
 	color: var(--rp-ink, #2b2721);
 	margin: 0;
 	line-height: 1.2;

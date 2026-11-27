@@ -25,7 +25,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 class Rootspersona_Hub {
 
-	const CACHE = 'rootspersona_hub_';
+	const CACHE = 'rootspersona_hub_v2_';
 
 	/** @var array Data for this request, per tree. */
 	protected static $data = array();
@@ -93,6 +93,7 @@ class Rootspersona_Hub {
 			'deep'      => '',
 			'big'       => null,
 			'surnames'  => array(),
+			'surname_labels' => array(),
 			'places'    => array(),
 			'marriages' => array(),
 		);
@@ -263,6 +264,9 @@ class Rootspersona_Hub {
 		foreach ( $people as $k => $x ) {
 			$key = self::surname_key( $x['s'] );
 			if ( '' !== $key ) {
+				if ( ! isset( $out['surname_labels'][ $key ] ) ) {
+					$out['surname_labels'][ $key ] = trim( preg_replace( '/\s*\(.*$/u', '', $x['s'] ) );
+				}
 				$surnames[ $key ]   = isset( $surnames[ $key ] ) ? $surnames[ $key ] + 1 : 1;
 				$people[ $k ]['sk'] = $key;
 			}
@@ -312,11 +316,14 @@ class Rootspersona_Hub {
 	 * @param string $key
 	 * @return string
 	 */
-	public static function family_label( $key ) {
+	public static function family_label( $key, $spelling = null ) {
 		if ( preg_match( '/(ов|ев|ёв|ин|ын)$/u', $key ) ) {
 			return $key . 'ы';
 		}
-		return preg_replace( array( '/ский$/u', '/цкий$/u' ), array( 'ские', 'цкие' ), $key );
+		if ( preg_match( '/(ский|цкий)$/u', $key ) ) {
+			return preg_replace( array( '/ский$/u', '/цкий$/u' ), array( 'ские', 'цкие' ), $key );
+		}
+		return $spelling ?? $key;
 	}
 
 	/* ------------------------------------------------------------------ */
@@ -841,9 +848,9 @@ class Rootspersona_Hub {
 		if ( empty( $d['surnames'] ) ) {
 			return '';
 		}
-		$chip = function ( $key, $n ) {
+		$chip = function ( $key, $n ) use ( $d ) {
 			$url   = self::sub_url( array( 'rp_surname' => $key ) );
-			$inner = '<b>' . esc_html( self::family_label( $key ) ) . '</b><span>' . (int) $n . '</span>';
+			$inner = '<b>' . esc_html( self::family_label( $key, $d['surname_labels'][ $key ] ?? null ) ) . '</b><span>' . (int) $n . '</span>';
 			return '' !== $url ? '<a class="rp-hub__fam" href="' . esc_url( $url ) . '">' . $inner . '</a>' : '<span class="rp-hub__fam">' . $inner . '</span>';
 		};
 		$list = $count ? array_slice( $d['surnames'], 0, $count, true ) : $d['surnames'];
@@ -943,7 +950,7 @@ class Rootspersona_Hub {
 			return self::back() . '<p>' . esc_html__( 'Nobody with this surname is shown in the tree.', 'rootspersona' ) . '</p>';
 		}
 		/* translators: %d: number of people */
-		return self::back() . self::block( 'surname', self::family_label( $key ), self::person_rows( $keys ), sprintf( _n( '%d person in the tree', '%d people in the tree', count( $keys ), 'rootspersona' ), count( $keys ) ) );
+		return self::back() . self::block( 'surname', self::family_label( $key, $d['surname_labels'][ $key ] ?? null ), self::person_rows( $keys ), sprintf( _n( '%d person in the tree', '%d people in the tree', count( $keys ), 'rootspersona' ), count( $keys ) ) );
 	}
 
 	protected static function place_page( $place ) {
@@ -1014,7 +1021,7 @@ class Rootspersona_Hub {
 		}
 		if ( 'surname' === $req[0] ) {
 			/* translators: %s: family name, e.g. "Belyaevs" */
-			return sprintf( __( '%s — family in the tree', 'rootspersona' ), self::family_label( $req[1] ) );
+			return sprintf( __( '%s — family in the tree', 'rootspersona' ), self::family_label( $req[1], self::data()['surname_labels'][ $req[1] ] ?? null ) );
 		}
 		if ( 'place' === $req[0] ) {
 			/* translators: %s: place */

@@ -212,6 +212,12 @@ class Rootspersona_Gedcom_Loader
      *
      * @param Rootspersona_Submission_Record $rec
      */
+    function process_submission($rec)
+    {
+        // The legacy submission metadata has no separate table. Continue with the next record.
+        $this->add_subn($rec);
+    }
+
     function add_subn($rec)
     {
     }
@@ -512,13 +518,10 @@ class Rootspersona_Gedcom_Loader
             $name->personal_name = mb_substr((string) $p_name->get_name(),0,119);
             $name->name_type = $name_metadata[$seq]->name_type ?? $p_name->rp_name->type;
             $name->prefix = $p_name->rp_name->pieces->prefix;
-            $name->given = mb_convert_case(trim((string) $p_name->rp_name->get_given()), MB_CASE_TITLE, 'UTF-8');
-            $nick = $p_name->rp_name->pieces->nick_name;
-            $nick = is_string( $nick ) ? trim( $nick ) : '';
-            $name->nickname = mb_convert_case( $nick, MB_CASE_TITLE, "UTF-8" ); // Modified by Horacio to delete trailing space from given name in GEDCOM file + the first character of each word
+            $name->given = trim((string) $p_name->rp_name->get_given());
+            $name->nickname = trim((string) $p_name->rp_name->pieces->nick_name);
             $name->surname_prefix = $name_metadata[$seq]->surname_prefix ?? $p_name->rp_name->pieces->surname_prefix;
-            $s_name = trim($p_name->rp_name->get_surname()); // Modified by Horacio to delete trailing space from given name in GEDCOM file
-            $name->surname = mb_convert_case($s_name === null ? '' : $s_name, MB_CASE_TITLE, "UTF-8"); // Modified by Horacio to uppercase the first character of each word
+            $name->surname = trim((string) $p_name->rp_name->get_surname());
             $name->suffix = $p_name->rp_name->pieces->suffix;
             $id = null;
             try {

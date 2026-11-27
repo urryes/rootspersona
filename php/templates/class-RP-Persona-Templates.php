@@ -310,7 +310,7 @@ class Rootspersona_Persona_Templates {
 		}
 		$html .= '<header class="rp-hero' . ( empty( $view['photo'] ) ? ' rp-hero--monogram' : '' ) . '">'
 			. '<div class="rp-hero__text">'
-			. '<h2 class="rp-hero__name">' . esc_html( $p['name'] ) . '</h2>'
+			. '<h2 class="rp-hero__name rp-persona-title"><span>' . esc_html( $p['name'] ) . '</span></h2>'
 			. self::other_names( $view, 'rp-hero__aka' )
 			. ( '' !== $p['years'] ? '<p class="rp-hero__years">' . esc_html( $p['years'] ) . '</p>' : '' )
 			. ( '' !== $meta ? '<ul class="rp-hero__meta">' . $meta . '</ul>' : '' )
@@ -522,7 +522,7 @@ class Rootspersona_Persona_Templates {
 		$head = '<header class="rp-chron__head">'
 			. self::avatar( $view, 'rp-chron__portrait' )
 			. '<div class="rp-chron__title">'
-			. '<h2 class="rp-chron__name">' . esc_html( $p['name'] ) . '</h2>'
+			. '<h2 class="rp-chron__name rp-persona-title"><span>' . esc_html( $p['name'] ) . '</span></h2>'
 			. self::other_names( $view, 'rp-chron__aka' )
 			. ( '' !== $p['years'] ? '<p class="rp-chron__years">' . esc_html( $p['years'] ) . '</p>' : '' )
 			. ( $view['occupations'] ? '<p class="rp-chron__subtitle">' . esc_html( $view['occupations'][0]['text'] ) . '</p>' : '' )
