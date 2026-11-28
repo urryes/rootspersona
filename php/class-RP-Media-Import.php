@@ -142,7 +142,7 @@ class Rootspersona_Media_Import {
 	 * @return int
 	 */
 	public static function pending( $batch ) {
-		if ( (int) get_option( Rootspersona_Db_Upgrade::OPTION, 0 ) < Rootspersona_Db_Upgrade::VERSION ) {
+		if ( (int) get_option( Rootspersona_Db_Upgrade::OPTION, 0 ) < Rootspersona_Db_Upgrade::BASE_VERSION ) {
 			return 0;
 		}
 		$s = self::summary( $batch );

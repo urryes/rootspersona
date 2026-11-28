@@ -4333,3 +4333,42 @@ msgstr "Смерть"
 msgctxt "life event"
 msgid "Marriage"
 msgstr "Брак"
+
+msgid "Full Unicode support for family trees"
+msgstr "Поддержка всех символов Юникода в семейном древе"
+
+msgid "Existing trees can still be used. To import emoji and other four-byte characters, back up your database and run this update during a quiet period. It processes one table at a time. Editing may wait while a table is updated. Closing this page pauses after the current table."
+msgstr "Древом можно пользоваться как прежде. Для импорта эмодзи и других четырёхбайтовых символов сделайте резервную копию базы и запустите обновление в часы низкой нагрузки. Таблицы обновляются по одной. Во время обработки таблицы сохранение изменений может занять больше времени. Если закрыть страницу, обновление остановится после текущей таблицы."
+
+msgid "Start or resume database update"
+msgstr "Начать или продолжить обновление базы"
+
+msgid "The request was interrupted. Use the button to check progress and resume."
+msgstr "Запрос прерван. Нажмите кнопку, чтобы проверить состояние таблиц и продолжить."
+
+msgid "The database server does not provide the lock required for this update."
+msgstr "Сервер базы данных не предоставляет блокировку, необходимую для обновления."
+
+msgid "Another update or import is busy. Try again when it finishes."
+msgstr "Сейчас выполняется другое обновление или импорт. Повторите попытку после его завершения."
+
+#, php-format
+msgid "The database structure of %s needs review. The update has paused."
+msgstr "Нужно проверить структуру таблицы %s. Обновление приостановлено."
+
+msgid "Database update complete. Full Unicode is enabled."
+msgstr "Обновление базы завершено. Теперь можно импортировать эмодзи и другие четырёхбайтовые символы."
+
+#, php-format
+msgid "Update paused at %s. Check the RootsPersona log before retrying."
+msgstr "Обновление приостановлено на таблице %s. Перед следующей попыткой проверьте журнал RootsPersona."
+
+#, php-format
+msgid "Tables remaining: %d"
+msgstr "Осталось таблиц: %d"
+
+msgid "This file contains four-byte Unicode characters. Run the database update in Tools → RootsPersona, then upload the original file again."
+msgstr "Файл содержит четырёхбайтовые символы Юникода. Запустите обновление базы в меню «Инструменты → RootsPersona», затем загрузите исходный файл ещё раз."
+
+msgid "Waiting for the active database operation."
+msgstr "Ожидаем завершения текущей операции с базой данных."

@@ -425,6 +425,10 @@ class Rootspersona_Wizard {
 			$n = 0;
 			do {
 				$r = $s->process_chunk( $t );
+				if ( ! empty( $r['retry'] ) ) {
+					$s->cancel( $t );
+					return new WP_Error( 'rootspersona_demo', $r['status'] );
+				}
 			} while ( empty( $r['done'] ) && empty( $r['error'] ) && ++$n < 50 );
 		} catch ( Exception $e ) {
 			return new WP_Error( 'rootspersona_demo', $e->getMessage() );

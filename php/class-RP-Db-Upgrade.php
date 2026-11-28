@@ -17,20 +17,23 @@ if ( ! defined( 'ABSPATH' ) ) {
 class Rootspersona_Db_Upgrade {
 
 	const VERSION = 6;
+	const BASE_VERSION = 5; // Structure required to read and edit existing trees.
 	const OPTION  = 'rootspersona_db_version';
 
 	public static function init() {
 		// Any request: pages read the new columns, so the tables must not wait for an admin visit.
 		// The version option is autoloaded, so the check costs no query.
 		add_action( 'init', array( __CLASS__, 'maybe_upgrade' ), 1 );
+		add_action( 'admin_notices', array( __CLASS__, 'unicode_notice' ) );
+		add_action( 'wp_ajax_rootspersona_unicode_step', array( __CLASS__, 'ajax_unicode_step' ) );
 	}
 
 	/**
-	 * @return bool True when the tables are current.
+	 * @return bool True when the tables support normal site requests.
 	 */
 	public static function maybe_upgrade() {
 		$version = (int) get_option( self::OPTION, 0 );
-		if ( $version >= self::VERSION ) {
+		if ( $version >= self::BASE_VERSION ) {
 			return true;
 		}
 		global $wpdb;
@@ -38,13 +41,10 @@ class Rootspersona_Db_Upgrade {
 		if ( ! self::table_exists( $p . 'indi' ) ) {
 			return false; // Not installed yet: create_tables.sql builds the current structure.
 		}
-		if ( $version < 5 && ! self::upgrade_through_5( $p ) ) {
+		if ( ! self::upgrade_through_5( $p ) ) {
 			return false;
 		}
-		if ( ! self::upgrade_utf8mb4( $p ) ) {
-			return false;
-		}
-		update_option( self::OPTION, self::VERSION, true );
+		update_option( self::OPTION, self::BASE_VERSION, true );
 		return true;
 	}
 
@@ -151,9 +151,69 @@ class Rootspersona_Db_Upgrade {
 		return $table === $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $table ) ) );
 	}
 
-	/** Upgrade the three-byte UTF-8 used by the original GEDCOM schema. */
-	private static function upgrade_utf8mb4( $prefix ) {
+	public static function unicode_pending() {
+		return (int) get_option( self::OPTION, 0 ) < self::VERSION;
+	}
+
+	/** True when acquired, false when busy, null when the server cannot supply a lock. */
+	public static function take_unicode_lock() {
 		global $wpdb;
+		$result = $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, 0)', 'rp_' . md5( DB_NAME . ':' . $wpdb->prefix ) ) );
+		return null === $result ? null : '1' === (string) $result;
+	}
+
+	public static function release_unicode_lock() {
+		global $wpdb;
+		$wpdb->get_var( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', 'rp_' . md5( DB_NAME . ':' . $wpdb->prefix ) ) );
+	}
+
+	public static function unicode_notice() {
+		$screen = get_current_screen();
+		if ( ! $screen || false === stripos( $screen->id, 'rootspersona' ) || ! current_user_can( 'manage_options' ) || ! self::unicode_pending() ) {
+			return;
+		}
+		wp_enqueue_script( 'rootspersona-unicode-update', ROOTSPERSONA_PLUGIN_URL . 'js/rootspersona-unicode-update.js', array( 'jquery' ), ROOTSPERSONA_VERSION, true );
+		?>
+		<div class="notice notice-info" id="rp-unicode-update" data-nonce="<?php echo esc_attr( wp_create_nonce( 'rootspersona_unicode_step' ) ); ?>">
+			<p><strong><?php esc_html_e( 'Full Unicode support for family trees', 'rootspersona' ); ?></strong></p>
+			<p><?php esc_html_e( 'Existing trees can still be used. To import emoji and other four-byte characters, back up your database and run this update during a quiet period. It processes one table at a time. Editing may wait while a table is updated. Closing this page pauses after the current table.', 'rootspersona' ); ?></p>
+			<p><button type="button" class="button" id="rp-unicode-start"><?php esc_html_e( 'Start or resume database update', 'rootspersona' ); ?></button>
+			<span role="status" data-failure="<?php esc_attr_e( 'The request was interrupted. Use the button to check progress and resume.', 'rootspersona' ); ?>"></span></p>
+		</div>
+		<?php
+	}
+
+	public static function ajax_unicode_step() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error( null, 403 );
+		}
+		check_ajax_referer( 'rootspersona_unicode_step' );
+		$result = self::unicode_step();
+		if ( is_wp_error( $result ) ) {
+			wp_send_json_error( $result->get_error_message() );
+		}
+		wp_send_json_success( $result );
+	}
+
+	public static function unicode_step() {
+		$locked = self::take_unicode_lock();
+		if ( null === $locked ) {
+			return new WP_Error( 'unavailable', __( 'The database server does not provide the lock required for this update.', 'rootspersona' ) );
+		}
+		if ( ! $locked ) {
+			return new WP_Error( 'busy', __( 'Another update or import is busy. Try again when it finishes.', 'rootspersona' ) );
+		}
+		try {
+			return self::process_unicode_table();
+		} finally {
+			self::release_unicode_lock();
+		}
+	}
+
+	/** Inspect the real schema on every step so an interrupted response can be retried. */
+	private static function process_unicode_table() {
+		global $wpdb;
+		$prefix = $wpdb->prefix . 'rootspersona_';
 		// From create_tables.sql. The two sequence tables contain only an integer.
 		$tables = array(
 			'address', 'event_cite', 'event_detail', 'event_note', 'fam', 'fam_child',
@@ -165,35 +225,83 @@ class Rootspersona_Db_Upgrade {
 		);
 		$schema = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT t.TABLE_NAME, t.TABLE_COLLATION, EXISTS (
-					SELECT 1 FROM information_schema.COLUMNS c
-					WHERE c.TABLE_SCHEMA = t.TABLE_SCHEMA AND c.TABLE_NAME = t.TABLE_NAME
-						AND c.CHARACTER_SET_NAME IN ('utf8', 'utf8mb3')
-				) AS legacy_columns FROM information_schema.TABLES t
-				WHERE t.TABLE_SCHEMA = DATABASE() AND t.TABLE_NAME LIKE %s",
+				"SELECT t.TABLE_NAME, t.TABLE_COLLATION, t.ENGINE,
+					GROUP_CONCAT(DISTINCT c.COLLATION_NAME) AS column_collations
+				FROM information_schema.TABLES t JOIN information_schema.COLUMNS c
+					ON c.TABLE_SCHEMA = t.TABLE_SCHEMA AND c.TABLE_NAME = t.TABLE_NAME
+				WHERE t.TABLE_SCHEMA = DATABASE() AND t.TABLE_NAME LIKE %s
+				GROUP BY t.TABLE_NAME, t.TABLE_COLLATION, t.ENGINE",
 				$wpdb->esc_like( $prefix ) . '%'
 			),
 			OBJECT_K
 		);
+		$pending = array();
 		foreach ( $tables as $suffix ) {
 			$table = $prefix . $suffix;
-			if ( ! isset( $schema[ $table ] ) ) {
-				return false;
+			/* translators: %s: plugin database table name. */
+			$unsupported = new WP_Error( 'schema', sprintf( __( 'The database structure of %s needs review. The update has paused.', 'rootspersona' ), $table ) );
+			if ( ! isset( $schema[ $table ] ) || 'InnoDB' !== $schema[ $table ]->ENGINE ) {
+				return $unsupported;
 			}
 			// Match both names for the legacy charset and retain its sorting rules.
 			$status = $schema[ $table ];
-			if ( ! preg_match( '/^utf8(mb3|mb4)?_([a-z0-9_]+)$/D', $status->TABLE_COLLATION, $matches ) ) {
-				continue; // Leave site-specific non-UTF-8 tables alone.
+			if ( ! $status->column_collations ) {
+				continue; // A table containing only numbers has no text to migrate.
 			}
-			if ( 'mb4' === $matches[1] && ! $status->legacy_columns ) {
+			if ( ! preg_match( '/^utf8(mb3|mb4)?_([a-z0-9_]+)$/D', $status->TABLE_COLLATION, $matches ) ) {
+				return $unsupported;
+			}
+			$columns = explode( ',', $status->column_collations );
+			if ( 'mb4' === $matches[1] && ! preg_grep( '/^(?!utf8mb4_)/', $columns ) ) {
 				continue;
 			}
 			$collation = 'utf8mb4_' . $matches[2];
-			if ( ! self::query( "ALTER TABLE `{$table}` CONVERT TO CHARACTER SET utf8mb4 COLLATE {$collation}" ) ) {
-				return false;
+			foreach ( $columns as $column ) {
+				if ( preg_replace( '/^utf8(?:mb[34])?_/', 'utf8mb4_', $column ) !== $collation ) {
+					return $unsupported;
+				}
+			}
+			$pending[ $table ] = $collation;
+		}
+		if ( ! $pending ) {
+			update_option( self::OPTION, self::VERSION, true );
+			return array( 'done' => true, 'message' => __( 'Database update complete. Full Unicode is enabled.', 'rootspersona' ) );
+		}
+		$table     = key( $pending );
+		$collation = $pending[ $table ];
+		$session   = $wpdb->get_row( 'SELECT @@SESSION.lock_wait_timeout AS timeout, @@SESSION.sql_mode AS mode' );
+		// Bound metadata lock queues and reject lossy conversions under a permissive server default.
+		$ok = false;
+		if ( $session && self::query( "SET SESSION lock_wait_timeout = 2, SESSION sql_mode = CONCAT_WS(',', NULLIF(@@SESSION.sql_mode,''), 'STRICT_ALL_TABLES')" ) ) {
+			try {
+				$sql = "ALTER TABLE `{$table}` CONVERT TO CHARACTER SET utf8mb4 COLLATE {$collation}";
+				// Prefer concurrent reads AND writes. Only unsupported online DDL may fall back.
+				$previous = $wpdb->suppress_errors();
+				try {
+					// phpcs:ignore PluginCheck.Security.DirectDB.UnescapedDBParameter -- Fixed plugin table allowlist and validated server collation.
+					$ok = false !== $wpdb->query( $sql . ', LOCK=NONE' );
+					if ( ! $ok ) {
+						$error = $wpdb->last_error;
+						$diagnostic = $wpdb->get_row( 'SHOW ERRORS LIMIT 1' );
+						if ( $diagnostic && in_array( (int) $diagnostic->Code, array( 1845, 1846 ), true ) ) {
+							$ok = self::query( $sql . ', LOCK=SHARED' );
+						} else {
+							Rootspersona_Log::error( 'Table upgrade paused: ' . $table . ': ' . $error );
+						}
+					}
+				} finally {
+					$wpdb->suppress_errors( $previous );
+				}
+			} finally {
+				self::query( $wpdb->prepare( 'SET SESSION lock_wait_timeout = %d, SESSION sql_mode = %s', $session->timeout, $session->mode ) );
 			}
 		}
-		return true;
+		if ( ! $ok ) {
+			/* translators: %s: plugin database table name. */
+			return new WP_Error( 'paused', sprintf( __( 'Update paused at %s. Check the RootsPersona log before retrying.', 'rootspersona' ), $table ) );
+		}
+		/* translators: %d: number of remaining database tables. */
+		return array( 'done' => false, 'message' => sprintf( __( 'Tables remaining: %d', 'rootspersona' ), count( $pending ) - 1 ) );
 	}
 
 	/**

@@ -34,6 +34,7 @@ class Rootspersona_Persona_Installer
             $creator = new Rootspersona_Table_Creator();
             try {
                 $creator->update_tables($this->sql_file_to_create_tables, $prefix);
+                update_option( Rootspersona_Db_Upgrade::OPTION, Rootspersona_Db_Upgrade::VERSION, true );
             } catch ( Exception $e ) {
                 throw $e;
             }

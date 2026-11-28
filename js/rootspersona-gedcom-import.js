@@ -75,6 +75,11 @@
                 }
                 return;
             }
+            if (obj.retry) {
+                setStatus(obj.status, false);
+                window.setTimeout(function () { pollChunk(token); }, 2000);
+                return;
+            }
             setPercent(obj.percent);
             setStatus(obj.status ? obj.status : 'Processed ' + (obj.processed || 0) + ' records… ' + (obj.percent || 0) + '%', false);
             pollChunk(token);

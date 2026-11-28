@@ -4323,3 +4323,42 @@ msgstr ""
 msgctxt "life event"
 msgid "Marriage"
 msgstr ""
+
+msgid "Full Unicode support for family trees"
+msgstr ""
+
+msgid "Existing trees can still be used. To import emoji and other four-byte characters, back up your database and run this update during a quiet period. It processes one table at a time. Editing may wait while a table is updated. Closing this page pauses after the current table."
+msgstr ""
+
+msgid "Start or resume database update"
+msgstr ""
+
+msgid "The request was interrupted. Use the button to check progress and resume."
+msgstr ""
+
+msgid "The database server does not provide the lock required for this update."
+msgstr ""
+
+msgid "Another update or import is busy. Try again when it finishes."
+msgstr ""
+
+#, php-format
+msgid "The database structure of %s needs review. The update has paused."
+msgstr ""
+
+msgid "Database update complete. Full Unicode is enabled."
+msgstr ""
+
+#, php-format
+msgid "Update paused at %s. Check the RootsPersona log before retrying."
+msgstr ""
+
+#, php-format
+msgid "Tables remaining: %d"
+msgstr ""
+
+msgid "This file contains four-byte Unicode characters. Run the database update in Tools → RootsPersona, then upload the original file again."
+msgstr ""
+
+msgid "Waiting for the active database operation."
+msgstr ""

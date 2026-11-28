@@ -69,6 +69,23 @@ class Rootspersona_Gedcom_Import_Session {
 	 * @throws Exception If the uploaded file could not be moved into place.
 	 */
 	public function start( $tmp_uploaded_path, $batch_id, $time_budget_seconds, $force = false, $mode = 'update' ) {
+		if ( ! Rootspersona_Db_Upgrade::unicode_pending() ) {
+			return $this->start_import( $tmp_uploaded_path, $batch_id, $time_budget_seconds, $force, $mode );
+		}
+		$locked = Rootspersona_Db_Upgrade::take_unicode_lock();
+		if ( false === $locked ) {
+			throw new Exception( esc_html__( 'Another update or import is busy. Try again when it finishes.', 'rootspersona' ) );
+		}
+		try {
+			return $this->start_import( $tmp_uploaded_path, $batch_id, $time_budget_seconds, $force, $mode );
+		} finally {
+			if ( $locked ) {
+				Rootspersona_Db_Upgrade::release_unicode_lock();
+			}
+		}
+	}
+
+	private function start_import( $tmp_uploaded_path, $batch_id, $time_budget_seconds, $force, $mode ) {
 		$mode = in_array( $mode, array( 'update', 'add', 'replace' ), true ) ? $mode : 'update';
 		self::cleanup_stale();
 		$dir = self::ensure_dir();
@@ -111,7 +128,10 @@ class Rootspersona_Gedcom_Import_Session {
 		Rootspersona_Db_Upgrade::maybe_upgrade();
 		try {
 			// Any encoding (UTF-16, ANSEL, Windows-1251 "ANSI"…) becomes UTF-8 first.
-			$encoding = Rootspersona_Gedcom_Encoding::normalize( $dest );
+			$encoding = Rootspersona_Gedcom_Encoding::normalize( $dest, $four_byte );
+			if ( $four_byte && Rootspersona_Db_Upgrade::unicode_pending() ) {
+				throw new Exception( esc_html__( 'This file contains four-byte Unicode characters. Run the database update in Tools → RootsPersona, then upload the original file again.', 'rootspersona' ) );
+			}
 			// GEDCOM 7 is read through its 5.5.1 form.
 			$v7 = Rootspersona_Gedcom7::to_551( $dest );
 			$remap    = Rootspersona_Gedcom_Remap::prepare( $dest, $batch_id, $force, $mode );
@@ -183,6 +203,23 @@ class Rootspersona_Gedcom_Import_Session {
 	}
 
 	public function process_chunk( $token ) {
+		if ( ! Rootspersona_Db_Upgrade::unicode_pending() ) {
+			return $this->import_chunk( $token );
+		}
+		$locked = Rootspersona_Db_Upgrade::take_unicode_lock();
+		if ( false === $locked ) {
+			return array( 'retry' => true, 'status' => __( 'Waiting for the active database operation.', 'rootspersona' ) );
+		}
+		try {
+			return $this->import_chunk( $token );
+		} finally {
+			if ( $locked ) {
+				Rootspersona_Db_Upgrade::release_unicode_lock();
+			}
+		}
+	}
+
+	private function import_chunk( $token ) {
 		$key   = self::TRANSIENT_PREFIX . sanitize_key( $token );
 		$state = get_transient( $key );
 		if ( ! is_array( $state ) || empty( $state['file'] ) || ! file_exists( $state['file'] ) ) {

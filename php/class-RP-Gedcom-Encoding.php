@@ -24,16 +24,19 @@ class Rootspersona_Gedcom_Encoding {
 
 	/**
 	 * @param string $file Rewritten in place when it is not UTF-8 already.
+	 * @param bool   $four_byte Whether the normalized text contains supplementary characters.
 	 * @return string The encoding found, e.g. "UTF-8", "UTF-16LE", "Windows-1251".
 	 * @throws Exception When the file cannot be read or written.
 	 */
-	public static function normalize( $file ) {
+	public static function normalize( $file, &$four_byte = null ) {
 		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- the uploaded GEDCOM in the plugin's temp folder.
 		$raw = file_get_contents( $file );
 		if ( false === $raw ) {
 			throw new Exception( esc_html__( 'Could not prepare the GEDCOM file for import.', 'rootspersona' ) );
 		}
 		list( $text, $found ) = self::to_utf8( $raw );
+		// Valid UTF-8 after normalization: F0-F4 can only start a four-byte character.
+		$four_byte = (bool) preg_match( '/[\xF0-\xF4]/', $text );
 		$text = self::fix_lines( $text );
 		$text = self::set_header_charset( $text );
 		$text = self::wrap_long_lines( $text );

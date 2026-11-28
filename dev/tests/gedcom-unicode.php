@@ -35,3 +35,35 @@ try {
 	$wpdb->query( 'ROLLBACK' );
 	wp_delete_file( $file );
 }
+
+// The same upload must stop before import on an existing site awaiting consent.
+$legacy = static function () { return Rootspersona_Db_Upgrade::BASE_VERSION; };
+$no_ddl = static function ( $sql ) {
+	if ( preg_match( '/^\s*(ALTER|CREATE|DROP|TRUNCATE)\b/i', $sql ) ) {
+		throw new RuntimeException( 'A regular request attempted to change the legacy schema.' );
+	}
+	return $sql;
+};
+$option_filter = 'pre_option_' . Rootspersona_Db_Upgrade::OPTION;
+add_filter( $option_filter, $legacy );
+add_filter( 'query', $no_ddl );
+$upload = wp_tempnam( 'legacy-unicode.ged' );
+try {
+	Rootspersona_Db_Upgrade::maybe_upgrade();
+	file_put_contents( $upload, $ged );
+	$session = new Rootspersona_Gedcom_Import_Session();
+	try {
+		$token = $session->start( $upload, $batch, 3, false, 'replace' );
+		$session->cancel( $token );
+		throw new RuntimeException( 'Import started without the Unicode upgrade.' );
+	} catch ( Exception $e ) {
+		if ( $e->getMessage() !== esc_html__( 'This file contains four-byte Unicode characters. Run the database update in Tools → RootsPersona, then upload the original file again.', 'rootspersona' ) ) {
+			throw $e;
+		}
+	}
+	echo "PASS pending upgrade leaves schema alone and rejects the upload before processing\n";
+} finally {
+	remove_filter( $option_filter, $legacy );
+	remove_filter( 'query', $no_ddl );
+	wp_delete_file( $upload );
+}
