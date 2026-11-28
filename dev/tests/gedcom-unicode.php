@@ -1,0 +1,37 @@
+<?php
+// Run with wp eval-file on the integration test site after the schema upgrade.
+if ( ! defined( 'WP_CLI' ) || ! WP_CLI || DB_NAME !== 'rp_book_validation' || wp_get_environment_type() !== 'local' ) {
+	throw new RuntimeException( 'Use the isolated RootsPersona test database.' );
+}
+
+global $wpdb;
+$batch = 120;
+$table = $wpdb->prefix . 'rootspersona_source';
+$id    = 'S-UNICODE-TEST';
+$body  = 'Family message 😂 end.';
+$file  = wp_tempnam( 'gedcom-unicode.ged' );
+$ged   = "0 HEAD\n1 SOUR QA\n1 GEDC\n2 VERS 5.5.1\n2 FORM LINEAGE-LINKED\n1 CHAR UTF-8\n"
+	. "0 @$id@ SOUR\n1 TITL Test message\n1 TEXT $body\n0 TRLR\n";
+
+if ( ! Rootspersona_Db_Upgrade::maybe_upgrade() ) {
+	throw new RuntimeException( 'Schema upgrade failed.' );
+}
+$wpdb->query( 'START TRANSACTION' );
+try {
+	if ( false === file_put_contents( $file, $ged ) ) {
+		throw new RuntimeException( 'Could not write the fixture.' );
+	}
+	( new Rootspersona_Gedcom_Loader() )->load_tables( $file, $batch );
+	$text = $wpdb->get_var( $wpdb->prepare( "SELECT text FROM `$table` WHERE id = %s AND batch_id = %d", $id, $batch ) );
+	if ( trim( (string) $text ) !== $body ) {
+		throw new RuntimeException( 'Imported source text differs from the fixture.' );
+	}
+	$export = ( new Rootspersona_Gedcom_Export() )->build( $batch );
+	if ( false === strpos( $export, '1 TEXT ' . $body ) ) {
+		throw new RuntimeException( 'Source text is missing from the GEDCOM export.' );
+	}
+	echo "PASS four-byte Unicode in GEDCOM source text survives import and export\n";
+} finally {
+	$wpdb->query( 'ROLLBACK' );
+	wp_delete_file( $file );
+}

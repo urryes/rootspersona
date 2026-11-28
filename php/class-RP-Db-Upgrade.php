@@ -16,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 class Rootspersona_Db_Upgrade {
 
-	const VERSION = 5;
+	const VERSION = 6;
 	const OPTION  = 'rootspersona_db_version';
 
 	public static function init() {
@@ -29,7 +29,8 @@ class Rootspersona_Db_Upgrade {
 	 * @return bool True when the tables are current.
 	 */
 	public static function maybe_upgrade() {
-		if ( (int) get_option( self::OPTION, 0 ) >= self::VERSION ) {
+		$version = (int) get_option( self::OPTION, 0 );
+		if ( $version >= self::VERSION ) {
 			return true;
 		}
 		global $wpdb;
@@ -37,6 +38,17 @@ class Rootspersona_Db_Upgrade {
 		if ( ! self::table_exists( $p . 'indi' ) ) {
 			return false; // Not installed yet: create_tables.sql builds the current structure.
 		}
+		if ( $version < 5 && ! self::upgrade_through_5( $p ) ) {
+			return false;
+		}
+		if ( ! self::upgrade_utf8mb4( $p ) ) {
+			return false;
+		}
+		update_option( self::OPTION, self::VERSION, true );
+		return true;
+	}
+
+	private static function upgrade_through_5( $p ) {
 		$ok = self::upgrade_2( $p );
 		// Version 4: codes of people and families from the genealogy program (_UID).
 		foreach ( array( 'indi', 'fam' ) as $t ) {
@@ -44,14 +56,11 @@ class Rootspersona_Db_Upgrade {
 			$ok = self::add_index( $p . $t, 'uid', '(batch_id, uid)' ) && $ok;
 		}
 		// Version 5: persona pages broken by a "]" in a photo caption are repaired.
-		if ( (int) get_option( self::OPTION, 0 ) < 5 && class_exists( 'Rootspersona_Media_Import' ) ) {
+		if ( class_exists( 'Rootspersona_Media_Import' ) ) {
 			Rootspersona_Media_Import::repair_all_brackets();
 		}
 		// Version 3: the WordPress attachment a media file was uploaded as.
 		$ok = self::add_column( $p . 'media_file', 'wp_attachment_id', 'bigint(20) unsigned DEFAULT NULL' ) && $ok;
-		if ( $ok ) {
-			update_option( self::OPTION, self::VERSION, true );
-		}
 		return $ok;
 	}
 
@@ -92,7 +101,7 @@ class Rootspersona_Db_Upgrade {
 				notes longtext,
 				update_datetime datetime NOT NULL,
 				PRIMARY KEY (source_id,source_batch_id,seq_nbr)
-			) ENGINE=InnoDB DEFAULT CHARSET=utf8"
+			) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci"
 		) && $ok;
 		$ok = self::query(
 			"CREATE TABLE IF NOT EXISTS `{$p}media_file` (
@@ -106,7 +115,7 @@ class Rootspersona_Db_Upgrade {
 				notes longtext,
 				update_datetime datetime NOT NULL,
 				PRIMARY KEY (media_id,batch_id,seq_nbr)
-			) ENGINE=InnoDB DEFAULT CHARSET=utf8"
+			) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci"
 		) && $ok;
 		$ok = self::query(
 			"CREATE TABLE IF NOT EXISTS `{$p}media_link` (
@@ -118,7 +127,7 @@ class Rootspersona_Db_Upgrade {
 				update_datetime datetime NOT NULL,
 				PRIMARY KEY (owner_type,owner_id,batch_id,seq_nbr),
 				KEY media_id (media_id,batch_id)
-			) ENGINE=InnoDB DEFAULT CHARSET=utf8"
+			) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci"
 		) && $ok;
 		return $ok;
 	}
@@ -140,6 +149,51 @@ class Rootspersona_Db_Upgrade {
 	private static function table_exists( $table ) {
 		global $wpdb;
 		return $table === $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $table ) ) );
+	}
+
+	/** Upgrade the three-byte UTF-8 used by the original GEDCOM schema. */
+	private static function upgrade_utf8mb4( $prefix ) {
+		global $wpdb;
+		// From create_tables.sql. The two sequence tables contain only an integer.
+		$tables = array(
+			'address', 'event_cite', 'event_detail', 'event_note', 'fam', 'fam_child',
+			'fam_cite', 'fam_event', 'fam_note', 'header', 'indi', 'indi_option',
+			'indi_cite', 'indi_event', 'indi_fam', 'indi_name', 'indi_note', 'name_cite',
+			'name_name', 'name_note', 'name_personal', 'note', 'repo', 'repo_note',
+			'source', 'source_cite', 'source_note', 'submitter', 'submitter_note',
+			'source_repo', 'media_file', 'media_link',
+		);
+		$schema = $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT t.TABLE_NAME, t.TABLE_COLLATION, EXISTS (
+					SELECT 1 FROM information_schema.COLUMNS c
+					WHERE c.TABLE_SCHEMA = t.TABLE_SCHEMA AND c.TABLE_NAME = t.TABLE_NAME
+						AND c.CHARACTER_SET_NAME IN ('utf8', 'utf8mb3')
+				) AS legacy_columns FROM information_schema.TABLES t
+				WHERE t.TABLE_SCHEMA = DATABASE() AND t.TABLE_NAME LIKE %s",
+				$wpdb->esc_like( $prefix ) . '%'
+			),
+			OBJECT_K
+		);
+		foreach ( $tables as $suffix ) {
+			$table = $prefix . $suffix;
+			if ( ! isset( $schema[ $table ] ) ) {
+				return false;
+			}
+			// Match both names for the legacy charset and retain its sorting rules.
+			$status = $schema[ $table ];
+			if ( ! preg_match( '/^utf8(mb3|mb4)?_([a-z0-9_]+)$/D', $status->TABLE_COLLATION, $matches ) ) {
+				continue; // Leave site-specific non-UTF-8 tables alone.
+			}
+			if ( 'mb4' === $matches[1] && ! $status->legacy_columns ) {
+				continue;
+			}
+			$collation = 'utf8mb4_' . $matches[2];
+			if ( ! self::query( "ALTER TABLE `{$table}` CONVERT TO CHARACTER SET utf8mb4 COLLATE {$collation}" ) ) {
+				return false;
+			}
+		}
+		return true;
 	}
 
 	/**

@@ -27,7 +27,7 @@ CREATE TABLE IF NOT EXISTS rootspersona_address (
   addr longtext,
   update_datetime datetime NOT null,
   PRIMARY KEY (id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8 AUTO_INCREMENT=1 ;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci AUTO_INCREMENT=1 ;
 
 DROP TABLE IF EXISTS rootspersona_event_cite;
 CREATE TABLE IF NOT EXISTS rootspersona_event_cite (
@@ -36,7 +36,7 @@ CREATE TABLE IF NOT EXISTS rootspersona_event_cite (
   update_datetime datetime NOT null,
   PRIMARY KEY (event_id,cite_id),
   KEY cite_id (cite_id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 DROP TABLE IF EXISTS rootspersona_event_detail;
 CREATE TABLE IF NOT EXISTS rootspersona_event_detail (
@@ -55,7 +55,7 @@ CREATE TABLE IF NOT EXISTS rootspersona_event_detail (
   restriction_notice varchar(12) DEFAULT null,
   update_datetime datetime NOT null,
   PRIMARY KEY (id)
-) ENGINE=InnoDB  DEFAULT CHARSET=utf8 AUTO_INCREMENT=1550 ;
+) ENGINE=InnoDB  DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci AUTO_INCREMENT=1550 ;
 
 DROP TABLE IF EXISTS rootspersona_event_note;
 CREATE TABLE IF NOT EXISTS rootspersona_event_note (
@@ -66,7 +66,7 @@ CREATE TABLE IF NOT EXISTS rootspersona_event_note (
   update_datetime datetime NOT null,
   PRIMARY KEY (id),
   KEY event_id (event_id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8 AUTO_INCREMENT=1 ;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci AUTO_INCREMENT=1 ;
 
 DROP TABLE IF EXISTS rootspersona_fam;
 CREATE TABLE IF NOT EXISTS rootspersona_fam (
@@ -83,7 +83,7 @@ CREATE TABLE IF NOT EXISTS rootspersona_fam (
   update_datetime datetime NOT null,
   PRIMARY KEY (id,batch_id),
   KEY uid (batch_id,uid)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 DROP TABLE IF EXISTS rootspersona_fam_child;
 CREATE TABLE IF NOT EXISTS rootspersona_fam_child (
@@ -94,7 +94,7 @@ CREATE TABLE IF NOT EXISTS rootspersona_fam_child (
   update_datetime datetime NOT null,
   PRIMARY KEY (fam_id,fam_batch_id,child_id,indi_batch_id),
   KEY `child_id` (`child_id`,`indi_batch_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 DROP TABLE IF EXISTS rootspersona_fam_cite;
 CREATE TABLE IF NOT EXISTS rootspersona_fam_cite (
@@ -103,7 +103,7 @@ CREATE TABLE IF NOT EXISTS rootspersona_fam_cite (
   cite_id int(11) NOT null,
   update_datetime datetime NOT null,
   PRIMARY KEY (fam_id,fam_batch_id,cite_id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 DROP TABLE IF EXISTS rootspersona_fam_event;
 CREATE TABLE IF NOT EXISTS rootspersona_fam_event (
@@ -112,7 +112,7 @@ CREATE TABLE IF NOT EXISTS rootspersona_fam_event (
   event_id int(11) NOT null DEFAULT '0',
   update_datetime datetime NOT null,
   PRIMARY KEY (fam_id,fam_batch_id,event_id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 DROP TABLE IF EXISTS rootspersona_fam_note;
 CREATE TABLE IF NOT EXISTS rootspersona_fam_note (
@@ -124,7 +124,7 @@ CREATE TABLE IF NOT EXISTS rootspersona_fam_note (
   update_datetime datetime NOT null,
   PRIMARY KEY (id),
   KEY fam_id (fam_id,fam_batch_id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8 AUTO_INCREMENT=1 ;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci AUTO_INCREMENT=1 ;
 
 DROP TABLE IF EXISTS rootspersona_header;
 CREATE TABLE IF NOT EXISTS rootspersona_header (
@@ -156,7 +156,7 @@ CREATE TABLE IF NOT EXISTS rootspersona_header (
   ged_content_description longtext,
   update_datetime datetime NOT null,
   PRIMARY KEY (id,batch_id)
-) ENGINE=InnoDB  DEFAULT CHARSET=utf8 AUTO_INCREMENT=6 ;
+) ENGINE=InnoDB  DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci AUTO_INCREMENT=6 ;
 
 DROP TABLE IF EXISTS rootspersona_indi;
 CREATE TABLE IF NOT EXISTS rootspersona_indi (
@@ -173,7 +173,7 @@ CREATE TABLE IF NOT EXISTS rootspersona_indi (
   update_datetime datetime NOT null,
   PRIMARY KEY (id,batch_id),
   KEY uid (batch_id,uid)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 DROP TABLE IF EXISTS rootspersona_indi_option;
 CREATE TABLE IF NOT EXISTS rootspersona_indi_option (
@@ -183,7 +183,7 @@ CREATE TABLE IF NOT EXISTS rootspersona_indi_option (
   excluded_name varchar(120),
   update_datetime datetime NOT null,
   PRIMARY KEY (indi_id,indi_batch_id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 DROP TABLE IF EXISTS rootspersona_indi_cite;
 CREATE TABLE IF NOT EXISTS rootspersona_indi_cite (
@@ -192,7 +192,7 @@ CREATE TABLE IF NOT EXISTS rootspersona_indi_cite (
   cite_id int(11) NOT null,
   update_datetime datetime NOT null,
   PRIMARY KEY (indi_id,indi_batch_id,cite_id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 DROP TABLE IF EXISTS rootspersona_indi_event;
 CREATE TABLE IF NOT EXISTS rootspersona_indi_event (
@@ -201,7 +201,7 @@ CREATE TABLE IF NOT EXISTS rootspersona_indi_event (
   event_id int(11) NOT null,
   update_datetime datetime NOT null,
   PRIMARY KEY (indi_id,indi_batch_id,event_id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 DROP TABLE IF EXISTS rootspersona_indi_fam;
 CREATE TABLE IF NOT EXISTS rootspersona_indi_fam (
@@ -215,7 +215,7 @@ CREATE TABLE IF NOT EXISTS rootspersona_indi_fam (
   update_datetime datetime NOT null,
   PRIMARY KEY (indi_id,indi_batch_id,fam_id,fam_batch_id,link_type),
   KEY indi_id (indi_id,indi_batch_id,link_type)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 DROP TABLE IF EXISTS rootspersona_indi_name;
 CREATE TABLE IF NOT EXISTS rootspersona_indi_name (
@@ -225,7 +225,7 @@ CREATE TABLE IF NOT EXISTS rootspersona_indi_name (
   seq_nbr int(11) NOT null,
   update_datetime datetime NOT null,
   PRIMARY KEY (indi_id,indi_batch_id,name_id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 DROP TABLE IF EXISTS rootspersona_indi_note;
 CREATE TABLE IF NOT EXISTS rootspersona_indi_note (
@@ -237,7 +237,7 @@ CREATE TABLE IF NOT EXISTS rootspersona_indi_note (
   update_datetime datetime NOT null,
   PRIMARY KEY (id),
   KEY indi_id (indi_id,indi_batch_id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8 AUTO_INCREMENT=1 ;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci AUTO_INCREMENT=1 ;
 
 DROP TABLE IF EXISTS rootspersona_name_cite;
 CREATE TABLE IF NOT EXISTS rootspersona_name_cite (
@@ -245,7 +245,7 @@ CREATE TABLE IF NOT EXISTS rootspersona_name_cite (
   cite_id int(11) NOT null,
   update_datetime datetime NOT null,
   PRIMARY KEY (name_id,cite_id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 DROP TABLE IF EXISTS rootspersona_name_name;
 CREATE TABLE IF NOT EXISTS rootspersona_name_name (
@@ -254,7 +254,7 @@ CREATE TABLE IF NOT EXISTS rootspersona_name_name (
   assoc_name_type varchar(12) NOT null,
   update_datetime datetime NOT null,
   PRIMARY KEY (name_id,assoc_name_id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 DROP TABLE IF EXISTS rootspersona_name_note;
 CREATE TABLE IF NOT EXISTS rootspersona_name_note (
@@ -265,7 +265,7 @@ CREATE TABLE IF NOT EXISTS rootspersona_name_note (
   update_datetime datetime NOT null,
   PRIMARY KEY (id),
   KEY name_id (name_id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8 AUTO_INCREMENT=1 ;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci AUTO_INCREMENT=1 ;
 
 DROP TABLE IF EXISTS rootspersona_name_personal;
 CREATE TABLE IF NOT EXISTS rootspersona_name_personal (
@@ -280,7 +280,7 @@ CREATE TABLE IF NOT EXISTS rootspersona_name_personal (
   suffix varchar(30) DEFAULT null,
   update_datetime datetime NOT null,
   PRIMARY KEY (id)
-) ENGINE=InnoDB  DEFAULT CHARSET=utf8 AUTO_INCREMENT=918 ;
+) ENGINE=InnoDB  DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci AUTO_INCREMENT=918 ;
 
 DROP TABLE IF EXISTS rootspersona_note;
 CREATE TABLE IF NOT EXISTS rootspersona_note (
@@ -292,7 +292,7 @@ CREATE TABLE IF NOT EXISTS rootspersona_note (
   update_datetime datetime NOT null,
   submitter_text longtext NOT null,
   PRIMARY KEY (id,batch_id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8 AUTO_INCREMENT=1 ;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci AUTO_INCREMENT=1 ;
 
 DROP TABLE IF EXISTS rootspersona_repo;
 CREATE TABLE IF NOT EXISTS rootspersona_repo (
@@ -304,7 +304,7 @@ CREATE TABLE IF NOT EXISTS rootspersona_repo (
   ged_change_date varchar(11) DEFAULT null,
   update_datetime datetime NOT null,
   PRIMARY KEY (id,batch_id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 DROP TABLE IF EXISTS rootspersona_repo_note;
 CREATE TABLE IF NOT EXISTS rootspersona_repo_note (
@@ -316,7 +316,7 @@ CREATE TABLE IF NOT EXISTS rootspersona_repo_note (
   update_datetime datetime NOT null,
   PRIMARY KEY (id),
   KEY repo_id (repo_id,repo_batch_id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8 AUTO_INCREMENT=1 ;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci AUTO_INCREMENT=1 ;
 
 DROP TABLE IF EXISTS rootspersona_source;
 CREATE TABLE IF NOT EXISTS rootspersona_source (
@@ -332,7 +332,7 @@ CREATE TABLE IF NOT EXISTS rootspersona_source (
   ged_change_date varchar(11) DEFAULT null,
   update_datetime datetime NOT null,
   PRIMARY KEY (id,batch_id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 DROP TABLE IF EXISTS rootspersona_source_cite;
 CREATE TABLE IF NOT EXISTS rootspersona_source_cite (
@@ -347,7 +347,7 @@ CREATE TABLE IF NOT EXISTS rootspersona_source_cite (
   notes longtext,
   update_datetime datetime NOT null,
   PRIMARY KEY (id)
-) ENGINE=InnoDB  DEFAULT CHARSET=utf8 AUTO_INCREMENT=337 ;
+) ENGINE=InnoDB  DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci AUTO_INCREMENT=337 ;
 
 DROP TABLE IF EXISTS rootspersona_source_note;
 CREATE TABLE IF NOT EXISTS rootspersona_source_note (
@@ -359,7 +359,7 @@ CREATE TABLE IF NOT EXISTS rootspersona_source_note (
   update_datetime datetime NOT null,
   PRIMARY KEY (id),
   KEY source_id (source_id,source_batch_id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8 AUTO_INCREMENT=1 ;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci AUTO_INCREMENT=1 ;
 
 DROP TABLE IF EXISTS rootspersona_submitter;
 CREATE TABLE IF NOT EXISTS rootspersona_submitter (
@@ -375,7 +375,7 @@ CREATE TABLE IF NOT EXISTS rootspersona_submitter (
   ged_change_date varchar(11) DEFAULT null,
   update_datetime datetime NOT null,
   PRIMARY KEY (id,batch_id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 DROP TABLE IF EXISTS rootspersona_submitter_note;
 CREATE TABLE IF NOT EXISTS rootspersona_submitter_note (
@@ -387,7 +387,7 @@ CREATE TABLE IF NOT EXISTS rootspersona_submitter_note (
   update_datetime datetime NOT null,
   PRIMARY KEY (id),
   KEY submitter_id (submitter_id,submitter_batch_id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8 AUTO_INCREMENT=1 ;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci AUTO_INCREMENT=1 ;
 
 DROP TABLE IF EXISTS rootspersona_source_repo;
 CREATE TABLE IF NOT EXISTS rootspersona_source_repo (
@@ -400,7 +400,7 @@ CREATE TABLE IF NOT EXISTS rootspersona_source_repo (
   notes longtext,
   update_datetime datetime NOT null,
   PRIMARY KEY (source_id,source_batch_id,seq_nbr)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 DROP TABLE IF EXISTS rootspersona_media_file;
 CREATE TABLE IF NOT EXISTS rootspersona_media_file (
@@ -415,7 +415,7 @@ CREATE TABLE IF NOT EXISTS rootspersona_media_file (
   wp_attachment_id bigint(20) unsigned DEFAULT null,
   update_datetime datetime NOT null,
   PRIMARY KEY (media_id,batch_id,seq_nbr)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 DROP TABLE IF EXISTS rootspersona_media_link;
 CREATE TABLE IF NOT EXISTS rootspersona_media_link (
@@ -427,7 +427,7 @@ CREATE TABLE IF NOT EXISTS rootspersona_media_link (
   update_datetime datetime NOT null,
   PRIMARY KEY (owner_type,owner_id,batch_id,seq_nbr),
   KEY media_id (media_id,batch_id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 ALTER TABLE rootspersona_fam ADD UNIQUE( `id`, `batch_id`, `spouse1`, `indi_batch_id_1`, `spouse2`, `indi_batch_id_2`);
 
