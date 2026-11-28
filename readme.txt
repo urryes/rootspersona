@@ -4,7 +4,7 @@ Tags: genealogy, GEDCOM, family tree, ancestors, family history
 Requires at least: 6.0
 Requires PHP: 7.4
 Tested up to: 7.1
-Stable tag: 4.6.0
+Stable tag: 4.6.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -168,6 +168,12 @@ Upgrade to 2.4.0 first, then to the current version.
 9. Settings → Privacy: who counts as living, what visitors see, a page for private people.
 
 == Changelog ==
+
+= 4.6.1 =
+* Preserve the spelling of given names, surnames and nicknames during GEDCOM import and persona editing, including lowercase particles such as "de", "del" and "de la". To restore an earlier import, re-import the original file in Update mode and use "Sync page titles from database" for existing WordPress page titles.
+* Persona names in the Classic, Archive Card and Chronicle layouts now use the theme's heading font.
+* Fix an import failure when a GEDCOM 5.5.1 file contains a SUBN (submission) record. Download the import log directly from the progress screen. Cancelling a GEDZIP import also clears its extracted media.
+* Address WordPress Plugin Check findings in the persona editor, search, family overview and archive. Search results, privacy filtering and GEDCOM export were regression-tested.
 
 = 4.6.0 =
 * Fixed the sex field in the persona editor. It displays the value imported from GEDCOM and saves a new selection even when the person's name stays the same. Sites that keep their tree in an external genealogy program see the imported value as read-only.
