@@ -4372,3 +4372,9 @@ msgstr "Файл содержит четырёхбайтовые символы 
 
 msgid "Waiting for the active database operation."
 msgstr "Ожидаем завершения текущей операции с базой данных."
+
+msgid "The database connection must support utf8mb4. Ask your hosting provider to check the WordPress database connection, then try again."
+msgstr "Подключение к базе должно поддерживать utf8mb4. Попросите хостинг проверить кодировку подключения WordPress и повторите попытку."
+
+msgid "The tables are ready, but WordPress could not save the update status. Check database write access, then resume."
+msgstr "Таблицы готовы, но WordPress не смог сохранить статус обновления. Проверьте права на запись в базу и нажмите кнопку продолжения."

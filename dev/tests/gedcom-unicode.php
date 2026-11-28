@@ -67,3 +67,26 @@ try {
 	remove_filter( 'query', $no_ddl );
 	wp_delete_file( $upload );
 }
+
+// Old connection settings can still reject emoji even after installing the schema.
+$client = $wpdb->get_var( 'SELECT @@SESSION.character_set_client' );
+$upload = wp_tempnam( 'legacy-connection.ged' );
+try {
+	if ( false === $wpdb->query( 'SET SESSION character_set_client = utf8' ) ) {
+		throw new RuntimeException( 'Could not initialize the legacy test connection.' );
+	}
+	file_put_contents( $upload, $ged );
+	try {
+		$token = $session->start( $upload, $batch, 3, false, 'replace' );
+		$session->cancel( $token );
+		throw new RuntimeException( 'Import started over a three-byte connection.' );
+	} catch ( Exception $e ) {
+		if ( $e->getMessage() !== esc_html( Rootspersona_Db_Upgrade::unicode_connection_message() ) ) {
+			throw $e;
+		}
+	}
+	echo "PASS incompatible connection stops the upload before replacing data\n";
+} finally {
+	$wpdb->query( $wpdb->prepare( 'SET SESSION character_set_client = %s', $client ) );
+	wp_delete_file( $upload );
+}

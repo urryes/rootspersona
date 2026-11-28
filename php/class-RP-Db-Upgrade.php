@@ -155,6 +155,19 @@ class Rootspersona_Db_Upgrade {
 		return (int) get_option( self::OPTION, 0 ) < self::VERSION;
 	}
 
+	/** Check the actual connection; some hosts override the WordPress charset. */
+	public static function unicode_connection_ready() {
+		global $wpdb;
+		return '1' === (string) $wpdb->get_var(
+			"SELECT @@SESSION.character_set_client = 'utf8mb4' AND @@SESSION.character_set_connection = 'utf8mb4'
+				AND (@@SESSION.character_set_results = 'utf8mb4' OR @@SESSION.character_set_results IS NULL OR @@SESSION.character_set_results = 'binary')"
+		);
+	}
+
+	public static function unicode_connection_message() {
+		return __( 'The database connection must support utf8mb4. Ask your hosting provider to check the WordPress database connection, then try again.', 'rootspersona' );
+	}
+
 	/** True when acquired, false when busy, null when the server cannot supply a lock. */
 	public static function take_unicode_lock() {
 		global $wpdb;
@@ -213,6 +226,9 @@ class Rootspersona_Db_Upgrade {
 	/** Inspect the real schema on every step so an interrupted response can be retried. */
 	private static function process_unicode_table() {
 		global $wpdb;
+		if ( ! self::unicode_connection_ready() ) {
+			return new WP_Error( 'connection', self::unicode_connection_message() );
+		}
 		$prefix = $wpdb->prefix . 'rootspersona_';
 		// From create_tables.sql. The two sequence tables contain only an integer.
 		$tables = array(
@@ -264,7 +280,9 @@ class Rootspersona_Db_Upgrade {
 			$pending[ $table ] = $collation;
 		}
 		if ( ! $pending ) {
-			update_option( self::OPTION, self::VERSION, true );
+			if ( ! update_option( self::OPTION, self::VERSION, true ) && self::unicode_pending() ) {
+				return new WP_Error( 'save', __( 'The tables are ready, but WordPress could not save the update status. Check database write access, then resume.', 'rootspersona' ) );
+			}
 			return array( 'done' => true, 'message' => __( 'Database update complete. Full Unicode is enabled.', 'rootspersona' ) );
 		}
 		$table     = key( $pending );

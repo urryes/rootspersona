@@ -132,6 +132,9 @@ class Rootspersona_Gedcom_Import_Session {
 			if ( $four_byte && Rootspersona_Db_Upgrade::unicode_pending() ) {
 				throw new Exception( esc_html__( 'This file contains four-byte Unicode characters. Run the database update in Tools → RootsPersona, then upload the original file again.', 'rootspersona' ) );
 			}
+			if ( $four_byte && ! Rootspersona_Db_Upgrade::unicode_connection_ready() ) {
+				throw new Exception( esc_html( Rootspersona_Db_Upgrade::unicode_connection_message() ) );
+			}
 			// GEDCOM 7 is read through its 5.5.1 form.
 			$v7 = Rootspersona_Gedcom7::to_551( $dest );
 			$remap    = Rootspersona_Gedcom_Remap::prepare( $dest, $batch_id, $force, $mode );

@@ -4362,3 +4362,9 @@ msgstr ""
 
 msgid "Waiting for the active database operation."
 msgstr ""
+
+msgid "The database connection must support utf8mb4. Ask your hosting provider to check the WordPress database connection, then try again."
+msgstr ""
+
+msgid "The tables are ready, but WordPress could not save the update status. Check database write access, then resume."
+msgstr ""
