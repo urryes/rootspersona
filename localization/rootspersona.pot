@@ -4327,7 +4327,13 @@ msgstr ""
 msgid "Full Unicode support for family trees"
 msgstr ""
 
-msgid "Existing trees can still be used. To import emoji and other four-byte characters, back up your database and run this update during a quiet period. It processes one table at a time. Editing may wait while a table is updated. Closing this page pauses after the current table."
+msgid "You can keep using your tree. Run this update when you need to import emoji or other four-byte characters."
+msgstr ""
+
+msgid "Before you start, make a fresh backup of the entire WordPress database, including the RootsPersona tables. Choose a time when few people are using the site."
+msgstr ""
+
+msgid "Tables are updated one at a time. Saving edits may take longer during the update. You can close this page after starting and resume later with the same button."
 msgstr ""
 
 msgid "Start or resume database update"

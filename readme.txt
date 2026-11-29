@@ -143,6 +143,12 @@ When the GEDCOM file gives coordinates for a place (PLAC with MAP, LATI and LONG
 
 The file on your computer is untouched. The copy uploaded to the site is read into the plugin's database tables and then deleted, together with any archive it came in. The photos of an archive go to the media library.
 
+= How should I prepare for the database update for emoji support? =
+
+On an existing site you can keep using your tree until you need to import emoji or other four-byte characters. Before starting the database update, make a fresh backup of the entire WordPress database, including the RootsPersona tables. A GEDCOM export contains tree data only.
+
+Choose a quiet time, open Tools → RootsPersona and select **Start or resume database update**. The plugin updates one table at a time. If you close the page, the current table can finish and you can resume later with the same button. New installations already support these characters.
+
 = A GEDCOM import fails or shows "Database update error". What should I send to the developer? =
 
 RootsPersona keeps its own import log. Open Tools → RootsPersona → Upload GEDCOM, scroll to the Import log box, press Download log and send the downloaded file to the plugin developer. The box also shows where the file is stored on your site (wp-content/uploads/rootspersona-logs/). The log lists every import step, the GEDCOM record that was being processed when the error happened and the exact database error. To get a clean log, press Clear log first and then repeat the import. The log may contain short fragments of your family data (names, notes), so send it only to the developer.

@@ -4337,8 +4337,14 @@ msgstr "Брак"
 msgid "Full Unicode support for family trees"
 msgstr "Поддержка всех символов Юникода в семейном древе"
 
-msgid "Existing trees can still be used. To import emoji and other four-byte characters, back up your database and run this update during a quiet period. It processes one table at a time. Editing may wait while a table is updated. Closing this page pauses after the current table."
-msgstr "Древом можно пользоваться как прежде. Для импорта эмодзи и других четырёхбайтовых символов сделайте резервную копию базы и запустите обновление в часы низкой нагрузки. Таблицы обновляются по одной. Во время обработки таблицы сохранение изменений может занять больше времени. Если закрыть страницу, обновление остановится после текущей таблицы."
+msgid "You can keep using your tree. Run this update when you need to import emoji or other four-byte characters."
+msgstr "Древом можно пользоваться как прежде. Это обновление понадобится для импорта эмодзи и других четырёхбайтовых символов."
+
+msgid "Before you start, make a fresh backup of the entire WordPress database, including the RootsPersona tables. Choose a time when few people are using the site."
+msgstr "Перед запуском сделайте свежую резервную копию всей базы данных WordPress, включая таблицы RootsPersona. Выберите время, когда на сайте мало посетителей."
+
+msgid "Tables are updated one at a time. Saving edits may take longer during the update. You can close this page after starting and resume later with the same button."
+msgstr "Таблицы обновляются по одной. Сохранение правок в это время может занять больше времени. Если закрыть страницу, обновление остановится после текущей таблицы. Продолжить можно той же кнопкой."
 
 msgid "Start or resume database update"
 msgstr "Начать или продолжить обновление базы"

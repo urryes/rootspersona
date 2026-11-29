@@ -189,7 +189,9 @@ class Rootspersona_Db_Upgrade {
 		?>
 		<div class="notice notice-info" id="rp-unicode-update" data-nonce="<?php echo esc_attr( wp_create_nonce( 'rootspersona_unicode_step' ) ); ?>">
 			<p><strong><?php esc_html_e( 'Full Unicode support for family trees', 'rootspersona' ); ?></strong></p>
-			<p><?php esc_html_e( 'Existing trees can still be used. To import emoji and other four-byte characters, back up your database and run this update during a quiet period. It processes one table at a time. Editing may wait while a table is updated. Closing this page pauses after the current table.', 'rootspersona' ); ?></p>
+			<p><?php esc_html_e( 'You can keep using your tree. Run this update when you need to import emoji or other four-byte characters.', 'rootspersona' ); ?></p>
+			<p><strong><?php esc_html_e( 'Before you start, make a fresh backup of the entire WordPress database, including the RootsPersona tables. Choose a time when few people are using the site.', 'rootspersona' ); ?></strong></p>
+			<p><?php esc_html_e( 'Tables are updated one at a time. Saving edits may take longer during the update. You can close this page after starting and resume later with the same button.', 'rootspersona' ); ?></p>
 			<p><button type="button" class="button" id="rp-unicode-start"><?php esc_html_e( 'Start or resume database update', 'rootspersona' ); ?></button>
 			<span role="status" data-failure="<?php esc_attr_e( 'The request was interrupted. Use the button to check progress and resume.', 'rootspersona' ); ?>"></span></p>
 		</div>
