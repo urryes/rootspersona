@@ -4,7 +4,7 @@ defined( 'ABSPATH' ) || exit;
 add_action( 'init', static function () {
     register_taxonomy( 'rp_archive_set', 'attachment', array(
         'public' => false, 'show_ui' => false, 'rewrite' => false, 'query_var' => false,
-        'label' => 'Авторские подборки',
+        'label' => __( 'Curated collections', 'rootspersona' ),
     ) );
 } );
 
@@ -44,17 +44,19 @@ function rootspersona_catalog_meta_changed( $unused, $id, $key ) {
     }
     if ( '_rp_photo_tags' === $key ) {
         global $wpdb;
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Reindex all documents referencing the edited sheet.
         $parents = $wpdb->get_col( $wpdb->prepare( "SELECT post_id FROM {$wpdb->postmeta} WHERE meta_key='_rp_ra_sheet' AND meta_value=%s", (string) $id ) );
         foreach ( array_unique( array_merge( array( $id ), $parents ) ) as $parent ) rootspersona_catalog_index( $parent );
     }
 }
-foreach ( array( 'added_post_meta', 'updated_post_meta', 'deleted_post_meta' ) as $hook ) {
-    add_action( $hook, 'rootspersona_catalog_meta_changed', 10, 3 );
-}
+add_action( 'added_post_meta', 'rootspersona_catalog_meta_changed', 10, 3 );
+add_action( 'updated_post_meta', 'rootspersona_catalog_meta_changed', 10, 3 );
+add_action( 'deleted_post_meta', 'rootspersona_catalog_meta_changed', 10, 3 );
 
 /** Existing catalogues are indexed in small background batches, outside visitor requests. */
 function rootspersona_catalog_backfill() {
     global $wpdb;
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Select the next unindexed batch from current metadata.
     $ids = $wpdb->get_col( "SELECT DISTINCT c.post_id FROM {$wpdb->postmeta} c JOIN {$wpdb->posts} p ON p.ID=c.post_id AND p.post_type='attachment'
         WHERE c.meta_key='_rp_catalog_since' AND NOT EXISTS (SELECT 1 FROM {$wpdb->postmeta} t WHERE t.post_id=c.post_id AND t.meta_key='_rp_ra_title') LIMIT 40" );
     if ( $wpdb->last_error ) return false;
@@ -77,6 +79,7 @@ function rootspersona_catalog_visible_person( $id ) {
     if ( ! $page || 'publish' !== $page->post_status || post_password_required( $page )
         || ( ! is_user_logged_in() && 'true' === get_post_meta( $id, 'permissions', true ) ) ) return false;
     if ( ! isset( $allowed[ $key ] ) ) {
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Resolve the genealogy identity once per viewer and page per request.
         $rows = $wpdb->get_results( $wpdb->prepare( "SELECT id,batch_id FROM {$wpdb->prefix}rootspersona_indi WHERE wp_page_id=%s LIMIT 2", (string) $id ) );
         $allowed[ $key ] = false;
         if ( ! $rows || count( $rows ) !== 1 ) return false;
@@ -90,40 +93,57 @@ function rootspersona_catalog_visible_person( $id ) {
 
 function rootspersona_catalog_candidates( $f, $start, $limit ) {
     global $wpdb;
-    $pm = $wpdb->postmeta;
+    $params = array();
     $title = "COALESCE(NULLIF(t.meta_value,''),p.post_title)";
-    $sql = "SELECT p.ID FROM {$wpdb->posts} p JOIN $pm c ON c.post_id=p.ID AND c.meta_key='_rp_catalog_since'";
+    $sql = "SELECT p.ID FROM {$wpdb->posts} p JOIN {$wpdb->postmeta} c ON c.post_id=p.ID AND c.meta_key='_rp_catalog_since'";
     // Both fields exist on every indexed item. A meta_key lookup here can rescan the catalogue for every row.
-    if ( $f['ra_q'] || 'title' === $f['ra_order'] ) $sql .= " JOIN $pm t USE INDEX (post_id) ON t.post_id=p.ID AND t.meta_key='_rp_ra_title'";
-    if ( $f['ra_period'] || in_array( $f['ra_order'], array( 'year','recent' ), true ) ) $sql .= " JOIN $pm y USE INDEX (post_id) ON y.post_id=p.ID AND y.meta_key='_rp_ra_year'";
+    if ( $f['ra_q'] || 'title' === $f['ra_order'] ) $sql .= " JOIN {$wpdb->postmeta} t USE INDEX (post_id) ON t.post_id=p.ID AND t.meta_key='_rp_ra_title'";
+    if ( $f['ra_period'] || in_array( $f['ra_order'], array( 'year','recent' ), true ) ) $sql .= " JOIN {$wpdb->postmeta} y USE INDEX (post_id) ON y.post_id=p.ID AND y.meta_key='_rp_ra_year'";
     $sql .= " WHERE p.post_type='attachment' AND p.post_status='inherit'";
-    if ( $f['ra_type'] ) $sql .= $wpdb->prepare( " AND EXISTS (SELECT 1 FROM $pm m WHERE m.post_id=p.ID AND m.meta_key='_rp_ra_type' AND m.meta_value=%s)", $f['ra_type'] );
+    if ( $f['ra_type'] ) {
+        $sql .= " AND EXISTS (SELECT 1 FROM {$wpdb->postmeta} m WHERE m.post_id=p.ID AND m.meta_key='_rp_ra_type' AND m.meta_value=%s)";
+        $params[] = $f['ra_type'];
+    }
     if ( $f['ra_q'] ) {
         $like = '%' . $wpdb->esc_like( $f['ra_q'] ) . '%';
-        $sql .= $wpdb->prepare( " AND ($title LIKE %s OR p.post_excerpt LIKE %s)", $like, $like );
+        $sql .= " AND ($title LIKE %s OR p.post_excerpt LIKE %s)";
+        array_push( $params, $like, $like );
     }
-    if ( $f['ra_person'] ) $sql .= $wpdb->prepare( " AND EXISTS (SELECT 1 FROM $pm m WHERE m.post_id=p.ID AND m.meta_key='_rp_ra_person' AND m.meta_value=%s)", $f['ra_person'] );
+    if ( $f['ra_person'] ) {
+        $sql .= " AND EXISTS (SELECT 1 FROM {$wpdb->postmeta} m WHERE m.post_id=p.ID AND m.meta_key='_rp_ra_person' AND m.meta_value=%s)";
+        $params[] = $f['ra_person'];
+    }
     if ( $f['ra_name'] ) {
         $search = '%' . $wpdb->esc_like( $f['ra_name'] ) . '%';
-        $sql .= $wpdb->prepare( " AND (EXISTS (SELECT 1 FROM $pm m WHERE m.post_id=p.ID AND m.meta_key='_rp_ra_name' AND m.meta_value LIKE %s)
-            OR EXISTS (SELECT 1 FROM $pm m JOIN {$wpdb->posts} person ON person.ID=CAST(SUBSTRING(m.meta_value,2) AS UNSIGNED)
-            WHERE m.post_id=p.ID AND m.meta_key='_rp_ra_person' AND LEFT(m.meta_value,1)='p' AND person.post_title LIKE %s))", $search, $search );
+        $sql .= " AND (EXISTS (SELECT 1 FROM {$wpdb->postmeta} m WHERE m.post_id=p.ID AND m.meta_key='_rp_ra_name' AND m.meta_value LIKE %s)
+            OR EXISTS (SELECT 1 FROM {$wpdb->postmeta} m JOIN {$wpdb->posts} person ON person.ID=CAST(SUBSTRING(m.meta_value,2) AS UNSIGNED)
+            WHERE m.post_id=p.ID AND m.meta_key='_rp_ra_person' AND LEFT(m.meta_value,1)='p' AND person.post_title LIKE %s))";
+        array_push( $params, $search, $search );
     }
     $year = 'CAST(y.meta_value AS UNSIGNED)';
     if ( 'unknown' === $f['ra_period'] ) $sql .= " AND $year=0";
     elseif ( preg_match( '/^(\d{4})(?:-(\d{4}))?$/D', $f['ra_period'], $m ) ) {
-        $sql .= $wpdb->prepare( " AND $year BETWEEN %d AND %d", (int)$m[1], (int)($m[2] ?? $m[1]) );
+        $sql .= " AND $year BETWEEN %d AND %d";
+        array_push( $params, (int) $m[1], (int) ( $m[2] ?? $m[1] ) );
     } elseif ( $f['ra_period'] ) return array();
-    if ( $f['ra_set'] ) $sql .= $wpdb->prepare( " AND EXISTS (SELECT 1 FROM {$wpdb->term_relationships} tr JOIN {$wpdb->term_taxonomy} tt ON tt.term_taxonomy_id=tr.term_taxonomy_id JOIN {$wpdb->terms} s ON s.term_id=tt.term_id WHERE tr.object_id=p.ID AND tt.taxonomy='rp_archive_set' AND s.name=%s)", $f['ra_set'] );
+    if ( $f['ra_set'] ) {
+        $sql .= " AND EXISTS (SELECT 1 FROM {$wpdb->term_relationships} tr JOIN {$wpdb->term_taxonomy} tt ON tt.term_taxonomy_id=tr.term_taxonomy_id JOIN {$wpdb->terms} s ON s.term_id=tt.term_id WHERE tr.object_id=p.ID AND tt.taxonomy='rp_archive_set' AND s.name=%s)";
+        $params[] = $f['ra_set'];
+    }
     $orders = array( 'year'=>"($year=0), $year ASC", 'recent'=>"($year=0), $year DESC", 'title'=>"$title ASC" );
     $sql .= ' ORDER BY ' . ( $orders[ $f['ra_order'] ] ?? 'CAST(c.meta_value AS UNSIGNED) DESC' ) . ', p.ID DESC';
-    return $wpdb->get_col( $sql . $wpdb->prepare( ' LIMIT %d OFFSET %d', $limit, $start ) );
+    $sql .= ' LIMIT %d OFFSET %d';
+    array_push( $params, $limit, $start );
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Only fixed SQL fragments and an allowlisted order are assembled above. All values are bound together for this page.
+    return $wpdb->get_col( $wpdb->prepare( $sql, $params ) );
 }
 
 function rootspersona_catalog_suggest_people() {
     global $wpdb;
+    // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only public directory suggestions.
     $q = isset( $_GET['q'] ) && is_string( $_GET['q'] ) ? trim( sanitize_text_field( wp_unslash( $_GET['q'] ) ) ) : '';
     if ( mb_strlen( $q ) < 2 || mb_strlen( $q ) > 180 ) wp_send_json( array() );
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Read candidates from the current public directory, then apply persona privacy.
     $ids = $wpdb->get_col( $wpdb->prepare( "SELECT p.ID FROM {$wpdb->posts} p WHERE p.post_type='page' AND p.post_status='publish' AND p.post_title LIKE %s
         AND EXISTS (SELECT 1 FROM {$wpdb->prefix}rootspersona_indi i WHERE i.wp_page_id=p.ID) ORDER BY p.post_title,p.ID LIMIT 48", '%' . $wpdb->esc_like( $q ) . '%' ) );
     $names = array();

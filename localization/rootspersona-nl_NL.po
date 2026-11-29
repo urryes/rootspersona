@@ -972,3 +972,239 @@ msgstr ""
 #. Author URI of the plugin/theme
 msgid "http://ed4becky.net/"
 msgstr ""
+
+msgid "Family archive"
+msgstr "Familiearchief"
+
+msgid "Show in the family archive"
+msgstr "Tonen in het familiearchief"
+
+msgid "Archive title"
+msgstr "Titel in het archief"
+
+msgid "Leave the title blank to use the Media Library title. Link people in the People from the family tree panel."
+msgstr "Laat de titel leeg om die uit de mediabibliotheek te gebruiken. Koppel personen via het paneel ‘Personen uit de stamboom’."
+
+msgid "Curated collections"
+msgstr "Samengestelde collecties"
+
+msgid "For example, Wartime friends, School years"
+msgstr "Bijvoorbeeld Kameraden uit de oorlog, Schooljaren"
+
+msgid "Separate collection names with commas. An item can belong to several collections. Visitors can open a collection by clicking its name."
+msgstr "Scheid collectienamen met komma’s. Een item kan bij meerdere collecties horen. Bezoekers openen een collectie door op de naam te klikken."
+
+msgid "Type"
+msgstr "Type"
+
+msgid "Photograph"
+msgstr "Foto"
+
+msgid "Document"
+msgstr "Document"
+
+msgid "Year of the item"
+msgstr "Jaar van het item"
+
+msgid "Approximate"
+msgstr "Bij benadering"
+
+msgid "Document transcript"
+msgstr "Transcriptie van het document"
+
+msgid "This item is the first sheet. Add further sheets in reading order."
+msgstr "Dit item is het eerste blad. Voeg de overige bladen in leesvolgorde toe."
+
+msgid "Remove"
+msgstr "Verwijderen"
+
+msgid "Add a sheet"
+msgstr "Blad toevoegen"
+
+msgid "Add sheets"
+msgstr "Bladen toevoegen"
+
+#, php-format
+msgid "circa %s"
+msgstr "omstreeks %s"
+
+msgid "Undated"
+msgstr "Ongedateerd"
+
+msgid "← Back to results"
+msgstr "← Terug naar de resultaten"
+
+msgid "This item is unavailable."
+msgstr "Dit item is niet beschikbaar."
+
+msgid "Document sheets"
+msgstr "Documentbladen"
+
+#, php-format
+msgid "Sheet %d"
+msgstr "Blad %d"
+
+msgid "View original"
+msgstr "Origineel bekijken"
+
+msgid "Transcript"
+msgstr "Transcriptie"
+
+msgid "← All archive items"
+msgstr "← Hele archief"
+
+#, php-format
+msgid "Collection “%s”"
+msgstr "Collectie ‘%s’"
+
+msgid "Search and filter this collection"
+msgstr "Deze collectie doorzoeken en filteren"
+
+msgid "Title or caption"
+msgstr "Titel of bijschrift"
+
+msgid "Person"
+msgstr "Persoon"
+
+msgid "Given name or surname"
+msgstr "Voor- of achternaam"
+
+msgid "Year or date range"
+msgstr "Jaar of periode"
+
+msgid "For example, 1970–1979"
+msgstr "Bijvoorbeeld 1970–1979"
+
+msgid "Collection"
+msgstr "Collectie"
+
+msgid "Collection name"
+msgstr "Naam van de collectie"
+
+msgid "All items"
+msgstr "Alle items"
+
+msgid "Photographs"
+msgstr "Foto’s"
+
+msgid "Documents"
+msgstr "Documenten"
+
+msgid "Sort order"
+msgstr "Sorteervolgorde"
+
+msgid "Recently added"
+msgstr "Recent toegevoegd"
+
+msgid "Oldest first"
+msgstr "Oudste eerst"
+
+msgid "Newest first"
+msgstr "Nieuwste eerst"
+
+msgid "By title"
+msgstr "Op titel"
+
+msgid "Show results"
+msgstr "Resultaten tonen"
+
+msgid "There are no visible items on this page."
+msgstr "Er zijn geen zichtbare items op deze pagina."
+
+msgid "No items match your search."
+msgstr "Geen items gevonden voor deze zoekopdracht."
+
+#, php-format
+msgid "Sheets: %d"
+msgstr "Bladen: %d"
+
+msgid "Collections:"
+msgstr "Collecties:"
+
+msgid "Archive pages"
+msgstr "Archiefpagina’s"
+
+msgid "← Previous"
+msgstr "← Vorige"
+
+#, php-format
+msgid "Page %d"
+msgstr "Pagina %d"
+
+msgid "Next →"
+msgstr "Volgende →"
+
+msgid "People from the family tree"
+msgstr "Personen uit de stamboom"
+
+msgid "Who is this about?"
+msgstr "Over wie gaat dit?"
+
+msgid "Who is mentioned?"
+msgstr "Wie wordt genoemd?"
+
+msgid "Find a person by name"
+msgstr "Persoon zoeken op naam"
+
+msgid "Start typing a name"
+msgstr "Begin een naam te typen"
+
+msgid "Could not load the list."
+msgstr "De lijst kon niet worden geladen."
+
+msgid "About this person"
+msgstr "Over deze persoon"
+
+msgid "Mentioned"
+msgstr "Genoemd"
+
+msgid "Related publications"
+msgstr "Gerelateerde berichten"
+
+msgid "People from the family tree:"
+msgstr "Personen uit de stamboom:"
+
+msgid "People in the tree"
+msgstr "Personen in de stamboom"
+
+msgid "Tag people"
+msgstr "Personen markeren"
+
+msgid "Select Add a person and start typing a name. Choose a suggestion to link the item to a person’s page. For someone without a page, leave the name as a plain label."
+msgstr "Kies ‘Persoon toevoegen’ en begin een naam te typen. Kies een suggestie om naar de persoonspagina te linken. Heeft iemand geen pagina, laat de naam dan als bijschrift staan."
+
+msgid "Person in the photograph."
+msgstr "Persoon op de foto."
+
+msgid "Drag across the photograph to mark an area. Visitors can hover or tap to see the name."
+msgstr "Sleep over de foto om een gebied te markeren. Bij aanwijzen of tikken verschijnt de naam."
+
+msgid "Item linked to a person."
+msgstr "Item gekoppeld aan een persoon."
+
+msgid "Leave the area unmarked to link the whole item, such as a scanned letter. The name appears below the image. Select Clear area to remove a region and keep the name."
+msgstr "Laat het gebied ongemarkeerd om het hele item te koppelen, bijvoorbeeld een gescande brief. De naam verschijnt onder de afbeelding. Met ‘Markering wissen’ verwijdert u het kader en behoudt u de naam."
+
+msgid "Select Update to save your changes."
+msgstr "Kies ‘Bijwerken’ om de wijzigingen op te slaan."
+
+msgid "Add a person"
+msgstr "Persoon toevoegen"
+
+msgid "View item in the archive"
+msgstr "Item in het archief bekijken"
+
+msgid "Photographs and documents"
+msgstr "Foto’s en documenten"
+
+msgid "Name or label"
+msgstr "Naam of bijschrift"
+
+msgid "Select to mark an area"
+msgstr "Selecteer om een gebied te markeren"
+
+msgid "Clear area"
+msgstr "Markering wissen"
+
+msgid "People in the photograph"
+msgstr "Personen op de foto"

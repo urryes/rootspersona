@@ -1,6 +1,6 @@
 <?php
 /**
- * Plugin Name: RootsPersona — связи семейных публикаций (офисный просмотр)
+ * Family publications and tagged media.
  */
 defined( 'ABSPATH' ) || exit;
 require_once __DIR__ . '/family-archive-catalog.php';
@@ -8,15 +8,15 @@ require_once __DIR__ . '/family-archive-catalog.php';
 // Store the stable WordPress persona page ID; RootsPersona preserves it on re-import.
 add_action( 'add_meta_boxes_post', static function ( $post ) {
     if ( use_block_editor_for_post( $post ) ) return;
-    add_meta_box( 'rp_story_people', 'Люди из семейного древа', static function ( $post ) {
+    add_meta_box( 'rp_story_people', __( 'People from the family tree', 'rootspersona' ), static function ( $post ) {
         wp_nonce_field( 'rp_story_people', 'rp_story_nonce' );
-        $keys = array( '_rp_story_about' => 'О ком материал', '_rp_story_mentions' => 'Кто упоминается' );
+        $keys = array( '_rp_story_about' => __( 'Who is this about?', 'rootspersona' ), '_rp_story_mentions' => __( 'Who is mentioned?', 'rootspersona' ) );
         foreach ( $keys as $key => $label ) {
             echo '<fieldset><legend>' . esc_html( $label ) . '</legend>';
             foreach ( get_post_meta( $post->ID, $key ) as $person ) {
                 echo '<label style="display:block"><input type="checkbox" checked name="' . esc_attr( $key ) . '[]" value="' . absint( $person ) . '"> ' . esc_html( get_the_title( $person ) ) . '</label>';
             }
-            echo '<input class="rp-name-search" data-lookup="' . esc_url( rootspersona_story_lookup_url() ) . '" data-key="' . esc_attr( $key ) . '" aria-label="Поиск человека по имени" placeholder="Начните вводить имя"><div class="rp-name-results"></div></fieldset>';
+            echo '<input class="rp-name-search" data-error="' . esc_attr__( 'Could not load the list.', 'rootspersona' ) . '" data-lookup="' . esc_url( rootspersona_story_lookup_url() ) . '" data-key="' . esc_attr( $key ) . '" aria-label="' . esc_attr__( 'Find a person by name', 'rootspersona' ) . '" placeholder="' . esc_attr__( 'Start typing a name', 'rootspersona' ) . '"><div class="rp-name-results"></div></fieldset>';
         }
         ?>
         <script>
@@ -41,7 +41,7 @@ add_action( 'add_meta_boxes_post', static function ( $post ) {
                             cb.checked=true;input.value='';++sequence;out.replaceChildren();
                         };out.append(b);
                     });
-                } catch {if(n===sequence)out.textContent='Не удалось загрузить список.';}
+                } catch {if(n===sequence)out.textContent=input.dataset.error;}
             };
         });
         </script>
@@ -82,13 +82,19 @@ add_action( 'save_post_post', static function ( $id ) {
         }
     }
 } );
-function rootspersona_story_links( $id, $key ) {
+function rootspersona_story_links( $id, $key, &$seen = array() ) {
     // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key, WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- These repeatable post meta fields store the publication-to-person relationship.
     $posts = get_posts( array( 'post_type'=>'post', 'post_status'=>'publish', 'posts_per_page'=>-1, 'has_password'=>false, 'meta_key'=>$key, 'meta_value'=>(string)$id, 'suppress_filters'=>false ) );
     $out='';
     foreach ( $posts as $story ) {
         if ( !is_user_logged_in() && 'true'===get_post_meta($story->ID,'permissions',true) ) continue;
-        $out.='<li><a href="'.esc_url(get_permalink($story)).'">'.esc_html(get_the_title($story)).'</a></li>';
+        if ( isset( $seen[$story->ID] ) ) continue;
+        $seen[$story->ID] = true;
+        $label = '_rp_story_about' === $key ? __( 'About this person', 'rootspersona' ) : __( 'Mentioned', 'rootspersona' );
+        $out .= '<li><span class="rp-related-kind">' . esc_html( $label ) . '</span><h4><a href="' . esc_url( get_permalink( $story ) ) . '">' . esc_html( get_the_title( $story ) ) . '</a></h4>';
+        $excerpt = trim( wp_strip_all_tags( strip_shortcodes( $story->post_excerpt ) ) );
+        if ( $excerpt ) $out .= '<p>' . esc_html( wp_trim_words( $excerpt, 35 ) ) . '</p>';
+        $out .= '</li>';
     }
     return $out;
 }
@@ -98,10 +104,10 @@ add_filter( 'the_content', static function ( $content ) {
     if ( !is_user_logged_in() && 'true'===get_post_meta($id,'permissions',true) ) return $content;
     $helper='Rootspersona_Persona_Helper';
     if ( in_array( $id, array_map('intval',$helper::get_private_page_ids($helper::score_user())),true ) ) return $content;
-    foreach ( array('_rp_story_about'=>'Воспоминания и статьи','_rp_story_mentions'=>'Упоминания в публикациях') as $key=>$label ) {
-        $list=rootspersona_story_links($id,$key);
-        if($list) $content.='<section class="rpa-preview" data-family-stories="'.esc_attr($key).'"><h3>'.esc_html($label).'</h3><ul>'.$list.'</ul></section>';
-    }
+    $seen = array();
+    $list = rootspersona_story_links( $id, '_rp_story_about', $seen );
+    $list .= rootspersona_story_links( $id, '_rp_story_mentions', $seen );
+    if ( $list ) $content .= '<section class="rp-related" id="rp-related-publications" aria-labelledby="rp-related-title"><h3 id="rp-related-title">' . esc_html__( 'Related publications', 'rootspersona' ) . '</h3><ul>' . $list . '</ul></section>';
     return $content;
 }, 99 );
 add_filter( 'the_content', static function ( $content ) {
@@ -115,7 +121,7 @@ add_filter( 'the_content', static function ( $content ) {
         if(200!==$response->get_status())continue;
         $links[]='<a href="'.esc_url(get_permalink($page)).'">'.esc_html(get_the_title($page)).'</a>';
     }
-    return $links ? $content.'<p>Люди из семейного древа: '.implode(', ',$links).'</p>' : $content;
+    return $links ? $content.'<p>' . esc_html__( 'People from the family tree:', 'rootspersona' ) . ' '.implode(', ',$links).'</p>' : $content;
 },100);
 
 add_action( 'init', static function () {
@@ -126,7 +132,15 @@ add_action( 'init', static function () {
 } );
 add_action('enqueue_block_editor_assets',static function(){
     wp_enqueue_script('rp-archive-editor',plugins_url('js/archive-editor.js',ROOTSPERSONA_PLUGIN_FILE),
-        array('wp-plugins','wp-edit-post','wp-editor','wp-element','wp-components','wp-html-entities','wp-data','wp-block-editor','wp-compose','wp-hooks'),'1',true);
+        array('wp-plugins','wp-edit-post','wp-editor','wp-element','wp-components','wp-html-entities','wp-data','wp-block-editor','wp-compose','wp-hooks'),ROOTSPERSONA_VERSION,true);
+    wp_localize_script( 'rp-archive-editor', 'rpArchiveLabels', array(
+        'remove' => __( 'Remove', 'rootspersona' ),
+        'people' => __( 'People from the family tree', 'rootspersona' ),
+        'about' => __( 'Who is this about?', 'rootspersona' ),
+        'mentions' => __( 'Who is mentioned?', 'rootspersona' ),
+        'photoPeople' => __( 'People in the photograph', 'rootspersona' ),
+        'tag' => __( 'Tag people', 'rootspersona' ),
+    ) );
     wp_localize_script('rp-archive-editor','rpArchive',array('ajax'=>rootspersona_story_lookup_url(),'edit'=>admin_url('post.php')));
 });
 function rootspersona_tag_editor_url($id){
@@ -134,25 +148,31 @@ function rootspersona_tag_editor_url($id){
 }
 add_filter('attachment_fields_to_edit',static function($fields,$post){
     if(current_user_can('edit_post',$post->ID)){
-        $fields['rp_people']=array('label'=>'Люди из древа','input'=>'html','html'=>'<a target="_blank" rel="noopener" href="'.esc_url(rootspersona_tag_editor_url($post->ID)).'">Отметить людей</a>');
+        $fields['rp_people']=array('label'=>__( 'People in the tree', 'rootspersona' ),'input'=>'html','html'=>'<a target="_blank" rel="noopener" href="'.esc_url(rootspersona_tag_editor_url($post->ID)).'">' . esc_html__( 'Tag people', 'rootspersona' ) . '</a>');
     }
     return $fields;
 },10,2);
 add_action('add_meta_boxes_attachment',static function($post){
-    add_meta_box('rp-photo-tags','Люди из семейного древа',static function($post){
+    add_meta_box('rp-photo-tags',__( 'People from the family tree', 'rootspersona' ),static function($post){
         $tags=get_post_meta($post->ID,'_rp_photo_tags',true);
         wp_nonce_field('rp_tags_'.$post->ID,'rp_tags_nonce');
         $image=wp_attachment_is_image($post->ID)?wp_get_attachment_image_url($post->ID,'large'):'';
         echo '<div id="rp-tag-editor" data-ajax="'.esc_url(rootspersona_story_lookup_url()).'">';
         if($image) echo '<div class="rp-tag-stage"><img src="'.esc_url($image).'" alt=""><div class="rp-tag-rect"></div></div>';
-        echo '<p>Нажмите «Добавить человека» и начните вводить имя. Выберите человека из подсказок, чтобы связать материал с его страницей. Если страницы нет, оставьте введённое имя как обычную подпись.</p>';
+        echo '<p>' . esc_html__( 'Select Add a person and start typing a name. Choose a suggestion to link the item to a person’s page. For someone without a page, leave the name as a plain label.', 'rootspersona' ) . '</p>';
         if ($image) {
-            echo '<p><strong>Человек на снимке.</strong> Выделите мышью или пальцем область на фотографии. При наведении или касании посетитель увидит имя.</p>';
-            echo '<p><strong>Материал связан с человеком.</strong> Оставьте снимок без рамки, например для скана письма. Имя появится под изображением. Кнопка «Без рамки» снимает выделение и сохраняет выбранное имя.</p>';
+            echo '<p><strong>' . esc_html__( 'Person in the photograph.', 'rootspersona' ) . '</strong> ' . esc_html__( 'Drag across the photograph to mark an area. Visitors can hover or tap to see the name.', 'rootspersona' ) . '</p>';
+            echo '<p><strong>' . esc_html__( 'Item linked to a person.', 'rootspersona' ) . '</strong> ' . esc_html__( 'Leave the area unmarked to link the whole item, such as a scanned letter. The name appears below the image. Select Clear area to remove a region and keep the name.', 'rootspersona' ) . '</p>';
         }
-        echo '<p>Чтобы сохранить изменения, нажмите «Обновить».</p><div class="rp-tag-list"></div><button type="button" class="button rp-add-tag">Добавить человека</button><input type="hidden" name="rp_photo_tags" value="'.esc_attr(wp_json_encode(is_array($tags)?$tags:array())).'"></div>';
+        echo '<p>' . esc_html__( 'Select Update to save your changes.', 'rootspersona' ) . '</p><div class="rp-tag-list"></div><button type="button" class="button rp-add-tag">' . esc_html__( 'Add a person', 'rootspersona' ) . '</button><input type="hidden" name="rp_photo_tags" value="'.esc_attr(wp_json_encode(is_array($tags)?$tags:array())).'"></div>';
     },'attachment','normal','high');
-    wp_enqueue_script('rp-photo-tags',plugins_url('js/photo-tags.js',ROOTSPERSONA_PLUGIN_FILE),array(),'1',true);
+    wp_enqueue_script('rp-photo-tags',plugins_url('js/photo-tags.js',ROOTSPERSONA_PLUGIN_FILE),array(),ROOTSPERSONA_VERSION,true);
+    wp_localize_script( 'rp-photo-tags', 'rpTagEditor', array(
+        'name' => __( 'Name or label', 'rootspersona' ),
+        'mark' => __( 'Select to mark an area', 'rootspersona' ),
+        'clear' => __( 'Clear area', 'rootspersona' ),
+        'remove' => __( 'Remove', 'rootspersona' ),
+    ) );
     wp_enqueue_style('rp-photo-tags',plugins_url('css/photo-tags.css',ROOTSPERSONA_PLUGIN_FILE),array(),'1');
 });
 add_action('edit_attachment',static function($id){
@@ -197,7 +217,7 @@ function rootspersona_archive_visible_person($page){
     $person = rootspersona_archive_person_for_page( $page );
     return $person && rest_do_request('/rootspersona/v1/persons/'.(int)$person->batch_id.'/'.rawurlencode($person->id))->get_status()===200;
 }
-function rootspersona_archive_media($id){
+function rootspersona_archive_media($id, $picture_html = '', $widget_caption = ''){
     $file=get_post($id);
     if(!$file || 'attachment'!==$file->post_type || !is_post_publicly_viewable($file) || post_password_required($file))return '';
     if($file->post_parent){
@@ -208,7 +228,8 @@ function rootspersona_archive_media($id){
     $rows=get_post_meta($id,'_rp_photo_tags',true);
     if(!$rows || !is_array($rows))return '';
     $is_image = wp_attachment_is_image($id);
-    $picture = $is_image ? wp_get_attachment_image($id, 'large') : '';
+    $picture = $picture_html;
+    if ($is_image && !$picture) $picture = wp_get_attachment_image($id, 'large');
     if ($is_image && !$picture) return '';
     $names='';$frames='';
     foreach($rows as $tag){
@@ -227,9 +248,23 @@ function rootspersona_archive_media($id){
     wp_enqueue_script('rp-photo-view',plugins_url('js/photo-view.js',ROOTSPERSONA_PLUGIN_FILE),array(),'4',true);
     $image=wp_attachment_is_image($id)?'<div class="rp-tag-stage">'.$picture.$frames.'</div>':'';
     $caption=$names?'<figcaption><a href="'.esc_url(wp_get_attachment_url($id)).'">'.esc_html(get_the_title($id)).'</a><ul>'.$names.'</ul></figcaption>':'';
-    return '<figure class="rp-tagged" data-rp-media="'.absint($id).'">'.$image.$caption.'</figure>';
+    $catalog = '';
+    $catalog_page = (int) get_option( 'rootspersona_archive_page' );
+    if ( $catalog_page && $catalog_page !== get_queried_object_id() && 'publish' === get_post_status( $catalog_page ) && rootspersona_catalog_record( $id ) ) {
+        $catalog = '<a href="' . esc_url( add_query_arg( 'ra_item', $id, get_permalink( $catalog_page ) ) ) . '">' . esc_html__( 'View item in the archive', 'rootspersona' ) . '</a>';
+    }
+    return '<figure class="rp-tagged" data-rp-media="'.absint($id).'">'.$image.$widget_caption.$caption.$catalog.'</figure>';
 }
-add_action('wp_enqueue_scripts',static function(){wp_enqueue_style('rp-photo-tags',plugins_url('css/photo-tags.css',ROOTSPERSONA_PLUGIN_FILE),array(),'5');});
+add_action('wp_enqueue_scripts',static function(){wp_enqueue_style('rp-photo-tags',plugins_url('css/photo-tags.css',ROOTSPERSONA_PLUGIN_FILE),array(),'8');});
+add_filter('elementor/widget/render_content', static function ($html, $widget) {
+    if ('image' !== $widget->get_name()) return $html;
+    $image = $widget->get_settings_for_display('image');
+    $id = absint($image['id'] ?? 0);
+    if (!$id || !preg_match('~(?:<a\b[^>]*>\s*)?<img\b[^>]*>(?:\s*</a>)?~is', $html, $picture)) return $html;
+    preg_match('~<figcaption\b[^>]*>.*?</figcaption>~is', $html, $caption);
+    $media = rootspersona_archive_media($id, $picture[0], $caption[0] ?? '');
+    return $media ?: $html;
+}, 20, 2);
 add_filter('render_block_core/image',static function($html,$block){
     $id=absint($block['attrs']['id']??0);
     $media=$id?rootspersona_archive_media($id):'';
@@ -247,7 +282,7 @@ add_filter('the_content',static function($content){
     foreach($ids as $id){
         if(strpos($content,'data-rp-media="'.absint($id).'"')===false)$media.=rootspersona_archive_media($id);
     }
-    return $media?$content.'<section><h3>Фотографии и документы</h3>'.$media.'</section>':$content;
+    return $media?$content.'<section><h3>' . esc_html__( 'Photographs and documents', 'rootspersona' ) . '</h3>'.$media.'</section>':$content;
 },101);
 add_filter('rest_prepare_post',static function($response,$post,$request){
     if('edit'!==$request['context'] || (!current_user_can('edit_post',$post->ID) || !current_user_can('edit_pages'))){

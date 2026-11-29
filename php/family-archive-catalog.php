@@ -24,7 +24,7 @@ add_action( 'save_post_page', static function ( $id, $page ) {
 }, 10, 2 );
 
 add_action( 'add_meta_boxes_attachment', static function () {
-    add_meta_box( 'rp-catalog', 'Семейный архив', 'rootspersona_catalog_fields', 'attachment', 'normal' );
+    add_meta_box( 'rp-catalog', __( 'Family archive', 'rootspersona' ), 'rootspersona_catalog_fields', 'attachment', 'normal' );
 } );
 
 function rootspersona_catalog_fields( $file ) {
@@ -32,43 +32,34 @@ function rootspersona_catalog_fields( $file ) {
     $sets = wp_get_object_terms( $file->ID, 'rp_archive_set', array( 'fields' => 'names' ) );
     wp_nonce_field( 'rp_catalog_' . $file->ID, 'rp_catalog_nonce' );
     ?>
-    <p><label><input type="checkbox" name="rp_catalog_publish" value="1" <?php checked( (bool) get_post_meta( $file->ID, '_rp_catalog_since', true ) ); ?>> Показывать в семейном архиве</label></p>
-    <p><label>Название в архиве <input class="widefat" name="rp_catalog_title" value="<?php echo esc_attr( $item['title'] ?? '' ); ?>" placeholder="<?php echo esc_attr( $file->post_title ); ?>"></label></p>
-    <p>Пустое название берётся из медиатеки. Людей укажите в блоке «Люди из семейного древа».</p>
-    <p><label>Авторские подборки <input class="widefat" name="rp_catalog_sets" value="<?php echo esc_attr( is_array( $sets ) ? implode( ', ', $sets ) : '' ); ?>" placeholder="Например, Боевые товарищи, Школьные годы"></label>
-    Введите названия через запятую. Один материал может входить в несколько подборок. Название подборки открывает её в каталоге.</p>
-    <p><label>Тип <select name="rp_catalog_type"><option value="photo">Фотография</option><option value="document" <?php selected( $item['type'] ?? ( wp_attachment_is_image( $file ) ? 'photo' : 'document' ), 'document' ); ?>>Документ</option></select></label></p>
-    <p><label>Год материала <input name="rp_catalog_year" type="number" min="1" max="9999" value="<?php echo esc_attr( $item['year'] ?? '' ); ?>"></label>
-    <label><input type="checkbox" name="rp_catalog_approx" <?php checked( ! empty( $item['approx'] ) ); ?>> Приблизительно</label></p>
-    <p><label>Расшифровка документа<textarea class="widefat" rows="4" name="rp_catalog_text"><?php echo esc_textarea( $item['text'] ?? '' ); ?></textarea></label></p>
-    <p>Первый лист — сам материал. Дополнительные листы можно добавить в порядке чтения.</p>
-    <ol id="rp-catalog-sheets"><?php foreach ( $item['sheets'] ?? array() as $sheet ) { ?>
-        <li><input type="hidden" name="rp_catalog_sheets[]" value="<?php echo absint( $sheet ); ?>"><?php echo esc_html( get_the_title( $sheet ) ); ?> <button type="button" class="button-link-delete">Убрать</button></li>
-    <?php } ?></ol><button class="button" type="button" id="rp-add-sheet">Добавить лист</button>
-    <script>
-    (function(){
-        const list=document.getElementById('rp-catalog-sheets');
-        list.onclick=e=>{if(e.target.matches('button'))e.target.closest('li').remove()};
-        document.getElementById('rp-add-sheet').onclick=()=>{
-            const frame=wp.media({title:'Добавить листы',multiple:true,button:{text:'Добавить'}});
-            frame.on('select',()=>frame.state().get('selection').forEach(model=>{
-                if(model.id===<?php echo absint( $file->ID ); ?> || list.querySelector('input[value="'+model.id+'"]'))return;
-                const li=document.createElement('li'),input=document.createElement('input'),button=document.createElement('button');
-                input.type='hidden';input.name='rp_catalog_sheets[]';input.value=model.id;
-                button.type='button';button.className='button-link-delete';button.textContent='Убрать';
-                li.append(input,model.get('title')+' ',button);list.append(li);
-            }));frame.open();
-        };
-    })();
-    </script>
+    <p><label><input type="checkbox" name="rp_catalog_publish" value="1" <?php checked( (bool) get_post_meta( $file->ID, '_rp_catalog_since', true ) ); ?>> <?php esc_html_e( 'Show in the family archive', 'rootspersona' ); ?></label></p>
+    <p><label><?php esc_html_e( 'Archive title', 'rootspersona' ); ?> <input class="widefat" name="rp_catalog_title" value="<?php echo esc_attr( $item['title'] ?? '' ); ?>" placeholder="<?php echo esc_attr( $file->post_title ); ?>"></label></p>
+    <p><?php esc_html_e( 'Leave the title blank to use the Media Library title. Link people in the People from the family tree panel.', 'rootspersona' ); ?></p>
+    <p><label><?php esc_html_e( 'Curated collections', 'rootspersona' ); ?> <input class="widefat" name="rp_catalog_sets" value="<?php echo esc_attr( is_array( $sets ) ? implode( ', ', $sets ) : '' ); ?>" placeholder="<?php esc_attr_e( 'For example, Wartime friends, School years', 'rootspersona' ); ?>"></label>
+    <?php esc_html_e( 'Separate collection names with commas. An item can belong to several collections. Visitors can open a collection by clicking its name.', 'rootspersona' ); ?></p>
+    <p><label><?php esc_html_e( 'Type', 'rootspersona' ); ?> <select name="rp_catalog_type"><option value="photo"><?php esc_html_e( 'Photograph', 'rootspersona' ); ?></option><option value="document" <?php selected( $item['type'] ?? ( wp_attachment_is_image( $file ) ? 'photo' : 'document' ), 'document' ); ?>><?php esc_html_e( 'Document', 'rootspersona' ); ?></option></select></label></p>
+    <p><label><?php esc_html_e( 'Year of the item', 'rootspersona' ); ?> <input name="rp_catalog_year" type="number" min="1" max="9999" value="<?php echo esc_attr( $item['year'] ?? '' ); ?>"></label>
+    <label><input type="checkbox" name="rp_catalog_approx" <?php checked( ! empty( $item['approx'] ) ); ?>> <?php esc_html_e( 'Approximate', 'rootspersona' ); ?></label></p>
+    <p><label><?php esc_html_e( 'Document transcript', 'rootspersona' ); ?><textarea class="widefat" rows="4" name="rp_catalog_text"><?php echo esc_textarea( $item['text'] ?? '' ); ?></textarea></label></p>
+    <p><?php esc_html_e( 'This item is the first sheet. Add further sheets in reading order.', 'rootspersona' ); ?></p>
+    <ol id="rp-catalog-sheets" data-file="<?php echo absint( $file->ID ); ?>"><?php foreach ( $item['sheets'] ?? array() as $sheet ) { ?>
+        <li><input type="hidden" name="rp_catalog_sheets[]" value="<?php echo absint( $sheet ); ?>"><?php echo esc_html( get_the_title( $sheet ) ); ?> <button type="button" class="button-link-delete"><?php esc_html_e( 'Remove', 'rootspersona' ); ?></button></li>
+    <?php } ?></ol><button class="button" type="button" id="rp-add-sheet"><?php esc_html_e( 'Add a sheet', 'rootspersona' ); ?></button>
+
     <?php
     wp_enqueue_media();
+    wp_enqueue_script( 'rp-archive-sheets', plugins_url( 'js/archive-sheets.js', ROOTSPERSONA_PLUGIN_FILE ), array( 'media-editor' ), ROOTSPERSONA_VERSION, true );
+    wp_localize_script( 'rp-archive-sheets', 'rpArchiveSheets', array(
+        'title' => __( 'Add sheets', 'rootspersona' ),
+        'add' => __( 'Add', 'rootspersona' ),
+        'remove' => __( 'Remove', 'rootspersona' ),
+    ) );
 }
 
 add_action( 'edit_attachment', static function ( $id ) {
     if ( ! isset( $_POST['rp_catalog_nonce'] ) || ! current_user_can( 'edit_post', $id )
         || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['rp_catalog_nonce'] ) ), 'rp_catalog_' . $id ) ) return;
-    $year = (int) ( $_POST['rp_catalog_year'] ?? 0 );
+    $year = (int) sanitize_text_field( wp_unslash( $_POST['rp_catalog_year'] ?? '' ) );
     if ( isset( $_POST['rp_catalog_sets'] ) && is_string( $_POST['rp_catalog_sets'] ) ) {
         $names = array_filter( array_map( 'trim', explode( ',', sanitize_text_field( wp_unslash( $_POST['rp_catalog_sets'] ) ) ) ) );
         wp_set_object_terms( $id, array_values( array_unique( $names ) ), 'rp_archive_set' );
@@ -79,7 +70,7 @@ add_action( 'edit_attachment', static function ( $id ) {
     }
     update_post_meta( $id, '_rp_catalog_item', wp_slash( array(
         'title' => sanitize_text_field( wp_unslash( $_POST['rp_catalog_title'] ?? '' ) ),
-        'type' => 'document' === ( $_POST['rp_catalog_type'] ?? '' ) ? 'document' : 'photo',
+        'type' => 'document' === sanitize_key( wp_unslash( $_POST['rp_catalog_type'] ?? '' ) ) ? 'document' : 'photo',
         'year' => $year > 0 && $year <= 9999 ? $year : '', 'approx' => isset( $_POST['rp_catalog_approx'] ),
         'text' => sanitize_textarea_field( wp_unslash( $_POST['rp_catalog_text'] ?? '' ) ),
         'sheets' => array_values( array_unique( $sheets ) ),
@@ -117,17 +108,19 @@ function rootspersona_catalog_record( $id ) {
 }
 
 function rootspersona_catalog_year( $item ) {
-    return empty( $item['year'] ) ? '' : ( empty( $item['approx'] ) ? '' : 'около ' ) . $item['year'];
+    /* translators: %s: approximate year of a photograph or document. */
+    return empty( $item['year'] ) ? '' : ( empty( $item['approx'] ) ? $item['year'] : sprintf( __( 'circa %s', 'rootspersona' ), $item['year'] ) );
 }
 
 add_shortcode( 'rootspersona_archive', static function () {
     $base = get_permalink( get_queried_object_id() );
     $param = static function ( $name ) {
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Public, read-only archive filters and permalinks.
         return isset( $_GET[$name] ) && is_string( $_GET[$name] ) ? sanitize_text_field( wp_unslash( $_GET[$name] ) ) : '';
     };
     $filters = array();
     foreach ( array( 'ra_type','ra_person','ra_name','ra_q','ra_set','ra_period','ra_order' ) as $key ) $filters[$key] = mb_substr( $param( $key ), 0, 180 );
-    if ( 'без даты' === mb_strtolower( $filters['ra_period'] ) ) $filters['ra_period'] = 'unknown';
+    if ( mb_strtolower( __( 'Undated', 'rootspersona' ) ) === mb_strtolower( $filters['ra_period'] ) ) $filters['ra_period'] = 'unknown';
     $filters['ra_period'] = str_replace( array('–','—',' '), array('-','-',''), $filters['ra_period'] );
     $page = max( 1, min( 1000000, absint( $param( 'ra_page' ) ) ) );
     $before = absint( $param( 'ra_before' ) );
@@ -137,22 +130,23 @@ add_shortcode( 'rootspersona_archive', static function () {
     $id = absint( $param( 'ra_item' ) );
     if ( $id ) {
         $item = rootspersona_catalog_record( $id );
-        $out = '<p><a href="'.esc_url( $list_url . '#ra-' . $id ).'">← К материалам</a></p>';
-        if ( ! $item ) return $out . '<p>Материал недоступен.</p>';
+        $out = '<p><a href="'.esc_url( $list_url . '#ra-' . $id ).'">' . esc_html__( '← Back to results', 'rootspersona' ) . '</a></p>';
+        if ( ! $item ) return $out . '<p>' . esc_html__( 'This item is unavailable.', 'rootspersona' ) . '</p>';
         $index = min( count( $item['ids'] ), max( 1, absint( $param( 'ra_sheet' ) ) ) );
         $sheet = $item['ids'][ $index - 1 ];
         $out .= '<h2>'.esc_html( $item['title'] ).'</h2>';
         if ( count( $item['ids'] ) > 1 ) {
-            $out .= '<nav aria-label="Листы документа">';
+            $out .= '<nav aria-label="' . esc_attr__( 'Document sheets', 'rootspersona' ) . '">';
             foreach ( $item['ids'] as $i => $unused ) {
-                $out .= '<a '.( $index === $i+1 ? 'aria-current="page"' : '' ).' href="'.esc_url( add_query_arg( array( 'ra_item'=>$id,'ra_sheet'=>$i+1 ), $list_url ) ).'">Лист '.( $i+1 ).'</a> ';
+                /* translators: %d: sheet number within the document. */
+                $out .= '<a '.( $index === $i+1 ? 'aria-current="page"' : '' ).' href="'.esc_url( add_query_arg( array( 'ra_item'=>$id,'ra_sheet'=>$i+1 ), $list_url ) ).'">'.esc_html( sprintf( __( 'Sheet %d', 'rootspersona' ), $i + 1 ) ).'</a> ';
             }
             $out .= '</nav>';
         }
         if ( wp_attachment_is_image( $sheet ) ) $out .= rootspersona_archive_media( $sheet ) ?: wp_get_attachment_image( $sheet, 'large' );
-        $out .= '<p><a href="'.esc_url( wp_get_attachment_url( $sheet ) ).'">Открыть оригинал</a></p>';
+        $out .= '<p><a href="'.esc_url( wp_get_attachment_url( $sheet ) ).'">' . esc_html__( 'View original', 'rootspersona' ) . '</a></p>';
         $out .= wpautop( esc_html( trim( rootspersona_catalog_year( $item ) . ' ' . wp_get_attachment_caption( $id ) ) ) );
-        if ( ! empty( $item['text'] ) ) $out .= '<h3>Расшифровка</h3>'.wpautop( esc_html( $item['text'] ) );
+        if ( ! empty( $item['text'] ) ) $out .= '<h3>' . esc_html__( 'Transcript', 'rootspersona' ) . '</h3>'.wpautop( esc_html( $item['text'] ) );
         return '<section class="rp-catalog">'.$out.'</section>';
     }
     list( $records, $first, $end, $more ) = rootspersona_catalog_window( $filters, $start, (bool) $before );
@@ -161,26 +155,28 @@ add_shortcode( 'rootspersona_archive', static function () {
     ob_start(); ?>
     <section class="rp-catalog">
     <?php if ( $filters['ra_set'] ) { ?>
-    <p><a href="<?php echo esc_url( $base ); ?>">← Весь архив</a></p>
-    <h2>Подборка «<?php echo esc_html( $filters['ra_set'] ); ?>»</h2>
-    <details class="rp-catalog-refine"><summary>Поиск и фильтры подборки</summary>
+    <p><a href="<?php echo esc_url( $base ); ?>"><?php esc_html_e( '← All archive items', 'rootspersona' ); ?></a></p>
+    <h2><?php
+    /* translators: %s: collection name chosen by the editor. */
+    echo esc_html( sprintf( __( 'Collection “%s”', 'rootspersona' ), $filters['ra_set'] ) ); ?></h2>
+    <details class="rp-catalog-refine"><summary><?php esc_html_e( 'Search and filter this collection', 'rootspersona' ); ?></summary>
     <?php } ?>
     <form method="get" action="<?php echo esc_url( $base ); ?>">
     <?php if ( ! get_option( 'permalink_structure' ) ) { ?><input type="hidden" name="page_id" value="<?php echo absint( get_queried_object_id() ); ?>"><?php } ?>
     <?php if ( $filters['ra_person'] ) { ?><input type="hidden" name="ra_person" value="<?php echo esc_attr( $filters['ra_person'] ); ?>"><?php } ?>
-    <label>Название или подпись <input type="search" name="ra_q" value="<?php echo esc_attr( $filters['ra_q'] ); ?>"></label>
-    <label>Человек <input type="search" name="ra_name" placeholder="Имя или фамилия" list="rp-catalog-names" data-lookup="<?php echo esc_url( admin_url( 'admin-ajax.php' ) ); ?>" value="<?php echo esc_attr( $filters['ra_name'] ); ?>"></label>
+    <label><?php esc_html_e( 'Title or caption', 'rootspersona' ); ?> <input type="search" name="ra_q" value="<?php echo esc_attr( $filters['ra_q'] ); ?>"></label>
+    <label><?php esc_html_e( 'Person', 'rootspersona' ); ?> <input type="search" name="ra_name" placeholder="<?php esc_attr_e( 'Given name or surname', 'rootspersona' ); ?>" list="rp-catalog-names" data-lookup="<?php echo esc_url( admin_url( 'admin-ajax.php' ) ); ?>" value="<?php echo esc_attr( $filters['ra_name'] ); ?>"></label>
     <datalist id="rp-catalog-names"></datalist>
-    <label>Год или период <input name="ra_period" list="rp-catalog-periods" placeholder="Например, 1970–1979" value="<?php echo esc_attr( 'unknown' === $filters['ra_period'] ? 'Без даты' : $filters['ra_period'] ); ?>"></label>
-    <datalist id="rp-catalog-periods"><option value="Без даты"></option><?php for ( $decade = 10 * (int) floor( (int) gmdate( 'Y' ) / 10 ); $decade >= 1800; $decade -= 10 ) echo '<option value="' . (int) $decade . '–' . (int) ( $decade + 9 ) . '"></option>'; ?></datalist>
-    <label>Подборка <input name="ra_set" placeholder="Название подборки" value="<?php echo esc_attr( $filters['ra_set'] ); ?>"></label>
+    <label><?php esc_html_e( 'Year or date range', 'rootspersona' ); ?> <input name="ra_period" list="rp-catalog-periods" placeholder="<?php esc_attr_e( 'For example, 1970–1979', 'rootspersona' ); ?>" value="<?php echo esc_attr( 'unknown' === $filters['ra_period'] ? __( 'Undated', 'rootspersona' ) : $filters['ra_period'] ); ?>"></label>
+    <datalist id="rp-catalog-periods"><option value="<?php esc_attr_e( 'Undated', 'rootspersona' ); ?>"></option><?php for ( $decade = 10 * (int) floor( (int) gmdate( 'Y' ) / 10 ); $decade >= 1800; $decade -= 10 ) echo '<option value="' . (int) $decade . '–' . (int) ( $decade + 9 ) . '"></option>'; ?></datalist>
+    <label><?php esc_html_e( 'Collection', 'rootspersona' ); ?> <input name="ra_set" placeholder="<?php esc_attr_e( 'Collection name', 'rootspersona' ); ?>" value="<?php echo esc_attr( $filters['ra_set'] ); ?>"></label>
     <?php foreach ( array(
-        'ra_type'=>array( 'Тип', array( ''=>'Все материалы','photo'=>'Фотографии','document'=>'Документы' ) ),
-        'ra_order'=>array( 'Порядок', array( ''=>'Недавно добавленные','year'=>'Сначала старые','recent'=>'Сначала новые','title'=>'По названию' ) ),
+        'ra_type'=>array( __( 'Type', 'rootspersona' ), array( ''=>__( 'All items', 'rootspersona' ),'photo'=>__( 'Photographs', 'rootspersona' ),'document'=>__( 'Documents', 'rootspersona' ) ) ),
+        'ra_order'=>array( __( 'Sort order', 'rootspersona' ), array( ''=>__( 'Recently added', 'rootspersona' ),'year'=>__( 'Oldest first', 'rootspersona' ),'recent'=>__( 'Newest first', 'rootspersona' ),'title'=>__( 'By title', 'rootspersona' ) ) ),
     ) as $key => $field ) { ?>
        <label><?php echo esc_html( $field[0] ); ?><select name="<?php echo esc_attr( $key ); ?>"><?php foreach ( $field[1] as $value=>$label ) { ?>
        <option value="<?php echo esc_attr( $value ); ?>" <?php selected( $value, $filters[$key] ); ?>><?php echo esc_html( $label ); ?></option><?php } ?></select></label>
-    <?php } ?><button>Показать</button> <?php if ( $query || $page > 1 ) { ?><a href="<?php echo esc_url( $base ); ?>">Сбросить</a><?php } ?></form>
+    <?php } ?><button><?php esc_html_e( 'Show results', 'rootspersona' ); ?></button> <?php if ( $query || $page > 1 ) { ?><a href="<?php echo esc_url( $base ); ?>"><?php esc_html_e( 'Reset', 'rootspersona' ); ?></a><?php } ?></form>
     <?php if ( $filters['ra_set'] ) echo '</details>'; ?>
     <?php
     $visible_sets = array();
@@ -189,10 +185,10 @@ add_shortcode( 'rootspersona_archive', static function () {
         if ( is_array( $terms ) ) foreach ( $terms as $term ) $visible_sets[ $term->term_id ] = $term->name;
     }
     if ( $visible_sets && ! $filters['ra_set'] ) { ?>
-        <nav aria-label="Авторские подборки"><strong>Авторские подборки</strong>
+        <nav aria-label="<?php esc_attr_e( 'Curated collections', 'rootspersona' ); ?>"><strong><?php esc_html_e( 'Curated collections', 'rootspersona' ); ?></strong>
         <?php foreach ( $visible_sets as $name ) { ?><a href="<?php echo esc_url( add_query_arg( 'ra_set', rawurlencode( $name ), $base ) ); ?>"><?php echo esc_html( $name ); ?></a><?php } ?></nav>
     <?php }
-    if ( ! $records ) echo $more || $first ? '<p>На этой странице нет доступных материалов.</p>' : '<p>Материалов по этому запросу пока нет.</p>'; ?>
+    if ( ! $records ) echo $more || $first ? '<p>' . esc_html__( 'There are no visible items on this page.', 'rootspersona' ) . '</p>' : '<p>' . esc_html__( 'No items match your search.', 'rootspersona' ) . '</p>'; ?>
     <div class="rp-catalog-grid">
     <?php foreach ( $records as $id => $item ) {
         $url = add_query_arg( 'ra_item', $id, $list_url );
@@ -204,18 +200,23 @@ add_shortcode( 'rootspersona_archive', static function () {
         ?>
         <article id="ra-<?php echo absint( $id ); ?>">
         <a href="<?php echo esc_url( $url ); ?>"><?php echo wp_get_attachment_image( $id, 'medium', false, array( 'loading'=>'lazy', 'alt'=>'' ) ); ?><h3><?php echo esc_html( $item['title'] ); ?></h3></a>
-        <small><?php echo esc_html( implode( ' · ', array_filter( array( 'photo' === $item['type'] ? 'Фотография' : 'Документ', rootspersona_catalog_year( $item ), count( $item['ids'] ) > 1 ? 'Листов: '. count( $item['ids'] ) : '' ) ) ) ); ?></small>
+        <small><?php
+        /* translators: %d: total number of sheets in the document. */
+        $sheets = count( $item['ids'] ) > 1 ? sprintf( __( 'Sheets: %d', 'rootspersona' ), count( $item['ids'] ) ) : '';
+        echo esc_html( implode( ' · ', array_filter( array( 'photo' === $item['type'] ? __( 'Photograph', 'rootspersona' ) : __( 'Document', 'rootspersona' ), rootspersona_catalog_year( $item ), $sheets ) ) ) ); ?></small>
         <?php if ( $caption ) { ?><p><?php echo esc_html( $caption ); ?></p><?php } ?>
-        <?php if ( $sets && ! is_wp_error( $sets ) ) { ?><div class="rp-catalog-sets">Подборки: <?php
+        <?php if ( $sets && ! is_wp_error( $sets ) ) { ?><div class="rp-catalog-sets"><?php esc_html_e( 'Collections:', 'rootspersona' ); ?> <?php
             $links = array();
             foreach ( $sets as $set ) $links[] = '<a href="'.esc_url( add_query_arg( 'ra_set', rawurlencode( $set->name ), $base ) ).'">'.esc_html( $set->name ).'</a>';
             echo wp_kses_post( implode( ', ', $links ) ); ?></div><?php } ?>
         </article>
     <?php } ?></div>
-    <?php if ( $first || $more ) { ?><nav aria-label="Страницы архива">
-        <?php if ( $first ) { ?><a rel="prev" href="<?php echo esc_url( add_query_arg( $query + array( 'ra_before'=>$first, 'ra_page'=>max(1,$page-1) ), $base ) ); ?>">← Назад</a><?php } ?>
-        <span aria-current="page">Страница <?php echo (int) $page; ?></span>
-        <?php if ( $more ) { ?><a rel="next" href="<?php echo esc_url( add_query_arg( $query + array( 'ra_start'=>$end, 'ra_page'=>$page+1 ), $base ) ); ?>">Далее →</a><?php } ?>
+    <?php if ( $first || $more ) { ?><nav aria-label="<?php esc_attr_e( 'Archive pages', 'rootspersona' ); ?>">
+        <?php if ( $first ) { ?><a rel="prev" href="<?php echo esc_url( add_query_arg( $query + array( 'ra_before'=>$first, 'ra_page'=>max(1,$page-1) ), $base ) ); ?>"><?php esc_html_e( '← Previous', 'rootspersona' ); ?></a><?php } ?>
+        <span aria-current="page"><?php
+        /* translators: %d: current archive results page number. */
+        echo esc_html( sprintf( __( 'Page %d', 'rootspersona' ), $page ) ); ?></span>
+        <?php if ( $more ) { ?><a rel="next" href="<?php echo esc_url( add_query_arg( $query + array( 'ra_start'=>$end, 'ra_page'=>$page+1 ), $base ) ); ?>"><?php esc_html_e( 'Next →', 'rootspersona' ); ?></a><?php } ?>
     </nav><?php } ?></section>
     <?php return ob_get_clean();
 } );

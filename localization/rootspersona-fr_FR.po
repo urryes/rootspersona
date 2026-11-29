@@ -885,6 +885,242 @@ msgstr "Ed Thompson"
 msgid "http://ed4becky.net/"
 msgstr "http://ed4becky.net/"
 
+msgid "Family archive"
+msgstr "Archives familiales"
+
+msgid "Show in the family archive"
+msgstr "Afficher dans les archives familiales"
+
+msgid "Archive title"
+msgstr "Titre dans les archives"
+
+msgid "Leave the title blank to use the Media Library title. Link people in the People from the family tree panel."
+msgstr "Laissez le titre vide pour utiliser celui de la médiathèque. Associez les personnes dans le panneau « Personnes de l’arbre généalogique »."
+
+msgid "Curated collections"
+msgstr "Sélections thématiques"
+
+msgid "For example, Wartime friends, School years"
+msgstr "Par exemple, Camarades de guerre, Années scolaires"
+
+msgid "Separate collection names with commas. An item can belong to several collections. Visitors can open a collection by clicking its name."
+msgstr "Séparez les noms par des virgules. Un élément peut figurer dans plusieurs sélections. Cliquez sur le nom d’une sélection pour l’ouvrir."
+
+msgid "Type"
+msgstr "Type"
+
+msgid "Photograph"
+msgstr "Photographie"
+
+msgid "Document"
+msgstr "Document"
+
+msgid "Year of the item"
+msgstr "Année de l’élément"
+
+msgid "Approximate"
+msgstr "Date approximative"
+
+msgid "Document transcript"
+msgstr "Transcription du document"
+
+msgid "This item is the first sheet. Add further sheets in reading order."
+msgstr "Cet élément constitue le premier feuillet. Ajoutez les suivants dans l’ordre de lecture."
+
+msgid "Remove"
+msgstr "Retirer"
+
+msgid "Add a sheet"
+msgstr "Ajouter un feuillet"
+
+msgid "Add sheets"
+msgstr "Ajouter des feuillets"
+
+#, php-format
+msgid "circa %s"
+msgstr "vers %s"
+
+msgid "Undated"
+msgstr "Sans date"
+
+msgid "← Back to results"
+msgstr "← Retour aux résultats"
+
+msgid "This item is unavailable."
+msgstr "Cet élément est indisponible."
+
+msgid "Document sheets"
+msgstr "Feuillets du document"
+
+#, php-format
+msgid "Sheet %d"
+msgstr "Feuillet %d"
+
+msgid "View original"
+msgstr "Voir l’original"
+
+msgid "Transcript"
+msgstr "Transcription"
+
+msgid "← All archive items"
+msgstr "← Toutes les archives"
+
+#, php-format
+msgid "Collection “%s”"
+msgstr "Sélection « %s »"
+
+msgid "Search and filter this collection"
+msgstr "Rechercher et filtrer dans cette sélection"
+
+msgid "Title or caption"
+msgstr "Titre ou légende"
+
+msgid "Person"
+msgstr "Personne"
+
+msgid "Given name or surname"
+msgstr "Prénom ou nom de famille"
+
+msgid "Year or date range"
+msgstr "Année ou période"
+
+msgid "For example, 1970–1979"
+msgstr "Par exemple, 1970–1979"
+
+msgid "Collection"
+msgstr "Sélection"
+
+msgid "Collection name"
+msgstr "Nom de la sélection"
+
+msgid "All items"
+msgstr "Tous les éléments"
+
+msgid "Photographs"
+msgstr "Photographies"
+
+msgid "Documents"
+msgstr "Documents"
+
+msgid "Sort order"
+msgstr "Ordre de tri"
+
+msgid "Recently added"
+msgstr "Ajouts récents"
+
+msgid "Oldest first"
+msgstr "Les plus anciens d’abord"
+
+msgid "Newest first"
+msgstr "Les plus récents d’abord"
+
+msgid "By title"
+msgstr "Par titre"
+
+msgid "Show results"
+msgstr "Afficher les résultats"
+
+msgid "There are no visible items on this page."
+msgstr "Aucun élément visible sur cette page."
+
+msgid "No items match your search."
+msgstr "Aucun élément ne correspond à votre recherche."
+
+#, php-format
+msgid "Sheets: %d"
+msgstr "Feuillets : %d"
+
+msgid "Collections:"
+msgstr "Sélections :"
+
+msgid "Archive pages"
+msgstr "Pages des archives"
+
+msgid "← Previous"
+msgstr "← Précédent"
+
+#, php-format
+msgid "Page %d"
+msgstr "Page %d"
+
+msgid "Next →"
+msgstr "Suivant →"
+
+msgid "People from the family tree"
+msgstr "Personnes de l’arbre généalogique"
+
+msgid "Who is this about?"
+msgstr "De qui s’agit-il ?"
+
+msgid "Who is mentioned?"
+msgstr "Qui est mentionné ?"
+
+msgid "Find a person by name"
+msgstr "Rechercher une personne par son nom"
+
+msgid "Start typing a name"
+msgstr "Commencez à saisir un nom"
+
+msgid "Could not load the list."
+msgstr "Impossible de charger la liste."
+
+msgid "About this person"
+msgstr "À propos de cette personne"
+
+msgid "Mentioned"
+msgstr "Mention dans le texte"
+
+msgid "Related publications"
+msgstr "Publications associées"
+
+msgid "People from the family tree:"
+msgstr "Personnes de l’arbre généalogique :"
+
+msgid "People in the tree"
+msgstr "Personnes de l’arbre"
+
+msgid "Tag people"
+msgstr "Identifier des personnes"
+
+msgid "Select Add a person and start typing a name. Choose a suggestion to link the item to a person’s page. For someone without a page, leave the name as a plain label."
+msgstr "Sélectionnez « Ajouter une personne » et commencez à saisir un nom. Choisissez une suggestion pour créer un lien vers sa page. Si la personne n’a pas de page, conservez le nom comme simple légende."
+
+msgid "Person in the photograph."
+msgstr "Personne sur la photographie."
+
+msgid "Drag across the photograph to mark an area. Visitors can hover or tap to see the name."
+msgstr "Délimitez une zone sur la photo en faisant glisser le pointeur ou le doigt. Le nom apparaît au survol ou au toucher."
+
+msgid "Item linked to a person."
+msgstr "Élément associé à une personne."
+
+msgid "Leave the area unmarked to link the whole item, such as a scanned letter. The name appears below the image. Select Clear area to remove a region and keep the name."
+msgstr "Laissez la zone vide pour associer l’élément entier, par exemple une lettre numérisée. Le nom apparaîtra sous l’image. « Effacer la zone » supprime le cadre et conserve le nom."
+
+msgid "Select Update to save your changes."
+msgstr "Sélectionnez « Mettre à jour » pour enregistrer les modifications."
+
+msgid "Add a person"
+msgstr "Ajouter une personne"
+
+msgid "View item in the archive"
+msgstr "Voir l’élément dans les archives"
+
+msgid "Photographs and documents"
+msgstr "Photographies et documents"
+
+msgid "Name or label"
+msgstr "Nom ou légende"
+
+msgid "Select to mark an area"
+msgstr "Sélectionner pour délimiter la zone"
+
+msgid "Clear area"
+msgstr "Effacer la zone"
+
+msgid "People in the photograph"
+msgstr "Personnes sur la photographie"
+
 #~ msgid ""
 #~ "All persona pages will be deleted. Does not include utilities. Proceed?"
 #~ msgstr ""

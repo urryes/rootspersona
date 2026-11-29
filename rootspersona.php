@@ -2,7 +2,7 @@
 /*
  Plugin Name: RootsPersona
  Description: Build one or more family history pages from a Gedcom file.
- Version: 4.6.1
+ Version: 4.7.0
  Requires at least: 6.0
  Requires PHP: 7.4
  Author: Yuriy Fisenko
@@ -100,7 +100,7 @@ if ( ! defined( 'ROOTSPERSONA_PLUGIN_URL' ) ) {
 	define( 'ROOTSPERSONA_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 }
 if ( ! defined( 'ROOTSPERSONA_VERSION' ) ) {
-	define( 'ROOTSPERSONA_VERSION', '4.6.1' );
+	define( 'ROOTSPERSONA_VERSION', '4.7.0' );
 }
 if ( ! defined( 'ROOTS_PERSONA_UNINSTALL_MODE_OPTION' ) ) {
 	define( 'ROOTS_PERSONA_UNINSTALL_MODE_OPTION', 'roots_persons_uninstall_mode' );
@@ -306,7 +306,7 @@ if ( ! class_exists( 'Roots_Persona' ) ) {
          *
          * @var string
          */
-        var $persona_version = '4.6.1';
+        var $persona_version = '4.7.0';
 
         /**
          *

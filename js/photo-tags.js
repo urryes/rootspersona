@@ -19,7 +19,7 @@
         tags.forEach((tag,i)=>{
             const row=document.createElement('fieldset'), label=document.createElement('input'), results=document.createElement('div');
             row.className='rp-tag-row';row.dataset.selected=i===active;
-            label.value=tag.label;label.placeholder='Имя или подпись';label.ariaLabel='Имя или подпись';
+            label.value=tag.label;label.placeholder=rpTagEditor.name;label.ariaLabel=rpTagEditor.name;
             label.onfocus=()=>{active=i;[...list.children].forEach((r,n)=>r.dataset.selected=n===i);show();};
             label.oninput=async()=>{
                 const q=label.value;tag.label=q;tag.person=0;sync();results.replaceChildren();
@@ -31,8 +31,8 @@
                 }catch{}
             };
             row.append(label,results);
-            if(stage)row.append(button('Выбрать для рамки',()=>{active=i;render();}),button('Без рамки',()=>{tag.rect=null;active=i;sync();render();}));
-            row.append(button('Убрать',()=>{tags.splice(i,1);active=Math.max(0,i-1);sync();render();}));
+            if(stage)row.append(button(rpTagEditor.mark,()=>{active=i;render();}),button(rpTagEditor.clear,()=>{tag.rect=null;active=i;sync();render();}));
+            row.append(button(rpTagEditor.remove,()=>{tags.splice(i,1);active=Math.max(0,i-1);sync();render();}));
             list.append(row);
         });show();
     }

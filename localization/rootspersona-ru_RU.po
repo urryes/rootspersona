@@ -4393,3 +4393,233 @@ msgstr "Использовать только переводы, одобренн
 
 msgid "By default, RootsPersona fills gaps in the WordPress.org language pack with bundled translations, which may be machine-translated. Enable this option to show missing strings in English."
 msgstr "По умолчанию RootsPersona дополняет языковой пакет WordPress.org переводом из плагина, в том числе машинным. Включите эту настройку, чтобы показывать недостающие фразы на английском."
+
+msgid "Family archive"
+msgstr "Семейный архив"
+
+msgid "Show in the family archive"
+msgstr "Показывать в семейном архиве"
+
+msgid "Archive title"
+msgstr "Название в архиве"
+
+msgid "Leave the title blank to use the Media Library title. Link people in the People from the family tree panel."
+msgstr "Пустое название берётся из медиатеки. Людей укажите в блоке «Люди из семейного древа»."
+
+msgid "Curated collections"
+msgstr "Авторские подборки"
+
+msgid "For example, Wartime friends, School years"
+msgstr "Например, Боевые товарищи, Школьные годы"
+
+msgid "Separate collection names with commas. An item can belong to several collections. Visitors can open a collection by clicking its name."
+msgstr "Введите названия через запятую. Один материал может входить в несколько подборок. Название подборки открывает её в каталоге."
+
+msgid "Type"
+msgstr "Тип"
+
+msgid "Photograph"
+msgstr "Фотография"
+
+msgid "Document"
+msgstr "Документ"
+
+msgid "Year of the item"
+msgstr "Год материала"
+
+msgid "Approximate"
+msgstr "Приблизительно"
+
+msgid "Document transcript"
+msgstr "Расшифровка документа"
+
+msgid "This item is the first sheet. Add further sheets in reading order."
+msgstr "Первый лист — сам материал. Дополнительные листы можно добавить в порядке чтения."
+
+msgid "Add a sheet"
+msgstr "Добавить лист"
+
+msgid "Add sheets"
+msgstr "Добавить листы"
+
+#, php-format
+msgid "circa %s"
+msgstr "около %s"
+
+msgid "Undated"
+msgstr "Без даты"
+
+msgid "← Back to results"
+msgstr "← К материалам"
+
+msgid "This item is unavailable."
+msgstr "Материал недоступен."
+
+msgid "Document sheets"
+msgstr "Листы документа"
+
+#, php-format
+msgid "Sheet %d"
+msgstr "Лист %d"
+
+msgid "View original"
+msgstr "Открыть оригинал"
+
+msgid "Transcript"
+msgstr "Расшифровка"
+
+msgid "← All archive items"
+msgstr "← Весь архив"
+
+#, php-format
+msgid "Collection “%s”"
+msgstr "Подборка «%s»"
+
+msgid "Search and filter this collection"
+msgstr "Поиск и фильтры подборки"
+
+msgid "Title or caption"
+msgstr "Название или подпись"
+
+msgid "Given name or surname"
+msgstr "Имя или фамилия"
+
+msgid "Year or date range"
+msgstr "Год или период"
+
+msgid "For example, 1970–1979"
+msgstr "Например, 1970–1979"
+
+msgid "Collection"
+msgstr "Подборка"
+
+msgid "Collection name"
+msgstr "Название подборки"
+
+msgid "All items"
+msgstr "Все материалы"
+
+msgid "Photographs"
+msgstr "Фотографии"
+
+msgid "Documents"
+msgstr "Документы"
+
+msgid "Sort order"
+msgstr "Порядок"
+
+msgid "Recently added"
+msgstr "Недавно добавленные"
+
+msgid "Oldest first"
+msgstr "Сначала старые"
+
+msgid "Newest first"
+msgstr "Сначала новые"
+
+msgid "By title"
+msgstr "По названию"
+
+msgid "Show results"
+msgstr "Показать"
+
+msgid "There are no visible items on this page."
+msgstr "На этой странице нет доступных материалов."
+
+msgid "No items match your search."
+msgstr "Материалов по этому запросу пока нет."
+
+#, php-format
+msgid "Sheets: %d"
+msgstr "Листов: %d"
+
+msgid "Collections:"
+msgstr "Подборки:"
+
+msgid "Archive pages"
+msgstr "Страницы архива"
+
+msgid "← Previous"
+msgstr "← Назад"
+
+#, php-format
+msgid "Page %d"
+msgstr "Страница %d"
+
+msgid "Next →"
+msgstr "Далее →"
+
+msgid "People from the family tree"
+msgstr "Люди из семейного древа"
+
+msgid "Who is this about?"
+msgstr "О ком материал"
+
+msgid "Who is mentioned?"
+msgstr "Кто упоминается"
+
+msgid "Find a person by name"
+msgstr "Поиск человека по имени"
+
+msgid "Start typing a name"
+msgstr "Начните вводить имя"
+
+msgid "Could not load the list."
+msgstr "Не удалось загрузить список."
+
+msgid "About this person"
+msgstr "О человеке"
+
+msgid "Mentioned"
+msgstr "Упоминается"
+
+msgid "Related publications"
+msgstr "Связанные публикации"
+
+msgid "People from the family tree:"
+msgstr "Люди из семейного древа:"
+
+msgid "People in the tree"
+msgstr "Люди из древа"
+
+msgid "Tag people"
+msgstr "Отметить людей"
+
+msgid "Select Add a person and start typing a name. Choose a suggestion to link the item to a person’s page. For someone without a page, leave the name as a plain label."
+msgstr "Нажмите «Добавить человека» и начните вводить имя. Выберите человека из подсказок, чтобы связать материал с его страницей. Если страницы нет, оставьте введённое имя как обычную подпись."
+
+msgid "Person in the photograph."
+msgstr "Человек на снимке."
+
+msgid "Drag across the photograph to mark an area. Visitors can hover or tap to see the name."
+msgstr "Выделите мышью или пальцем область на фотографии. При наведении или касании посетитель увидит имя."
+
+msgid "Item linked to a person."
+msgstr "Материал связан с человеком."
+
+msgid "Leave the area unmarked to link the whole item, such as a scanned letter. The name appears below the image. Select Clear area to remove a region and keep the name."
+msgstr "Оставьте снимок без рамки, например для скана письма. Имя появится под изображением. Кнопка «Без рамки» снимает выделение и сохраняет выбранное имя."
+
+msgid "Select Update to save your changes."
+msgstr "Чтобы сохранить изменения, нажмите «Обновить»."
+
+msgid "Add a person"
+msgstr "Добавить человека"
+
+msgid "View item in the archive"
+msgstr "Открыть материал в архиве"
+
+msgid "Photographs and documents"
+msgstr "Фотографии и документы"
+
+msgid "Name or label"
+msgstr "Имя или подпись"
+
+msgid "Select to mark an area"
+msgstr "Выбрать для рамки"
+
+msgid "Clear area"
+msgstr "Без рамки"
+
+msgid "People in the photograph"
+msgstr "Люди на фотографии"

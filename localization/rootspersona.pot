@@ -2,7 +2,7 @@
 # This file is distributed under the GPL2.
 msgid ""
 msgstr ""
-"Project-Id-Version: RootsPersona 4.2.4\n"
+"Project-Id-Version: RootsPersona 4.7.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/rootspersona\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -4382,4 +4382,234 @@ msgid "Use only translations approved on WordPress.org"
 msgstr ""
 
 msgid "By default, RootsPersona fills gaps in the WordPress.org language pack with bundled translations, which may be machine-translated. Enable this option to show missing strings in English."
+msgstr ""
+
+msgid "Family archive"
+msgstr ""
+
+msgid "Show in the family archive"
+msgstr ""
+
+msgid "Archive title"
+msgstr ""
+
+msgid "Leave the title blank to use the Media Library title. Link people in the People from the family tree panel."
+msgstr ""
+
+msgid "Curated collections"
+msgstr ""
+
+msgid "For example, Wartime friends, School years"
+msgstr ""
+
+msgid "Separate collection names with commas. An item can belong to several collections. Visitors can open a collection by clicking its name."
+msgstr ""
+
+msgid "Type"
+msgstr ""
+
+msgid "Photograph"
+msgstr ""
+
+msgid "Document"
+msgstr ""
+
+msgid "Year of the item"
+msgstr ""
+
+msgid "Approximate"
+msgstr ""
+
+msgid "Document transcript"
+msgstr ""
+
+msgid "This item is the first sheet. Add further sheets in reading order."
+msgstr ""
+
+msgid "Add a sheet"
+msgstr ""
+
+msgid "Add sheets"
+msgstr ""
+
+#, php-format
+msgid "circa %s"
+msgstr ""
+
+msgid "Undated"
+msgstr ""
+
+msgid "← Back to results"
+msgstr ""
+
+msgid "This item is unavailable."
+msgstr ""
+
+msgid "Document sheets"
+msgstr ""
+
+#, php-format
+msgid "Sheet %d"
+msgstr ""
+
+msgid "View original"
+msgstr ""
+
+msgid "Transcript"
+msgstr ""
+
+msgid "← All archive items"
+msgstr ""
+
+#, php-format
+msgid "Collection “%s”"
+msgstr ""
+
+msgid "Search and filter this collection"
+msgstr ""
+
+msgid "Title or caption"
+msgstr ""
+
+msgid "Given name or surname"
+msgstr ""
+
+msgid "Year or date range"
+msgstr ""
+
+msgid "For example, 1970–1979"
+msgstr ""
+
+msgid "Collection"
+msgstr ""
+
+msgid "Collection name"
+msgstr ""
+
+msgid "All items"
+msgstr ""
+
+msgid "Photographs"
+msgstr ""
+
+msgid "Documents"
+msgstr ""
+
+msgid "Sort order"
+msgstr ""
+
+msgid "Recently added"
+msgstr ""
+
+msgid "Oldest first"
+msgstr ""
+
+msgid "Newest first"
+msgstr ""
+
+msgid "By title"
+msgstr ""
+
+msgid "Show results"
+msgstr ""
+
+msgid "There are no visible items on this page."
+msgstr ""
+
+msgid "No items match your search."
+msgstr ""
+
+#, php-format
+msgid "Sheets: %d"
+msgstr ""
+
+msgid "Collections:"
+msgstr ""
+
+msgid "Archive pages"
+msgstr ""
+
+msgid "← Previous"
+msgstr ""
+
+#, php-format
+msgid "Page %d"
+msgstr ""
+
+msgid "Next →"
+msgstr ""
+
+msgid "People from the family tree"
+msgstr ""
+
+msgid "Who is this about?"
+msgstr ""
+
+msgid "Who is mentioned?"
+msgstr ""
+
+msgid "Find a person by name"
+msgstr ""
+
+msgid "Start typing a name"
+msgstr ""
+
+msgid "Could not load the list."
+msgstr ""
+
+msgid "About this person"
+msgstr ""
+
+msgid "Mentioned"
+msgstr ""
+
+msgid "Related publications"
+msgstr ""
+
+msgid "People from the family tree:"
+msgstr ""
+
+msgid "People in the tree"
+msgstr ""
+
+msgid "Tag people"
+msgstr ""
+
+msgid "Select Add a person and start typing a name. Choose a suggestion to link the item to a person’s page. For someone without a page, leave the name as a plain label."
+msgstr ""
+
+msgid "Person in the photograph."
+msgstr ""
+
+msgid "Drag across the photograph to mark an area. Visitors can hover or tap to see the name."
+msgstr ""
+
+msgid "Item linked to a person."
+msgstr ""
+
+msgid "Leave the area unmarked to link the whole item, such as a scanned letter. The name appears below the image. Select Clear area to remove a region and keep the name."
+msgstr ""
+
+msgid "Select Update to save your changes."
+msgstr ""
+
+msgid "Add a person"
+msgstr ""
+
+msgid "View item in the archive"
+msgstr ""
+
+msgid "Photographs and documents"
+msgstr ""
+
+msgid "Name or label"
+msgstr ""
+
+msgid "Select to mark an area"
+msgstr ""
+
+msgid "Clear area"
+msgstr ""
+
+msgid "People in the photograph"
 msgstr ""

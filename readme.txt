@@ -4,7 +4,7 @@ Tags: genealogy, GEDCOM, family tree, ancestors, family history
 Requires at least: 6.0
 Requires PHP: 7.4
 Tested up to: 7.1
-Stable tag: 4.6.1
+Stable tag: 4.7.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -180,6 +180,12 @@ Upgrade to 2.4.0 first, then to the current version.
 9. Settings → Privacy: who counts as living, what visitors see, a page for private people.
 
 == Changelog ==
+
+= 4.7.0 =
+* Build a family archive from selected Media Library items with `[rootspersona_archive]`. Give collections shareable links, group multi-sheet documents, and browse up to 24 items per page. Search captions and titles or filter by person, material type, collection and date.
+* Persona pages group related publications in one section and identify which stories mention the person. Tagged photographs in Elementor image widgets retain their captions and link to the archive when included.
+* Preserve emoji and other four-byte Unicode characters in GEDCOM imports. On older installations, Tools → RootsPersona offers an administrator-initiated, resumable database update. Make a fresh full database backup and run the update during a quiet period. Ordinary plugin updates leave the conversion for the administrator to start.
+* Choose whether to use only translations approved on WordPress.org or also use the bundled translations for missing strings. This applies to the block editor as well.
 
 = 4.6.1 =
 * Preserve the spelling of given names, surnames and nicknames during GEDCOM import and persona editing, including lowercase particles such as "de", "del" and "de la". To restore an earlier import, re-import the original file in Update mode and use "Sync page titles from database" for existing WordPress page titles.

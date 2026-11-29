@@ -22,3 +22,13 @@
     from { opacity: 0; }
     to { opacity: 1; }
 }
+
+.rp-tagged { margin-inline: auto; max-width: 100%; }
+.rp-tagged .rp-tag-stage { margin-inline: auto; }
+
+.rp-related { box-sizing:border-box; width:100%; max-width:820px; margin:2rem auto; padding:0 20px; }
+.rp-related ul { list-style:none; margin:0; padding:0; }
+.rp-related li { border-top:1px solid #b9aa96; margin:0; padding:1rem 0; }
+.rp-related h4 { margin:.25rem 0; }
+.rp-related p { margin:.5rem 0 0; }
+.rp-related-kind { font-size:.85em; opacity:.8; }
