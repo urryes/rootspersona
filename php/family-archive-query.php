@@ -1,0 +1,161 @@
+<?php
+defined( 'ABSPATH' ) || exit;
+
+add_action( 'init', static function () {
+    register_taxonomy( 'rp_archive_set', 'attachment', array(
+        'public' => false, 'show_ui' => false, 'rewrite' => false, 'query_var' => false,
+        'label' => 'Авторские подборки',
+    ) );
+} );
+
+// Keep searchable fields separate from the editor's serialized, multi-sheet record.
+function rootspersona_catalog_index( $id ) {
+    if ( ! get_post_meta( $id, '_rp_catalog_since', true ) || 'attachment' !== get_post_type( $id ) ) return;
+    $item = (array) get_post_meta( $id, '_rp_catalog_item', true );
+    $sheets = array_unique( array_merge( array( $id ), $item['sheets'] ?? array() ) );
+    $people = $names = array();
+    foreach ( $sheets as $sheet ) {
+        foreach ( (array) get_post_meta( $sheet, '_rp_photo_tags', true ) as $tag ) {
+            if ( ! is_array( $tag ) ) continue;
+            $person = absint( $tag['person'] ?? 0 );
+            $name = trim( $tag['label'] ?? '' );
+            if ( $person ) $people[] = 'p' . $person;
+            elseif ( '' !== $name ) {
+                $people[] = 'n' . md5( $name );
+                $names[] = $name;
+            }
+        }
+    }
+    foreach ( array( 'sheet' => $sheets, 'person' => $people, 'name' => $names ) as $key => $values ) {
+        $meta = '_rp_ra_' . $key;
+        $old = get_post_meta( $id, $meta );
+        $values = array_unique( $values );
+        foreach ( array_diff( $old, $values ) as $removed ) delete_post_meta( $id, $meta, wp_slash( $removed ) );
+        foreach ( array_diff( $values, $old ) as $added ) add_post_meta( $id, $meta, wp_slash( $added ) );
+    }
+    update_post_meta( $id, '_rp_ra_type', $item['type'] ?? ( wp_attachment_is_image( $id ) ? 'photo' : 'document' ) );
+    update_post_meta( $id, '_rp_ra_year', absint( $item['year'] ?? 0 ) );
+    update_post_meta( $id, '_rp_ra_title', wp_slash( $item['title'] ?? '' ) );
+}
+
+function rootspersona_catalog_meta_changed( $unused, $id, $key ) {
+    if ( '_rp_catalog_item' === $key || '_rp_catalog_since' === $key ) {
+        rootspersona_catalog_index( $id );
+    }
+    if ( '_rp_photo_tags' === $key ) {
+        global $wpdb;
+        $parents = $wpdb->get_col( $wpdb->prepare( "SELECT post_id FROM {$wpdb->postmeta} WHERE meta_key='_rp_ra_sheet' AND meta_value=%s", (string) $id ) );
+        foreach ( array_unique( array_merge( array( $id ), $parents ) ) as $parent ) rootspersona_catalog_index( $parent );
+    }
+}
+foreach ( array( 'added_post_meta', 'updated_post_meta', 'deleted_post_meta' ) as $hook ) {
+    add_action( $hook, 'rootspersona_catalog_meta_changed', 10, 3 );
+}
+
+/** Existing catalogues are indexed in small background batches, outside visitor requests. */
+function rootspersona_catalog_backfill() {
+    global $wpdb;
+    $ids = $wpdb->get_col( "SELECT DISTINCT c.post_id FROM {$wpdb->postmeta} c JOIN {$wpdb->posts} p ON p.ID=c.post_id AND p.post_type='attachment'
+        WHERE c.meta_key='_rp_catalog_since' AND NOT EXISTS (SELECT 1 FROM {$wpdb->postmeta} t WHERE t.post_id=c.post_id AND t.meta_key='_rp_ra_title') LIMIT 40" );
+    if ( $wpdb->last_error ) return false;
+    foreach ( $ids as $id ) rootspersona_catalog_index( $id );
+    if ( ! $ids ) update_option( 'rootspersona_catalog_indexed_v1', 1, false );
+    elseif ( ! wp_next_scheduled( 'rootspersona_catalog_backfill' ) ) wp_schedule_single_event( time()+10, 'rootspersona_catalog_backfill' );
+    return count( $ids );
+}
+add_action( 'rootspersona_catalog_backfill', 'rootspersona_catalog_backfill' );
+add_action( 'admin_init', static function () {
+    if ( ! get_option( 'rootspersona_catalog_indexed_v1' ) && ! wp_next_scheduled( 'rootspersona_catalog_backfill' ) ) wp_schedule_single_event( time(), 'rootspersona_catalog_backfill' );
+} );
+
+/** Apply the persona and page rules only to people encountered on the current results page. */
+function rootspersona_catalog_visible_person( $id ) {
+    global $wpdb;
+    static $allowed = array();
+    $key = get_current_blog_id() . ':' . get_current_user_id() . ':' . $id;
+    $page = get_post( $id );
+    if ( ! $page || 'publish' !== $page->post_status || post_password_required( $page )
+        || ( ! is_user_logged_in() && 'true' === get_post_meta( $id, 'permissions', true ) ) ) return false;
+    if ( ! isset( $allowed[ $key ] ) ) {
+        $rows = $wpdb->get_results( $wpdb->prepare( "SELECT id,batch_id FROM {$wpdb->prefix}rootspersona_indi WHERE wp_page_id=%s LIMIT 2", (string) $id ) );
+        $allowed[ $key ] = false;
+        if ( ! $rows || count( $rows ) !== 1 ) return false;
+        $person = Rootspersona_Dao_Factory::get_rp_persona_dao()->get_persona( $rows[0]->id, $rows[0]->batch_id );
+        $options = (array) get_option( 'rootspersona_plugin', array() ) + array( 'privacy_living'=>false, 'privacy_default'=>false );
+        $allowed[ $key ] = $person && (int) $person->page === (int) $id && $person->privacy !== Rootspersona_Persona_Helper::EXC
+            && ! Rootspersona_Persona_Helper::is_restricted( Rootspersona_Persona_Helper::score_user(), Rootspersona_Persona_Helper::score_persona( $person, $options ) );
+    }
+    return $allowed[ $key ];
+}
+
+function rootspersona_catalog_candidates( $f, $start, $limit ) {
+    global $wpdb;
+    $pm = $wpdb->postmeta;
+    $title = "COALESCE(NULLIF(t.meta_value,''),p.post_title)";
+    $sql = "SELECT p.ID FROM {$wpdb->posts} p JOIN $pm c ON c.post_id=p.ID AND c.meta_key='_rp_catalog_since'";
+    // Both fields exist on every indexed item. A meta_key lookup here can rescan the catalogue for every row.
+    if ( $f['ra_q'] || 'title' === $f['ra_order'] ) $sql .= " JOIN $pm t USE INDEX (post_id) ON t.post_id=p.ID AND t.meta_key='_rp_ra_title'";
+    if ( $f['ra_period'] || in_array( $f['ra_order'], array( 'year','recent' ), true ) ) $sql .= " JOIN $pm y USE INDEX (post_id) ON y.post_id=p.ID AND y.meta_key='_rp_ra_year'";
+    $sql .= " WHERE p.post_type='attachment' AND p.post_status='inherit'";
+    if ( $f['ra_type'] ) $sql .= $wpdb->prepare( " AND EXISTS (SELECT 1 FROM $pm m WHERE m.post_id=p.ID AND m.meta_key='_rp_ra_type' AND m.meta_value=%s)", $f['ra_type'] );
+    if ( $f['ra_q'] ) {
+        $like = '%' . $wpdb->esc_like( $f['ra_q'] ) . '%';
+        $sql .= $wpdb->prepare( " AND ($title LIKE %s OR p.post_excerpt LIKE %s)", $like, $like );
+    }
+    if ( $f['ra_person'] ) $sql .= $wpdb->prepare( " AND EXISTS (SELECT 1 FROM $pm m WHERE m.post_id=p.ID AND m.meta_key='_rp_ra_person' AND m.meta_value=%s)", $f['ra_person'] );
+    if ( $f['ra_name'] ) {
+        $search = '%' . $wpdb->esc_like( $f['ra_name'] ) . '%';
+        $sql .= $wpdb->prepare( " AND (EXISTS (SELECT 1 FROM $pm m WHERE m.post_id=p.ID AND m.meta_key='_rp_ra_name' AND m.meta_value LIKE %s)
+            OR EXISTS (SELECT 1 FROM $pm m JOIN {$wpdb->posts} person ON person.ID=CAST(SUBSTRING(m.meta_value,2) AS UNSIGNED)
+            WHERE m.post_id=p.ID AND m.meta_key='_rp_ra_person' AND LEFT(m.meta_value,1)='p' AND person.post_title LIKE %s))", $search, $search );
+    }
+    $year = 'CAST(y.meta_value AS UNSIGNED)';
+    if ( 'unknown' === $f['ra_period'] ) $sql .= " AND $year=0";
+    elseif ( preg_match( '/^(\d{4})(?:-(\d{4}))?$/D', $f['ra_period'], $m ) ) {
+        $sql .= $wpdb->prepare( " AND $year BETWEEN %d AND %d", (int)$m[1], (int)($m[2] ?? $m[1]) );
+    } elseif ( $f['ra_period'] ) return array();
+    if ( $f['ra_set'] ) $sql .= $wpdb->prepare( " AND EXISTS (SELECT 1 FROM {$wpdb->term_relationships} tr JOIN {$wpdb->term_taxonomy} tt ON tt.term_taxonomy_id=tr.term_taxonomy_id JOIN {$wpdb->terms} s ON s.term_id=tt.term_id WHERE tr.object_id=p.ID AND tt.taxonomy='rp_archive_set' AND s.name=%s)", $f['ra_set'] );
+    $orders = array( 'year'=>"($year=0), $year ASC", 'recent'=>"($year=0), $year DESC", 'title'=>"$title ASC" );
+    $sql .= ' ORDER BY ' . ( $orders[ $f['ra_order'] ] ?? 'CAST(c.meta_value AS UNSIGNED) DESC' ) . ', p.ID DESC';
+    return $wpdb->get_col( $sql . $wpdb->prepare( ' LIMIT %d OFFSET %d', $limit, $start ) );
+}
+
+function rootspersona_catalog_suggest_people() {
+    global $wpdb;
+    $q = isset( $_GET['q'] ) && is_string( $_GET['q'] ) ? trim( sanitize_text_field( wp_unslash( $_GET['q'] ) ) ) : '';
+    if ( mb_strlen( $q ) < 2 || mb_strlen( $q ) > 180 ) wp_send_json( array() );
+    $ids = $wpdb->get_col( $wpdb->prepare( "SELECT p.ID FROM {$wpdb->posts} p WHERE p.post_type='page' AND p.post_status='publish' AND p.post_title LIKE %s
+        AND EXISTS (SELECT 1 FROM {$wpdb->prefix}rootspersona_indi i WHERE i.wp_page_id=p.ID) ORDER BY p.post_title,p.ID LIMIT 48", '%' . $wpdb->esc_like( $q ) . '%' ) );
+    $names = array();
+    foreach ( $ids as $id ) {
+        if ( rootspersona_catalog_visible_person( $id ) ) $names[] = get_post_field( 'post_title', $id, 'raw' );
+        if ( count( $names ) >= 10 ) break;
+    }
+    wp_send_json( array_values( array_unique( $names ) ) );
+}
+add_action( 'wp_ajax_rp_catalog_people', 'rootspersona_catalog_suggest_people' );
+add_action( 'wp_ajax_nopriv_rp_catalog_people', 'rootspersona_catalog_suggest_people' );
+
+/** Keep privacy checks live and bounded even when most candidates are private. */
+function rootspersona_catalog_window( $filters, $cursor, $back ) {
+    $items = array();
+    $position = $cursor;
+    for ( $batch = 0; $batch < 4; $batch++ ) {
+        $size = $back ? min( 24, $position ) : 24;
+        if ( ! $size ) break;
+        $start = $back ? $position - $size : $position;
+        $ids = rootspersona_catalog_candidates( $filters, $start, $size );
+        if ( ! $ids ) break;
+        _prime_post_caches( $ids, false, true );
+        foreach ( $back ? array_reverse( $ids ) : $ids as $id ) {
+            $position += $back ? -1 : 1;
+            $item = rootspersona_catalog_record( $id );
+            if ( $item ) $items[ $id ] = $item;
+            if ( count( $items ) === 24 ) break 2;
+        }
+        if ( count( $ids ) < $size ) break;
+    }
+    $first = $back ? $position : $cursor;
+    $end = $back ? $cursor : $position;
+    return array( $back ? array_reverse( $items, true ) : $items, $first, $end, (bool) rootspersona_catalog_candidates( $filters, $end, 1 ) );
+}
