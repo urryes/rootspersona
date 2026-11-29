@@ -247,6 +247,7 @@ add_action(
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/dao/dao/class-RP-DAO-Factory.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Persona-Helper.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-I18n.php';
+Rootspersona_I18n::init();
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Date.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Schema.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Search.php';
@@ -676,7 +677,6 @@ if ( ! class_exists( 'Roots_Persona' ) ) {
 
         function rootspersona_action_callback() {
             global $wpdb;
-            Rootspersona_Edit_Page_Builder::load_translations();
             try {
                 // Security: Check if user has appropriate permissions
                 if ( ! current_user_can( 'manage_options' ) ) {
@@ -1982,6 +1982,7 @@ if ( ! class_exists( 'Roots_Persona' ) ) {
             $options['parent_page']         = isset( $i['parent_page'] ) ? intval( $i['parent_page'] ) : ( isset( $prev['parent_page'] ) ? intval( $prev['parent_page'] ) : 0 );
             $options['per_page']            = isset( $i['per_page'] ) ? intval( $i['per_page'] ) : ( isset( $prev['per_page'] ) ? intval( $prev['per_page'] ) : 25 );
             $options['is_system_of_record'] = $this->flag_option( $i, $prev, 'is_system_of_record' );
+            $options['official_translations_only'] = $this->flag_option( $i, $prev, 'official_translations_only' );
             // Colours: store as validated hex colours (sanitize_hex_color), never via esc_attr (an output-escaping function).
             $options['index_even_color']    = $this->sanitize_color_option( isset( $i['index_even_color'] ) ? $i['index_even_color'] : null, isset( $prev['index_even_color'] ) ? $prev['index_even_color'] : '' );
             $options['index_odd_color']     = $this->sanitize_color_option( isset( $i['index_odd_color'] ) ? $i['index_odd_color'] : null, isset( $prev['index_odd_color'] ) ? $prev['index_odd_color'] : '' );

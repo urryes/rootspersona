@@ -36,7 +36,7 @@ class Rootspersona_Blocks {
 			(string) filemtime( ROOTSPERSONA_PLUGIN_DIR . 'js/rootspersona-blocks.js' ),
 			true
 		);
-		wp_set_script_translations( 'rootspersona-blocks', 'rootspersona', ROOTSPERSONA_PLUGIN_DIR . 'localization' );
+		wp_set_script_translations( 'rootspersona-blocks', 'rootspersona', Rootspersona_I18n::block_catalog_dir() );
 		wp_localize_script( 'rootspersona-blocks', 'rootspersonaBlocks', array(
 			'apiVersion' => version_compare( get_bloginfo( 'version' ), '6.3', '>=' ) ? 3 : 2,
 			'previewUrl' => admin_url( 'admin-post.php' ),

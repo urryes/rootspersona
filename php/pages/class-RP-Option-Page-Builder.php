@@ -312,6 +312,10 @@ class Rootspersona_Option_Page_Builder
 	}
 
 	private function page_rows( $options ) {
+		$this->row_start( __( 'Translations', 'rootspersona' ) );
+		$this->yes_checkbox( $options, 'official_translations_only', __( 'Use only translations approved on WordPress.org', 'rootspersona' ) );
+		$this->row_end( __( 'By default, RootsPersona fills gaps in the WordPress.org language pack with bundled translations, which may be machine-translated. Enable this option to show missing strings in English.', 'rootspersona' ) );
+
 		$parent = isset( $options['parent_page'] ) ? (int) $options['parent_page'] : 0;
 		$this->row_start( __( 'Parent page', 'rootspersona' ), 'rp_parent_page' );
 		$this->page_select( 'rootspersona_plugin[parent_page]', 'rp_parent_page', $parent, __( '— none —', 'rootspersona' ), $this->page_choices( $parent ) );

@@ -153,6 +153,10 @@ Choose a quiet time, open Tools → RootsPersona and select **Start or resume da
 
 RootsPersona keeps its own import log. Open Tools → RootsPersona → Upload GEDCOM, scroll to the Import log box, press Download log and send the downloaded file to the plugin developer. The box also shows where the file is stored on your site (wp-content/uploads/rootspersona-logs/). The log lists every import step, the GEDCOM record that was being processed when the error happened and the exact database error. To get a clean log, press Clear log first and then repeat the import. The log may contain short fragments of your family data (names, notes), so send it only to the developer.
 
+= Which translation does RootsPersona use? =
+
+RootsPersona uses the installed WordPress.org language pack first. For missing strings, it uses the translation bundled with the plugin when available. Bundled translations may be machine-translated. To show missing strings in English, go to Settings → RootsPersona → Pages and other, enable **Use only translations approved on WordPress.org** and save. This setting also applies to the block editor.
+
 = How can I help translate RootsPersona or correct a translation? =
 
 RootsPersona is translated by the community at [translate.wordpress.org](https://translate.wordpress.org/projects/wp-plugins/rootspersona/). Open your language there and suggest or correct a string. Once the language team approves it, WordPress delivers it to all sites automatically - no plugin update is needed.

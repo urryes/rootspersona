@@ -4384,3 +4384,12 @@ msgstr "Подключение к базе должно поддерживать
 
 msgid "The tables are ready, but WordPress could not save the update status. Check database write access, then resume."
 msgstr "Таблицы готовы, но WordPress не смог сохранить статус обновления. Проверьте права на запись в базу и нажмите кнопку продолжения."
+
+msgid "Translations"
+msgstr "Переводы"
+
+msgid "Use only translations approved on WordPress.org"
+msgstr "Использовать только переводы, одобренные на WordPress.org"
+
+msgid "By default, RootsPersona fills gaps in the WordPress.org language pack with bundled translations, which may be machine-translated. Enable this option to show missing strings in English."
+msgstr "По умолчанию RootsPersona дополняет языковой пакет WordPress.org переводом из плагина, в том числе машинным. Включите эту настройку, чтобы показывать недостающие фразы на английском."

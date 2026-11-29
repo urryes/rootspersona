@@ -51,27 +51,16 @@ class Rootspersona_Edit_Page_Builder
         }
         $person = $pages[$post->ID];
         if ($person) {
-            self::load_translations();
             $actions['rootspersona'] = '<a href="' . esc_url(self::editor_url($person->id, $person->batch_id, $post->ID)) . '">' . esc_html__('Edit tree data', 'rootspersona') . '</a>';
         }
         return $actions;
     }
 
     public static function load_translations() {
-        // Load the bundled catalog as a fallback for strings missing from an older directory language pack.
-        $locale = determine_locale();
-        static $loaded = array();
-        if (isset($loaded[$locale])) { return; }
-        $loaded[$locale] = true;
-        $catalog = ROOTSPERSONA_PLUGIN_DIR . 'localization/rootspersona-' . $locale . '.mo';
-        if (is_readable($catalog)) {
-            get_translations_for_domain('rootspersona');
-            load_textdomain('rootspersona', $catalog, $locale);
-        }
+        Rootspersona_I18n::load_catalogs();
     }
 
     public static function enqueue() {
-        self::load_translations();
         wp_enqueue_media();
         $base = ROOTSPERSONA_PLUGIN_DIR;
         wp_enqueue_style('rootspersona-person-editor', plugins_url('css/person-editor.css', ROOTSPERSONA_PLUGIN_FILE), array(), (string) filemtime($base . 'css/person-editor.css'));

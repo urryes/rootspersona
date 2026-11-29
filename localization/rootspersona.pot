@@ -4374,3 +4374,12 @@ msgstr ""
 
 msgid "The tables are ready, but WordPress could not save the update status. Check database write access, then resume."
 msgstr ""
+
+msgid "Translations"
+msgstr ""
+
+msgid "Use only translations approved on WordPress.org"
+msgstr ""
+
+msgid "By default, RootsPersona fills gaps in the WordPress.org language pack with bundled translations, which may be machine-translated. Enable this option to show missing strings in English."
+msgstr ""
