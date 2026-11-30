@@ -8,7 +8,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "POT-Creation-Date: \n"
-"PO-Revision-Date: 2026-10-15 10:00+0300\n"
+"PO-Revision-Date: 2026-11-30 12:00+0300\n"
 "Language: ru\n"
 "Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
 "X-Generator: Poedit 2.0.7\n"
@@ -4623,3 +4623,24 @@ msgstr "Без рамки"
 
 msgid "People in the photograph"
 msgstr "Люди на фотографии"
+
+#, php-format
+msgid "A tree is already loaded: %s person."
+msgid_plural "A tree is already loaded: %s people."
+msgstr[0] "Древо уже загружено: %s человек."
+msgstr[1] "Древо уже загружено: %s человека."
+msgstr[2] "Древо уже загружено: %s человек."
+
+#, php-format
+msgid "Save and create the page for %s person"
+msgid_plural "Save and create the pages for %s people"
+msgstr[0] "Сохранить и создать страницу для %s человека"
+msgstr[1] "Сохранить и создать страницы для %s человек"
+msgstr[2] "Сохранить и создать страницы для %s человек"
+
+#, php-format
+msgid "Your genealogy program links %s photo to people, kept on your computer."
+msgid_plural "Your genealogy program links %s photos to people, kept on your computer."
+msgstr[0] "В вашей программе родословной к людям привязана %s фотография, сохранённая на компьютере."
+msgstr[1] "В вашей программе родословной к людям привязаны %s фотографии, сохранённые на компьютере."
+msgstr[2] "В вашей программе родословной к людям привязано %s фотографий, сохранённых на компьютере."
