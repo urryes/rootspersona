@@ -22,12 +22,6 @@ class Rootspersona_Tools_Page_Builder
         $block .= "<div class='wrap'><a href='https://rootspersona.com'><img src='" . $banner . "' alt=''/></a>"
             . "<div style='padding-left:10px;padding-top:5px;font-size:larger;'>Version " . esc_html( $options['version'] );
 
-        if ( empty( $options['hide_donation'] ) ) {
-            $block .= " <span style='display:inline-block;float:right;padding-right:1em;'>"
-                . '<a href="' . esc_url( 'https://www.paypal.com/cgi-bin/webscr?cmd=_s-xclick&hosted_button_id=ANLEXXNXKFN9N' ) . '">'
-                . esc_html__( 'Donate', 'rootspersona' ) . '</a>'
-                . "<span style='display:inline-block;float:right;width:15em;padding-right:20em;padding-left:2em;font-size:smaller;'>A Fan of <i>RootsPersona?</i><br>Consider making a donation!</span>";
-        }
         $block .= "</div><table class='form-table'>";
 
         $block .= $this->get_setup();

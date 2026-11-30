@@ -59,7 +59,7 @@ class Rootspersona_Option_Page_Builder
 	}
 
 	/**
-	 * Logo, version and the donation link.
+	 * Logo and version.
 	 */
 	private function header( $options ) {
 		$banner = isset( $options['plugin_url'] )
@@ -70,11 +70,6 @@ class Rootspersona_Option_Page_Builder
 		echo "<a href='https://rootspersona.com'><img src='" . esc_url( $banner ) . "' alt='RootsPersona'/></a>";
 		/* translators: %s: plugin version. */
 		echo "<span class='rp-settings__version'>" . esc_html( Rootspersona_I18n::sprintf( __( 'Version %s', 'rootspersona' ), isset( $options['version'] ) ? $options['version'] : '' ) ) . '</span>';
-		if ( empty( $options['hide_donation'] ) ) {
-			echo "<span class='rp-settings__donate'>" . esc_html__( 'A fan of RootsPersona? Consider making a donation!', 'rootspersona' )
-				. " <a class='button button-secondary' href='" . esc_url( 'https://www.paypal.com/cgi-bin/webscr?cmd=_s-xclick&hosted_button_id=ANLEXXNXKFN9N' ) . "'>"
-				. esc_html__( 'Donate', 'rootspersona' ) . '</a></span>';
-		}
 		echo '</div>';
 	}
 
@@ -354,8 +349,5 @@ class Rootspersona_Option_Page_Builder
 		$this->yes_checkbox( $options, 'suggest_on', __( 'Show the "Suggest a correction" form at the end of persona pages', 'rootspersona' ) );
 		$this->row_end( __( 'Relatives and visitors can write what is wrong or missing. Notes come to Tools → Suggested corrections and by e-mail to the site address; nothing on the site changes by itself.', 'rootspersona' ) );
 
-		$this->row_start( __( 'Donation button', 'rootspersona' ) );
-		$this->show_checkbox( $options, 'hide_donation', __( 'Show the PayPal donation button on this page', 'rootspersona' ), '', 'true', 'false' );
-		$this->row_end();
 	}
 }
