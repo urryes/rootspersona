@@ -4,6 +4,7 @@
  */
 defined( 'ABSPATH' ) || exit;
 require_once __DIR__ . '/family-archive-catalog.php';
+require_once __DIR__ . '/replace-pdf.php';
 
 // Store the stable WordPress persona page ID; RootsPersona preserves it on re-import.
 add_action( 'add_meta_boxes_post', static function ( $post ) {

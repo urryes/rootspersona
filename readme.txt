@@ -43,6 +43,8 @@ Link a story, photograph or scanned letter to the people it concerns. In the Med
 
 Place `[rootspersona_archive]` on a page to list selected photographs and documents. In the Media Library, open a material to include it, describe it, add sheets, or assign it to one or more named collections. Visitors can open a collection by its link, search titles and captions, and filter by person, material type, year, year range or unknown date. Each results page shows up to 24 items, ordered by date added, material year or title.
 
+In the Media Library, open a PDF and choose a new document under **Replace file**, then click **Update**. The original URL, caption, collections and links to people are kept.
+
 = For visitors =
 
 * A front page for the tree: the tree in numbers, faces of the older generations, remembrance days around today, ways into the tree, births per decade, families by surname, places on a map.

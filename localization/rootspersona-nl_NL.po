@@ -1208,3 +1208,27 @@ msgstr "Markering wissen"
 
 msgid "People in the photograph"
 msgstr "Personen op de foto"
+
+#: php/replace-pdf.php
+msgid "Replace file"
+msgstr "Bestand vervangen"
+
+#: php/replace-pdf.php
+msgid "Choose a new PDF, then click Update. The file URL, caption and links to people will be preserved."
+msgstr "Kies een nieuwe pdf en klik op ‘Bijwerken’. Het bestandsadres, het bijschrift en de koppelingen naar personen blijven behouden."
+
+#: php/replace-pdf.php
+msgid "You cannot replace this file."
+msgstr "U mag dit bestand niet vervangen."
+
+#: php/replace-pdf.php
+msgid "Choose a valid PDF within the upload size limit."
+msgstr "Kies een geldige pdf binnen de uploadlimiet."
+
+#: php/replace-pdf.php
+msgid "This PDF could not be replaced in the local Media Library. The original file is unchanged."
+msgstr "Deze pdf kon niet worden vervangen in de mediabibliotheek. Het oorspronkelijke bestand is behouden."
+
+#: php/replace-pdf.php
+msgid "This PDF is being replaced. Please try again shortly."
+msgstr "Deze pdf wordt al vervangen. Probeer het zo opnieuw."

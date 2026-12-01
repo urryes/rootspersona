@@ -4613,3 +4613,27 @@ msgstr ""
 
 msgid "People in the photograph"
 msgstr ""
+
+#: php/replace-pdf.php
+msgid "Replace file"
+msgstr ""
+
+#: php/replace-pdf.php
+msgid "Choose a new PDF, then click Update. The file URL, caption and links to people will be preserved."
+msgstr ""
+
+#: php/replace-pdf.php
+msgid "You cannot replace this file."
+msgstr ""
+
+#: php/replace-pdf.php
+msgid "Choose a valid PDF within the upload size limit."
+msgstr ""
+
+#: php/replace-pdf.php
+msgid "This PDF could not be replaced in the local Media Library. The original file is unchanged."
+msgstr ""
+
+#: php/replace-pdf.php
+msgid "This PDF is being replaced. Please try again shortly."
+msgstr ""

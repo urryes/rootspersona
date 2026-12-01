@@ -4644,3 +4644,27 @@ msgid_plural "Your genealogy program links %s photos to people, kept on your com
 msgstr[0] "В вашей программе родословной к людям привязана %s фотография, сохранённая на компьютере."
 msgstr[1] "В вашей программе родословной к людям привязаны %s фотографии, сохранённые на компьютере."
 msgstr[2] "В вашей программе родословной к людям привязано %s фотографий, сохранённых на компьютере."
+
+#: php/replace-pdf.php
+msgid "Replace file"
+msgstr "Заменить файл"
+
+#: php/replace-pdf.php
+msgid "Choose a new PDF, then click Update. The file URL, caption and links to people will be preserved."
+msgstr "Выберите новый PDF и нажмите «Обновить». Ссылка на файл, подпись и связи с людьми сохранятся."
+
+#: php/replace-pdf.php
+msgid "You cannot replace this file."
+msgstr "У вас нет прав на замену этого файла."
+
+#: php/replace-pdf.php
+msgid "Choose a valid PDF within the upload size limit."
+msgstr "Выберите PDF-файл допустимого размера."
+
+#: php/replace-pdf.php
+msgid "This PDF could not be replaced in the local Media Library. The original file is unchanged."
+msgstr "Не удалось заменить PDF в медиатеке. Исходный файл сохранён."
+
+#: php/replace-pdf.php
+msgid "This PDF is being replaced. Please try again shortly."
+msgstr "Этот PDF уже обновляется. Повторите попытку чуть позже."

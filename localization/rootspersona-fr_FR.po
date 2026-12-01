@@ -1269,3 +1269,27 @@ msgstr "Personnes sur la photographie"
 #, fuzzy
 #~ msgid "Orphan evidence index."
 #~ msgstr "Evidence index orpheline."
+
+#: php/replace-pdf.php
+msgid "Replace file"
+msgstr "Remplacer le fichier"
+
+#: php/replace-pdf.php
+msgid "Choose a new PDF, then click Update. The file URL, caption and links to people will be preserved."
+msgstr "Choisissez un nouveau PDF, puis cliquez sur « Mettre à jour ». L’adresse du fichier, la légende et les liens vers les personnes seront conservés."
+
+#: php/replace-pdf.php
+msgid "You cannot replace this file."
+msgstr "Vous ne pouvez pas remplacer ce fichier."
+
+#: php/replace-pdf.php
+msgid "Choose a valid PDF within the upload size limit."
+msgstr "Choisissez un PDF valide respectant la taille maximale autorisée."
+
+#: php/replace-pdf.php
+msgid "This PDF could not be replaced in the local Media Library. The original file is unchanged."
+msgstr "Impossible de remplacer ce PDF dans la médiathèque. Le fichier d’origine est conservé."
+
+#: php/replace-pdf.php
+msgid "This PDF is being replaced. Please try again shortly."
+msgstr "Ce PDF est en cours de remplacement. Réessayez dans un instant."
