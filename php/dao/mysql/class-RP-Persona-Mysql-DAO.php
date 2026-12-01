@@ -893,9 +893,9 @@ class Rootspersona_Persona_Mysql_Dao extends Rootspersona_Mysql_DAO
      * @param  $batchId
      * @return
      */
-    public function get_persona_events($id, $batch_id)
+    public function get_persona_events($id, $batch_id, $with_citations = false)
     {
-        $sql = "SELECT event_type, event_date, place, classification, cause, place_lat, place_long"
+        $sql = "SELECT red.id AS event_id, event_type, event_date, place, classification, cause, place_lat, place_long"
             . " FROM rootspersona_indi_event rie"
             . " JOIN rootspersona_event_detail red ON red.id = rie.event_id"
             . " WHERE rie.indi_id = ? AND rie.indi_batch_id = ?";
@@ -904,6 +904,7 @@ class Rootspersona_Persona_Mysql_Dao extends Rootspersona_Mysql_DAO
         $sql_query->set_number($batch_id);
         $rows = Rootspersona_Query_Executor::execute($sql_query);
         $cnt = count($rows);
+        $citations = $with_citations && $rows ? $this->get_event_citations($id, $batch_id) : array();
         $events = null;
         if ($rows > 0) {
             $events = array();
@@ -913,6 +914,10 @@ class Rootspersona_Persona_Mysql_Dao extends Rootspersona_Mysql_DAO
                  $idx++) {
                 // Imports before 4.2.4 stored each residence twice; show identical facts once.
                 $key = implode("\x1f", array($rows[$idx]['event_type'], $rows[$idx]['event_date'], $rows[$idx]['place'], $rows[$idx]['classification'], $rows[$idx]['cause']));
+                $event_citations = $citations[$rows[$idx]['event_id']] ?? array();
+                if ($event_citations) {
+                    $key .= "\x1f" . $rows[$idx]['event_id'];
+                }
                 if (isset($seen[$key])) {
                     continue;
                 }
@@ -926,9 +931,42 @@ class Rootspersona_Persona_Mysql_Dao extends Rootspersona_Mysql_DAO
                 // Coordinates of the place (GEDCOM PLAC/MAP), for the map.
                 $event['lat'] = isset($rows[$idx]['place_lat']) ? $rows[$idx]['place_lat'] : null;
                 $event['lng'] = isset($rows[$idx]['place_long']) ? $rows[$idx]['place_long'] : null;
-                $event['associated_person'] = null; //array('name'=>'', 'isPrivate'=> false);
+                $event['associated_person'] = null;
+                if ($event_citations) {
+                    $event['citations'] = $event_citations;
+                }
                 $events[] = $event;
             }
+        }
+        return $events;
+    }
+
+    /** Load all citations for one person's events in one query, in import order. */
+    private function get_event_citations($id, $batch_id)
+    {
+        // c.* also works on older installations before their first import adds entry_date.
+        $query = new Rootspersona_Sql_Query(
+            "SELECT e.event_id, c.*, s.source_title, s.abbr, s.wp_page_id"
+            . " FROM rootspersona_indi_event e JOIN rootspersona_event_detail d ON d.id = e.event_id"
+            . " JOIN rootspersona_event_cite link ON link.event_id = e.event_id"
+            . " JOIN rootspersona_source_cite c ON c.id = link.cite_id AND c.source_batch_id = e.indi_batch_id"
+            . " LEFT JOIN rootspersona_source s ON s.id = c.source_id AND s.batch_id = c.source_batch_id"
+            . " WHERE e.indi_id = ? AND e.indi_batch_id = ? AND COALESCE(d.restriction_notice, '') IN ('', 'locked')"
+            . " ORDER BY e.event_id, c.id"
+        );
+        $query->set($id);
+        $query->set_number($batch_id);
+        $events = array();
+        foreach (Rootspersona_Query_Executor::execute($query) as $row) {
+            $page = $row['wp_page_id'] ? get_post((int) $row['wp_page_id']) : null;
+            if ($page && (!is_post_publicly_viewable($page) || post_password_required($page))) {
+                continue;
+            }
+            $events[$row['event_id']][] = array(
+                'source' => $row['source_title'] ?: ($row['abbr'] ?: $row['source_id']),
+                'page' => $row['source_page'], 'text' => $row['source_description'],
+                'date' => $row['entry_date'] ?? '', 'quality' => $row['quay'],
+            );
         }
         return $events;
     }

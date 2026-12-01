@@ -98,6 +98,23 @@ div.rp_pictures div.rp_caption {
     width: 100px;
 }
 
+.rp-event-sources {
+    margin-block-start: .35em;
+    overflow-wrap: anywhere;
+}
+
+.rp-event-sources > summary {
+    cursor: pointer;
+}
+
+.rp-event-sources > ol {
+    padding-inline-start: 1.6em;
+}
+
+.rp-event-sources > ol > li + li {
+    margin-block-start: .75em;
+}
+
 .rp_truncate {
     overflow: hidden !important;
 }

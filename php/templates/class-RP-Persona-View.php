@@ -31,6 +31,7 @@ class Rootspersona_Persona_View {
 			'occupations' => array(),
 			'residences'  => array(),
 			'other_facts' => array(),
+			'vital_events' => array(),
 			'bio_html'    => '',
 			'bio_excerpt' => '',
 			'parents'     => array(),
@@ -75,6 +76,12 @@ class Rootspersona_Persona_View {
 			$date  = $hide_dates ? '' : self::format_date( isset( $f['date'] ) ? $f['date'] : '' );
 			$place = $hide_places ? '' : trim( (string) ( isset( $f['place'] ) ? $f['place'] : '' ) );
 			$what  = trim( (string) ( isset( $f['classification'] ) ? $f['classification'] : '' ) );
+			$citations = empty( $options['hide_evidence'] ) ? ( $f['citations'] ?? array() ) : array();
+			$sources = Rootspersona_Facts_Panel_Creator::citations_html( $citations, $hide_dates );
+			if ( 0 === strpos( $utype, 'BIRT' ) || 0 === strpos( $utype, 'DEAT' ) ) {
+				$kind = 0 === strpos( $utype, 'BIRT' ) ? 'born' : 'died';
+				$view['vital_events'][ $kind ][] = array( 'date' => $date, 'place' => $place, 'sources' => $sources );
+			}
 			if ( 0 === strpos( $utype, 'DEAT' ) ) {
 				$view['died']['known'] = true;
 				continue;
@@ -82,13 +89,13 @@ class Rootspersona_Persona_View {
 			if ( 0 === strpos( $utype, 'BIRT' ) ) {
 				continue;
 			}
-			if ( 'OCCUPATION' === $utype || 'OCCU' === $utype ) {
+			if ( ! $sources && ( 'OCCUPATION' === $utype || 'OCCU' === $utype ) ) {
 				if ( '' !== $what ) {
 					$view['occupations'][] = array( 'text' => $what, 'date' => $date );
 				}
 				continue;
 			}
-			if ( 'RESIDENCE' === $utype || 'RESI' === $utype ) {
+			if ( ! $sources && ( 'RESIDENCE' === $utype || 'RESI' === $utype ) ) {
 				$text = '' !== $place ? $place : $what;
 				if ( '' !== $text ) {
 					$view['residences'][] = array( 'text' => $text, 'date' => $date );
@@ -96,10 +103,10 @@ class Rootspersona_Persona_View {
 				continue;
 			}
 			$detail = trim( implode( ', ', array_filter( array( $what, $place ) ) ) );
-			if ( '' === $detail && '' === $date ) {
+			if ( '' === $detail && '' === $date && ! $sources ) {
 				continue;
 			}
-			$view['other_facts'][] = array( 'label' => self::fact_label( $type ), 'text' => $detail, 'date' => $date );
+			$view['other_facts'][] = array( 'label' => self::fact_label( $type ), 'text' => $detail, 'date' => $date, 'sources' => $sources );
 		}
 		if ( '' !== $view['died']['date'] || '' !== $view['died']['place'] || '' !== self::year( $persona->death_date ) ) {
 			$view['died']['known'] = true;

@@ -45,6 +45,8 @@ Place `[rootspersona_archive]` on a page to list selected photographs and docume
 
 In the Media Library, open a PDF and choose a new document under **Replace file**, then click **Update**. The original URL, caption, collections and links to people are kept.
 
+On a persona page, expand **Event sources** under a life event to see its individual citations, including folio references, quoted text, citation dates and evidence quality. Two citations to the same register remain separate. To recover citation dates from an older import, re-import the original GEDCOM into the same tree in Update mode.
+
 = For visitors =
 
 * A front page for the tree: the tree in numbers, faces of the older generations, remembrance days around today, ways into the tree, births per decade, families by surname, places on a map.

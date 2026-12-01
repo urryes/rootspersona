@@ -1293,3 +1293,24 @@ msgstr "Impossible de remplacer ce PDF dans la médiathèque. Le fichier d’ori
 #: php/replace-pdf.php
 msgid "This PDF is being replaced. Please try again shortly."
 msgstr "Ce PDF est en cours de remplacement. Réessayez dans un instant."
+
+#: php/pages/panels/class-RP-Facts-Panel-Creator.php
+#, php-format
+msgid "Event sources (%s)"
+msgstr "Sources de l’événement (%s)"
+
+#: php/pages/panels/class-RP-Facts-Panel-Creator.php
+msgid "Citation date"
+msgstr "Date de la citation"
+
+#: php/pages/panels/class-RP-Facts-Panel-Creator.php
+msgid "Evidence quality (QUAY)"
+msgstr "Qualité de la preuve (QUAY)"
+
+#: php/class-RP-Db-Upgrade.php
+msgid "Could not prepare the database for citation dates."
+msgstr "Impossible de préparer la base de données pour les dates des citations."
+
+#: php/class-RP-Gedcom-Loader.php
+msgid "Could not save a source citation."
+msgstr "Impossible d’enregistrer une citation de source."

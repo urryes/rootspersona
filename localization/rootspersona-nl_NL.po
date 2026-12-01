@@ -1232,3 +1232,24 @@ msgstr "Deze pdf kon niet worden vervangen in de mediabibliotheek. Het oorspronk
 #: php/replace-pdf.php
 msgid "This PDF is being replaced. Please try again shortly."
 msgstr "Deze pdf wordt al vervangen. Probeer het zo opnieuw."
+
+#: php/pages/panels/class-RP-Facts-Panel-Creator.php
+#, php-format
+msgid "Event sources (%s)"
+msgstr "Bronnen bij deze gebeurtenis (%s)"
+
+#: php/pages/panels/class-RP-Facts-Panel-Creator.php
+msgid "Citation date"
+msgstr "Datum van de bronverwijzing"
+
+#: php/pages/panels/class-RP-Facts-Panel-Creator.php
+msgid "Evidence quality (QUAY)"
+msgstr "Bewijskwaliteit (QUAY)"
+
+#: php/class-RP-Db-Upgrade.php
+msgid "Could not prepare the database for citation dates."
+msgstr "De database kon niet worden voorbereid voor de datums van bronverwijzingen."
+
+#: php/class-RP-Gedcom-Loader.php
+msgid "Could not save a source citation."
+msgstr "Een bronverwijzing kon niet worden opgeslagen."

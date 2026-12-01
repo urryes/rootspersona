@@ -13,6 +13,33 @@ class Rootspersona_Facts_Panel_Creator
      * @param array $options
      * @return string
      */
+    public static function citations_html($citations, $hide_dates)
+    {
+        if (!$citations) {
+            return '';
+        }
+        /* translators: %s: number of citations for one event. */
+        $label = sprintf(__('Event sources (%s)', 'rootspersona'), number_format_i18n(count($citations)));
+        $html = '<details class="rp-event-sources"><summary>' . esc_html($label) . '</summary><ol>';
+        foreach ($citations as $cite) {
+            $html .= '<li><strong>' . esc_html($cite['source']) . '</strong>';
+            if ('' !== (string) $cite['page']) {
+                $html .= '<div>' . make_clickable(esc_html($cite['page'])) . '</div>';
+            }
+            if ('' !== (string) $cite['text']) {
+                $html .= '<div>' . nl2br(make_clickable(esc_html($cite['text']))) . '</div>';
+            }
+            if (!$hide_dates && '' !== (string) $cite['date']) {
+                $html .= '<div>' . esc_html__('Citation date', 'rootspersona') . ': ' . esc_html(Rootspersona_Date::format($cite['date'])) . '</div>';
+            }
+            if ('' !== (string) $cite['quality']) {
+                $html .= '<div>' . esc_html__('Evidence quality (QUAY)', 'rootspersona') . ': ' . esc_html($cite['quality']) . '</div>';
+            }
+            $html .= '</li>';
+        }
+        return $html . '</ol></details>';
+    }
+
     public static function create($facts, $options)
     {
         $block = '<section class="rp_truncate">';
@@ -21,7 +48,8 @@ class Rootspersona_Facts_Panel_Creator
         $block .= '<ul>';
         $cnt = isset($facts)?count($facts):0;
         for ($idx = 0; $idx < $cnt; $idx++) {
-            if ((!isset($facts[$idx]['classification'])
+            $citations = $facts[$idx]['citations'] ?? array();
+            if (!$citations && (!isset($facts[$idx]['classification'])
                     || empty($facts[$idx]['classification']))
                 && (!isset($facts[$idx]['cause'])
                     || empty($facts[$idx]['cause']))
@@ -55,7 +83,7 @@ class Rootspersona_Facts_Panel_Creator
             ) {
                 $block .= ' ' . esc_html__( 'with', 'rootspersona' ) . ' ' . esc_html( $p['name'] );
             }
-            $block .= '</li>';
+            $block .= self::citations_html($citations, $options['hide_dates']) . '</li>';
         }
         $block .= '</ul></div></section>';
         return $block;

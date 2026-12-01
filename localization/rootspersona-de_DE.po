@@ -1240,3 +1240,24 @@ msgstr "Diese PDF-Datei konnte in der Mediathek nicht ersetzt werden. Die Origin
 #: php/replace-pdf.php
 msgid "This PDF is being replaced. Please try again shortly."
 msgstr "Diese PDF-Datei wird gerade ersetzt. Versuchen Sie es gleich noch einmal."
+
+#: php/pages/panels/class-RP-Facts-Panel-Creator.php
+#, php-format
+msgid "Event sources (%s)"
+msgstr "Quellen zum Ereignis (%s)"
+
+#: php/pages/panels/class-RP-Facts-Panel-Creator.php
+msgid "Citation date"
+msgstr "Datum des Quellenbelegs"
+
+#: php/pages/panels/class-RP-Facts-Panel-Creator.php
+msgid "Evidence quality (QUAY)"
+msgstr "Belegqualität (QUAY)"
+
+#: php/class-RP-Db-Upgrade.php
+msgid "Could not prepare the database for citation dates."
+msgstr "Die Datenbank konnte nicht für die Datumsangaben der Quellenbelege vorbereitet werden."
+
+#: php/class-RP-Gedcom-Loader.php
+msgid "Could not save a source citation."
+msgstr "Ein Quellenbeleg konnte nicht gespeichert werden."

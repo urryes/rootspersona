@@ -80,6 +80,7 @@ class Rootspersona_Gedcom_Loader
     {
         $this->batch_id = $batch_id;
         Rootspersona_Db_Upgrade::maybe_upgrade();
+        Rootspersona_Db_Upgrade::prepare_citation_import();
         $this->ged = new Rootspersona_Gedcom_Manager();
         $this->ged->parse($gedcom_file, $this);
     }
@@ -134,6 +135,7 @@ class Rootspersona_Gedcom_Loader
     {
         $this->batch_id = $batch_id;
         Rootspersona_Db_Upgrade::maybe_upgrade();
+        Rootspersona_Db_Upgrade::prepare_citation_import();
         global $wpdb;
         // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
         $this->known     = array(
@@ -1270,7 +1272,7 @@ class Rootspersona_Gedcom_Loader
                 $texts[] = $text;
             }
         }
-        $wpdb->insert($this->t('source_cite'), array(
+        $row = array(
             'source_id'          => mb_substr(trim((string) $citation->source_id), 0, 22),
             'source_batch_id'    => $this->batch_id,
             'source_page'        => (string) $this->cut($citation->page, 248),
@@ -1280,7 +1282,14 @@ class Rootspersona_Gedcom_Loader
             'source_description' => $texts ? implode("\n", $texts) : null,
             'notes'              => $this->notes_json($citation->notes),
             'update_datetime'    => current_time('mysql'),
-        ));
+        );
+        $entry_date = $this->cut($citation->entry_date);
+        if (null !== $entry_date) {
+            $row['entry_date'] = $entry_date;
+        }
+        if (false === $wpdb->insert($this->t('source_cite'), $row)) {
+            throw new RuntimeException(esc_html__('Could not save a source citation.', 'rootspersona'));
+        }
         $id = (int) $wpdb->insert_id;
         if ($id && !empty($citation->media_links)) {
             $this->store_media_links('C', $id, $citation->media_links);

@@ -71,7 +71,7 @@ class Rootspersona_Persona_Factory
             // do I need fact data?
             if ($options['hide_facts'] == 0) {
                 $persona->facts = Rootspersona_Dao_Factory::get_rp_persona_dao()
-                    ->get_persona_events($id, $batch_id);
+                    ->get_persona_events($id, $batch_id, empty($options['hide_evidence']));
                 $persona->marriages = $this->get_marriages($persona, $uscore, $options);
             }
 

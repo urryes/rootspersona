@@ -260,13 +260,17 @@ class Rootspersona_Persona_Templates {
 	 */
 	private static function facts( $view ) {
 		$out  = array();
-		$born = self::date_place( $view['born']['date'], $view['born']['place'] );
-		if ( '' !== $born ) {
-			$out[] = array( 'born', self::gendered_label( $view, 'born' ), $born );
-		}
-		$died = self::date_place( $view['died']['date'], $view['died']['place'] );
-		if ( '' !== $died ) {
-			$out[] = array( 'died', self::gendered_label( $view, 'died' ), $died );
+		foreach ( array( 'born', 'died' ) as $kind ) {
+			$events = $view['vital_events'][ $kind ] ?? array();
+			if ( ! array_filter( array_column( $events, 'sources' ) ) ) {
+				$events = array( $view[ $kind ] );
+			}
+			foreach ( $events as $event ) {
+				$value = self::date_place( $event['date'], $event['place'] );
+				if ( '' !== $value || ! empty( $event['sources'] ) ) {
+					$out[] = array( $kind, self::gendered_label( $view, $kind ), $value, $event['sources'] ?? '' );
+				}
+			}
 		}
 		if ( $view['occupations'] ) {
 			$out[] = array( 'occupation', __( 'Occupation', 'rootspersona' ), self::join_texts( $view['occupations'] ) );
@@ -275,7 +279,7 @@ class Rootspersona_Persona_Templates {
 			$out[] = array( 'residence', __( 'Places of residence', 'rootspersona' ), self::join_texts( $view['residences'], 4 ) );
 		}
 		foreach ( $view['other_facts'] as $f ) {
-			$out[] = array( 'other', $f['label'], self::date_place( $f['date'], $f['text'] ) );
+			$out[] = array( 'other', $f['label'], self::date_place( $f['date'], $f['text'] ), $f['sources'] );
 		}
 		return $out;
 	}
@@ -323,7 +327,7 @@ class Rootspersona_Persona_Templates {
 		$tiles = '';
 		foreach ( self::facts( $view ) as $f ) {
 			$tiles .= '<li class="rp-fact rp-fact--' . esc_attr( $f[0] ) . '"><span class="rp-fact__label">' . esc_html( $f[1] ) . '</span>'
-				. '<span class="rp-fact__value">' . esc_html( $f[2] ) . '</span></li>';
+				. '<span class="rp-fact__value">' . esc_html( $f[2] ) . '</span>' . ( $f[3] ?? '' ) . '</li>';
 		}
 		foreach ( $view['marriages'] as $m ) {
 			if ( $m['spouse'] ) {
@@ -559,7 +563,7 @@ class Rootspersona_Persona_Templates {
 		if ( $facts ) {
 			$self .= '<dl class="rp-chron__facts">';
 			foreach ( $facts as $f ) {
-				$self .= '<div class="rp-chron__fact rp-chron__fact--' . esc_attr( $f[0] ) . '"><dt>' . esc_html( $f[1] ) . '</dt><dd>' . esc_html( $f[2] ) . '</dd></div>';
+				$self .= '<div class="rp-chron__fact rp-chron__fact--' . esc_attr( $f[0] ) . '"><dt>' . esc_html( $f[1] ) . '</dt><dd>' . esc_html( $f[2] ) . ( $f[3] ?? '' ) . '</dd></div>';
 			}
 			$self .= '</dl>';
 		}

@@ -48,6 +48,15 @@ class Rootspersona_Db_Upgrade {
 		return true;
 	}
 
+	/** Prepare the citation column before import, including before a tree replacement starts. */
+	public static function prepare_citation_import() {
+		global $wpdb;
+		$table = $wpdb->prefix . 'rootspersona_source_cite';
+		if ( ! self::add_column( $table, 'entry_date', 'text' ) && ! self::column( $table, 'entry_date' ) ) {
+			throw new RuntimeException( esc_html__( 'Could not prepare the database for citation dates.', 'rootspersona' ) );
+		}
+	}
+
 	private static function upgrade_through_5( $p ) {
 		$ok = self::upgrade_2( $p );
 		// Version 4: codes of people and families from the genealogy program (_UID).

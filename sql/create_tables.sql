@@ -344,6 +344,7 @@ CREATE TABLE IF NOT EXISTS rootspersona_source_cite (
   event_role varchar(15) DEFAULT null,
   quay char(1) DEFAULT null,
   source_description longtext,
+  entry_date text,
   notes longtext,
   update_datetime datetime NOT null,
   PRIMARY KEY (id)

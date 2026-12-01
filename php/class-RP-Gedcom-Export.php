@@ -551,9 +551,13 @@ class Rootspersona_Gedcom_Export {
 			if ( '' !== trim( (string) $c['quay'] ) ) {
 				$this->line( $level + 1, 'QUAY', trim( $c['quay'] ) );
 			}
-			if ( '' !== trim( (string) $c['source_description'] ) ) {
+			$entry_date = trim( (string) ( $c['entry_date'] ?? '' ) );
+			if ( '' !== $entry_date || '' !== trim( (string) $c['source_description'] ) ) {
 				$this->line( $level + 1, 'DATA' );
-				foreach ( explode( "\n", str_replace( "\r", '', trim( $c['source_description'] ) ) ) as $quote ) {
+				if ( '' !== $entry_date ) {
+					$this->line( $level + 2, 'DATE', $entry_date );
+				}
+				foreach ( explode( "\n", str_replace( "\r", '', trim( (string) $c['source_description'] ) ) ) as $quote ) {
 					if ( '' !== trim( $quote ) ) {
 						$this->text( $level + 2, 'TEXT', trim( $quote ) );
 					}

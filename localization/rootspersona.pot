@@ -4637,3 +4637,24 @@ msgstr ""
 #: php/replace-pdf.php
 msgid "This PDF is being replaced. Please try again shortly."
 msgstr ""
+
+#: php/pages/panels/class-RP-Facts-Panel-Creator.php
+#, php-format
+msgid "Event sources (%s)"
+msgstr ""
+
+#: php/pages/panels/class-RP-Facts-Panel-Creator.php
+msgid "Citation date"
+msgstr ""
+
+#: php/pages/panels/class-RP-Facts-Panel-Creator.php
+msgid "Evidence quality (QUAY)"
+msgstr ""
+
+#: php/class-RP-Db-Upgrade.php
+msgid "Could not prepare the database for citation dates."
+msgstr ""
+
+#: php/class-RP-Gedcom-Loader.php
+msgid "Could not save a source citation."
+msgstr ""
