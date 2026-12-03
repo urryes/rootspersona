@@ -115,6 +115,19 @@ class Rootspersona_Template_Colors {
 		return ':root{' . implode( ';', $decl ) . '}';
 	}
 
+	/** Share the selected palette with standalone blocks as well as persona pages. */
+	public static function enqueue_palette() {
+		if ( wp_style_is( 'rootspersona-palette', 'registered' ) ) {
+			return;
+		}
+		wp_register_style( 'rootspersona-palette', false, array(), ROOTSPERSONA_VERSION );
+		$css = self::inline_css( get_option( 'rootspersona_plugin', array() ) );
+		if ( '' !== $css ) {
+			wp_enqueue_style( 'rootspersona-palette' );
+			wp_add_inline_style( 'rootspersona-palette', $css );
+		}
+	}
+
 	/**
 	 * Settings rows: preset, colour pickers and a live preview card.
 	 *

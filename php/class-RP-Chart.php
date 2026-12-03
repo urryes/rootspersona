@@ -1009,6 +1009,7 @@ class Rootspersona_Chart {
 		if ( ! $info ) {
 			return current_user_can( 'manage_options' ) ? '<p>' . esc_html__( 'The tree chart has not been uploaded yet (Tools → RootsPersona → Tree chart).', 'rootspersona' ) . '</p>' : '';
 		}
+		Rootspersona_Template_Colors::enqueue_palette();
 		wp_enqueue_style( 'rootspersona-chart' );
 		wp_enqueue_script( 'rootspersona-chart' );
 		$height = preg_match( '/^\d+(\.\d+)?(px|vh|em|rem|%)$/', $atts['height'] ) ? $atts['height'] : '80vh';

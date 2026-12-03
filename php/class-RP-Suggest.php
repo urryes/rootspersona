@@ -166,6 +166,7 @@ class Rootspersona_Suggest {
 	}
 
 	private static function enqueue() {
+		Rootspersona_Template_Colors::enqueue_palette();
 		wp_enqueue_style(
 			'rootspersona-suggest',
 			plugins_url( 'css/rootspersona-suggest.css', ROOTSPERSONA_PLUGIN_FILE ),

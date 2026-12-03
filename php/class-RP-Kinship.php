@@ -677,6 +677,7 @@ class Rootspersona_Kinship {
 		}
 		self::$enqueued = true;
 		$ver = defined( 'ROOTSPERSONA_VERSION' ) ? ROOTSPERSONA_VERSION : null;
+		Rootspersona_Template_Colors::enqueue_palette();
 		wp_enqueue_style( 'rootspersona-kinship', plugins_url( 'css/rootspersona-kinship.css', ROOTSPERSONA_PLUGIN_FILE ), array(), $ver );
 		wp_enqueue_script( 'rootspersona-kinship', plugins_url( 'js/rootspersona-kinship.js', ROOTSPERSONA_PLUGIN_FILE ), array(), $ver, true );
 		wp_localize_script(

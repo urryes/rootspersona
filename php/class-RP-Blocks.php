@@ -118,10 +118,7 @@ class Rootspersona_Blocks {
 		wp_styles()->queue = array();
 		remove_action( 'wp_print_styles', 'print_emoji_styles' );
 		wp_enqueue_style( 'rootspersona-block-preview', ROOTSPERSONA_PLUGIN_URL . 'css/persona-templates.css', array(), ROOTSPERSONA_VERSION );
-		$colors = Rootspersona_Template_Colors::inline_css( get_option( 'rootspersona_plugin', array() ) );
-		if ( '' !== $colors ) {
-			wp_add_inline_style( 'rootspersona-block-preview', $colors );
-		}
+		Rootspersona_Template_Colors::enqueue_palette();
 		$html = self::content( $name, $attributes );
 		?><!doctype html>
 		<html <?php language_attributes(); ?>>

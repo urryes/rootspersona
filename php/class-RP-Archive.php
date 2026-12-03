@@ -108,7 +108,10 @@ add_filter( 'the_content', static function ( $content ) {
     $seen = array();
     $list = rootspersona_story_links( $id, '_rp_story_about', $seen );
     $list .= rootspersona_story_links( $id, '_rp_story_mentions', $seen );
-    if ( $list ) $content .= '<section class="rp-related" id="rp-related-publications" aria-labelledby="rp-related-title"><h3 id="rp-related-title">' . esc_html__( 'Related publications', 'rootspersona' ) . '</h3><ul>' . $list . '</ul></section>';
+    if ( $list ) {
+        rootspersona_enqueue_archive_styles();
+        $content .= '<section class="rp-related" id="rp-related-publications" aria-labelledby="rp-related-title"><h3 id="rp-related-title">' . esc_html__( 'Related publications', 'rootspersona' ) . '</h3><ul>' . $list . '</ul></section>';
+    }
     return $content;
 }, 99 );
 add_filter( 'the_content', static function ( $content ) {
@@ -246,7 +249,7 @@ function rootspersona_archive_media($id, $picture_html = '', $widget_caption = '
             $frames.='<span hidden class="rp-face-label" id="'.esc_attr($key).'" style="left:'.min($x,55).'%;top:'.min($y+$h,80).'%">'.$name.'</span>';
         }else{$names.='<li>'.$name.'</li>';}
     }
-    wp_enqueue_script('rp-photo-view',plugins_url('js/photo-view.js',ROOTSPERSONA_PLUGIN_FILE),array(),'4',true);
+    rootspersona_enqueue_photo_view();
     $image=wp_attachment_is_image($id)?'<div class="rp-tag-stage">'.$picture.$frames.'</div>':'';
     $caption=$names?'<figcaption><a href="'.esc_url(wp_get_attachment_url($id)).'">'.esc_html(get_the_title($id)).'</a><ul>'.$names.'</ul></figcaption>':'';
     $catalog = '';
@@ -256,7 +259,23 @@ function rootspersona_archive_media($id, $picture_html = '', $widget_caption = '
     }
     return '<figure class="rp-tagged" data-rp-media="'.absint($id).'">'.$image.$widget_caption.$caption.$catalog.'</figure>';
 }
-add_action('wp_enqueue_scripts',static function(){wp_enqueue_style('rp-photo-tags',plugins_url('css/photo-tags.css',ROOTSPERSONA_PLUGIN_FILE),array(),'8');});
+function rootspersona_enqueue_archive_styles() {
+    wp_enqueue_style( 'rp-photo-tags', plugins_url( 'css/photo-tags.css', ROOTSPERSONA_PLUGIN_FILE ), array(), '8' );
+}
+
+function rootspersona_enqueue_photo_view() {
+    rootspersona_enqueue_archive_styles();
+    wp_enqueue_script( 'rp-photo-view', plugins_url( 'js/photo-view.js', ROOTSPERSONA_PLUGIN_FILE ), array(), '4', true );
+    wp_script_add_data( 'rp-photo-view', 'strategy', 'defer' );
+}
+
+// Elementor can return cached widget HTML without calling the image renderer again.
+add_filter( 'elementor/frontend/the_content', static function ( $html ) {
+    if ( false !== strpos( $html, 'data-rp-media="' ) ) {
+        rootspersona_enqueue_photo_view();
+    }
+    return $html;
+} );
 add_filter('elementor/widget/render_content', static function ($html, $widget) {
     if ('image' !== $widget->get_name()) return $html;
     $image = $widget->get_settings_for_display('image');

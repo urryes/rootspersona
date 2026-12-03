@@ -447,6 +447,10 @@ if ( ! class_exists( 'Roots_Persona' ) ) {
                         $persona = $factory->get_with_options( $persona_id, $batch_id, $options );
                         return Rootspersona_Suggest::html( $persona, $options, Rootspersona_Persona_Helper::get_page_id() );
                     }
+                    $this->insert_persona_styles( 'classic' === $template );
+                    $this->register_core_scripts();
+                    wp_enqueue_script( 'thickbox' );
+                    wp_enqueue_script( 'rootsUtilities' );
                     // Edit links once per page: with the last part, or with the whole page.
                     $edit_links = in_array( $part, array( 'all', 'family', 'rest' ), true );
                     if ( 'classic' === $template ) {
@@ -488,6 +492,7 @@ if ( ! class_exists( 'Roots_Persona' ) ) {
                 $options = get_option( 'rootspersona_plugin' );
                 $options = $builder->get_options( $options, $atts );
 
+                $this->enqueue_index_assets( 'scrollable' === $options['style'] );
                 $factory = new Rootspersona_Index_Factory();
                 $index = $factory->get_with_options( $batch_id, $options );
                 $cnt = null;
@@ -502,7 +507,7 @@ if ( ! class_exists( 'Roots_Persona' ) ) {
                 //$time = microtime( true ) - $time_start;
                 //echo "\nDone in $time seconds using "
                 //    . memory_get_peak_usage( true ) / 1024 / 1024 . 'MB.';
-                return wp_kses_post( $block );
+                return $this->filter_index_html( $block );
             } catch ( Exception $e ) {
                 $msg = $e->getMessage();
                 return '<span style="color:red;margin-top:20px;display:inline-block;">' . esc_html( $msg ) . '</span>';
@@ -535,6 +540,7 @@ if ( ! class_exists( 'Roots_Persona' ) ) {
                         . $builder->build( $evidence, $options )
                         . '</div>';
                 } else {
+                    $this->enqueue_index_assets( 'scrollable' === $options['style'] );
                     $cnt = null;
                     if( 'paginated' == $options['style']) {
                         $cnt = $factory->get_cnt( $batch_id, $options );
@@ -549,7 +555,7 @@ if ( ! class_exists( 'Roots_Persona' ) ) {
                 //$time = microtime( true ) - $time_start;
                 //echo "\nDone in $time seconds using "
                 //    . memory_get_peak_usage( true ) / 1024 / 1024 . 'MB.';
-                return wp_kses_post( $block );
+                return $this->filter_index_html( $block );
             } catch ( Exception $e ) {
                 $msg = $e->getMessage();
                 return '<span style="color:red;margin-top:20px;display:inline-block;">' . esc_html( $msg ) . '</span>';
@@ -1477,57 +1483,45 @@ if ( ! class_exists( 'Roots_Persona' ) ) {
         /**
          *
          */
-        function insert_persona_styles() {
-            wp_enqueue_style('thickbox');
-            wp_register_style( 'rootsPersona-1',
-                    plugins_url( 'css/familyGroup.css',__FILE__ ), false, '1.0', 'screen' );
-            wp_enqueue_style( 'rootsPersona-1' );
-            wp_register_style( 'rootsPersona-2',
-                    plugins_url( 'css/ancestors.css',__FILE__ ), false, '1.0', 'screen' );
-            wp_enqueue_style( 'rootsPersona-2' );
-            wp_register_style( 'rootsPersona-3',
-                    plugins_url( 'css/person.css',__FILE__ ), false, $this->persona_version, 'screen' );
-            wp_enqueue_style( 'rootsPersona-3' );
-            wp_register_style( 'rootsPersona-4',
-                    plugins_url( 'css/indexTable.css',__FILE__ ), false, '1.0', 'screen' );
-            wp_enqueue_style( 'rootsPersona-4' );
-            wp_register_style(
+        function insert_persona_styles( $classic = true ) {
+            wp_enqueue_style( 'thickbox' );
+            if ( $classic ) {
+                wp_enqueue_style( 'rootsPersona-1', plugins_url( 'css/familyGroup.css', __FILE__ ), array(), '1.0', 'screen' );
+                wp_enqueue_style( 'rootsPersona-2', plugins_url( 'css/ancestors.css', __FILE__ ), array(), '1.0', 'screen' );
+            }
+            wp_enqueue_style( 'rootsPersona-3', plugins_url( 'css/person.css', __FILE__ ), array(), $this->persona_version, 'screen' );
+            Rootspersona_Template_Colors::enqueue_palette();
+            wp_enqueue_style(
                 'rootspersona-templates',
                 plugins_url( 'css/persona-templates.css', __FILE__ ),
                 array(),
                 $this->persona_version
             );
-            wp_enqueue_style( 'rootspersona-templates' );
-            $template_colors = Rootspersona_Template_Colors::inline_css( get_option( 'rootspersona_plugin', array() ) );
-            if ( '' !== $template_colors ) {
-                wp_add_inline_style( 'rootspersona-templates', $template_colors );
-            }
-            wp_register_style(
-                'jquery-ui-autocomplete-style',
-                plugins_url( 'css/jquery.ui.autocomplete.css', __FILE__ ),
-                array(),
-                $this->persona_version
-            );
-            wp_enqueue_style( 'jquery-ui-autocomplete-style' );
-
         }
 
-        /**
-         *
-         */
-        function insert_persona_scripts() {
-            // Public pages need only the photo lightbox and the plugin's own scripts;
-            // the jQuery UI widgets and media uploader are for the admin screens.
-            wp_enqueue_script( 'thickbox' );
-            $this->register_core_scripts();
-            wp_enqueue_script( 'rootsUtilities' );
-            wp_enqueue_script( 'rootspersona-inline' );
+        private function enqueue_index_assets( $scrollable = false ) {
+            wp_enqueue_style( 'rootsPersona-4', plugins_url( 'css/indexTable.css', __FILE__ ), array(), '1.0', 'screen' );
+            if ( $scrollable ) {
+                $this->register_core_scripts();
+                wp_enqueue_script( 'rootsUtilities' );
+            }
+        }
+
+        /** Keep the controls produced by the index builders in the filtered public HTML. */
+        private function filter_index_html( $html ) {
+            $allowed = wp_kses_allowed_html( 'post' );
+            $allowed['select'] = array( 'id' => true, 'name' => true, 'class' => true, 'size' => true, 'data-site-url' => true );
+            $allowed['option'] = array( 'value' => true );
+            $allowed['input'] = array( 'type' => true, 'class' => true, 'data-column' => true, 'placeholder' => true );
+            return wp_kses( $html, $allowed );
         }
 
         /**
          *
          */
         function insert_admin_scripts() {
+            $this->enqueue_index_assets();
+            wp_enqueue_style( 'jquery-ui-autocomplete-style', plugins_url( 'css/jquery.ui.autocomplete.css', __FILE__ ), array(), $this->persona_version );
             wp_enqueue_script('media-upload');
             wp_enqueue_script('thickbox');
             wp_enqueue_script('jquery');
@@ -1593,7 +1587,6 @@ if ( ! class_exists( 'Roots_Persona' ) ) {
                 )
             );
             wp_enqueue_script( 'rp-persons-add-multiselect' );
-            wp_enqueue_script( 'rootspersona-inline' );
             // Registered here so it's available on the Tools page; only enqueued by
             // upload_gedcom_handler() once a chunked GEDCOM import has actually started.
             wp_register_script(
@@ -1626,6 +1619,10 @@ if ( ! class_exists( 'Roots_Persona' ) ) {
                 (string) filemtime( ROOTSPERSONA_PLUGIN_DIR . 'js/rootsUtilities.js' ),
                 true
             );
+            // WordPress 6.3+ resolves the strategy against the dependencies of each page.
+            if ( ! is_admin() ) {
+                wp_script_add_data( 'rootsUtilities', 'strategy', 'defer' );
+            }
 			wp_localize_script(
 				'rootsUtilities',
 				'rootspersonaPersonaAjax',
@@ -1638,7 +1635,7 @@ if ( ! class_exists( 'Roots_Persona' ) ) {
 			);
             wp_register_script(
                 'rootspersona-inline',
-                plugins_url( 'js/rootspersona-inline.js', __FILE__ ),
+                false,
                 array(),
                 $this->persona_version,
                 true
@@ -2121,8 +2118,6 @@ if ( isset( $rootspersona_plugin ) ) {
     //add_shortcode( 'rootsEditPersonaForm', array( $rootspersona_plugin, 'edit_persona_page_handler' ) );
     add_shortcode( 'rootsEvidencePage', array( $rootspersona_plugin, 'evidence_page_handler' ) );
     add_action( 'admin_menu', array( $rootspersona_plugin, 'persona_menus' ) );
-    add_action( 'wp_enqueue_scripts', array( $rootspersona_plugin, 'insert_persona_styles' ) );
-    add_action( 'wp_enqueue_scripts', array( $rootspersona_plugin, 'insert_persona_scripts' ) );
     add_filter( 'the_content', array( $rootspersona_plugin, 'check_permissions' ), 2 );
     add_filter( 'query_vars', array( $rootspersona_plugin, 'parameter_queryvars' ) );
     // Yoast SEO's "Remove unregistered URL parameters" strips the index page number otherwise.

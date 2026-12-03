@@ -644,6 +644,7 @@ class Rootspersona_Search {
 		$done = true;
 		$ver =defined( 'ROOTSPERSONA_VERSION' ) ? ROOTSPERSONA_VERSION : '1';
 		$url = plugin_dir_url( ROOTSPERSONA_PLUGIN_DIR . 'rootspersona.php' );
+		Rootspersona_Template_Colors::enqueue_palette();
 		wp_enqueue_style( 'rootspersona-search', $url . 'css/rootspersona-search.css', array(), $ver );
 		wp_enqueue_script( 'rootspersona-search', $url . 'js/rootspersona-search.js', array(), $ver, true );
 		wp_localize_script(

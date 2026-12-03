@@ -153,6 +153,7 @@ class Rootspersona_Map {
 				'maxZoom'     => 18,
 			)
 		);
+		Rootspersona_Template_Colors::enqueue_palette();
 		wp_enqueue_style( 'rootspersona-map', $base . 'css/rootspersona-map.css', array(), $ver );
 		wp_enqueue_script( 'rootspersona-map', $base . 'js/rootspersona-map.js', array(), $ver, true );
 		wp_localize_script(

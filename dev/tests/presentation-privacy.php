@@ -59,6 +59,10 @@ try {
 	$check( 3 === (int) $dao->get_indexed_page_cnt( $batch, '' ), 'subscriber sees only three accessible people in pagination' );
 	$counts = Rootspersona_Persona_View::descendant_counts('QA1', (string) $batch);
 	$check( 0 === $counts['children'], 'subscriber descendant count omits the private child' );
+	$index_html = do_shortcode( '[rootsPersonaIndexPage batchId="118" style="paginated"]' );
+	$check( str_contains( $index_html, 'personaIndexTable' ) && wp_style_is( 'rootsPersona-4' ) && ! wp_script_is( 'rootsUtilities' ), 'paginated index loads its stylesheet without the selection script' );
+	$index_html = do_shortcode( '[rootsPersonaIndexPage batchId="118" style="scrollable"]' );
+	$check( str_contains( $index_html, '<select' ) && str_contains( $index_html, 'js-rp-find-page' ) && str_contains( $index_html, '<option' ) && wp_script_is( 'rootsUtilities' ), 'scrollable index retains its control and loads its selection script' );
 	$list = do_shortcode( '[rootspersona_surnames batch="118"]' );
 	preg_match_all( '~<b>(.*?)</b>~', $list, $labels );
 	$check( array( 'de Arana Orronzuno', 'Pérez de Ugalde', 'de Zabala' ) === $labels[1], 'full surname list follows Spanish alphabetical order' );

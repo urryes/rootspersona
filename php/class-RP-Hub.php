@@ -424,6 +424,7 @@ class Rootspersona_Hub {
 		if ( '' === trim( $html ) ) {
 			return '';
 		}
+		Rootspersona_Template_Colors::enqueue_palette();
 		wp_enqueue_style( 'rootspersona-hub', plugins_url( 'css/rootspersona-hub.css', ROOTSPERSONA_PLUGIN_FILE ), array(), defined( 'ROOTSPERSONA_VERSION' ) ? ROOTSPERSONA_VERSION : null );
 		return '<div class="rp-hub">' . $html . '</div>';
 	}

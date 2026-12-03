@@ -118,17 +118,9 @@ class Rootspersona_Evidence_Page_Builder
             defined( 'ROOTSPERSONA_VERSION' ) ? ROOTSPERSONA_VERSION : false,
             true
         );
-        wp_register_script(
-            'rootspersona-inline',
-            $plugin_url . 'js/rootspersona-inline.js',
-            array(),
-            defined( 'ROOTSPERSONA_VERSION' ) ? ROOTSPERSONA_VERSION : false,
-            true
-        );
         wp_enqueue_script( 'jquery-tablesorter-widgets' );
-        wp_enqueue_script( 'rootspersona-inline' );
         wp_add_inline_script(
-            'rootspersona-inline',
+            'jquery-tablesorter-widgets',
             'jQuery(function () {
                 jQuery.extend(jQuery.tablesorter.characterEquivalents, {
                     "ae": "\u00e6",
