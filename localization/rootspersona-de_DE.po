@@ -1261,3 +1261,100 @@ msgstr "Die Datenbank konnte nicht für die Datumsangaben der Quellenbelege vorb
 #: php/class-RP-Gedcom-Loader.php
 msgid "Could not save a source citation."
 msgstr "Ein Quellenbeleg konnte nicht gespeichert werden."
+
+#: php/class-RP-Names.php
+msgid "Generated page titles"
+msgstr "Titel neuer Seiten"
+
+#: php/class-RP-Names.php
+msgid "Name columns in the index"
+msgstr "Namensspalten im Register"
+
+#: php/class-RP-Names.php
+msgid "Surname alphabetization"
+msgstr "Alphabetische Sortierung der Nachnamen"
+
+#: php/class-RP-Names.php
+msgid "Name in modern page headers"
+msgstr "Name in modernen Seitenköpfen"
+
+#: php/class-RP-Names.php
+msgid "Existing format"
+msgstr "Bisheriges Format"
+
+#: php/class-RP-Names.php
+msgid "Given names then surname"
+msgstr "Vorname vor Nachname"
+
+#: php/class-RP-Names.php
+msgid "Surname, given names"
+msgstr "Nachname, Vorname"
+
+#: php/class-RP-Names.php
+msgid "Original GEDCOM fields"
+msgstr "Originale GEDCOM-Felder"
+
+#: php/class-RP-Names.php
+msgid "Move Spanish leading particles after the given names"
+msgstr "Spanische Vorsatzwörter hinter den Vornamen stellen"
+
+#: php/class-RP-Names.php
+msgid "Entire surname"
+msgstr "Vollständiger Nachname"
+
+#: php/class-RP-Names.php
+msgid "Spanish (ignore leading de, del, de la, de las and de los)"
+msgstr "Spanisch (de, del, de la, de las und de los am Anfang übergehen)"
+
+#: php/class-RP-Names.php
+msgid "One line"
+msgstr "Eine Zeile"
+
+#: php/class-RP-Names.php
+msgid "Given names and surname on separate lines"
+msgstr "Vor- und Nachname auf getrennten Zeilen"
+
+#: php/class-RP-Batch-Removal.php
+msgid "Remove a tree or its pages"
+msgstr "Stammbaum oder zugehörige Seiten entfernen"
+
+#: php/class-RP-Batch-Removal.php
+#, php-format
+msgid "Batch %1$d: %2$d people, %3$d linked pages."
+msgstr "Stapel %1$d: %2$d Personen, %3$d verknüpfte Seiten."
+
+#: php/class-RP-Batch-Removal.php
+msgid "Remove linked pages and keep genealogy records"
+msgstr "Verknüpfte Seiten entfernen, genealogische Einträge behalten"
+
+#: php/class-RP-Batch-Removal.php
+msgid "Permanently delete genealogy records in this batch"
+msgstr "Genealogische Einträge dieses Stapels endgültig löschen"
+
+#: php/class-RP-Batch-Removal.php
+msgid "Type the batch number to confirm"
+msgstr "Zur Bestätigung die Stapelnummer eingeben"
+
+#: php/class-RP-Batch-Removal.php
+msgid "Check the batch number."
+msgstr "Prüfen Sie die Stapelnummer."
+
+#: php/class-RP-Batch-Removal.php
+msgid "A page belongs to several trees. Resolve its links before removal."
+msgstr "Eine Seite gehört zu mehreren Stammbäumen. Prüfen Sie die Verknüpfungen vor dem Entfernen."
+
+#: php/class-RP-Batch-Removal.php
+msgid "Could not read the tree."
+msgstr "Der Stammbaum konnte nicht gelesen werden."
+
+#: php/class-RP-Batch-Removal.php
+msgid "Page removal stopped. Review the tree before continuing."
+msgstr "Entfernen gestoppt. Prüfen Sie vor dem Fortfahren den Stammbaum."
+
+#: php/class-RP-Batch-Removal.php
+msgid "Access denied."
+msgstr "Zugriff verweigert."
+
+#: php/class-RP-Batch-Removal.php
+msgid "Batch"
+msgstr "Stapel"

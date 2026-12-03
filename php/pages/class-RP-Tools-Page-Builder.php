@@ -219,22 +219,18 @@ class Rootspersona_Tools_Page_Builder
 
     function get_delete()
     {
-        $admin = admin_url();
         $fallback = wp_nonce_url(
-            admin_url( '/tools.php?page=rootsPersona_tools&rootspage=util&utilityAction=delete&batch_id=1' ),
+            admin_url( '/tools.php?page=rootsPersona_tools&rootspage=util&utilityAction=delete' ),
             'rootspersona_utility_action'
         );
         $block = "<tr style='vertical-align: top'>"
             . "<td style='width:200px;'>"
-            . "<a href='" . esc_url( $fallback ) . "' class='rp_linkbutton' id='delete' name='delete' data-rp-admin-url='" . esc_attr( $admin ) . "'" . Rootspersona_Tools_Page_Builder::hover . ">"
-            . esc_html__( 'Delete persona Pages', 'rootspersona' ) . "</a></td>"
+            . "<a href='" . esc_url( $fallback ) . "' class='rp_linkbutton' id='rp-batch-removal'" . Rootspersona_Tools_Page_Builder::hover . ">"
+            . esc_html__( 'Remove a tree or its pages', 'rootspersona' ) . "</a></td>"
             . "<td style='vertical-align:middle'>";
 
         $block .= "<span id='batchlabel'>";
-        /* translators: Keep {{1}} in translation; it is replaced with plugin name. */
-        $msg = __( 'Perform a bulk deletion of all {{1}} and evidence pages. You will be prompted before the data is deleted.', 'rootspersona' );
-        $block .= esc_html( str_replace( '{{1}}', 'rootspersona', $msg ) )
-            . "</span></td></tr>";
+        $block .= esc_html__( 'Type the batch number to confirm', 'rootspersona' ) . "</span></td></tr>";
         return $block;
     }
 

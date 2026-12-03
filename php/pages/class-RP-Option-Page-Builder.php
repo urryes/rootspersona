@@ -229,6 +229,16 @@ class Rootspersona_Option_Page_Builder
 	}
 
 	private function display_rows( $options ) {
+		foreach ( Rootspersona_Names::labels() as $key => $label ) {
+			$this->row_start( $label, 'rp_' . $key );
+			echo '<select id="rp_' . esc_attr( $key ) . '" name="rootspersona_plugin[' . esc_attr( $key ) . ']">';
+			$choices = Rootspersona_Names::settings()[ $key ];
+			foreach ( $choices as $value => $text ) {
+				echo '<option value="' . esc_attr( $value ) . '" ' . selected( $options[$key] ?? array_key_first( $choices ), $value, false ) . '>' . esc_html( $text ) . '</option>';
+			}
+			echo '</select>';
+			$this->row_end( '' );
+		}
 		$current_template = Rootspersona_Persona_Templates::sanitize( isset( $options['persona_template'] ) ? $options['persona_template'] : '' );
 		$this->row_start( __( 'Persona page template', 'rootspersona' ), 'rootspersona_plugin_persona_template' );
 		echo "<select id='rootspersona_plugin_persona_template' name='rootspersona_plugin[persona_template]'>";

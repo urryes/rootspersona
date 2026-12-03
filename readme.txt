@@ -47,6 +47,12 @@ In the Media Library, open a PDF and choose a new document under **Replace file*
 
 On a persona page, expand **Event sources** under a life event to see its individual citations, including folio references, quoted text, citation dates and evidence quality. Two citations to the same register remain separate. To recover citation dates from an older import, re-import the original GEDCOM into the same tree in Update mode.
 
+When preparing a GEDCOM biography for import, keep paragraph, emphasis and list markup in the person's NOTE if you want visitors to see that formatting. Biography display supports HTML allowed in WordPress posts, including `<p>`, `<strong>`, `<ul>` and `<li>`. Converting the note to plain text before import discards those distinctions.
+
+The full `[rootspersona_surnames]` list is alphabetical. Use `order="count"` for the most common surnames first or `count="10" order="alpha"` to alphabetize the ten most frequent. In the display settings, choose the generated page-title format, index columns, Spanish surname sorting or a two-line persona heading. Use **Sync page titles from database** to apply the selected format to existing pages. These settings affect presentation only.
+
+In RootsPersona Tools, select **Remove a tree or its pages**, choose the tree, review the counts and confirm its number. Removing linked WordPress pages and permanently removing the genealogy records are separate confirmations.
+
 = For visitors =
 
 * A front page for the tree: the tree in numbers, faces of the older generations, remembrance days around today, ways into the tree, births per decade, families by surname, places on a map.

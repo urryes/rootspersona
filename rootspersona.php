@@ -245,6 +245,8 @@ add_action(
 );
 
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/dao/dao/class-RP-DAO-Factory.php';
+require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Batch-Removal.php';
+require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Names.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Persona-Helper.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-I18n.php';
 Rootspersona_I18n::init();
@@ -1083,12 +1085,8 @@ if ( ! class_exists( 'Roots_Persona' ) ) {
                         return $mender->validate_evidence_pages( $options, false, $batch_id );
                     } else if ( $action == 'repairEvidencePages' ) {
                         return $mender->validate_evidence_pages( $options, true, $batch_id );
-                    }*/ elseif ( $action === 'delete' ) {
-                        echo wp_kses_post( (string) $mender->delete_pages( $options, $batch_id ) );
-                        return '';
-                    } elseif ( $action === 'deldata' ) {
-                        echo wp_kses_post( (string) $mender->delete_data( $options, $batch_id ) );
-                        return '';
+                    }*/ elseif ( in_array( $action, array( 'delete', 'deldata' ), true ) ) {
+                        return Rootspersona_Batch_Removal::screen();
                     } elseif ( $action === 'evidence' ) {
                         return $mender->add_evidence_pages( $options, $batch_id );
                     } else {
@@ -1242,7 +1240,7 @@ if ( ! class_exists( 'Roots_Persona' ) ) {
             }
 
             // If there is a single comma between surname block and given names, replace it with a space.
-            if ( strpos( $title, ',' ) !== false ) {
+            if ( 'legacy' === Rootspersona_Names::option( 'title_order', 'legacy' ) && strpos( $title, ',' ) !== false ) {
                 // Replace first comma with a space, trim extra spaces.
                 $parts = explode( ',', $title, 2 );
                 $title = trim( $parts[0] ) . ' ' . trim( $parts[1] );
@@ -1266,7 +1264,7 @@ if ( ! class_exists( 'Roots_Persona' ) ) {
                 return __( 'Private', 'rootspersona' );
             }
             // Same "Surname Given" form as the visible title.
-            if ( strpos( $title, ',' ) !== false ) {
+            if ( 'legacy' === Rootspersona_Names::option( 'title_order', 'legacy' ) && strpos( $title, ',' ) !== false ) {
                 $parts = explode( ',', $title, 2 );
                 $title = trim( $parts[0] ) . ' ' . trim( $parts[1] );
             }
@@ -1344,13 +1342,12 @@ if ( ! class_exists( 'Roots_Persona' ) ) {
             $options = get_option( 'rootspersona_plugin' );
             $target  = isset( $options['private_page'] ) ? (int) $options['private_page'] : 0;
             $current = get_queried_object_id();
-            if ( $target <= 0 || $target === $current || 'publish' !== get_post_status( $target ) ) {
-                return;
-            }
             if ( Rootspersona_Persona_Helper::is_persona_post_restricted( $current ) ) {
                 nocache_headers();
                 // 302: the person becomes visible later (e.g. after a death date is recorded).
-                wp_safe_redirect( get_permalink( $target ), 302 );
+                $url = $target > 0 && $target !== $current && 'publish' === get_post_status( $target ) && ! Rootspersona_Persona_Helper::is_persona_post_restricted( $target )
+                    ? get_permalink( $target ) : add_query_arg( 'rootspersona_private', '1', home_url( '/' ) );
+                wp_safe_redirect( $url, 302 );
                 exit;
             }
         }
@@ -2017,6 +2014,10 @@ if ( ! class_exists( 'Roots_Persona' ) ) {
             $options['hide_donation']       = $this->flag_option( $i, $prev, 'hide_donation' );
             $options['is_editor']           = $this->flag_option( $i, $prev, 'is_editor' );
             $options['post_page']           = $this->flag_option( $i, $prev, 'post_page' );
+            foreach ( Rootspersona_Names::settings() as $key => $choices ) {
+                $value = $i[$key] ?? ( $prev[$key] ?? '' );
+                $options[$key] = is_string( $value ) && isset( $choices[$value] ) ? $value : array_key_first( $choices );
+            }
             $options['privacy_default']     = ( isset( $i['privacy_default'] ) && in_array( $i['privacy_default'], array( 'Pub', 'Pvt', 'Mbr' ), true ) )
                 ? $i['privacy_default']
                 : ( isset( $prev['privacy_default'] ) ? $prev['privacy_default'] : 'Pub' );
@@ -2117,6 +2118,37 @@ if ( isset( $rootspersona_plugin ) ) {
     add_action('wp_ajax_rootspersona_action', array( $rootspersona_plugin, 'rootspersona_action_callback' ) );
     add_action( 'admin_post_' . Rootspersona_Log::DOWNLOAD_ACTION, array( 'Rootspersona_Log', 'handle_download' ) );
     add_action( 'admin_post_' . Rootspersona_Log::CLEAR_ACTION, array( 'Rootspersona_Log', 'handle_clear' ) );
+    function rootspersona_private_link( $url, $post ) {
+        if ( is_admin() ) {
+            return $url;
+        }
+        $id = $post instanceof WP_Post ? $post->ID : (int) $post;
+        if ( ! in_array( $id, Rootspersona_Persona_Helper::get_private_page_ids( Rootspersona_Persona_Helper::score_user() ), true ) ) {
+            return $url;
+        }
+        $target = (int) ( get_option( 'rootspersona_plugin' )['private_page'] ?? 0 );
+        if ( $target > 0 && $target !== $id && 'publish' === get_post_status( $target ) && ! Rootspersona_Persona_Helper::is_persona_post_restricted( $target ) ) {
+            return get_permalink( $target );
+        }
+        return add_query_arg( 'rootspersona_private', '1', home_url( '/' ) );
+    }
+    add_filter( 'page_link', 'rootspersona_private_link', 10, 2 );
+    add_filter( 'post_link', 'rootspersona_private_link', 10, 2 );
+    add_filter( 'posts_where', static function ( $where, $query ) {
+        if ( ! $query->is_search() ) {
+            return $where;
+        }
+        global $wpdb;
+        $ids = Rootspersona_Persona_Helper::get_private_page_ids( Rootspersona_Persona_Helper::score_user() );
+        return $ids ? $where . " AND {$wpdb->posts}.ID NOT IN (" . implode( ',', array_map( 'absint', $ids ) ) . ')' : $where;
+    }, 10, 2 );
+    add_action( 'template_redirect', static function () {
+        // Public notice URL, with no change to stored data.
+        if ( '1' === filter_input( INPUT_GET, 'rootspersona_private' ) ) {
+            nocache_headers();
+            wp_die( esc_html__( 'Information about this person is private.', 'rootspersona' ), esc_html__( 'Private', 'rootspersona' ), array( 'response' => 403 ) );
+        }
+    }, 0 );
     add_filter( 'the_title', array( $rootspersona_plugin, 'filter_persona_title' ), 10, 2 );
     add_filter( 'single_post_title', array( $rootspersona_plugin, 'filter_persona_document_title' ), 10, 2 );
     add_filter( 'wp_robots', array( $rootspersona_plugin, 'filter_persona_robots' ) );
@@ -2139,7 +2171,7 @@ if ( isset( $rootspersona_plugin ) ) {
     }
     add_filter( 'wpseo_robots', array( $rootspersona_plugin, 'filter_persona_seo_robots' ) );
     add_filter( 'rank_math/frontend/robots', array( $rootspersona_plugin, 'filter_persona_rank_math_robots' ) );
-    add_action( 'template_redirect', array( $rootspersona_plugin, 'redirect_private_persona' ) );
+    add_action( 'template_redirect', array( $rootspersona_plugin, 'redirect_private_persona' ), 1 );
     add_filter( 'wp_sitemaps_posts_query_args', array( $rootspersona_plugin, 'exclude_private_from_core_sitemap' ), 10, 2 );
     add_filter( 'wpseo_exclude_from_sitemap_by_post_ids', array( $rootspersona_plugin, 'exclude_private_from_yoast_sitemap' ) );
     add_action( 'update_option_rootspersona_plugin', array( $rootspersona_plugin, 'flush_private_pages_cache' ) );

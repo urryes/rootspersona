@@ -461,7 +461,7 @@ class Rootspersona_Persona_Site_Mender
             }
             $old_meta  = (string) get_post_meta( $page_id, 'expected_name', true );
             $old_title = (string) $post->post_title;
-            $new_title = self::title_like( $p, $old_title, $surnames );
+            $new_title = Rootspersona_Names::title( $p['given'], $p['surname'], self::title_like( $p, $old_title, $surnames ) );
             if ( $new_title === '' ) {
                 ++$skipped;
                 continue;

@@ -1253,3 +1253,100 @@ msgstr "De database kon niet worden voorbereid voor de datums van bronverwijzing
 #: php/class-RP-Gedcom-Loader.php
 msgid "Could not save a source citation."
 msgstr "Een bronverwijzing kon niet worden opgeslagen."
+
+#: php/class-RP-Names.php
+msgid "Generated page titles"
+msgstr "Titels van aangemaakte pagina’s"
+
+#: php/class-RP-Names.php
+msgid "Name columns in the index"
+msgstr "Naamkolommen in de index"
+
+#: php/class-RP-Names.php
+msgid "Surname alphabetization"
+msgstr "Alfabetisering van achternamen"
+
+#: php/class-RP-Names.php
+msgid "Name in modern page headers"
+msgstr "Naam in moderne paginakoppen"
+
+#: php/class-RP-Names.php
+msgid "Existing format"
+msgstr "Bestaande opmaak"
+
+#: php/class-RP-Names.php
+msgid "Given names then surname"
+msgstr "Voornamen gevolgd door achternaam"
+
+#: php/class-RP-Names.php
+msgid "Surname, given names"
+msgstr "Achternaam, voornamen"
+
+#: php/class-RP-Names.php
+msgid "Original GEDCOM fields"
+msgstr "Oorspronkelijke GEDCOM-velden"
+
+#: php/class-RP-Names.php
+msgid "Move Spanish leading particles after the given names"
+msgstr "Spaanse voorvoegsels achter de voornamen plaatsen"
+
+#: php/class-RP-Names.php
+msgid "Entire surname"
+msgstr "Volledige achternaam"
+
+#: php/class-RP-Names.php
+msgid "Spanish (ignore leading de, del, de la, de las and de los)"
+msgstr "Spaans (negeer de, del, de la, de las en de los aan het begin)"
+
+#: php/class-RP-Names.php
+msgid "One line"
+msgstr "Eén regel"
+
+#: php/class-RP-Names.php
+msgid "Given names and surname on separate lines"
+msgstr "Voor- en achternaam op aparte regels"
+
+#: php/class-RP-Batch-Removal.php
+msgid "Remove a tree or its pages"
+msgstr "Een stamboom of de bijbehorende pagina’s verwijderen"
+
+#: php/class-RP-Batch-Removal.php
+#, php-format
+msgid "Batch %1$d: %2$d people, %3$d linked pages."
+msgstr "Batch %1$d: %2$d personen, %3$d gekoppelde pagina’s."
+
+#: php/class-RP-Batch-Removal.php
+msgid "Remove linked pages and keep genealogy records"
+msgstr "Gekoppelde pagina’s verwijderen en stamboomgegevens behouden"
+
+#: php/class-RP-Batch-Removal.php
+msgid "Permanently delete genealogy records in this batch"
+msgstr "Stamboomgegevens van deze batch definitief verwijderen"
+
+#: php/class-RP-Batch-Removal.php
+msgid "Type the batch number to confirm"
+msgstr "Typ het batchnummer ter bevestiging"
+
+#: php/class-RP-Batch-Removal.php
+msgid "Check the batch number."
+msgstr "Controleer het batchnummer."
+
+#: php/class-RP-Batch-Removal.php
+msgid "A page belongs to several trees. Resolve its links before removal."
+msgstr "Een pagina hoort bij meerdere stambomen. Controleer de koppelingen vóór verwijdering."
+
+#: php/class-RP-Batch-Removal.php
+msgid "Could not read the tree."
+msgstr "De stamboom kon niet worden gelezen."
+
+#: php/class-RP-Batch-Removal.php
+msgid "Page removal stopped. Review the tree before continuing."
+msgstr "Verwijderen gestopt. Controleer de stamboom voordat u verdergaat."
+
+#: php/class-RP-Batch-Removal.php
+msgid "Access denied."
+msgstr "Toegang geweigerd."
+
+#: php/class-RP-Batch-Removal.php
+msgid "Batch"
+msgstr "Batch"

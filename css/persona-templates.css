@@ -345,6 +345,10 @@
 	color: var(--rp-muted, #7a6f61);
 }
 
+.rp-persona-title .rp-name-surname {
+	font-weight: 600;
+}
+
 .rp-fact__value {
 	overflow-wrap: anywhere;
 }

@@ -4658,3 +4658,96 @@ msgstr ""
 #: php/class-RP-Gedcom-Loader.php
 msgid "Could not save a source citation."
 msgstr ""
+
+#: php/class-RP-Names.php
+msgid "Generated page titles"
+msgstr ""
+
+#: php/class-RP-Names.php
+msgid "Name columns in the index"
+msgstr ""
+
+#: php/class-RP-Names.php
+msgid "Surname alphabetization"
+msgstr ""
+
+#: php/class-RP-Names.php
+msgid "Name in modern page headers"
+msgstr ""
+
+#: php/class-RP-Names.php
+msgid "Existing format"
+msgstr ""
+
+#: php/class-RP-Names.php
+msgid "Given names then surname"
+msgstr ""
+
+#: php/class-RP-Names.php
+msgid "Surname, given names"
+msgstr ""
+
+#: php/class-RP-Names.php
+msgid "Original GEDCOM fields"
+msgstr ""
+
+#: php/class-RP-Names.php
+msgid "Move Spanish leading particles after the given names"
+msgstr ""
+
+#: php/class-RP-Names.php
+msgid "Entire surname"
+msgstr ""
+
+#: php/class-RP-Names.php
+msgid "Spanish (ignore leading de, del, de la, de las and de los)"
+msgstr ""
+
+#: php/class-RP-Names.php
+msgid "One line"
+msgstr ""
+
+#: php/class-RP-Names.php
+msgid "Given names and surname on separate lines"
+msgstr ""
+
+#: php/class-RP-Batch-Removal.php
+msgid "Remove a tree or its pages"
+msgstr ""
+
+#: php/class-RP-Batch-Removal.php
+#, php-format
+msgid "Batch %1$d: %2$d people, %3$d linked pages."
+msgstr ""
+
+#: php/class-RP-Batch-Removal.php
+msgid "Remove linked pages and keep genealogy records"
+msgstr ""
+
+#: php/class-RP-Batch-Removal.php
+msgid "Permanently delete genealogy records in this batch"
+msgstr ""
+
+#: php/class-RP-Batch-Removal.php
+msgid "Type the batch number to confirm"
+msgstr ""
+
+#: php/class-RP-Batch-Removal.php
+msgid "Check the batch number."
+msgstr ""
+
+#: php/class-RP-Batch-Removal.php
+msgid "A page belongs to several trees. Resolve its links before removal."
+msgstr ""
+
+#: php/class-RP-Batch-Removal.php
+msgid "Could not read the tree."
+msgstr ""
+
+#: php/class-RP-Batch-Removal.php
+msgid "Page removal stopped. Review the tree before continuing."
+msgstr ""
+
+#: php/class-RP-Batch-Removal.php
+msgid "Access denied."
+msgstr ""

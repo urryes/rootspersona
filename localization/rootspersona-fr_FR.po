@@ -1314,3 +1314,100 @@ msgstr "Impossible de préparer la base de données pour les dates des citations
 #: php/class-RP-Gedcom-Loader.php
 msgid "Could not save a source citation."
 msgstr "Impossible d’enregistrer une citation de source."
+
+#: php/class-RP-Names.php
+msgid "Generated page titles"
+msgstr "Titres des pages créées"
+
+#: php/class-RP-Names.php
+msgid "Name columns in the index"
+msgstr "Colonnes de noms dans l’index"
+
+#: php/class-RP-Names.php
+msgid "Surname alphabetization"
+msgstr "Classement alphabétique des noms"
+
+#: php/class-RP-Names.php
+msgid "Name in modern page headers"
+msgstr "Nom dans les en-têtes modernes"
+
+#: php/class-RP-Names.php
+msgid "Existing format"
+msgstr "Format actuel"
+
+#: php/class-RP-Names.php
+msgid "Given names then surname"
+msgstr "Prénoms puis nom"
+
+#: php/class-RP-Names.php
+msgid "Surname, given names"
+msgstr "Nom, prénoms"
+
+#: php/class-RP-Names.php
+msgid "Original GEDCOM fields"
+msgstr "Champs GEDCOM d’origine"
+
+#: php/class-RP-Names.php
+msgid "Move Spanish leading particles after the given names"
+msgstr "Placer les particules espagnoles après les prénoms"
+
+#: php/class-RP-Names.php
+msgid "Entire surname"
+msgstr "Nom complet"
+
+#: php/class-RP-Names.php
+msgid "Spanish (ignore leading de, del, de la, de las and de los)"
+msgstr "Espagnol (ignorer de, del, de la, de las et de los en début de nom)"
+
+#: php/class-RP-Names.php
+msgid "One line"
+msgstr "Une ligne"
+
+#: php/class-RP-Names.php
+msgid "Given names and surname on separate lines"
+msgstr "Prénoms et nom sur deux lignes"
+
+#: php/class-RP-Batch-Removal.php
+msgid "Remove a tree or its pages"
+msgstr "Supprimer un arbre ou ses pages"
+
+#: php/class-RP-Batch-Removal.php
+#, php-format
+msgid "Batch %1$d: %2$d people, %3$d linked pages."
+msgstr "Lot %1$d : %2$d personnes, %3$d pages associées."
+
+#: php/class-RP-Batch-Removal.php
+msgid "Remove linked pages and keep genealogy records"
+msgstr "Supprimer les pages associées et conserver les données généalogiques"
+
+#: php/class-RP-Batch-Removal.php
+msgid "Permanently delete genealogy records in this batch"
+msgstr "Supprimer définitivement les données généalogiques de ce lot"
+
+#: php/class-RP-Batch-Removal.php
+msgid "Type the batch number to confirm"
+msgstr "Saisissez le numéro du lot pour confirmer"
+
+#: php/class-RP-Batch-Removal.php
+msgid "Check the batch number."
+msgstr "Vérifiez le numéro du lot."
+
+#: php/class-RP-Batch-Removal.php
+msgid "A page belongs to several trees. Resolve its links before removal."
+msgstr "Une page appartient à plusieurs arbres. Vérifiez ses liens avant la suppression."
+
+#: php/class-RP-Batch-Removal.php
+msgid "Could not read the tree."
+msgstr "Impossible de lire l’arbre."
+
+#: php/class-RP-Batch-Removal.php
+msgid "Page removal stopped. Review the tree before continuing."
+msgstr "Suppression interrompue. Vérifiez l’arbre avant de continuer."
+
+#: php/class-RP-Batch-Removal.php
+msgid "Access denied."
+msgstr "Accès refusé."
+
+#: php/class-RP-Batch-Removal.php
+msgid "Batch"
+msgstr "Lot"

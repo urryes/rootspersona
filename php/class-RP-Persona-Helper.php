@@ -367,8 +367,9 @@ class Rootspersona_Persona_Helper
         if ( ! $post || ! is_string( $post->post_content ) || stripos( $post->post_content, '[rootsPersona' ) === false ) {
             return false;
         }
-        if ( isset( $cache[ $post->ID ] ) ) {
-            return $cache[ $post->ID ];
+        $viewer_key = self::score_user() . ':' . $post->ID;
+        if ( isset( $cache[ $viewer_key ] ) ) {
+            return $cache[ $viewer_key ];
         }
 
         $restricted = false;
@@ -390,7 +391,7 @@ class Rootspersona_Persona_Helper
             }
         }
 
-        $cache[ $post->ID ] = $restricted;
+        $cache[ $viewer_key ] = $restricted;
         return $restricted;
     }
 
@@ -669,6 +670,7 @@ class Rootspersona_Persona_Helper
      */
     public static function add_page($person, $name, $options, $batch_id, $picfile = null, $content = null)
     {
+        $name = Rootspersona_Names::person_title( $person, $batch_id, $name );
         // Page may already exist (e.g. wp_page_id was cleared after editor changed content) — link, do not duplicate.
         if ( $content === null && ( empty( $picfile ) ) ) {
             $existing = self::find_existing_page_for_person( $person, $batch_id, $options );

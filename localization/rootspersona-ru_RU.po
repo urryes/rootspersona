@@ -4689,3 +4689,96 @@ msgstr "Не удалось подготовить базу данных для 
 #: php/class-RP-Gedcom-Loader.php
 msgid "Could not save a source citation."
 msgstr "Не удалось сохранить ссылку на источник."
+
+#: php/class-RP-Names.php
+msgid "Generated page titles"
+msgstr "Заголовки создаваемых страниц"
+
+#: php/class-RP-Names.php
+msgid "Name columns in the index"
+msgstr "Имена в столбцах указателя"
+
+#: php/class-RP-Names.php
+msgid "Surname alphabetization"
+msgstr "Алфавитная сортировка фамилий"
+
+#: php/class-RP-Names.php
+msgid "Name in modern page headers"
+msgstr "Имя в заголовках современных шаблонов"
+
+#: php/class-RP-Names.php
+msgid "Existing format"
+msgstr "Текущий формат"
+
+#: php/class-RP-Names.php
+msgid "Given names then surname"
+msgstr "Имя, затем фамилия"
+
+#: php/class-RP-Names.php
+msgid "Surname, given names"
+msgstr "Фамилия, имя (через запятую)"
+
+#: php/class-RP-Names.php
+msgid "Original GEDCOM fields"
+msgstr "Как в полях GEDCOM"
+
+#: php/class-RP-Names.php
+msgid "Move Spanish leading particles after the given names"
+msgstr "Переносить начальные испанские частицы после имени"
+
+#: php/class-RP-Names.php
+msgid "Entire surname"
+msgstr "По полной фамилии"
+
+#: php/class-RP-Names.php
+msgid "Spanish (ignore leading de, del, de la, de las and de los)"
+msgstr "Испанская (пропускать начальные de, del, de la, de las и de los)"
+
+#: php/class-RP-Names.php
+msgid "One line"
+msgstr "В одну строку"
+
+#: php/class-RP-Names.php
+msgid "Given names and surname on separate lines"
+msgstr "Имя и фамилия на отдельных строках"
+
+#: php/class-RP-Batch-Removal.php
+msgid "Remove a tree or its pages"
+msgstr "Удаление древа или его страниц"
+
+#: php/class-RP-Batch-Removal.php
+#, php-format
+msgid "Batch %1$d: %2$d people, %3$d linked pages."
+msgstr "Партия %1$d: персон — %2$d, связанных страниц — %3$d."
+
+#: php/class-RP-Batch-Removal.php
+msgid "Remove linked pages and keep genealogy records"
+msgstr "Удалить связанные страницы, сохранив записи родословной"
+
+#: php/class-RP-Batch-Removal.php
+msgid "Permanently delete genealogy records in this batch"
+msgstr "Окончательно удалить записи родословной этой партии"
+
+#: php/class-RP-Batch-Removal.php
+msgid "Type the batch number to confirm"
+msgstr "Введите номер партии для подтверждения"
+
+#: php/class-RP-Batch-Removal.php
+msgid "Check the batch number."
+msgstr "Проверьте номер партии."
+
+#: php/class-RP-Batch-Removal.php
+msgid "A page belongs to several trees. Resolve its links before removal."
+msgstr "Страница связана с несколькими древами. Проверьте связи перед удалением."
+
+#: php/class-RP-Batch-Removal.php
+msgid "Could not read the tree."
+msgstr "Не удалось прочитать древо."
+
+#: php/class-RP-Batch-Removal.php
+msgid "Page removal stopped. Review the tree before continuing."
+msgstr "Удаление страниц остановлено. Проверьте древо перед продолжением."
+
+#: php/class-RP-Batch-Removal.php
+msgid "Access denied."
+msgstr "Доступ запрещён."

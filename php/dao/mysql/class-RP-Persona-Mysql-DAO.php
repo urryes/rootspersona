@@ -292,10 +292,8 @@ class Rootspersona_Persona_Mysql_Dao extends Rootspersona_Mysql_DAO
             "DELETE FROM rootspersona_source_repo WHERE source_batch_id = ?",
             "DELETE FROM rootspersona_name_cite WHERE name_id IN (SELECT name_id FROM rootspersona_indi_name WHERE indi_batch_id = ?)",
             "DELETE FROM rootspersona_name_note WHERE name_id IN (SELECT name_id FROM rootspersona_indi_name WHERE indi_batch_id = ?)",
+            "DELETE FROM rootspersona_name_name WHERE name_id IN (SELECT name_id FROM rootspersona_indi_name WHERE indi_batch_id = ?)",
             "DELETE FROM rootspersona_name_personal WHERE id IN (SELECT name_id FROM rootspersona_indi_name WHERE indi_batch_id = ?)",
-            "DELETE FROM rootspersona_name_cite WHERE name_id NOT IN (SELECT id FROM rootspersona_name_personal)",
-            "DELETE FROM rootspersona_name_name WHERE name_id NOT IN (SELECT id FROM rootspersona_name_personal)",
-            "DELETE FROM rootspersona_name_note WHERE name_id  NOT IN (SELECT id FROM rootspersona_name_personal)",
             "DELETE FROM rootspersona_event_note WHERE event_id IN (SELECT event_id FROM rootspersona_fam_event WHERE fam_batch_id = ?)",
             "DELETE FROM rootspersona_event_note WHERE event_id IN (SELECT event_id FROM rootspersona_indi_event WHERE indi_batch_id = ?)",
             "DELETE FROM rootspersona_event_cite WHERE event_id IN (SELECT event_id FROM rootspersona_fam_event WHERE fam_batch_id = ?)",
@@ -385,6 +383,11 @@ class Rootspersona_Persona_Mysql_Dao extends Rootspersona_Mysql_DAO
      * @param  $batchId
      * @return
      */
+    private function index_visibility_sql() {
+        $ids = Rootspersona_Persona_Helper::get_private_page_ids(Rootspersona_Persona_Helper::score_user());
+        return $ids ? ' AND ri.wp_page_id NOT IN (' . implode(',',array_map('absint',$ids)) . ')' : '';
+    }
+
     public function get_indexed_page_cnt($batch_id, $surname)
     {
         $sql = 'SELECT count(*)'
@@ -396,11 +399,16 @@ class Rootspersona_Persona_Mysql_Dao extends Rootspersona_Mysql_DAO
             . ((!empty($surname)) ? ' JOIN rootspersona_name_personal rnp ON rip.name_id = rnp.id' : '')
             . ' WHERE ri.batch_id = ? AND ri.wp_page_id IS NOT null'
             . ' AND rip.seq_nbr = 1'
-            . ((!empty($surname)) ? (" AND rnp.surname LIKE '" . esc_sql($surname) . "%'") : '')
+            . $this->index_visibility_sql()
+            . ((!empty($surname)) ? (" AND " . Rootspersona_Names::sort_sql() . " LIKE ?") : '')
             . " AND IFNULL(rio.privacy_code,'Def') != '"
             . Rootspersona_Persona_Helper::EXC . "'";
         $sql_query = new Rootspersona_Sql_Query($sql);
         $sql_query->set_number($batch_id);
+        if (!empty($surname)) {
+            global $wpdb;
+            $sql_query->set($wpdb->esc_like($surname) . '%');
+        }
         $cnt = $this->query_single_result($sql_query);
         return $cnt;
     }
@@ -435,15 +443,20 @@ class Rootspersona_Persona_Mysql_Dao extends Rootspersona_Mysql_DAO
             . ' JOIN rootspersona_name_personal rnp ON rip.name_id = rnp.id'
             . " WHERE ri.batch_id = ? AND ri.wp_page_id IS NOT null"
             . ' AND rip.seq_nbr = 1'
-            . ((!empty($surname)) ? (" AND rnp.surname LIKE '" . esc_sql($surname) . "%'") : '')
+            . $this->index_visibility_sql()
+            . ((!empty($surname)) ? (" AND " . Rootspersona_Names::sort_sql() . " LIKE ?") : '')
             . " AND IFNULL(rio.privacy_code,'Def') != '"
             . Rootspersona_Persona_Helper::EXC
-            . "' ORDER BY rnp.surname, rnp.given";
+            . "' ORDER BY " . Rootspersona_Names::sort_sql() . ", rnp.given, ri.id";
         if ("paginated" == $set) {
             $sql .= " LIMIT " . (($page - 1) * $per_page) . "," . $per_page;
         }
         $sql_query = new Rootspersona_Sql_Query($sql);
         $sql_query->set_number($batch_id);
+        if (!empty($surname)) {
+            global $wpdb;
+            $sql_query->set($wpdb->esc_like($surname) . '%');
+        }
         $rows = Rootspersona_Query_Executor::execute($sql_query);
         $persons = array();
         if ($rows > 0) {
@@ -584,6 +597,19 @@ class Rootspersona_Persona_Mysql_Dao extends Rootspersona_Mysql_DAO
         $sql_query->set($id);
         $sql_query->set_number($batch_id);
         return $this->query_single_result($sql_query);
+    }
+
+    public function get_primary_name_fields($id, $batch_id)
+    {
+        $query = new Rootspersona_Sql_Query(
+            'SELECT n.given, n.surname FROM rootspersona_indi_name i'
+            . ' JOIN rootspersona_name_personal n ON n.id = i.name_id'
+            . ' WHERE i.indi_id = ? AND i.indi_batch_id = ? AND i.seq_nbr = 1'
+        );
+        $query->set($id);
+        $query->set_number($batch_id);
+        $rows = Rootspersona_Query_Executor::execute($query);
+        return $rows[0] ?? null;
     }
 
     /**

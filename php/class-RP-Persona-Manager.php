@@ -99,7 +99,7 @@ class Rootspersona_Persona_Manager
                         }
                     }
                     $dao = Rootspersona_Dao_Factory::get_rp_persona_dao();
-                    $title = $dao->get_fullname($indi->id, $indi->batch_id);
+                    $title = Rootspersona_Names::person_title($indi->id, $indi->batch_id, $dao->get_fullname($indi->id, $indi->batch_id));
                     $photos = array();
                     foreach ((array) $indi->images as $index => $image) {
                         $n = $index + 1;

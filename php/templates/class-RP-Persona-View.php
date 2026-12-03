@@ -179,7 +179,7 @@ class Rootspersona_Persona_View {
 						$k = self::person( $kid, $options );
 						if ( $k ) {
 							$kids[] = $k;
-							if ( '' !== $k['id'] ) {
+							if ( ! $k['private'] && '' !== $k['id'] ) {
 								$seen_children[ $k['id'] ] = true;
 							}
 						}
@@ -198,8 +198,8 @@ class Rootspersona_Persona_View {
 		}
 
 		$view['counts'] = self::descendant_counts( (string) $persona->id, (string) $persona->batch_id );
-		if ( $view['counts']['children'] < count( $view['children'] ) ) {
-			$view['counts']['children'] = count( $view['children'] );
+		if ( $view['counts']['children'] < count( $seen_children ) ) {
+			$view['counts']['children'] = count( $seen_children );
 		}
 
 		return apply_filters( 'rootspersona_persona_view', $view, $persona, $options );
@@ -242,7 +242,7 @@ class Rootspersona_Persona_View {
 			'url'      => $url ? $url : '',
 			'years'    => ( $private || $hide_dates ) ? '' : self::lifespan( $p->birth_date, $p->death_date ),
 			'portrait' => $portrait,
-			'monogram' => self::monogram( '' !== $surname ? $surname : $name ),
+			'monogram' => $private ? '●' : self::monogram( trim( (string) $p->given ) ?: $name ),
 		);
 	}
 
@@ -277,8 +277,8 @@ class Rootspersona_Persona_View {
 	 * "1898 — ?" / "1923 — 2000" / "? — 1956"; empty when nothing is known.
 	 */
 	public static function lifespan( $birth, $death ) {
-		$b = self::year( $birth );
-		$d = self::year( $death );
+		$b = self::short_date( $birth );
+		$d = self::short_date( $death );
 		if ( '' === $b && '' === $d ) {
 			return '';
 		}
@@ -286,8 +286,17 @@ class Rootspersona_Persona_View {
 	}
 
 	/**
-	 * Last 3–4 digit number of a GEDCOM date ("ABT 1898", "10 AUG 1923").
+	 * Compact dates without discarding the qualifier or either end of a range.
 	 */
+	private static function short_date( $raw ) {
+		// Abbreviate ordinary Gregorian dates; retain ranges, calendars and free text intact.
+		$raw = trim( (string) $raw );
+		if ( preg_match( '/^(?:(ABT|BEF|AFT|EST|CAL)\s+)?(?:(?:\d{1,2}\s+)?(?:JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)\s+)?(\d{3,4})$/i', $raw, $m ) ) {
+			$raw = trim( $m[1] . ' ' . $m[2] );
+		}
+		return Rootspersona_Date::format( $raw );
+	}
+
 	public static function year( $raw ) {
 		$raw = preg_replace( '/@[^@]*@/', '', (string) $raw );
 		if ( preg_match_all( '/\b(\d{3,4})\b/', $raw, $m ) ) {
@@ -424,6 +433,8 @@ class Rootspersona_Persona_View {
 		}
 		$keys       = array( 'children', 'grandchildren', 'great_grandchildren' );
 		$generation = array( $id );
+		$score = Rootspersona_Persona_Helper::score_user();
+		$hidden = array_flip( Rootspersona_Persona_Helper::get_private_page_ids( $score ) );
 		$seen       = array( $id => true );
 		foreach ( $keys as $key ) {
 			$generation = array_slice( $generation, 0, 400 );
@@ -431,8 +442,9 @@ class Rootspersona_Persona_View {
 				break;
 			}
 			$marks = implode( ',', array_fill( 0, count( $generation ), '?' ) );
-			$sql   = 'SELECT DISTINCT rfc.child_id AS kid FROM rootspersona_fam rf'
+			$sql   = 'SELECT DISTINCT rfc.child_id AS kid, i.wp_page_id AS page FROM rootspersona_fam rf'
 				. ' JOIN rootspersona_fam_child rfc ON rfc.fam_id = rf.id AND rfc.fam_batch_id = rf.batch_id'
+				. ' JOIN rootspersona_indi i ON i.id = rfc.child_id AND i.batch_id = rf.batch_id'
 				. ' WHERE rf.batch_id = ? AND (rf.spouse1 IN (' . $marks . ') OR rf.spouse2 IN (' . $marks . '))';
 			$q = new Rootspersona_Sql_Query( $sql );
 			$q->set_number( $batch_id );
@@ -448,6 +460,9 @@ class Rootspersona_Persona_View {
 			}
 			$next = array();
 			foreach ( $rows as $r ) {
+				if ( isset( $hidden[ (int) $r['page'] ] ) || ( ! $r['page'] && Rootspersona_Persona_Helper::ADMIN !== $score ) ) {
+					continue;
+				}
 				$kid = (string) $r['kid'];
 				if ( '' !== $kid && ! isset( $seen[ $kid ] ) ) {
 					$seen[ $kid ] = true;

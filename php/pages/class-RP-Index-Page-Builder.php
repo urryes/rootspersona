@@ -33,8 +33,9 @@ class Rootspersona_Index_Page_Builder
             . " size='" . (int) $rows . "'>";
 
         foreach ($index AS $entry) {
+            list($surname, $given) = Rootspersona_Names::index_fields($entry->surname, $entry->given);
             $block .= "<option value='" . esc_attr( $entry->page ) . "'>"
-                . esc_html( $entry->surname ) . ', ' . esc_html( $entry->given )
+                . esc_html( $surname ) . ', ' . esc_html( $given )
                 . ($hide_dates == 1 ? ' ' : ('&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;('
                         . esc_html( Rootspersona_Date::format( $entry->birth_date ) ) . ' - '
                         . esc_html( Rootspersona_Date::format( $entry->death_date ) )) . ')')
@@ -74,9 +75,10 @@ class Rootspersona_Index_Page_Builder
             ? esc_attr( $options['index_odd_color'] ) : '#DDDDDD');
         $evenoddcolor = $evencolor;
         foreach ($index AS $persona) {
+            list($surname, $given) = Rootspersona_Names::index_fields($persona->surname, $persona->given);
             $block .= "<tr class='" . esc_attr( $evenodd ) . "'><td style='background-color:" . esc_attr( $evenoddcolor ) . "' class='surname'>"
-                . "<a href='" . esc_url( get_permalink( $persona->page ) ) . "'>" . esc_html( $persona->surname ?: $persona->given ) . "</a></td><td style='background-color:" . esc_attr( $evenoddcolor ) . "' class='given'>"
-                . esc_html( $persona->given ) . "</td><td style='background-color:" . esc_attr( $evenoddcolor ) . "' class='rp_dates'>"
+                . "<a href='" . esc_url( get_permalink( $persona->page ) ) . "'>" . esc_html( $surname ?: $given ) . "</a></td><td style='background-color:" . esc_attr( $evenoddcolor ) . "' class='given'>"
+                . esc_html( $given ) . "</td><td style='background-color:" . esc_attr( $evenoddcolor ) . "' class='rp_dates'>"
                 . ($hide_dates == 1 ? ' ' : (esc_html( Rootspersona_Date::format( $persona->birth_date ) ) . ' - '
                     . esc_html( Rootspersona_Date::format( $persona->death_date ) )))
                 . "</td></tr>";

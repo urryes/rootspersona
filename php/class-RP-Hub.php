@@ -61,10 +61,10 @@ class Rootspersona_Hub {
 	 * @return array
 	 */
 	public static function data() {
-		if ( isset( self::$data[ self::$batch ] ) ) {
-			return self::$data[ self::$batch ];
-		}
 		$score = Rootspersona_Persona_Helper::score_user();
+		if ( isset( self::$data[ self::$batch ][ $score ] ) ) {
+			return self::$data[ self::$batch ][ $score ];
+		}
 		$info  = get_option( Rootspersona_Search_Index::OPTION );
 		$ver   = is_array( $info ) && ! empty( $info['ver'] ) ? (int) $info['ver'] : 0;
 		$key   = self::CACHE . (int) $score . '_' . (int) self::$batch . '_' . $ver . '_' . get_locale();
@@ -74,7 +74,7 @@ class Rootspersona_Hub {
 			set_transient( $key, $data, 12 * HOUR_IN_SECONDS );
 		}
 		$data['member']               = $score > Rootspersona_Persona_Helper::GUEST;
-		self::$data[ self::$batch ] = $data;
+		self::$data[ self::$batch ][ $score ] = $data;
 		return $data;
 	}
 
@@ -498,8 +498,8 @@ class Rootspersona_Hub {
 
 	public static function shortcode_surnames( $atts ) {
 		self::use_batch( $atts );
-		$atts = shortcode_atts( array( 'count' => 0, 'batch' => 0 ), $atts, 'rootspersona_surnames' );
-		return self::wrap( self::surnames( max( 0, (int) $atts['count'] ) ) );
+		$atts = shortcode_atts( array( 'count' => 0, 'batch' => 0, 'order' => '' ), $atts, 'rootspersona_surnames' );
+		return self::wrap( self::surnames( max( 0, (int) $atts['count'] ), 'alpha' === $atts['order'] || ( '' === $atts['order'] && ! $atts['count'] ) ) );
 	}
 
 	public static function shortcode_places( $atts ) {
@@ -718,11 +718,13 @@ class Rootspersona_Hub {
 		self::$batch = 0;
 		$data         = self::build( Rootspersona_Persona_Helper::ADMIN );
 		$data['member'] = true;
-		self::$data[0] = $data;
-		$html         = self::today( max( 0, (int) $days ), '', 0 );
-		self::$data  = $saved;
-		self::$batch = $saved_batch;
-		return $html;
+		try {
+			self::$data[0][ Rootspersona_Persona_Helper::score_user() ] = $data;
+			return self::today( max( 0, (int) $days ), '', 0 );
+		} finally {
+			self::$data  = $saved;
+			self::$batch = $saved_batch;
+		}
 	}
 
 	/**
@@ -843,7 +845,7 @@ class Rootspersona_Hub {
 	/**
 	 * Families of the tree by surname.
 	 */
-	protected static function surnames( $count ) {
+	protected static function surnames( $count, $alphabetical = false ) {
 		$d = self::data();
 		if ( empty( $d['surnames'] ) ) {
 			return '';
@@ -854,6 +856,24 @@ class Rootspersona_Hub {
 			return '' !== $url ? '<a class="rp-hub__fam" href="' . esc_url( $url ) . '">' . $inner . '</a>' : '<span class="rp-hub__fam">' . $inner . '</span>';
 		};
 		$list = $count ? array_slice( $d['surnames'], 0, $count, true ) : $d['surnames'];
+		if ( $alphabetical ) {
+			$spanish = Rootspersona_Names::spanish();
+			$collator = class_exists( 'Collator' ) ? new Collator( $spanish ? 'es' : get_locale() ) : null;
+			$compare = static function ( $a, $b ) use ( $d, $spanish, $collator ) {
+				$x = Rootspersona_Names::sort_name( self::family_label( $a, $d['surname_labels'][ $a ] ?? null ), $spanish );
+				$y = Rootspersona_Names::sort_name( self::family_label( $b, $d['surname_labels'][ $b ] ?? null ), $spanish );
+				if ( $collator ) {
+					return $collator->compare( $x, $y ) ?: strcmp( $a, $b );
+				}
+				// Keep Spanish ñ after n even on hosts without PHP intl.
+				if ( $spanish ) {
+					$x = str_ireplace( array( 'ñ', 'Ñ' ), 'n{', $x );
+					$y = str_ireplace( array( 'ñ', 'Ñ' ), 'n{', $y );
+				}
+				return strnatcasecmp( mb_strtolower( remove_accents( $x ) ), mb_strtolower( remove_accents( $y ) ) ) ?: strcmp( $a, $b );
+			};
+			uksort( $list, $compare );
+		}
 		$html = '<div class="rp-hub__fams">';
 		foreach ( $list as $key => $n ) {
 			$html .= $chip( $key, $n );
@@ -862,7 +882,11 @@ class Rootspersona_Hub {
 		if ( $count && count( $d['surnames'] ) > $count ) {
 			/* translators: %d: number of surnames */
 			$html .= '<details class="rp-hub__all"><summary>' . esc_html( sprintf( __( 'All surnames (%d)', 'rootspersona' ), count( $d['surnames'] ) ) ) . '</summary><div class="rp-hub__fams">';
-			foreach ( array_slice( $d['surnames'], $count, null, true ) as $key => $n ) {
+			$remaining = array_slice( $d['surnames'], $count, null, true );
+			if ( $alphabetical ) {
+				uksort( $remaining, $compare );
+			}
+			foreach ( $remaining as $key => $n ) {
 				$html .= $chip( $key, $n );
 			}
 			$html .= '</div></details>';
