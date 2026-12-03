@@ -43,7 +43,7 @@ class Rootspersona_Book {
 	public static function admin_page() {
 		global $wpdb;
 		$batches = array_map( 'intval', (array) $wpdb->get_col( "SELECT DISTINCT batch_id FROM {$wpdb->prefix}rootspersona_indi ORDER BY batch_id" ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		echo '<div class="wrap"><h1>' . esc_html__( 'Family book', 'rootspersona' ) . '</h1>';
+		echo '<div class="wrap rp-admin">' . wp_kses_post( Rootspersona_Tools_Page_Builder::navigation( 'tools' ) ) . '<h1>' . esc_html__( 'Family book', 'rootspersona' ) . '</h1>';
 		echo '<p>' . esc_html__( 'A book of the descendants or the ancestors of one person: a chapter per generation, numbered people with their dates, places, biography and photo, marriages and children, and an index of names. It opens in a new tab; print it or save it as PDF from the browser (Print → Save as PDF).', 'rootspersona' ) . '</p>';
 		echo '<form method="get" action="' . esc_url( home_url( '/' ) ) . '" target="_blank"><input type="hidden" name="' . esc_attr( self::QUERY ) . '" value="1"/>';
 		echo '<table class="form-table" role="presentation">';

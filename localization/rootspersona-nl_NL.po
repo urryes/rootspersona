@@ -1355,3 +1355,51 @@ msgstr "Batch"
 #, php-format
 msgid "Birth year: %s"
 msgstr "Geboortejaar: %s"
+
+#: php/pages/class-RP-Tools-Page-Builder.php
+msgid "Tools"
+msgstr "Gereedschap"
+
+#: php/pages/class-RP-Tools-Page-Builder.php
+msgid "Settings"
+msgstr "Instellingen"
+
+#: php/pages/class-RP-Tools-Page-Builder.php
+msgid "Import a family tree"
+msgstr "Een stamboom importeren"
+
+#: php/pages/class-RP-Tools-Page-Builder.php
+msgid "Upload a GEDCOM file to add a tree or update an existing one."
+msgstr "Upload een GEDCOM-bestand om een stamboom toe te voegen of bij te werken."
+
+#: php/pages/class-RP-Tools-Page-Builder.php
+msgid "People and pages"
+msgstr "Personen en pagina’s"
+
+#: php/pages/class-RP-Tools-Page-Builder.php
+msgid "Charts and books"
+msgstr "Diagrammen en boeken"
+
+#: php/pages/class-RP-Tools-Page-Builder.php
+msgid "Tree maintenance"
+msgstr "Stamboom onderhouden"
+
+#: php/pages/class-RP-Upload-Page-Builder.php
+msgid "GEDCOM file"
+msgstr "GEDCOM-bestand"
+
+#: php/pages/class-RP-Upload-Page-Builder.php
+msgid "Use the same batch number to update an existing tree."
+msgstr "Gebruik hetzelfde batchnummer om een bestaande stamboom bij te werken."
+
+#: php/pages/class-RP-Upload-Page-Builder.php
+msgid "Server settings"
+msgstr "Serverinstellingen"
+
+#: php/pages/class-RP-Add-Page-Builder.php
+msgid "Apply"
+msgstr "Tonen"
+
+#: php/pages/class-RP-Tools-Page-Builder.php
+msgid "Documentation"
+msgstr "Documentatie"

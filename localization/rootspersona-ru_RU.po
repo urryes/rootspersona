@@ -40,7 +40,7 @@ msgstr "Добавить"
 
 #: php/pages/class-RP-Tools-Page-Builder.php:149
 msgid "Add Evidence Pages"
-msgstr "Добавить Страницы Данных"
+msgstr "Создать страницы источников"
 
 #: php/pages/class-RP-Tools-Page-Builder.php:131
 msgid "Add Individual"
@@ -48,7 +48,7 @@ msgstr "Добавить человека"
 
 #: php/pages/class-RP-Tools-Page-Builder.php:95
 msgid "Add Uploaded Persons"
-msgstr "Добавить Загруженные Персоны"
+msgstr "Создать страницы для загруженных персон"
 
 #: php/pages/class-RP-Tools-Page-Builder.php:152
 msgid "Add missing evidence pages."
@@ -314,7 +314,7 @@ msgstr "Вернуться"
 
 #: php/pages/class-RP-Tools-Page-Builder.php:164
 msgid "Review Excluded Persons"
-msgstr "Обзор Исключенных Персон"
+msgstr "Просмотреть исключённых персон"
 
 #: php/pages/class-RP-Evidence-Page-Builder.php:18
 msgid "Source"
@@ -350,7 +350,7 @@ msgstr "Загрузить"
 
 #: php/pages/class-RP-Tools-Page-Builder.php:183
 msgid "Validate persona Pages"
-msgstr "Проверить страницы Персоны"
+msgstr "Проверить страницы персон"
 
 #: php/pages/class-RP-Upload-Page-Builder.php:121
 msgid "You may change the above values in the php.ini file"
@@ -4787,3 +4787,51 @@ msgstr "Доступ запрещён."
 #, php-format
 msgid "Birth year: %s"
 msgstr "Год рождения: %s"
+
+#: php/pages/class-RP-Tools-Page-Builder.php
+msgid "Tools"
+msgstr "Инструменты"
+
+#: php/pages/class-RP-Tools-Page-Builder.php
+msgid "Settings"
+msgstr "Настройки"
+
+#: php/pages/class-RP-Tools-Page-Builder.php
+msgid "Import a family tree"
+msgstr "Импорт семейного древа"
+
+#: php/pages/class-RP-Tools-Page-Builder.php
+msgid "Upload a GEDCOM file to add a tree or update an existing one."
+msgstr "Загрузите файл GEDCOM, чтобы добавить древо или обновить существующее."
+
+#: php/pages/class-RP-Tools-Page-Builder.php
+msgid "People and pages"
+msgstr "Персоны и страницы"
+
+#: php/pages/class-RP-Tools-Page-Builder.php
+msgid "Charts and books"
+msgstr "Схемы и книги"
+
+#: php/pages/class-RP-Tools-Page-Builder.php
+msgid "Tree maintenance"
+msgstr "Обслуживание древа"
+
+#: php/pages/class-RP-Upload-Page-Builder.php
+msgid "GEDCOM file"
+msgstr "Файл GEDCOM"
+
+#: php/pages/class-RP-Upload-Page-Builder.php
+msgid "Use the same batch number to update an existing tree."
+msgstr "Для обновления древа укажите тот же номер партии, что и при первом импорте."
+
+#: php/pages/class-RP-Upload-Page-Builder.php
+msgid "Server settings"
+msgstr "Параметры сервера"
+
+#: php/pages/class-RP-Add-Page-Builder.php
+msgid "Apply"
+msgstr "Показать"
+
+#: php/pages/class-RP-Tools-Page-Builder.php
+msgid "Documentation"
+msgstr "Документация"

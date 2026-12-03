@@ -1,272 +1,80 @@
 <?php
-if ( ! defined( 'ABSPATH' ) ) {
-	exit;
-}
+defined( 'ABSPATH' ) || exit;
 
-class Rootspersona_Tools_Page_Builder
-{
+class Rootspersona_Tools_Page_Builder {
+    const hover = '';
 
-    CONST hover = '';
-
-    /**
-     *
-     * @param array $options
-     */
-    function build($options, $batch_ids)
-    {
-
-        $isSOR = ($options['is_system_of_record'] == '1' ? true : false);
-        $block = "<div class='wrap'>";
-
-        $banner = esc_url( plugin_dir_url( dirname( __DIR__, 2 ) . '/rootspersona.php' ) . 'images/bannerstartwithwp.png' );
-        $block .= "<div class='wrap'><a href='https://rootspersona.com'><img src='" . $banner . "' alt=''/></a>"
-            . "<div style='padding-left:10px;padding-top:5px;font-size:larger;'>Version " . esc_html( $options['version'] );
-
-        $block .= "</div><table class='form-table'>";
-
-        $block .= $this->get_setup();
-        $block .= $this->get_upload();
-        $block .= $this->get_photos();
-        $block .= $this->get_export();
-        $block .= $this->get_chart();
-        $block .= $this->get_add();
-        $block .= $this->get_sync_titles_from_db();
-        if ($isSOR) {
-            $block .= $this->get_add_indi();
+    public static function navigation( $current ) {
+        if ( ! current_user_can( 'manage_options' ) ) {
+            return '<div class="rp-admin-bar"><span class="rp-brand">RootsPersona</span></div>';
         }
-        $block .= $this->get_evidence();
-        $block .= $this->get_excluded();
-        $block .= $this->get_validate();
-        $block .= $this->get_delete();
-        //$block .=  $this->get_conversion();
-
-        $block .= "</table>" . $this->get_secondary($batch_ids)
-            . "<span class='rp_hoverbutton' style='background-position: -1000px -1000px;'></span>"
-            . "<span class='rp_clickbutton' style='background-position: -1000px -1000px;'></span>"
-            . "</div>";
-        return $block;
-    }
-
-    function get_setup()
-    {
-        return "<tr style='vertical-align: top'>"
-            . "<td style='width:200px;'><div class='rp_linkbutton'><a href='"
-            . esc_url( Rootspersona_Wizard::url() ) . "'>"
-            . esc_html__( 'Setup wizard', 'rootspersona' ) . "</a></div></td>"
-            . "<td style='vertical-align:middle'>"
-            . esc_html__( 'Step by step from a GEDCOM file (or a demo family) to a family tree website: pages, privacy, photos, a front page and search.', 'rootspersona' )
-            . "</td></tr>";
-    }
-
-    function get_upload()
-    {
-        $block = "<tr style='vertical-align: top'>"
-            . "<td style='width:200px;'><div class='rp_linkbutton'><a href='"
-            . esc_url( admin_url('/tools.php?page=rootsPersona_tools&rootspage=upload') ) . "'>"
-
-            . __('Upload GEDCOM', 'rootspersona') . "</a></div></td>"
-            . "<td style='vertical-align:middle'>"
-            . __( 'Upload or re-upload a GEDCOM file. Use the same Batch Id as your existing tree so records are merged into the database (duplicates update). After a re-upload, open “Sync page titles from database” if page titles are out of date.', 'rootspersona' )
-            . "</td></tr>";
-        return $block;
-    }
-
-    function get_photos()
-    {
-        return "<tr style='vertical-align: top'>"
-            . "<td style='width:200px;'><div class='rp_linkbutton'><a href='"
-            . esc_url( admin_url( '/tools.php?page=rootsPersona_tools&rootspage=photos' ) ) . "'>"
-            . esc_html__( 'Upload photos', 'rootspersona' ) . "</a></div></td>"
-            . "<td style='vertical-align:middle'>"
-            . esc_html__( 'Choose the folder with the photos your genealogy program links to people: they go to the media library and onto the persona pages.', 'rootspersona' )
-            . "</td></tr>";
-    }
-
-    function get_export()
-    {
-        return "<tr style='vertical-align: top'>"
-            . "<td style='width:200px;'><div class='rp_linkbutton'><a href='"
-            . esc_url( admin_url( '/tools.php?page=rootsPersona_tools&rootspage=export' ) ) . "'>"
-            . esc_html__( 'Export GEDCOM', 'rootspersona' ) . "</a></div></td>"
-            . "<td style='vertical-align:middle'>"
-            . esc_html__( 'Download the tree as a GEDCOM file: a backup, or a copy for relatives and other genealogy programs (optionally without living and private people).', 'rootspersona' )
-            . "</td></tr>";
-    }
-
-    function get_chart()
-    {
-        return "<tr style='vertical-align: top'>"
-            . "<td style='width:200px;'><div class='rp_linkbutton'><a href='"
-            . esc_url( admin_url( '/tools.php?page=rootsPersona_tools&rootspage=chart' ) ) . "'>"
-            . esc_html__( 'Tree chart', 'rootspersona' ) . "</a></div></td>"
-            . "<td style='vertical-align:middle'>"
-            . esc_html__( 'Upload the SVG chart of the whole tree drawn by your genealogy program: its people become links to their pages, and the chart is shown with zoom and search.', 'rootspersona' )
-            . "</td></tr>"
-            . "<tr style='vertical-align: top'>"
-            . "<td style='width:200px;'><div class='rp_linkbutton'><a href='"
-            . esc_url( admin_url( '/tools.php?page=rootsPersona_tools&rootspage=chartdraw' ) ) . "'>"
-            . esc_html__( 'Draw the tree chart', 'rootspersona' ) . "</a></div></td>"
-            . "<td style='vertical-align:middle'>"
-            . esc_html__( 'Draws a chart of the whole tree from the uploaded GEDCOM file: from the bottom up, from the oldest ancestors to the youngest generation. Every person has a link to their page. A chart uploaded as an SVG file is not affected.', 'rootspersona' )
-            . "</td></tr>";
-    }
-
-    function get_add()
-    {
-        $block = "<tr style='vertical-align: top'>"
-            . "<td style='width:200px;'><div class='rp_linkbutton'><a href='"
-            . esc_url( admin_url('/tools.php?page=rootsPersona_tools&rootspage=create') ) . "'>"
-
-            . __('Add Uploaded Persons', 'rootspersona')
-            . "</a></div></td>"
-            . "<td style='vertical-align:middle'>"
-            . __( 'Lists only people who do not have a WordPress page yet. If everyone already has a page, the list is empty — that is normal. Re-uploading GEDCOM still updates the database; use “Sync page titles from database” to refresh titles.', 'rootspersona' )
-            . "</td></tr>";
-        return $block;
-    }
-
-    /**
-     * Push current DB primary names to WP page titles (after GEDCOM re-import).
-     */
-    function get_sync_titles_from_db() {
-        $fallback = wp_nonce_url(
-            admin_url( '/tools.php?page=rootsPersona_tools&rootspage=util&utilityAction=syncPersonaDbToPages&batch_id=1' ),
-            'rootspersona_utility_action'
+        $tools = admin_url( 'tools.php?page=rootsPersona_tools' );
+        $settings = admin_url( 'options-general.php?page=rootsPersona' );
+        $links = array(
+            'tools' => array( $tools, __( 'Tools', 'rootspersona' ) ),
+            'settings' => array( $settings, __( 'Settings', 'rootspersona' ) ),
         );
-        $block    = "<tr style='vertical-align: top'>"
-            . "<td style='width:200px;'>"
-            . "<a href='" . esc_url( $fallback ) . "' class='rp_linkbutton' id='rp_sync_titles' name='rp_sync_titles' data-rp-admin-url='" . esc_attr( admin_url() ) . "'" . Rootspersona_Tools_Page_Builder::hover . '>'
-            . esc_html__( 'Sync page titles from database', 'rootspersona' )
-            . '</a></td>'
-            . "<td style='vertical-align:middle'>"
-            . esc_html__( 'Run after re-uploading a GEDCOM (same Batch Id): updates each persona page title and expected_name meta from the genealogy database. Choose batch via “Process” if not 1.', 'rootspersona' )
-            . '</td></tr>';
-        return $block;
-    }
-
-    function get_add_indi()
-    {
-        $edit_page = admin_url('/tools.php?page=rootsPersona_tools&rootspage=edit')
-            . "&action=edit";
-
-        $block = "<tr style='vertical-align: top'>"
-            . "<td style='width:200px;'><div class='rp_linkbutton'>"
-            . "<a href='" . esc_url( wp_nonce_url( $edit_page, 'rootspersona_edit_persona_nonce' ) ) . "'>"
-
-            . esc_html__( 'Add Individual', 'rootspersona' )
-            . "</a></div></td>"
-            . "<td style='vertical-align:middle'>"
-            . esc_html__( 'If rootspersona is set as the System of record, this screenallows you to add a  new individual from scratch.', 'rootspersona' )
-            . "</td></tr>";
-        return $block;
-    }
-
-    function get_evidence()
-    {
-        $admin = admin_url();
-        $fallback = wp_nonce_url(
-            admin_url( '/tools.php?page=rootsPersona_tools&rootspage=util&utilityAction=evidence&batch_id=1' ),
-            'rootspersona_utility_action'
-        );
-        $block = "<tr style='vertical-align: top'>"
-            . "<td style='width:200px;'>"
-            . "<a href='" . esc_url( $fallback ) . "' class='rp_linkbutton' id='evidence' name='evidence' data-rp-admin-url='" . esc_attr( $admin ) . "'" . Rootspersona_Tools_Page_Builder::hover . ">"
-            . esc_html__( 'Add Evidence Pages', 'rootspersona' ) . "</a></td>"
-            . "<td style='vertical-align:middle'>";
-
-        $block .= "<span id='batchlabel'>" . esc_html__( 'Add missing evidence pages.', 'rootspersona' )
-            . "</span></td></tr>";
-        return $block;
-    }
-
-    function get_excluded()
-    {
-        $admin = admin_url();
-        $fallback = admin_url( '/tools.php?page=rootsPersona_tools&rootspage=include&batch_id=1' );
-        $block = "<tr style='vertical-align: top'>"
-            . "<td style='width:200px;'>"
-            . "<a href='" . esc_url( $fallback ) . "' class='rp_linkbutton' id='review' name='review' data-rp-admin-url='" . esc_attr( $admin ) . "'" . Rootspersona_Tools_Page_Builder::hover . ">"
-            . esc_html__( 'Review Excluded Persons', 'rootspersona' ) . "</a></td>"
-            . "<td style='vertical-align:middle'>";
-
-        $block .= "<span id='batchlabel'>"
-            . esc_html__( 'Review people you have previous excluded, and include the ones you select.', 'rootspersona' )
-            . "</span></td></tr>";
-        return $block;
-    }
-
-    function get_validate()
-    {
-        $admin = admin_url();
-        $fallback = wp_nonce_url(
-            admin_url( '/tools.php?page=rootsPersona_tools&rootspage=util&utilityAction=validatePages&batch_id=1' ),
-            'rootspersona_utility_action'
-        );
-        $block = "<tr style='vertical-align: top'>"
-            . "<td style='width:200px;'>"
-            . "<a href='" . esc_url( $fallback ) . "' class='rp_linkbutton' id='validate' name='validate' data-rp-admin-url='" . esc_attr( $admin ) . "'" . Rootspersona_Tools_Page_Builder::hover . ">"
-            . esc_html__( 'Validate persona Pages', 'rootspersona' ) . "</a></td>"
-            . "<td style='vertical-align:middle'>";
-
-        $block .= "<span id='batchlabel'>";
-        /* translators: 1: context (e.g. persona), 2: shortcode name. Keep {{1}} and {{2}} as-is in translations. */
-        $msg = __( 'Identify orphaned {{1}} pages. Includes all pages with {{2}} shortcode and no reference in the database, or reference in the database with no corresponding page.', 'rootspersona' );
-        $block .= esc_html( str_replace( array( '{{1}}', '{{2}}' ), array( 'persona', '[rootsPersona/]' ), $msg ) )
-            . esc_html__( 'Will also identify/sync pages with the wrong parent page assigned.', 'rootspersona' )
-            . "</span></td></tr>";
-        return $block;
-    }
-
-    function get_delete()
-    {
-        $fallback = wp_nonce_url(
-            admin_url( '/tools.php?page=rootsPersona_tools&rootspage=util&utilityAction=delete' ),
-            'rootspersona_utility_action'
-        );
-        $block = "<tr style='vertical-align: top'>"
-            . "<td style='width:200px;'>"
-            . "<a href='" . esc_url( $fallback ) . "' class='rp_linkbutton' id='rp-batch-removal'" . Rootspersona_Tools_Page_Builder::hover . ">"
-            . esc_html__( 'Remove a tree or its pages', 'rootspersona' ) . "</a></td>"
-            . "<td style='vertical-align:middle'>";
-
-        $block .= "<span id='batchlabel'>";
-        $block .= esc_html__( 'Type the batch number to confirm', 'rootspersona' ) . "</span></td></tr>";
-        return $block;
-    }
-
-    function get_secondary($batch_ids)
-    {
-        $default = count($batch_ids) > 0 ? $batch_ids[0] : '1';
-
-        $s = count($batch_ids) <= 1 ? '2' : '4';
-
-        $block = '';
-
-
-        $block .= "<div id='batchspan' style='background-color:#DDDDDD;width:35em;padding:5px;display:none;overflow:hidden;border:solid blue 2px;'>"
-            . "<label class='label8' style='font-weight:bold;' for='batch_id'>Select Batch Id:</label>"
-            . "<input type='text' name='batch_id' id='batch_id' size='6' value='" . esc_attr( $default ) . "' />"
-            . "<input type='button' hidefocus='1' value='&#9660;' class='js-rp-toggle-batch'"
-            . " style='height:13px;width:13px;font-family:helvetica;padding:2px;'>"
-
-            . "<input style='margin-left:0.5em;' id='process_button' name='process_button' type='button' value='Process'>"
-            . "<input type='button' value='Cancel' class='js-rp-cancel-batch'>"
-
-            . "<span style='display:inline-block;width:12em;font-weight:bold;font-size:smaller;font-style:italic;color:red;margin-left:10px;'>"
-            . "Only change if you have segregated data.</span>"
-            . "<br/><span id='batch_ids_span' name='batch_ids_span' style='display:none;overflow:hidden;margin:-4px 0px 0px 0px;'>"
-            . "<label class='label8' for='batch_ids'>&nbsp;</label>"
-            . "<select id='batch_ids' name='batch_ids' style='width:7.6em;z-index:4;'"
-            . " size='" . (int) $s . "'>";
-
-        foreach ($batch_ids as $id) {
-            $selected = $id == $default ? 'selected' : '';
-            $block .= "<option value='" . esc_attr( $id ) . "' $selected>" . esc_html( $id ) . "&nbsp;&nbsp;</option>";
+        $html = '<div class="rp-admin-bar"><a class="rp-brand" href="' . esc_url( $tools ) . '"><span class="dashicons dashicons-networking" aria-hidden="true"></span>RootsPersona</a>'
+            . '<nav aria-label="RootsPersona">';
+        foreach ( $links as $key => $link ) {
+            $html .= '<a' . ( $current === $key ? ' aria-current="page"' : '' ) . ' href="' . esc_url( $link[0] ) . '">' . esc_html( $link[1] ) . '</a>';
         }
+        /* translators: %s: installed RootsPersona plugin version. */
+        $version = sprintf( __( 'Version %s', 'rootspersona' ), ROOTSPERSONA_VERSION );
+        return $html . '</nav><a class="rp-support" href="https://rootspersona.org/">' . esc_html__( 'Documentation', 'rootspersona' ) . '</a><span class="rp-version">' . esc_html( $version ) . '</span></div>';
+    }
 
-        $block .= "</select></span>"
-            . "</div>";
+    private static function row( $title, $url, $icon ) {
+        return '<a class="rp-tool-row" href="' . esc_url( $url ) . '"><span class="dashicons dashicons-' . esc_attr( $icon ) . '" aria-hidden="true"></span><span>' . esc_html( $title ) . '</span><span class="dashicons dashicons-arrow-right-alt2" aria-hidden="true"></span></a>';
+    }
 
-        return $block;
+    private static function batch_action( $action, $label, $batches ) {
+        $review = 'include' === $action;
+        $html = '<details class="rp-batch-action"><summary>' . esc_html( $label ) . '</summary><form method="get" action="' . esc_url( admin_url( 'tools.php' ) ) . '">'
+            . '<input type="hidden" name="page" value="rootsPersona_tools"><input type="hidden" name="rootspage" value="' . ( $review ? 'include' : 'util' ) . '">';
+        if ( ! $review ) {
+            $html .= '<input type="hidden" name="utilityAction" value="' . esc_attr( $action ) . '"><input type="hidden" name="_wpnonce" value="' . esc_attr( wp_create_nonce( 'rootspersona_utility_action' ) ) . '">';
+        }
+        $html .= '<label>' . esc_html__( 'Batch', 'rootspersona' ) . ' <select name="batch_id">';
+        foreach ( $batches as $batch ) {
+            $html .= '<option value="' . esc_attr( $batch ) . '">' . esc_html( $batch ) . '</option>';
+        }
+        return $html . '</select></label><button class="button" type="submit">' . esc_html( $label ) . '</button></form></details>';
+    }
+
+    public function build( $options, $batch_ids ) {
+        $base = admin_url( 'tools.php?page=rootsPersona_tools' );
+        $html = '<div class="wrap rp-admin rp-dashboard">' . self::navigation( 'tools' )
+            . '<h1>' . esc_html__( 'RootsPersona tools', 'rootspersona' ) . '</h1>'
+            . '<section class="rp-import-hero"><div><h2>' . esc_html__( 'Import a family tree', 'rootspersona' ) . '</h2>'
+            . '<p>' . esc_html__( 'Upload a GEDCOM file to add a tree or update an existing one.', 'rootspersona' ) . '</p></div>'
+            . '<div class="rp-hero-actions"><a class="button button-primary" href="' . esc_url( add_query_arg( 'rootspage', 'upload', $base ) ) . '">' . esc_html__( 'Upload GEDCOM', 'rootspersona' ) . '</a>'
+            . '<a href="' . esc_url( Rootspersona_Wizard::url() ) . '">' . esc_html__( 'Setup wizard', 'rootspersona' ) . '</a></div></section>'
+            . '<div class="rp-tool-grid"><section class="rp-tool-group"><h2>' . esc_html__( 'People and pages', 'rootspersona' ) . '</h2>';
+
+        $html .= self::row( __( 'Add Uploaded Persons', 'rootspersona' ), add_query_arg( 'rootspage', 'create', $base ), 'admin-users' );
+        if ( ! empty( $options['is_system_of_record'] ) && '1' === (string) $options['is_system_of_record'] ) {
+            $html .= self::row( __( 'Add Individual', 'rootspersona' ), wp_nonce_url( add_query_arg( array( 'rootspage' => 'edit', 'action' => 'edit' ), $base ), 'rootspersona_edit_persona_nonce' ), 'plus-alt2' );
+        }
+        $html .= self::row( __( 'Upload photos', 'rootspersona' ), add_query_arg( 'rootspage', 'photos', $base ), 'format-gallery' )
+            . self::row( __( 'Export GEDCOM', 'rootspersona' ), add_query_arg( 'rootspage', 'export', $base ), 'download' )
+            . '</section><section class="rp-tool-group"><h2>' . esc_html__( 'Charts and books', 'rootspersona' ) . '</h2>'
+            . self::row( __( 'Draw the tree chart', 'rootspersona' ), add_query_arg( 'rootspage', 'chartdraw', $base ), 'networking' )
+            . self::row( __( 'Tree chart', 'rootspersona' ) . ' (SVG)', add_query_arg( 'rootspage', 'chart', $base ), 'media-document' );
+        if ( current_user_can( 'edit_pages' ) ) {
+            $html .= self::row( __( 'Family book', 'rootspersona' ), admin_url( 'tools.php?page=rootspersona-book' ), 'book-alt' );
+        }
+        $html .= '</section></div><section class="rp-tool-group rp-maintenance"><h2>' . esc_html__( 'Tree maintenance', 'rootspersona' ) . '</h2>';
+        $batch_ids = $batch_ids ?: array( 1 );
+        foreach ( array(
+            'syncPersonaDbToPages' => __( 'Sync page titles from database', 'rootspersona' ),
+            'evidence' => __( 'Add Evidence Pages', 'rootspersona' ),
+            'include' => __( 'Review Excluded Persons', 'rootspersona' ),
+            'validatePages' => __( 'Validate persona Pages', 'rootspersona' ),
+        ) as $action => $label ) {
+            $html .= self::batch_action( $action, $label, $batch_ids );
+        }
+        $remove = wp_nonce_url( add_query_arg( array( 'rootspage' => 'util', 'utilityAction' => 'delete' ), $base ), 'rootspersona_utility_action' );
+        return $html . '</section><div class="rp-remove-link">' . self::row( __( 'Remove a tree or its pages', 'rootspersona' ), $remove, 'trash' ) . '</div></div>';
     }
 }

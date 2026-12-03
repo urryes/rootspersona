@@ -4756,3 +4756,51 @@ msgstr ""
 #, php-format
 msgid "Birth year: %s"
 msgstr ""
+
+#: php/pages/class-RP-Tools-Page-Builder.php
+msgid "Tools"
+msgstr ""
+
+#: php/pages/class-RP-Tools-Page-Builder.php
+msgid "Settings"
+msgstr ""
+
+#: php/pages/class-RP-Tools-Page-Builder.php
+msgid "Import a family tree"
+msgstr ""
+
+#: php/pages/class-RP-Tools-Page-Builder.php
+msgid "Upload a GEDCOM file to add a tree or update an existing one."
+msgstr ""
+
+#: php/pages/class-RP-Tools-Page-Builder.php
+msgid "People and pages"
+msgstr ""
+
+#: php/pages/class-RP-Tools-Page-Builder.php
+msgid "Charts and books"
+msgstr ""
+
+#: php/pages/class-RP-Tools-Page-Builder.php
+msgid "Tree maintenance"
+msgstr ""
+
+#: php/pages/class-RP-Upload-Page-Builder.php
+msgid "GEDCOM file"
+msgstr ""
+
+#: php/pages/class-RP-Upload-Page-Builder.php
+msgid "Use the same batch number to update an existing tree."
+msgstr ""
+
+#: php/pages/class-RP-Upload-Page-Builder.php
+msgid "Server settings"
+msgstr ""
+
+#: php/pages/class-RP-Add-Page-Builder.php
+msgid "Apply"
+msgstr ""
+
+#: php/pages/class-RP-Tools-Page-Builder.php
+msgid "Documentation"
+msgstr ""

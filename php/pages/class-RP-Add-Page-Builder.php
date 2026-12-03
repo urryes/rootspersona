@@ -18,58 +18,36 @@ class Rootspersona_Add_Page_Builder
     {
         $default = count($batch_ids) > 0 ? $batch_ids[0] : '1';
         if (count($batch_ids) == 0) $batch_ids[0] = $default;
-        $s = count($batch_ids) <= 1 ? '2' : '4';
 
-        $block = "<div style='overflow:hidden;width:60%;margin:40px;'><div class='personBanner'>&#160;</div>";
+        $block = '<h1>' . esc_html__( 'Add Uploaded Persons', 'rootspersona' ) . '</h1><div class="rp-work-panel">';
         if (count($persons) == 0 && $msg === '') {
-            $sync_url = esc_url( admin_url( 'tools.php?page=rootsPersona_tools&rootspage=util&utilityAction=syncPersonaDbToPages&batch_id=' . rawurlencode( (string) $default ) ) );
+            $sync_url = wp_nonce_url( admin_url( 'tools.php?page=rootsPersona_tools&rootspage=util&utilityAction=syncPersonaDbToPages&batch_id=' . rawurlencode( (string) $default ) ), 'rootspersona_utility_action' );
             $block   .= "<br/><div style='text-align:left;padding:12px;border:1px solid #c3c4c7;background:#f6f7f7;max-width:42em;margin:0 auto;'>"
                 . '<strong>' . esc_html__( 'No one is waiting for a new page.', 'rootspersona' ) . '</strong> '
                 . esc_html__( 'This list only shows people without a linked WordPress page. If you re-uploaded a GEDCOM, the database was still updated for the same Batch Id — use Tools → Sync page titles from database to refresh page titles.', 'rootspersona' )
                 . ' <a href="' . $sync_url . '">' . esc_html__( 'Open sync now', 'rootspersona' ) . '</a>.</div>';
         }
-        $block .= "<form id='rp-add-pages-form' action='" . esc_url( $action ) . "' method='POST'>"
-            . wp_nonce_field('rootspersona_add_page_nonce', '_wpnonce', true, false)
-            . "<div style='overflow:hidden;margin:10px;'>"
-            . "<label class='label4' for='batch_id'>Batch Id:</label>"
-            . "<input type='text' name='batch_id' id='batch_id' size='6' value='" . esc_attr( $default ) . "'/>"
-            . "<input type='button' hidefocus='1' value='&#9660;' class='js-rp-toggle-batch'"
-            . " style='height:13px;width:13px;font-family:helvetica;padding:2px;'>"
-
-            . "<br/><label class='label4' for='batch_id'>&nbsp;</label>"
-            . "<span  id='batch_ids_span' name='batch_ids_span' style='display:none;overflow:hidden;margin:-3px 0px 0px 0px;'>"
-            . "<select id='batch_ids' name='batch_ids' style='width:7.6em;z-index:1;'"
-            . " size='" . (int) $s . "'>";
-
-        foreach ($batch_ids as $id) {
-            $selected = $id == $default ? 'selected' : '';
-            $block .= "<option value='" . esc_attr( $id ) . "' $selected>" . esc_html( $id ) . "&nbsp;&nbsp;</option>";
+        $block .= '<form method="get" class="rp-batch-switch" action="' . esc_url( admin_url( 'tools.php' ) ) . '">'
+            . '<input type="hidden" name="page" value="rootsPersona_tools"><input type="hidden" name="rootspage" value="create">'
+            . '<label for="rp-page-batch">' . esc_html__( 'Batch', 'rootspersona' ) . '</label> <select id="rp-page-batch" name="batch_id">';
+        foreach ( $batch_ids as $id ) {
+            $block .= '<option value="' . esc_attr( $id ) . '"' . selected( $id, $default, false ) . '>' . esc_html( $id ) . '</option>';
         }
-
-        $block .= "</select></span></div>";
-
-        $cnt = count($persons);
-        $height = ($cnt > 10 ? '40em' : ($cnt > 0 ? '15em' : '5em;'));
-        $w = count($persons) == 0 ? 'width:13em;' : '';
-        $size = $cnt > 0 ? min( max( $cnt, 10 ), 25 ) : 5;
-        $block .= "<table style='border-style:none;'><tbody><tr><td>"
-            . "<select multiple name='persons[]' id='persons' size='" . (int) $size . "' style='height:" . esc_attr( $height ) . ";" . esc_attr( $w ) . "'>";
-        $cnt = count($persons);
+        $block .= '</select> <button type="submit" class="button">' . esc_html__( 'Apply', 'rootspersona' ) . '</button></form>';
+        $cnt = count( $persons );
+        $size = max( 4, min( $cnt, 15 ) );
+        $block .= "<form id='rp-add-pages-form' action='" . esc_url( $action ) . "' method='POST'>"
+            . wp_nonce_field( 'rootspersona_add_page_nonce', '_wpnonce', true, false )
+            . '<input type="hidden" name="batch_id" value="' . esc_attr( $default ) . '">'
+            . '<select multiple name="persons[]" id="persons" aria-label="' . esc_attr__( 'Add Uploaded Persons', 'rootspersona' ) . '" size="' . (int) $size . '">';
         for ($i = 0; $i < $cnt; $i++) {
             $opt_value = esc_attr( self::option_value( $persons[$i] ) );
             $opt_text  = esc_html( self::option_label( $persons[$i] ) );
             $block .= "<option value='" . $opt_value . "'>" . $opt_text . "</option>";
         }
-        $block .= "</select></td>"
-            . "</tr><tr><td>"
-            . "<div id='rp-add-pages-msg' style='text-align:left;max-height:20em;overflow:auto;'>"
-            . wp_kses( $msg, array( 'br' => array() ) ) . "</div>"
-            . "<br/><input type='submit' class='js-rp-submit-loading' name='submitAddPageForm' value='"
-            . __('Add', 'rootspersona') . "'/>"
-            . "&#160;&#160;<input type='reset' name='reset' value='"
-            . __('Reset', 'rootspersona') . "'/>"
-            . "</td></tr></tbody></table><br/><br/><div class='personBanner'><br/></div>"
-            . "</form></div>";
+        $block .= '</select><div id="rp-add-pages-msg" aria-live="polite">' . wp_kses( $msg, array( 'br' => array() ) ) . '</div>'
+            . "<p><input type='submit' class='button button-primary' name='submitAddPageForm' value='" . esc_attr__( 'Add', 'rootspersona' ) . "'/> "
+            . "<input type='reset' class='button' name='reset' value='" . esc_attr__( 'Reset', 'rootspersona' ) . "'/></p></form></div>";
 
         return $block;
     }

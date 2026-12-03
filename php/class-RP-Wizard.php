@@ -129,7 +129,7 @@ class Rootspersona_Wizard {
 		$batch = self::batch();
 		wp_enqueue_style( 'rootspersona-wizard', plugins_url( 'css/rootspersona-wizard.css', ROOTSPERSONA_PLUGIN_FILE ), array(), (string) filemtime( plugin_dir_path( ROOTSPERSONA_PLUGIN_FILE ) . 'css/rootspersona-wizard.css' ) );
 
-		echo '<div class="wrap rp-wizard"><h1>' . esc_html__( 'Set up your family tree', 'rootspersona' ) . '</h1><ol class="rp-wizard__steps">';
+		echo '<div class="wrap rp-admin rp-wizard">' . wp_kses_post( Rootspersona_Tools_Page_Builder::navigation( 'tools' ) ) . '<h1>' . esc_html__( 'Set up your family tree', 'rootspersona' ) . '</h1><ol class="rp-wizard__steps">';
 		$passed = true;
 		foreach ( $steps as $key => $label ) {
 			if ( $key === $step ) {

@@ -19,8 +19,9 @@ class Rootspersona_Option_Page_Builder
 		if ( ! is_array( $options ) ) {
 			$options = array();
 		}
-		echo "<div class='wrap rp-settings'>";
-		$this->header( $options );
+		echo "<div class='wrap rp-admin rp-settings'>";
+		echo wp_kses_post( Rootspersona_Tools_Page_Builder::navigation( 'settings' ) );
+		echo '<h1>' . esc_html__( 'Settings', 'rootspersona' ) . '</h1>';
 
 		echo '<form method="post" action="' . esc_url( admin_url( 'options.php' ) ) . '">';
 		// Nonce + hidden option_page must be inside the form before any submit.
@@ -56,21 +57,6 @@ class Rootspersona_Option_Page_Builder
 
 		submit_button();
 		echo '</form></div>';
-	}
-
-	/**
-	 * Logo and version.
-	 */
-	private function header( $options ) {
-		$banner = isset( $options['plugin_url'] )
-			? trailingslashit( $options['plugin_url'] ) . 'images/bannerstartwithwp.png'
-			: plugins_url( 'images/bannerstartwithwp.png', ROOTSPERSONA_PLUGIN_FILE );
-		echo "<h1 class='screen-reader-text'>RootsPersona</h1>";
-		echo "<div class='rp-settings__head'>";
-		echo "<a href='https://rootspersona.com'><img src='" . esc_url( $banner ) . "' alt='RootsPersona'/></a>";
-		/* translators: %s: plugin version. */
-		echo "<span class='rp-settings__version'>" . esc_html( Rootspersona_I18n::sprintf( __( 'Version %s', 'rootspersona' ), isset( $options['version'] ) ? $options['version'] : '' ) ) . '</span>';
-		echo '</div>';
 	}
 
 	private function open_panel( $slug, $title ) {

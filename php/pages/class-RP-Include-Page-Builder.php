@@ -14,19 +14,19 @@ class Rootspersona_Include_Page_Builder
      * @param string $msg
      * @return string
      */
-    function build($persons, $options, $action, $msg = '')
+    function build($persons, $options, $action, $msg = '', $batch_id = 1)
     {
-        $block = "<div style='overflow:hidden;width:60%;margin:40px;'><div class='personBanner'><br/></div>";
+        $block = '<h1>' . esc_html__( 'Review Excluded Persons', 'rootspersona' ) . '</h1><div class="rp-work-panel">';
         if ( count( $persons ) == 0 ) {
-            $block .= "<br/><div style='text-align:center;color:red;font-weight:bold'>";
+            $block .= "<div class='notice notice-info inline'><p>";
             /* translators: %s: plural label (e.g. personas). */
             $block .= Rootspersona_I18n::sprintf( __( 'All %s have been included', 'rootspersona' ), 'personas' )
                 . '. '
                 . __( 'Previously excluded persons must be re-imported', 'rootspersona' )
-                . ".</div>";
+                . ".</p></div>";
         } else {
             $block .= "<form action='" . esc_url( $action ) . "' method='POST'>"
-                // ✅ ADD NONCE — вставляем ДО <select>:
+                . '<input type="hidden" name="batch_id" value="' . esc_attr( $batch_id ) . '">'
                 . wp_nonce_field('rootspersona_include_page_nonce', '_wpnonce', true, false)
                 . "<br/><select multiple name='persons[]'  style='height:20em;'>";
 
@@ -40,13 +40,12 @@ class Rootspersona_Include_Page_Builder
 
             $block .= "</select><br/>"
                 . "<div style='text-align:center;color:red;font-weight:bold'>" . esc_html( $msg ) . "</div>"
-                . "<br/><input type='submit' name='submitIncludePageForm' value='"
+                . "<br/><input class='button button-primary' type='submit' name='submitIncludePageForm' value='"
                 . __('Include', 'rootspersona') . "'/>"
-                . "&#160;&#160;<input type='reset' name='reset' value='"
+                . "&#160;&#160;<input class='button' type='reset' name='reset' value='"
                 . __('Reset', 'rootspersona') . "'/>"
-                . "<br/><br/><div class='personBanner'><br/></div>"
-                . "</form></div>";
+                . "</form>";
         }
-        return $block;
+        return $block . '</div>';
     }
 }

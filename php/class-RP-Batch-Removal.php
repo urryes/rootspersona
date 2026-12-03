@@ -47,7 +47,7 @@ class Rootspersona_Batch_Removal {
 			return '';
 		}
 		$url = admin_url( 'tools.php?page=rootsPersona_tools&rootspage=util&utilityAction=delete' );
-		$html = '<h2>' . esc_html__( 'Remove a tree or its pages', 'rootspersona' ) . '</h2>';
+		$html = '<h1>' . esc_html__( 'Remove a tree or its pages', 'rootspersona' ) . '</h1>';
 		$notice_key = 'rootspersona_remove_notice_' . get_current_user_id();
 		$notice = get_transient( $notice_key );
 		if ( is_string( $notice ) ) {

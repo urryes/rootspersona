@@ -1,0 +1,89 @@
+/* RootsPersona administration only. Use WordPress's native font and controls. */
+.rp-admin {
+    --rp-ink: #203931;
+    --rp-line: #d2ded7;
+    --rp-accent: #28664d;
+    max-width: 1080px;
+    margin-block: 20px 46px;
+}
+.rp-admin, .rp-admin * { box-sizing: border-box; }
+.rp-admin .rp-admin-bar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px 24px;
+    border-bottom: 1px solid var(--rp-line);
+    padding-block: 4px 14px;
+}
+.rp-admin-bar a { text-decoration: none; }
+.rp-admin-bar .rp-brand {
+    display: inline-flex; gap: 8px; align-items: center;
+    font-size: 19px; font-weight: 650; color: var(--rp-ink);
+}
+.rp-brand .dashicons { background: #dcebe1; color: #275b43; padding: 5px; width: 30px; height: 30px; border-radius: 7px; }
+.rp-admin-bar nav { display: flex; flex-wrap: wrap; gap: 4px; }
+.rp-admin-bar nav a { padding: 7px 12px; color: #345348; border-radius: 5px; }
+.rp-admin-bar nav a[aria-current], .rp-admin-bar nav a:hover { background: #e0ebe4; color: #174531; }
+.rp-support { margin-inline-start: auto; color: #345348; }
+.rp-version { font-size: 12px; color: #52635a; }
+.rp-admin h1 { margin: 20px 0; padding: 0; color: var(--rp-ink); font-size: clamp(24px, 3vw, 32px); line-height: 1.24; font-weight: 600; }
+.rp-admin .rp-import-hero {
+    display: flex; align-items: center; justify-content: space-between; gap: 20px;
+    background: #203f34; color: white; border-radius: 10px; padding: 24px 28px;
+}
+.rp-import-hero h2 { color: white; font-size: 20px; margin: 0 0 5px; }
+.rp-import-hero p { color: #dfede4; max-width: 56ch; margin: 0; }
+.rp-hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; }
+.rp-hero-actions a { color: white; text-underline-offset: 3px; }
+.rp-admin .rp-hero-actions .button-primary { background: #e3f2de; color: #163d2b; border-color: #e3f2de; }
+.rp-admin .rp-hero-actions .button-primary:hover { background: white; }
+.rp-tool-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.rp-tool-group, .rp-admin .rp-work-panel, .rp-admin .rp-tab-panel, .rp-subpage > .wrap:not(.rp-editor) {
+    border: 1px solid var(--rp-line); border-radius: 9px; background: white;
+    padding: 18px 22px; margin: 16px 0 0;
+}
+.rp-tool-group h2 { margin: 0 0 10px; color: var(--rp-ink); font-size: 17px; }
+.rp-tool-row {
+    display: flex; align-items: center; gap: 12px; padding: 10px 4px; min-height: 42px;
+    color: #244e3c; text-decoration: none; font-size: 14px; font-weight: 550;
+}
+.rp-tool-row + .rp-tool-row, .rp-batch-action + .rp-batch-action { border-top: 1px solid #e6ece8; }
+.rp-tool-row:hover, .rp-batch-action summary:hover { background: #f2f7f3; color: #1c5036; }
+.rp-tool-row .dashicons { font-size: 18px; color: #4a705b; }
+.rp-tool-row .dashicons:last-child { margin-inline-start: auto; font-size: 15px; }
+.rp-batch-action summary { cursor: pointer; color: #234e3c; padding: 9px 5px; font-size: 14px; }
+.rp-batch-action form { padding: 8px 8px 16px 20px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.rp-remove-link { margin-top: 14px; border: 1px solid #decac7; border-radius: 8px; background: #fffafa; padding-inline: 16px; }
+.rp-remove-link .rp-tool-row, .rp-remove-link .dashicons { color: #80392e; }
+.rp-remove-link .rp-tool-row:hover { background: #fbf0ef; }
+.rp-admin :is(a, summary, button):focus-visible { outline: 2px solid #2271b1; outline-offset: 2px; }
+.rp-admin .rp-tabs { display: flex; flex-wrap: wrap; gap: 4px 8px; border: 0; padding: 0; }
+.rp-admin .rp-tabs .nav-tab { margin: 0; border: 1px solid var(--rp-line); border-radius: 20px; background: white; color: var(--rp-ink); padding: 6px 15px; }
+.rp-admin .rp-tabs .nav-tab-active { background: var(--rp-ink); color: white; border-color: var(--rp-ink); }
+.rp-admin .rp-tab-panel > table { margin: 0; }
+.rp-admin .rp-tab-panel .form-table tr + tr { border-top: 1px solid #e6ece8; }
+.rp-admin :is(input:not([type=checkbox],[type=radio]), select, textarea) { max-width: 100%; }
+.rp-subpage .rp-editor { max-width: none; margin-inline: 0; }
+.rp-subpage .rp-editor-toolbar, .rp-subpage .rp-editor-section { border-color: var(--rp-line); border-radius: 8px; }
+.rp-subpage .rp-editor-toolbar { border-top-color: var(--rp-accent); }
+.rp-import-form { max-width: 52rem; }
+.rp-admin .rp-upload-field { margin: 0 0 18px; }
+.rp-upload-field > label:first-child, .rp-upload-field > legend { display: block; float: none; font-weight: 600; margin-bottom: 5px; }
+.rp-upload-field .description { display: block; margin: 5px 0 0; color: #536159; }
+.rp-upload-mode label { display: block; margin: 6px 0; }
+.rp-batch-switch { margin-block: 14px; }
+.rp-subpage #persons { width: min(100%, 48rem); }
+.rp-subpage #rp-add-pages-msg { max-height: 20rem; overflow: auto; }
+.rp-upload-actions { display: flex; gap: 10px; align-items: center; margin: 18px 0 0; }
+.rp-upload-tech { margin-top: 16px; }
+.rp-upload-tech summary { cursor: pointer; font-weight: 600; }
+.rp-upload-tech dl { display: grid; grid-template-columns: max-content auto; gap: 5px 16px; }
+.rp-upload-tech dd { margin: 0; }
+@media (max-width: 782px) {
+    .rp-admin { margin-inline-end: 10px; }
+    .rp-tool-grid { grid-template-columns: 1fr; gap: 0; }
+    .rp-admin .rp-import-hero { flex-direction: column; align-items: flex-start; padding: 18px; }
+    .rp-tool-group, .rp-admin .rp-tab-panel, .rp-admin .rp-work-panel { padding: 14px; }
+    .rp-admin-bar .rp-version { display: none; }
+    .rp-admin .form-table th, .rp-admin .form-table td { width: auto; }
+}

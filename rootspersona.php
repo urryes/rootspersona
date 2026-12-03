@@ -339,7 +339,7 @@ if ( ! class_exists( 'Roots_Persona' ) ) {
         private function get_admin_tools_form_allowed_html() {
             $allowed = wp_kses_allowed_html( 'post' );
             $allowed['form']   = array( 'enctype' => true, 'action' => true, 'method' => true, 'id' => true, 'class' => true, 'style' => true );
-            $allowed['div']    = array( 'id' => true, 'name' => true, 'class' => true, 'style' => true, 'onclick' => true, 'onmouseover' => true, 'onmouseout' => true, 'onmousedown' => true, 'onmouseup' => true );
+            $allowed['div']    = array( 'id' => true, 'name' => true, 'class' => true, 'style' => true, 'onclick' => true, 'onmouseover' => true, 'onmouseout' => true, 'onmousedown' => true, 'onmouseup' => true, 'aria-live' => true );
             $allowed['input']  = array(
                 'type'          => true,
                 'name'          => true,
@@ -351,11 +351,16 @@ if ( ! class_exists( 'Roots_Persona' ) ) {
                 'class'         => true,
                 'style'         => true,
                 'onclick'       => true,
+                'checked'       => true,
+                'required'      => true,
+                'accept'        => true,
+                'list'          => true,
+                'aria-describedby' => true,
                 'hidefocus'     => true,
                 'data-goto-url' => true,
             );
             $allowed['label']  = array( 'for' => true, 'class' => true );
-            $allowed['select'] = array( 'id' => true, 'name' => true, 'style' => true, 'size' => true, 'onchange' => true, 'multiple' => true );
+            $allowed['select'] = array( 'id' => true, 'name' => true, 'style' => true, 'size' => true, 'onchange' => true, 'multiple' => true, 'aria-label' => true );
             $allowed['option'] = array( 'value' => true, 'selected' => true );
             $allowed['table']  = array( 'style' => true, 'class' => true );
             $allowed['tbody']  = array();
@@ -366,6 +371,13 @@ if ( ! class_exists( 'Roots_Persona' ) ) {
             $allowed['script'] = array( 'type' => true );
             $allowed['a']      = array( 'href' => true, 'id' => true, 'name' => true, 'class' => true, 'style' => true, 'data-rp-admin-url' => true, 'onmouseover' => true, 'onmouseout' => true, 'onmousedown' => true, 'onmouseup' => true );
             $allowed['h1']     = array( 'class' => true, 'style' => true );
+            $allowed['a']['aria-current'] = true;
+            $allowed['button'] = array( 'class' => true, 'type' => true, 'name' => true, 'value' => true );
+            $allowed['datalist'] = array( 'id' => true );
+            $allowed['fieldset'] = array( 'class' => true );
+            $allowed['legend'] = array();
+            $allowed['details'] = array( 'class' => true, 'open' => true );
+            $allowed['summary'] = array();
             $allowed['strong'] = array( 'class' => true, 'style' => true );
             return $allowed;
         }
@@ -924,13 +936,14 @@ if ( ! class_exists( 'Roots_Persona' ) ) {
 
                 $batch_ids = Rootspersona_Dao_Factory::get_rp_persona_dao()->get_batch_ids();
 
-                if ( isset( $batch_id ) ) {
-                    // Keep showing the batch that was just processed.
-                    $batch_ids[0] = $batch_id;
-                } elseif ( isset( $_GET['batch_id'] ) ) {
-                    $batch_ids[0] = sanitize_text_field( wp_unslash( $_GET['batch_id'] ) );
-                } elseif ( count( $batch_ids ) === 0 ) {
-                    $batch_ids[0] = 1;
+                // Keep the selected tree first without dropping another one from the selector.
+                // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only tree selector.
+                $requested_batch = $batch_id ?? absint( $_GET['batch_id'] ?? 0 );
+                if ( $requested_batch ) {
+                    array_unshift( $batch_ids, $requested_batch );
+                    $batch_ids = array_values( array_unique( $batch_ids ) );
+                } elseif ( ! $batch_ids ) {
+                    $batch_ids = array( 1 );
                 }
 
                 $gedcom_upload_notice = '';
@@ -1001,7 +1014,8 @@ if ( ! class_exists( 'Roots_Persona' ) ) {
                 $action   = admin_url( '/tools.php?page=rootsPersona_tools&rootspage=include' );
                 $msg      = '';
                 $options  = get_option( 'rootspersona_plugin' );
-                $batch_id = '1';
+                // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only preview; submissions below verify their nonce.
+                $batch_id = isset( $_GET['batch_id'] ) ? absint( $_GET['batch_id'] ) : 1;
 
                 if ( isset( $_POST['submitIncludePageForm'] ) ) {
                     // Security: Verify nonce for form submission
@@ -1037,7 +1051,7 @@ if ( ! class_exists( 'Roots_Persona' ) ) {
                 $persons = Rootspersona_Dao_Factory::get_rp_persona_dao()
                                 ->get_excluded( $batch_id );
                 $builder = new Rootspersona_Include_Page_Builder();
-                return $builder->build( $persons, $options, $action, $msg );
+                return $builder->build( $persons, $options, $action, $msg, $batch_id );
             } catch ( Exception $e ) {
                 $msg = $e->getMessage();
                 return '<span style="color:red;margin-top:20px;display:inline-block;">' . esc_html( $msg ) . '</span>';
@@ -1730,6 +1744,11 @@ if ( ! class_exists( 'Roots_Persona' ) ) {
          *
          */
         function persona_menus() {
+            add_action( 'admin_enqueue_scripts', static function ( $screen ) {
+                if ( in_array( $screen, array( 'settings_page_rootsPersona', 'tools_page_rootsPersona_tools', 'tools_page_rootspersona-book', 'tools_page_rootspersona-setup' ), true ) ) {
+                    wp_enqueue_style( 'rootspersona-admin-workspace', plugins_url( 'css/admin-workspace.css', __FILE__ ), array( 'dashicons' ), (string) filemtime( __DIR__ . '/css/admin-workspace.css' ) );
+                }
+            } );
             $hook = add_options_page(
                         'RootsPersona Options',
                         'RootsPersona',
@@ -1840,6 +1859,7 @@ if ( ! class_exists( 'Roots_Persona' ) ) {
                 if ( isset( $_GET['rootspage'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
                     // Tools page selector - internal admin navigation, nonce not required.
                     $page = isset( $_GET['rootspage'] ) ? sanitize_text_field( wp_unslash( $_GET['rootspage'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+                    echo '<div class="wrap rp-admin rp-subpage">' . wp_kses_post( Rootspersona_Tools_Page_Builder::navigation( 'tools' ) );
                     $form_allowed = $this->get_admin_tools_form_allowed_html();
                     if ( $page === 'upload' ) {
                         echo wp_kses( (string) $this->upload_gedcom_handler(), $form_allowed );
@@ -1860,6 +1880,7 @@ if ( ! class_exists( 'Roots_Persona' ) ) {
                     } elseif ( $page === 'chart' ) {
                         echo Rootspersona_Chart::render_page(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped while built.
                     }
+                    echo '</div>';
                 } else {
                     $batch_ids = null;
                     try {
@@ -1883,7 +1904,7 @@ if ( ! class_exists( 'Roots_Persona' ) ) {
                     $options['home_url'] = home_url();
 
                     $builder = new Rootspersona_Tools_Page_Builder();
-                    echo wp_kses_post( (string) $builder->build( $options, $batch_ids ) );
+                    echo wp_kses( $builder->build( $options, $batch_ids ), $this->get_admin_tools_form_allowed_html() );
                 }
             } catch ( Exception $e ) {
                 $msg = $e->getMessage();

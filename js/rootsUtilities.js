@@ -210,61 +210,6 @@ jQuery(document).ajaxComplete(function () {
     rpApplyLightboxCaptionHtml();
 });
 
-function processBatchSpan( event ) {
-    // event.data.url comes from admin_url(), which already ends in a trailing slash.
-    var myUrl = event.data.url.replace(/\/+$/, '') + '/'
-                + 'tools.php?page=rootsPersona_tools&rootspage=';
-    var action = event.data.action;
-    var batchId = event.data.batch_id || jQuery('#batch_id').val() || jQuery('#batch_ids option:first').val() || '1';
-    if (action == 'include') {
-        myUrl += action + '&batch_id=' + batchId;
-    } else {
-        myUrl += 'util&utilityAction='
-            + action + '&batch_id=' + batchId;
-        if (typeof rootspersonaPersonaAjax !== 'undefined' && rootspersonaPersonaAjax.utilityNonce) {
-            myUrl += '&_wpnonce=' + encodeURIComponent(rootspersonaPersonaAjax.utilityNonce);
-        }
-    }
-
-    jQuery('#process_button').unbind('click', processBatchSpan);
-    window.location = myUrl;
-    return false;
-}
-
-function revealBatchSpan(obj, url) {
-    var action = '';
-    if (obj.id == 'evidence') {
-        action = 'evidence';
-    } else if(obj.id == 'delete') {
-        action = 'delete'
-    } else if(obj.id == 'validate') {
-        action = 'validatePages';
-    } else if(obj.id == 'review') {
-        action='include';
-    }
-    var b = jQuery('#batch_ids option')
-    if ( b.size() < 2 ) {
-        var event = {};
-        event.data = {};
-        event.data.url = url;
-        event.data.action = action;
-        event.data.batch_id = b.val() || jQuery('#batch_id').val() || '1';
-        processBatchSpan(event);
-    } else {
-        var spanpos = jQuery('#' + obj.id).parent().next().children('span:first');
-
-        if( jQuery('#batchspan').is(":visible") ) {
-            jQuery('#batchspan').hide();
-        } else {
-            jQuery('#process_button').bind('click',{url: url, action: action}, processBatchSpan);
-
-            var caller = spanpos.offset();
-            jQuery('#batchspan').show();
-            jQuery('#batchspan').offset({top: (caller.top - 25), left: (caller.left - 10)});
-        }
-    }
-}
-
 function synchBatchText() {
     var value = jQuery('#batch_ids option:selected').val();
     jQuery('#batch_id').val(value);
@@ -315,16 +260,6 @@ function refreshAddPerson() {
 }
 
 jQuery(document).ready(function() {
-
-    // Tools page: intercept clicks on evidence/review/validate/delete so revealBatchSpan runs (batch selector or redirect).
-    jQuery(document).on('click', '#evidence, #review, #validate, #delete', function(e) {
-        var url = jQuery(this).attr('data-rp-admin-url') || jQuery(this).data('rp-admin-url');
-        if (url && typeof revealBatchSpan === 'function') {
-            e.preventDefault();
-            revealBatchSpan(this, url);
-            return false;
-        }
-    });
 
     // Ensure Shift+click (range) and Ctrl/Cmd+click (add to selection) work on #persons multi-select.
     // Use vanilla JS and capture phase so we run before other scripts (e.g. theme) that may block native behavior.
