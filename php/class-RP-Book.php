@@ -157,7 +157,7 @@ class Rootspersona_Book {
 			}
 			$type = strtoupper( (string) $r['t'] );
 			$x    = &$t['people'][ $r['i'] ];
-			if ( in_array( $type, array( 'DEATH', 'BURIAL', 'CREMATION' ), true ) ) {
+			if ( Rootspersona_Persona_Helper::is_death_event( $type ) ) {
 				$x['dead'] = true;
 			}
 			if ( 'BIRTH' === $type && ! $x['by'] ) {
@@ -429,7 +429,7 @@ class Rootspersona_Book {
 				$d = Rootspersona_Persona_View::year( $e['date'] );
 			}
 		}
-		return Rootspersona_Persona_View::lifespan( $b, $d );
+		return Rootspersona_Persona_View::lifespan( $b, $d, ! $x['dead'] );
 	}
 
 	private static function name_link( $t, $id, $numbers ) {

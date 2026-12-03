@@ -1350,3 +1350,8 @@ msgstr "Toegang geweigerd."
 #: php/class-RP-Batch-Removal.php
 msgid "Batch"
 msgstr "Batch"
+
+#: php/templates/class-RP-Persona-Templates.php php/pages/panels/class-RP-Header-Panel-Creator.php
+#, php-format
+msgid "Birth year: %s"
+msgstr "Geboortejaar: %s"

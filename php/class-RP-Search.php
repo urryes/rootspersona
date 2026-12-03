@@ -332,7 +332,7 @@ class Rootspersona_Search {
 						"SELECT rie.indi_id AS i, red.event_type AS type, red.event_date AS dt, red.place AS place"
 						. " FROM {$p}rootspersona_indi_event rie JOIN {$p}rootspersona_event_detail red ON red.id = rie.event_id"
 						. " WHERE rie.indi_batch_id = %d AND rie.indi_id IN ($in)"
-						. " AND LEFT(UPPER(red.event_type), 4) IN ('BIRT', 'DEAT', 'BURI')",
+						. " AND LEFT(UPPER(red.event_type), 4) IN ('BIRT', 'DEAT', 'BURI', 'CREM', 'PROB')",
 						array_merge( array( $batch ), $chunk )
 					),
 					ARRAY_A
@@ -351,8 +351,10 @@ class Rootspersona_Search {
 			$birth   = '';
 			$death   = '';
 			$place   = '';
+			$has_death_event = false;
 			foreach ( isset( $events[ $key ] ) ? $events[ $key ] : array() as $e ) {
 				$type = strtoupper( (string) $e['type'] );
+				$has_death_event = $has_death_event || Rootspersona_Persona_Helper::is_death_event( $type );
 				if ( 0 === strpos( $type, 'BIRT' ) && '' === $birth ) {
 					$birth = (string) $e['dt'];
 					$place = (string) $e['place'];
@@ -377,7 +379,7 @@ class Rootspersona_Search {
 				'note'       => implode( ', ', $others ),
 				'place_norm' => self::norm( $place ),
 				'place'      => empty( $options['hide_places'] ) ? trim( $place ) : '',
-				'years'      => ( empty( $options['hide_dates'] ) && ( $by || $dy ) ) ? ( $by ? $by : '?' ) . ' — ' . ( $dy ? $dy : '?' ) : '',
+				'years'      => empty( $options['hide_dates'] ) ? Rootspersona_Persona_View::lifespan( $birth, $death, ! $has_death_event && Rootspersona_Persona_Helper::within_living_age( $by ) ) : '',
 				'birth_year' => (int) $by,
 				'death_year' => (int) $dy,
 				'sort'       => self::norm( $primary['surname'] . ' ' . $primary['given'] ),

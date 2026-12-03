@@ -440,12 +440,14 @@ class Rootspersona_Chart {
 		$years = array( 'BIRTH' => '', 'DEATH' => '' );
 		foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT UPPER(red.event_type) AS t, red.event_date AS d FROM {$wpdb->prefix}rootspersona_indi_event rie JOIN {$wpdb->prefix}rootspersona_event_detail red ON red.id = rie.event_id WHERE rie.indi_batch_id = %d AND rie.indi_id = %s AND UPPER(red.event_type) IN ('BIRTH','DEATH')", $batch, $id ), ARRAY_A ) as $r ) {
 			if ( '' === $years[ $r['t'] ] ) {
-				$years[ $r['t'] ] = Rootspersona_Persona_View::year( $r['d'] );
+				$years[ $r['t'] ] = (string) $r['d'];
 			}
 		}
 		// phpcs:enable
 		$label = trim( preg_replace( '/\s+/u', ' ', str_replace( '/', ' ', (string) $name ) ) );
-		$span  = Rootspersona_Persona_View::lifespan( $years['BIRTH'], $years['DEATH'] );
+		$person = (object) array( 'id' => $id, 'batch_id' => $batch, 'birth_date' => $years['BIRTH'], 'death_date' => $years['DEATH'] );
+		$living = '' !== $person->birth_date && '' === $person->death_date && Rootspersona_Persona_Helper::is_living( $person );
+		$span = Rootspersona_Persona_View::lifespan( $person->birth_date, $person->death_date, $living );
 		return '' !== $span ? $label . ' (' . $span . ')' : $label;
 	}
 

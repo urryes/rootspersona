@@ -228,7 +228,8 @@ class Rootspersona_Persona_View {
 		if ( $url && empty( $options['hide_pictures'] ) ) {
 			$portrait = self::card_portrait( (int) $p->page, $p->id );
 		}
-		$hide_dates = ! empty( $options['hide_dates'] );
+		$show_dates = ! $private && empty( $options['hide_dates'] );
+		$birth_only = $show_dates && ! empty( $p->birth_date ) && empty( $p->death_date ) && Rootspersona_Persona_Helper::is_living( $p );
 		return array(
 			'id'       => (string) $p->id,
 			'name'     => $name,
@@ -240,7 +241,8 @@ class Rootspersona_Persona_View {
 			'pedigree_raw' => ( ! $private && isset( $p->pedigree ) ) ? strtolower( trim( (string) $p->pedigree ) ) : '',
 			'private'  => $private,
 			'url'      => $url ? $url : '',
-			'years'    => ( $private || $hide_dates ) ? '' : self::lifespan( $p->birth_date, $p->death_date ),
+			'birth_only' => $birth_only,
+			'years'    => $show_dates ? self::lifespan( $p->birth_date, $p->death_date, $birth_only ) : '',
 			'portrait' => $portrait,
 			'monogram' => $private ? '●' : self::monogram( trim( (string) $p->given ) ?: $name ),
 		);
@@ -276,11 +278,20 @@ class Rootspersona_Persona_View {
 	/**
 	 * "1898 — ?" / "1923 — 2000" / "? — 1956"; empty when nothing is known.
 	 */
-	public static function lifespan( $birth, $death ) {
-		$b = self::short_date( $birth );
-		$d = self::short_date( $death );
-		if ( '' === $b && '' === $d ) {
-			return '';
+	public static function lifespan( $birth, $death, $living = false ) {
+		return self::date_range( self::short_date( $birth ), self::short_date( $death ), $living );
+	}
+
+	public static function full_lifespan( $person ) {
+		$birth = Rootspersona_Date::format( $person->birth_date );
+		$death = Rootspersona_Date::format( $person->death_date );
+		$living = '' !== $birth && '' === $death && Rootspersona_Persona_Helper::is_living( $person );
+		return self::date_range( $birth, $death, $living );
+	}
+
+	private static function date_range( $b, $d, $living ) {
+		if ( '' === $d && ( $living || '' === $b ) ) {
+			return $b;
 		}
 		return ( '' !== $b ? $b : '?' ) . ' — ' . ( '' !== $d ? $d : '?' );
 	}

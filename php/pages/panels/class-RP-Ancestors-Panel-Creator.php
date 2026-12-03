@@ -138,7 +138,9 @@ class Rootspersona_Ancestors_Panel_Creator
                 . (strlen($year) == 4 ? '</span>' : '')
                 . '</span>';
 
-            $block .= ' - ' . $tmpDate;
+            if ( '' !== $dd || ( '' !== $bd && ! Rootspersona_Persona_Helper::is_living( $ancestor ) ) ) {
+                $block .= ' - ' . $tmpDate;
+            }
         }
         $block .= '</div>';
         return $block;

@@ -1411,3 +1411,8 @@ msgstr "Accès refusé."
 #: php/class-RP-Batch-Removal.php
 msgid "Batch"
 msgstr "Lot"
+
+#: php/templates/class-RP-Persona-Templates.php php/pages/panels/class-RP-Header-Panel-Creator.php
+#, php-format
+msgid "Birth year: %s"
+msgstr "Année de naissance : %s"

@@ -161,47 +161,7 @@ class Rootspersona_Header_Panel_Creator
             if (!$options['hide_dates']) {
                 // If DAO did not populate birth/death dates, but Facts panel has them,
                 // fall back to the first Birth/Death fact date.
-                $bd = (string) ( $persona->birth_date ?? '' );
-                $dd = (string) ( $persona->death_date ?? '' );
-                if ( ( $bd === '' || $dd === '' ) && isset( $persona->facts ) && is_array( $persona->facts ) ) {
-                    foreach ( $persona->facts as $f ) {
-                        if ( ! is_array( $f ) ) {
-                            continue;
-                        }
-                        $t = isset( $f['type'] ) ? (string) $f['type'] : '';
-                        $dt = isset( $f['date'] ) ? (string) $f['date'] : '';
-                        if ( $dt === '' ) {
-                            continue;
-                        }
-                        if ( $bd === '' && ( $t === 'Birth' || stripos( $t, 'Birth' ) === 0 ) ) {
-                            $bd = $dt;
-                        } elseif ( $dd === '' && ( $t === 'Death' || stripos( $t, 'Death' ) === 0 ) ) {
-                            $dd = $dt;
-                        }
-                        if ( $bd !== '' && $dd !== '' ) {
-                            break;
-                        }
-                    }
-                }
-                $d = preg_replace('/@.*@(.*)/Us', '$1', $bd); // Modified by Horacio (lower case s)
-                $year = preg_replace("/.*([0-9][0-9][0-9][0-9]).*/i", '$1', (string) $d);
-                $tmpDate = '<span itemprop="birth" itemscope itemtype="http://historical-data.org/HistoricalEvent.html">'
-                    . (strlen($year) == 4 ? '<span itemprop="startDate" content="' . $year . '">' : '')
-                    . esc_html( Rootspersona_Date::format( $bd ) )
-                    . (strlen($year) == 4 ? '</span>' : '')
-                    . '</span>';
-
-                $block .= '<br/>' . esc_html_x( 'b:', 'born: short label before a date', 'rootspersona' ) . ' ' . $tmpDate;
-
-                $d = preg_replace('/@.*@(.*)/Us', '$1', $dd); // Modified by Horacio (lower case s)
-                $year = preg_replace("/.*([0-9][0-9][0-9][0-9]).*/i", '$1', (string) $d);
-                $tmpDate = '<span itemprop="death" itemscope itemtype="http://historical-data.org/HistoricalEvent.html">'
-                    . (strlen($year) == 4 ? '<span itemprop="startDate" content="' . $year . '">' : '')
-                    . esc_html( Rootspersona_Date::format( $dd ) )
-                    . (strlen($year) == 4 ? '</span>' : '')
-                    . '</span>';
-
-                $block .= '<br/>' . esc_html_x( 'd:', 'died: short label before a date', 'rootspersona' ) . ' ' . $tmpDate;
+                $block .= self::header_dates( $persona );
             }
 
             $block .= '</div>';
@@ -219,47 +179,7 @@ class Rootspersona_Header_Panel_Creator
                 . esc_url($thumb) . '"/></a><h2 class="rp_headerbox rp-persona-title" itemprop="name"><span>'
                 . esc_html( $persona->full_name ) . '</span></h2>' . self::other_names_html( $persona ) . '<br/>';
             if (!$options['hide_dates']) {
-                $bd = (string) ( $persona->birth_date ?? '' );
-                $dd = (string) ( $persona->death_date ?? '' );
-                if ( ( $bd === '' || $dd === '' ) && isset( $persona->facts ) && is_array( $persona->facts ) ) {
-                    foreach ( $persona->facts as $f ) {
-                        if ( ! is_array( $f ) ) {
-                            continue;
-                        }
-                        $t = isset( $f['type'] ) ? (string) $f['type'] : '';
-                        $dt = isset( $f['date'] ) ? (string) $f['date'] : '';
-                        if ( $dt === '' ) {
-                            continue;
-                        }
-                        if ( $bd === '' && ( $t === 'Birth' || stripos( $t, 'Birth' ) === 0 ) ) {
-                            $bd = $dt;
-                        } elseif ( $dd === '' && ( $t === 'Death' || stripos( $t, 'Death' ) === 0 ) ) {
-                            $dd = $dt;
-                        }
-                        if ( $bd !== '' && $dd !== '' ) {
-                            break;
-                        }
-                    }
-                }
-                $d = preg_replace('/@.*@(.*)/Us', '$1', $bd); // Modified by Horacio (lower case s)
-                $year = preg_replace("/.*([0-9][0-9][0-9][0-9]).*/i", '$1', (string) $d);
-                $tmpDate = '<span itemprop="birth" itemscope itemtype="http://historical-data.org/HistoricalEvent.html">'
-                    . (strlen($year) == 4 ? '<span itemprop="startDate" content="' . $year . '">' : '')
-                    . esc_html( Rootspersona_Date::format( $bd ) )
-                    . (strlen($year) == 4 ? '</span>' : '')
-                    . '</span>';
-
-                $block .= '<br/>' . esc_html_x( 'b:', 'born: short label before a date', 'rootspersona' ) . ' ' . $tmpDate;
-
-                $d = preg_replace('/@.*@(.*)/Us', '$1', $dd); // Modified by Horacio (lower case s)
-                $year = preg_replace("/.*([0-9][0-9][0-9][0-9]).*/i", '$1', (string) $d);
-                $tmpDate = '<span itemprop="death" itemscope itemtype="http://historical-data.org/HistoricalEvent.html">'
-                    . (strlen($year) == 4 ? '<span itemprop="startDate" content="' . $year . '">' : '')
-                    . esc_html( Rootspersona_Date::format( $dd ) )
-                    . (strlen($year) == 4 ? '</span>' : '')
-                    . '</span>';
-
-                $block .= '<br/>' . esc_html_x( 'd:', 'died: short label before a date', 'rootspersona' ) . ' ' . $tmpDate;
+                $block .= self::header_dates( $persona );
             }
             $cnt = isset($persona->notes) ? count($persona->notes) : 0;
             for ($idx = 0; $idx < $cnt; $idx++) {
@@ -267,6 +187,61 @@ class Rootspersona_Header_Panel_Creator
             }
         }
         $block .= '</div></section>';
+        return $block;
+    }
+
+    private static function header_dates( $persona ) {
+        $block = '';
+        $bd = (string) ( $persona->birth_date ?? '' );
+        $dd = (string) ( $persona->death_date ?? '' );
+        if ( ( $bd === '' || $dd === '' ) && isset( $persona->facts ) && is_array( $persona->facts ) ) {
+            foreach ( $persona->facts as $f ) {
+                if ( ! is_array( $f ) ) {
+                    continue;
+                }
+                $t = isset( $f['type'] ) ? (string) $f['type'] : '';
+                $dt = isset( $f['date'] ) ? (string) $f['date'] : '';
+                if ( $dt === '' ) {
+                    continue;
+                }
+                if ( $bd === '' && ( $t === 'Birth' || stripos( $t, 'Birth' ) === 0 ) ) {
+                    $bd = $dt;
+                } elseif ( $dd === '' && ( $t === 'Death' || stripos( $t, 'Death' ) === 0 ) ) {
+                    $dd = $dt;
+                }
+                if ( $bd !== '' && $dd !== '' ) {
+                    break;
+                }
+            }
+        }
+        $d = preg_replace('/@.*@(.*)/Us', '$1', $bd); // Modified by Horacio (lower case s)
+        $year = preg_replace("/.*([0-9][0-9][0-9][0-9]).*/i", '$1', (string) $d);
+        $tmpDate = '<span itemprop="birth" itemscope itemtype="http://historical-data.org/HistoricalEvent.html">'
+            . (strlen($year) == 4 ? '<span itemprop="startDate" content="' . esc_attr( $year ) . '">' : '')
+            . esc_html( Rootspersona_Date::format( $bd ) )
+            . (strlen($year) == 4 ? '</span>' : '')
+            . '</span>';
+
+        if ( '' !== $bd ) {
+            if ( '' === $dd && preg_match( '/^\d{3,4}$/D', $bd ) && Rootspersona_Persona_Helper::is_living( $persona ) ) {
+                /* translators: %s: year of birth. */
+                $block .= '<br/>' . sprintf( esc_html__( 'Birth year: %s', 'rootspersona' ), $tmpDate );
+            } else {
+                $block .= '<br/>' . esc_html_x( 'b:', 'born: short label before a date', 'rootspersona' ) . ' ' . $tmpDate;
+            }
+        }
+
+        $d = preg_replace('/@.*@(.*)/Us', '$1', $dd); // Modified by Horacio (lower case s)
+        $year = preg_replace("/.*([0-9][0-9][0-9][0-9]).*/i", '$1', (string) $d);
+        $tmpDate = '<span itemprop="death" itemscope itemtype="http://historical-data.org/HistoricalEvent.html">'
+            . (strlen($year) == 4 ? '<span itemprop="startDate" content="' . esc_attr( $year ) . '">' : '')
+            . esc_html( Rootspersona_Date::format( $dd ) )
+            . (strlen($year) == 4 ? '</span>' : '')
+            . '</span>';
+
+        if ( '' !== $dd || ( '' !== $bd && ! Rootspersona_Persona_Helper::is_living( $persona ) ) ) {
+            $block .= '<br/>' . esc_html_x( 'd:', 'died: short label before a date', 'rootspersona' ) . ' ' . $tmpDate;
+        }
         return $block;
     }
 

@@ -18,6 +18,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 class Rootspersona_Search_Index {
 
+	const FORMAT_VERSION = 2;
+
 	const OPTION = 'rootspersona_search_index';
 
 	/** Above this many people the browser would download too much: use REST. */
@@ -58,7 +60,7 @@ class Rootspersona_Search_Index {
 
 	public static function build_if_missing() {
 		$info = get_option( self::OPTION );
-		if ( ! is_array( $info ) || empty( $info['file'] ) || ! file_exists( $info['file'] ) ) {
+		if ( ( $info['format'] ?? 0 ) !== self::FORMAT_VERSION || empty( $info['file'] ) || ! file_exists( $info['file'] ) ) {
 			self::mark_dirty();
 		}
 	}
@@ -70,7 +72,7 @@ class Rootspersona_Search_Index {
 	 */
 	public static function url() {
 		$info = get_option( self::OPTION );
-		if ( ! is_array( $info ) || empty( $info['url'] ) || empty( $info['file'] ) || ! file_exists( $info['file'] ) ) {
+		if ( ( $info['format'] ?? 0 ) !== self::FORMAT_VERSION || empty( $info['url'] ) || empty( $info['file'] ) || ! file_exists( $info['file'] ) ) {
 			return '';
 		}
 		return add_query_arg( 'v', (int) $info['ver'], $info['url'] );
@@ -113,6 +115,7 @@ class Rootspersona_Search_Index {
 			update_option(
 				self::OPTION,
 				array(
+					'format' => self::FORMAT_VERSION,
 					'file' => $file,
 					'url'  => trailingslashit( $upload['baseurl'] ) . 'rootspersona/search-index.json',
 					'ver'  => time(),
@@ -153,7 +156,7 @@ class Rootspersona_Search_Index {
 	public static function version_key( $uscore ) {
 		$info = get_option( self::OPTION );
 		$ver  = is_array( $info ) && ! empty( $info['ver'] ) ? (int) $info['ver'] : 0;
-		return $ver . '-' . (int) $uscore . '-' . get_current_user_id();
+		return self::FORMAT_VERSION . '-' . $ver . '-' . (int) $uscore . '-' . get_current_user_id();
 	}
 
 	/**
@@ -230,8 +233,10 @@ class Rootspersona_Search_Index {
 			$bplace = '';
 			$plist  = array();
 			$ylist  = array();
+			$has_death_event = false;
 			foreach ( isset( $events[ $key ] ) ? $events[ $key ] : array() as $e ) {
 				$type = strtoupper( (string) $e['type'] );
+				$has_death_event = $has_death_event || Rootspersona_Persona_Helper::is_death_event( $type );
 				if ( 0 === strpos( $type, 'BIRT' ) && '' === $birth ) {
 					$birth  = (string) $e['dt'];
 					$bplace = (string) $e['place'];
@@ -252,7 +257,7 @@ class Rootspersona_Search_Index {
 			$url = get_permalink( $page );
 			$out[] = array(
 				'n'  => self::clean( $primary['full'] ),
-				'y'  => ( $dates && ( $by || $dy ) ) ? ( $by ? $by : '?' ) . ' — ' . ( $dy ? $dy : '?' ) : '',
+				'y'  => $dates ? Rootspersona_Persona_View::lifespan( $birth, $death, ! $has_death_event && Rootspersona_Persona_Helper::within_living_age( $by ) ) : '',
 				'p'  => $places ? trim( $bplace ) : '',
 				'o'  => implode( ', ', $others ),
 				'u'  => self::short_url( $url, $home ),

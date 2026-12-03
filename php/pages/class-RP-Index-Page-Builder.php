@@ -34,11 +34,10 @@ class Rootspersona_Index_Page_Builder
 
         foreach ($index AS $entry) {
             list($surname, $given) = Rootspersona_Names::index_fields($entry->surname, $entry->given);
+            $dates = $hide_dates ? '' : Rootspersona_Persona_View::full_lifespan( $entry );
             $block .= "<option value='" . esc_attr( $entry->page ) . "'>"
                 . esc_html( $surname ) . ', ' . esc_html( $given )
-                . ($hide_dates == 1 ? ' ' : ('&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;('
-                        . esc_html( Rootspersona_Date::format( $entry->birth_date ) ) . ' - '
-                        . esc_html( Rootspersona_Date::format( $entry->death_date ) )) . ')')
+                . ( '' !== $dates ? ' &nbsp;(' . esc_html( $dates ) . ')' : '' )
                 . "</option>";
         }
 
@@ -79,8 +78,7 @@ class Rootspersona_Index_Page_Builder
             $block .= "<tr class='" . esc_attr( $evenodd ) . "'><td style='background-color:" . esc_attr( $evenoddcolor ) . "' class='surname'>"
                 . "<a href='" . esc_url( get_permalink( $persona->page ) ) . "'>" . esc_html( $surname ?: $given ) . "</a></td><td style='background-color:" . esc_attr( $evenoddcolor ) . "' class='given'>"
                 . esc_html( $given ) . "</td><td style='background-color:" . esc_attr( $evenoddcolor ) . "' class='rp_dates'>"
-                . ($hide_dates == 1 ? ' ' : (esc_html( Rootspersona_Date::format( $persona->birth_date ) ) . ' - '
-                    . esc_html( Rootspersona_Date::format( $persona->death_date ) )))
+                . ($hide_dates == 1 ? ' ' : esc_html( Rootspersona_Persona_View::full_lifespan( $persona ) ))
                 . "</td></tr>";
             $evenodd = ($evenodd == 'even') ? 'odd' : 'even';
             $evenoddcolor = ($evenodd == 'even') ? $evencolor : $oddcolor;

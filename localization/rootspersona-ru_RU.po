@@ -4782,3 +4782,8 @@ msgstr "Удаление страниц остановлено. Проверьт
 #: php/class-RP-Batch-Removal.php
 msgid "Access denied."
 msgstr "Доступ запрещён."
+
+#: php/templates/class-RP-Persona-Templates.php php/pages/panels/class-RP-Header-Panel-Creator.php
+#, php-format
+msgid "Birth year: %s"
+msgstr "Год рождения: %s"

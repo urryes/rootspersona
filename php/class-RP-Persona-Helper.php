@@ -116,7 +116,7 @@ class Rootspersona_Persona_Helper
         }
         $birth_year = self::year_of(isset($persona->birth_date) ? $persona->birth_date : '');
         if ($birth_year) {
-            if ($birth_year + self::max_age() < (int) gmdate('Y')) {
+            if (! self::within_living_age( $birth_year )) {
                 return false;
             }
             // Young enough to be alive, unless a burial or similar says otherwise.
@@ -124,6 +124,14 @@ class Rootspersona_Persona_Helper
         }
         // No birth year: the person's other events and close family decide.
         return self::family_says_living($persona, false);
+    }
+
+    public static function within_living_age( $birth_year ) {
+        return $birth_year && $birth_year + self::max_age() >= (int) gmdate( 'Y' );
+    }
+
+    public static function is_death_event( $type ) {
+        return (bool) preg_match( '/^(DEAT|BURI|CREM|PROB)/i', (string) $type );
     }
 
     /** People older than this are taken as deceased (years): default of the "Age limit of the living" setting. */
@@ -207,7 +215,7 @@ class Rootspersona_Persona_Helper
         foreach ($rows as $row) {
             $type = strtoupper((string) $row['event_type']);
             $year = self::year_of((string) $row['event_date']);
-            $died = (bool) preg_match('/^(DEAT|BURI|CREM|PROB)/', $type);
+            $died = self::is_death_event( $type );
             $born = strpos($type, 'BIRT') === 0;
             switch ($row['rel']) {
                 case 'self':
@@ -257,7 +265,7 @@ class Rootspersona_Persona_Helper
             // Only an explicit death-type event overrides a young birth year.
             $living = true;
             foreach ($rows as $row) {
-                if ($row['rel'] === 'self' && preg_match('/^(DEAT|BURI|CREM|PROB)/', strtoupper((string) $row['event_type']))) {
+                if ($row['rel'] === 'self' && self::is_death_event( $row['event_type'] )) {
                     $living = false;
                     break;
                 }

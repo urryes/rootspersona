@@ -31,15 +31,13 @@ class Rootspersona_Evidence_Page_Builder
         if (isset($evidence->persons) && count($evidence->persons) > 0) {
             $block .= '<h3>' . esc_html__( 'Person(s) of Interest', 'rootspersona' )
                 . ':</h3>' . '<ul>';
-            $cnt = count($evidence->persons);
-            for ($idx = 0; $idx < $cnt; $idx++) {
-                $p = $evidence->persons[$idx];
+            foreach ( $evidence->persons as $p ) {
+                $dates = empty( $options['hide_dates'] ) ? Rootspersona_Persona_View::full_lifespan( $p ) : '';
                 $block .= '<li><a href="' . esc_url( $options['home_url']
                     . '?page_id=' . $p->page ) . '">'
                     . esc_html( $p->surname . ', ' . $p->given )
                     . ' <span style="font-size:smaller">'
-                    . ($options['hide_dates'] == 1 ? ' ' : esc_html( '(' . Rootspersona_Date::format( $p->birth_date ) . ' - '
-                        . Rootspersona_Date::format( $p->death_date ) . ')' ))
+                    . ( '' !== $dates ? '(' . esc_html( $dates ) . ')' : '' )
                     . '</span></a></li>';
             }
             $block .= '</ul>';

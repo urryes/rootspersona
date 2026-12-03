@@ -32,9 +32,15 @@ try {
 	$settings['header_names'] = 'split';
 	update_option( 'rootspersona_plugin', $settings );
 	$ged = "0 HEAD\n1 SOUR LOCAL-QA\n1 GEDC\n2 VERS 5.5.1\n2 FORM LINEAGE-LINKED\n1 CHAR UTF-8\n";
+	$vitals = array(
+		'QA1' => "1 BIRT\n2 DATE 1735\n",
+		'QA2' => "1 BIRT\n2 DATE 1981\n1 DEAT Y\n",
+		'QA3' => "1 BIRT\n2 DATE ABT 1710\n1 DEAT\n2 DATE AFT 25 AUG 1764\n",
+		'QA4' => "1 BIRT\n2 DATE 1982\n",
+	);
 	foreach ( array( 'QA1' => 'de Zabala', 'QA2' => 'Pérez de Ugalde', 'QA3' => 'de Arana Orronzuno', 'QA4' => 'PrivateQAFamily' ) as $id => $surname ) {
 		$ged .= "0 @$id@ INDI\n1 NAME Agustín Antonio /$surname/\n2 GIVN Agustín Antonio\n2 SURN $surname\n";
-		$ged .= 'QA4' === $id ? "1 BIRT\n2 DATE 2020\n" : "1 BIRT\n2 DATE ABT 1710\n1 DEAT\n2 DATE AFT 25 AUG 1764\n";
+		$ged .= $vitals[ $id ];
 		if ( 'QA3' === $id ) {
 			$ged .= "1 NOTE <p><strong>Family biography</strong></p>\n2 CONT <ul><li>Archive entry</li></ul>\n";
 		}
@@ -65,10 +71,11 @@ try {
 	$check( 'Agustín Antonio de Arana Orronzuno' === get_post( $pages['QA3'] )->post_title, 'generated title preserves the compound name' );
 	$query = new WP_Query( array( 's'=>'PrivateQAFamily','post_type'=>'page','fields'=>'ids' ) );
 	$check( ! in_array( $pages['QA4'], $query->posts, true ) && ! str_contains( get_permalink( $pages['QA4'] ), 'privateqafamily' ), 'subscriber search results and links protect the private person' );
-	$p = $dao->get_persona( 'QA4',$batch );
+	$p = clone $dao->get_persona( 'QA4',$batch );
 	$p->full_name='Private';
 	$card = Rootspersona_Persona_View::person( $p,$settings );
 	$check( '●' === $card['monogram'] && '' === $card['url'], 'neutral private avatar' );
+	$check( '' === $card['years'] && ! $card['birth_only'], 'private card omits both birth year and label' );
 	foreach ( array('archive','chronicle') as $template ) {
 		$html = do_shortcode( '[rootsPersona personId="QA3" batchId="118" template="'.$template.'" /]' );
 		$check( str_contains($html,'rp-name-given') && str_contains($html,'rp-name-surname'), 'split heading in '.$template );
@@ -78,6 +85,28 @@ try {
 	$check( Rootspersona_Date::format('BET 1700 AND 1702').' — ?' === Rootspersona_Persona_View::lifespan('BET 1700 AND 1702',''), 'date range and unknown endpoint' );
 	wp_set_current_user( get_users( array('role'=>'administrator','number'=>1,'fields'=>'ID') )[0] );
 	$check( 4 === (int) $dao->get_indexed_page_cnt( $batch,'' ), 'administrator sees all four people' );
+	$label = sprintf( __( 'Birth year: %s', 'rootspersona' ), '1982' );
+	foreach ( array( 'archive', 'chronicle', 'classic' ) as $template ) {
+		$shortcode = '[rootsPersona personId="QA4" batchId="118" template="' . $template . '"';
+		$html = wp_strip_all_tags( do_shortcode( $shortcode . ' /]' ) );
+		$check( str_contains( $html, $label ) && ! str_contains( $html, '1982 — ?' ), 'living birth year in ' . $template );
+		update_option( 'rootspersona_plugin', array_merge( $settings, array( 'hide_dates' => 1 ) ) );
+		$html = do_shortcode( $shortcode . ' /]' );
+		$check( ! str_contains( $html, $label ) && ! str_contains( wp_strip_all_tags( $html ), '1982' ), 'hidden birth year in ' . $template );
+		update_option( 'rootspersona_plugin', $settings );
+	}
+	foreach ( array( 'QA1' => '1735 — ?', 'QA2' => '1981 — ?', 'QA4' => '1982' ) as $id => $expected ) {
+		$card = Rootspersona_Persona_View::person( $dao->get_persona( $id, $batch ), $settings );
+		$check( $expected === $card['years'], 'relative card dates for ' . $id );
+	}
+	$search = Rootspersona_Search::people( 'PrivateQAFamily', 5 );
+	$check( in_array( '1982', wp_list_pluck( $search['items'], 'years' ), true ), 'living person in site search' );
+	$index = Rootspersona_Search_Index::data_for( Rootspersona_Persona_Helper::ADMIN );
+	$by_name = wp_list_pluck( $index['people'], 'y', 'n' );
+	$check( '1982' === $by_name['Agustín Antonio PrivateQAFamily'] && '1981 — ?' === $by_name['Agustín Antonio Pérez de Ugalde'], 'search suggestions distinguish living people from undated deaths' );
+	$rows = $dao->get_indexed_page( $batch, '', 1, 10 );
+	$scroll = ( new Rootspersona_Index_Page_Builder() )->build_scrollable( $rows, array( 'hide_dates' => 0, 'per_page' => 10, 'home_url' => home_url() ) );
+	$check( str_contains( $scroll, '(1982)' ) && str_contains( $scroll, '(1735 — ?)' ), 'index preserves unknown death only for historical people' );
 } finally {
 	$wpdb->query('ROLLBACK');
 	wp_delete_file($file);

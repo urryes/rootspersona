@@ -263,6 +263,8 @@ class Rootspersona_Source_Mysql_Dao extends Rootspersona_Mysql_DAO
             $persons = array();
             for ($idx = 0; $idx < $cnt; $idx++) {
                 $persona = new Rootspersona_Persona();
+                $persona->id = $rows[$idx]['id'];
+                $persona->batch_id = $src->batch_id;
                 $persona->surname = $rows[$idx]['surname'];
                 $persona->given = $rows[$idx]['given'];
                 $persona->page = $rows[$idx]['page'];

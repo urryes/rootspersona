@@ -51,6 +51,8 @@ When preparing a GEDCOM biography for import, keep paragraph, emphasis and list 
 
 The full `[rootspersona_surnames]` list is alphabetical. Use `order="count"` for the most common surnames first or `count="10" order="alpha"` to alphabetize the ten most frequent. In the display settings, choose the generated page-title format, index columns, Spanish surname sorting or a two-line persona heading. Use **Sync page titles from database** to apply the selected format to existing pages. These settings affect presentation only.
 
+When RootsPersona considers a person living, their page shows their birth date or year alone. For someone known or presumed to have died, a question mark in the lifespan means the year of death is unknown. The **Hide dates** setting also hides the birth-year label.
+
 In RootsPersona Tools, select **Remove a tree or its pages**, choose the tree, review the counts and confirm its number. Removing linked WordPress pages and permanently removing the genealogy records are separate confirmations.
 
 = For visitors =

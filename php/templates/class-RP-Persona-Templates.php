@@ -302,7 +302,7 @@ class Rootspersona_Persona_Templates {
 		// Hero: name, years, key facts, start of the biography, portrait or monogram.
 		$meta = '';
 		$dates = self::lifespan_long( $view );
-		if ( '' !== $dates ) {
+		if ( '' !== $dates && ( empty( $p['birth_only'] ) || $dates !== $p['years'] ) ) {
 			$meta .= '<li class="rp-hero__meta-item rp-hero__meta-item--dates">' . esc_html( $dates ) . '</li>';
 		}
 		$place = '' !== $view['born']['place'] ? $view['born']['place'] : ( $view['residences'] ? $view['residences'][0]['text'] : '' );
@@ -316,7 +316,7 @@ class Rootspersona_Persona_Templates {
 			. '<div class="rp-hero__text">'
 			. '<h2 class="rp-hero__name rp-persona-title">' . Rootspersona_Names::header( $p ) . '</h2>'
 			. self::other_names( $view, 'rp-hero__aka' )
-			. ( '' !== $p['years'] ? '<p class="rp-hero__years">' . esc_html( $p['years'] ) . '</p>' : '' )
+			. ( '' !== $p['years'] ? '<p class="rp-hero__years">' . self::header_years( $p ) . '</p>' : '' )
 			. ( '' !== $meta ? '<ul class="rp-hero__meta">' . $meta . '</ul>' : '' )
 			. ( $short_bio ? '<div class="rp-hero__lead rp-bio">' . $view['bio_html'] . '</div>' : '' )
 			. '</div>'
@@ -403,6 +403,14 @@ class Rootspersona_Persona_Templates {
 		$pieces['photos'] = self::section( 'photos', __( 'Photos', 'rootspersona' ), self::gallery( $view ) );
 
 		return $pieces;
+	}
+
+	private static function header_years( $person ) {
+		if ( ! empty( $person['birth_only'] ) ) {
+			/* translators: %s: year of birth, possibly approximate. */
+			return sprintf( esc_html__( 'Birth year: %s', 'rootspersona' ), esc_html( $person['years'] ) );
+		}
+		return esc_html( $person['years'] );
 	}
 
 	private static function lifespan_long( $view ) {
@@ -528,7 +536,7 @@ class Rootspersona_Persona_Templates {
 			. '<div class="rp-chron__title">'
 			. '<h2 class="rp-chron__name rp-persona-title">' . Rootspersona_Names::header( $p ) . '</h2>'
 			. self::other_names( $view, 'rp-chron__aka' )
-			. ( '' !== $p['years'] ? '<p class="rp-chron__years">' . esc_html( $p['years'] ) . '</p>' : '' )
+			. ( '' !== $p['years'] ? '<p class="rp-chron__years">' . self::header_years( $p ) . '</p>' : '' )
 			. ( $view['occupations'] ? '<p class="rp-chron__subtitle">' . esc_html( $view['occupations'][0]['text'] ) . '</p>' : '' )
 			. '</div></header>';
 
