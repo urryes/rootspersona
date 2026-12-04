@@ -2,7 +2,7 @@
 /*
  Plugin Name: RootsPersona
  Description: Build one or more family history pages from a Gedcom file.
- Version: 4.8.0
+ Version: 4.9.0-dev
  Requires at least: 6.0
  Requires PHP: 7.4
  Author: Yuriy Fisenko
@@ -100,7 +100,7 @@ if ( ! defined( 'ROOTSPERSONA_PLUGIN_URL' ) ) {
 	define( 'ROOTSPERSONA_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 }
 if ( ! defined( 'ROOTSPERSONA_VERSION' ) ) {
-	define( 'ROOTSPERSONA_VERSION', '4.8.0' );
+	define( 'ROOTSPERSONA_VERSION', '4.9.0-dev' );
 }
 if ( ! defined( 'ROOTS_PERSONA_UNINSTALL_MODE_OPTION' ) ) {
 	define( 'ROOTS_PERSONA_UNINSTALL_MODE_OPTION', 'roots_persons_uninstall_mode' );
@@ -289,6 +289,8 @@ require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Book-Block.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Blocks.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Rest.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Archive.php';
+require_once ROOTSPERSONA_PLUGIN_DIR . 'php/photo-questions.php';
+require_once ROOTSPERSONA_PLUGIN_DIR . 'php/social-connections.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Today.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Gedcom-Import-Session.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Persona-Factory.php';
@@ -308,7 +310,7 @@ if ( ! class_exists( 'Roots_Persona' ) ) {
          *
          * @var string
          */
-        var $persona_version = '4.8.0';
+        var $persona_version = '4.9.0-dev';
 
         /**
          *
@@ -762,6 +764,9 @@ if ( ! class_exists( 'Roots_Persona' ) ) {
                         $response = ( 'getfamilies' === $form_action )
                             ? $mgr->process_getfamilies( $term, $options )
                             : $mgr->process_getspouses( $term, $options );
+                    } else if ( 'reviewgedcomimport' === strtolower( $form_action ) ) {
+                        $token = sanitize_key( wp_unslash( $_POST['token'] ?? '' ) );
+                        $response = ( new Rootspersona_Gedcom_Import_Session() )->review( $token, absint( $_POST['offset'] ?? 0 ), ! empty( $_POST['approve'] ) );
                     } else if ( 'importgedcomchunk' === strtolower( $form_action ) ) {
                         $token = isset( $_POST['token'] ) ? sanitize_text_field( wp_unslash( $_POST['token'] ) ) : '';
                         $response = $mgr->process_import_gedcom_chunk( $token );
@@ -1177,7 +1182,7 @@ if ( ! class_exists( 'Roots_Persona' ) ) {
                         // Moves the upload into persistent temp storage and starts the chunked-import
                         // transient; the actual parsing happens later, one time-boxed AJAX chunk at a time.
                         try {
-                            $import_token = $session->start( $fileName, $batch_id, $step_seconds, ! empty( $_POST['rp_force_numbers'] ), isset( $_POST['rp_upload_mode'] ) ? sanitize_key( wp_unslash( $_POST['rp_upload_mode'] ) ) : 'update' );
+                            $import_token = $session->start( $fileName, $batch_id, $step_seconds, ! empty( $_POST['rp_force_numbers'] ), isset( $_POST['rp_upload_mode'] ) ? sanitize_key( wp_unslash( $_POST['rp_upload_mode'] ) ) : 'update', true );
                         } catch ( Rootspersona_Gedcom_Mismatch $e ) {
                             $msg = $e->getMessage();
                         } catch ( Throwable $e ) {
@@ -1191,6 +1196,15 @@ if ( ! class_exists( 'Roots_Persona' ) ) {
 
                 if ( empty( $msg ) && '' !== $import_token ) {
                     wp_enqueue_script( 'rootspersona-gedcom-import' );
+                    wp_localize_script( 'rootspersona-gedcom-import', 'rpReview', array(
+                        'title' => __( 'Review before importing', 'rootspersona' ),
+                        'scope' => __( 'Compared: names, sex, birth dates and parents. Other GEDCOM fields can also change.', 'rootspersona' ),
+                        'headers' => array( __( 'Person', 'rootspersona' ), __( 'Field', 'rootspersona' ), __( 'On this site', 'rootspersona' ), __( 'In the file', 'rootspersona' ) ),
+                        'summary' => __( 'Tree / mode / differences / families to remove', 'rootspersona' ),
+                        'more' => __( 'Show more differences', 'rootspersona' ),
+                        'approve' => __( 'Confirm and import this file', 'rootspersona' ),
+                        'back' => admin_url( 'tools.php?page=rootsPersona_tools&rootspage=upload' ),
+                    ) );
                     wp_add_inline_script(
                         'rootspersona-gedcom-import',
                         'var rootspersonaGedcomImportToken = ' . wp_json_encode( $import_token ) . ';',

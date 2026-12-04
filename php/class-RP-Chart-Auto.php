@@ -28,7 +28,7 @@ class Rootspersona_Chart_Auto {
 	 * @param string $couple 'husband' or 'wife': whose family a couple of two people of the tree stands in.
 	 * @return array { svg: string, total: int, linked: int, people: int }
 	 */
-	public static function draw( $batch, $root = '', $couple = 'husband' ) {
+	public static function draw( $batch, $root = '', $couple = 'husband', $print = null ) {
 		global $wpdb;
 		$P             = $wpdb->prefix . 'rootspersona_';
 		$max_age       = Rootspersona_Persona_Helper::max_age();
@@ -118,6 +118,64 @@ class Rootspersona_Chart_Auto {
 		}
 
 		/* ---------- relationship to the root ---------- */
+		$branches = array();
+		if ( null !== $print ) {
+			if ( ! isset( $people[ $root ] ) ) {
+				return array( 'svg' => '', 'branches' => array() );
+			}
+			foreach ( $people[ $root ]['fams'] as $fid ) {
+				foreach ( $fams[ $fid ]['kids'] as $kid ) {
+					$branches[ $kid ] = trim( $people[ $kid ]['given'] . ' ' . $people[ $kid ]['surname'] );
+				}
+			}
+			$excluded = array_intersect_key( array_fill_keys( $print['exclude'], true ), $branches );
+			$keep = array( $root => true );
+			$frontier = $keep;
+			$visited = array();
+			$family_ids = array();
+			for ( $level = 1; $frontier && $level <= $print['levels']; ++$level ) {
+				$next = array();
+				foreach ( array_keys( $frontier ) as $id ) {
+					$visited[ $id ] = true;
+					foreach ( $people[ $id ]['fams'] as $fid ) {
+						$family_ids[ $fid ] = true;
+						foreach ( array( $fams[ $fid ]['h'], $fams[ $fid ]['w'] ) as $spouse ) {
+							if ( null !== $spouse && ! isset( $excluded[ $spouse ] ) ) {
+								$keep[ $spouse ] = true;
+							}
+						}
+						if ( $level >= $print['levels'] ) {
+							continue;
+						}
+						foreach ( $fams[ $fid ]['kids'] as $kid ) {
+							if ( ! isset( $visited[ $kid ] ) && ! isset( $excluded[ $kid ] ) ) {
+								$keep[ $kid ] = true;
+								$next[ $kid ] = true;
+							}
+						}
+					}
+				}
+				$frontier = $next;
+			}
+			$people = array_intersect_key( $people, $keep );
+			$fams = array_intersect_key( $fams, $family_ids );
+			foreach ( $fams as &$family ) {
+				$family['kids'] = array_values( array_filter( $family['kids'], static function ( $id ) use ( $keep ) { return isset( $keep[ $id ] ); } ) );
+				foreach ( array( 'h', 'w' ) as $role ) {
+					if ( ! isset( $keep[ $family[ $role ] ] ) ) {
+						$family[ $role ] = null;
+					}
+				}
+			}
+			unset( $family );
+			foreach ( $people as &$person ) {
+				$person['fams'] = array_values( array_filter( $person['fams'], static function ( $fid ) use ( $family_ids ) { return isset( $family_ids[ $fid ] ); } ) );
+				if ( ! isset( $family_ids[ $person['parents'] ] ) ) {
+					$person['parents'] = null;
+				}
+			}
+			unset( $person );
+		}
 		$rel   = array();
 		$queue = isset( $people[ $root ] ) ? array( array( $root, 0 ) ) : array();
 		while ( $queue ) {
@@ -844,6 +902,9 @@ class Rootspersona_Chart_Auto {
 				continue;
 			}
 			$col = $palette[ $fi++ % count( $palette ) ];
+			if ( null !== $print ) {
+				$svg .= '<g data-parents="' . $e( wp_json_encode( $sp ) ) . '" data-children="' . $e( wp_json_encode( $f['kids'] ) ) . '" stroke="' . $col . '">';
+			}
 			// Side by side: next to each other in the same group of spouses.
 			$adjacent = false;
 			if ( 2 === count( $sp ) && $unit_of[ $sp[0] ] === $unit_of[ $sp[1] ] ) {
@@ -866,6 +927,9 @@ class Rootspersona_Chart_Auto {
 				}
 			}
 			if ( ! $f['kids'] ) {
+				if ( null !== $print ) {
+					$svg .= '</g>';
+				}
 				continue;
 			}
 			// From the couple up to the children: the joint between them when side by side.
@@ -931,6 +995,9 @@ class Rootspersona_Chart_Auto {
 				}
 			}
 			$svg .= '<path d="' . $d . '" stroke="' . $main . '"/>' . "\n";
+			if ( null !== $print ) {
+				$svg .= '</g>';
+			}
 		}
 		$svg .= "</g>\n";
 		// Boxes.
@@ -979,14 +1046,16 @@ class Rootspersona_Chart_Auto {
 				$inner .= '<tspan x="' . ( $tx + $cw / 2 ) . '" y="' . round( $top + $i * $lh, 1 ) . '"' . $size . '>' . $e( $line ) . '</tspan>';
 			}
 			$inner .= '</text>';
-			$g      = '<g transform="translate(' . round( $b[0], 1 ) . ',' . round( $b[1], 1 ) . ')">' . $inner . '</g>';
-			$svg   .= $p['url'] ? '<a class="rp-treechart-person" data-rp-person="' . $e( $id ) . '" href="' . $e( $p['url'] ) . '" xlink:href="' . $e( $p['url'] ) . '">' . $g . "</a>\n" : $g . "\n";
+			$move = null === $print ? '' : ' tabindex="0" role="button" aria-label="' . $e( trim( $p['given'] . ' ' . $p['surname'] ) ) . '" data-card="' . $e( $id ) . '"';
+			$g = '<g' . $move . ' transform="translate(' . round( $b[0], 1 ) . ',' . round( $b[1], 1 ) . ')">' . $inner . '</g>';
+			$svg .= null === $print && $p['url'] ? '<a class="rp-treechart-person" data-rp-person="' . $e( $id ) . '" href="' . $e( $p['url'] ) . '" xlink:href="' . $e( $p['url'] ) . '">' . $g . "</a>\n" : $g . "\n";
 		}
 		$svg .= $row_labels . '</svg>';
 
 		// phpcs:enable
 		return array(
 			'svg'    => $svg,
+			'branches' => $branches,
 			'total'  => count( $box ),
 			'linked' => count( array_filter( wp_list_pluck( $people, 'url' ) ) ),
 			'people' => count( $people ),

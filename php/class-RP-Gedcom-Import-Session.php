@@ -68,16 +68,16 @@ class Rootspersona_Gedcom_Import_Session {
 	 * @return string Token identifying this import; pass to process_chunk()/cancel().
 	 * @throws Exception If the uploaded file could not be moved into place.
 	 */
-	public function start( $tmp_uploaded_path, $batch_id, $time_budget_seconds, $force = false, $mode = 'update' ) {
+	public function start( $tmp_uploaded_path, $batch_id, $time_budget_seconds, $force = false, $mode = 'update', $review = false ) {
 		if ( ! Rootspersona_Db_Upgrade::unicode_pending() ) {
-			return $this->start_import( $tmp_uploaded_path, $batch_id, $time_budget_seconds, $force, $mode );
+			return $this->start_import( $tmp_uploaded_path, $batch_id, $time_budget_seconds, $force, $mode, $review );
 		}
 		$locked = Rootspersona_Db_Upgrade::take_unicode_lock();
 		if ( false === $locked ) {
 			throw new Exception( esc_html__( 'Another update or import is busy. Try again when it finishes.', 'rootspersona' ) );
 		}
 		try {
-			return $this->start_import( $tmp_uploaded_path, $batch_id, $time_budget_seconds, $force, $mode );
+			return $this->start_import( $tmp_uploaded_path, $batch_id, $time_budget_seconds, $force, $mode, $review );
 		} finally {
 			if ( $locked ) {
 				Rootspersona_Db_Upgrade::release_unicode_lock();
@@ -85,7 +85,7 @@ class Rootspersona_Gedcom_Import_Session {
 		}
 	}
 
-	private function start_import( $tmp_uploaded_path, $batch_id, $time_budget_seconds, $force, $mode ) {
+	private function start_import( $tmp_uploaded_path, $batch_id, $time_budget_seconds, $force, $mode, $review ) {
 		$mode = in_array( $mode, array( 'update', 'add', 'replace' ), true ) ? $mode : 'update';
 		self::cleanup_stale();
 		$dir = self::ensure_dir();
@@ -138,7 +138,7 @@ class Rootspersona_Gedcom_Import_Session {
 			Rootspersona_Db_Upgrade::prepare_citation_import();
 			// GEDCOM 7 is read through its 5.5.1 form.
 			$v7 = Rootspersona_Gedcom7::to_551( $dest );
-			$remap    = Rootspersona_Gedcom_Remap::prepare( $dest, $batch_id, $force, $mode );
+			$remap    = Rootspersona_Gedcom_Remap::prepare( $dest, $batch_id, $force, $mode, $review );
 		} catch ( Throwable $e ) {
 			$this->delete_file( $dest );
 			Rootspersona_Gedcom_Zip::remove( $media_dir );
@@ -170,6 +170,21 @@ class Rootspersona_Gedcom_Import_Session {
 			// The tree is empty: the loader can skip looking for old data of new records.
 			'fresh'       => ! self::batch_has_people( $batch_id ),
 		);
+		if ( $review && ! $state['fresh'] ) {
+			$state['review_owner'] = get_current_user_id();
+			$rows = $remap['preview'] ?? array();
+			$state['review'] = count( $rows );
+			// Keep private review data out of the web root and routine chunk responses.
+			for ( $i = 0; $i < count( $rows ); $i += 250 ) {
+				if ( ! set_transient( 'rp_review_' . $token . '_' . intdiv( $i, 250 ), array_slice( $rows, $i, 250 ), self::TRANSIENT_TTL ) ) {
+					$this->clear_review( $token, $i );
+					$this->delete_file( $dest );
+					Rootspersona_Gedcom_Zip::remove( $media_dir );
+					throw new RuntimeException( esc_html__( 'Import review unavailable.', 'rootspersona' ) );
+				}
+			}
+		}
+		unset( $state['remap']['preview'] );
 		set_transient( self::TRANSIENT_PREFIX . $token, $state, self::TRANSIENT_TTL );
 
 		Rootspersona_Log::log_import_start(
@@ -206,6 +221,36 @@ class Rootspersona_Gedcom_Import_Session {
 		return (bool) $wpdb->get_var( $wpdb->prepare( "SELECT 1 FROM {$wpdb->prefix}rootspersona_indi WHERE batch_id = %d LIMIT 1", $batch_id ) );
 	}
 
+	private function clear_review( $token, $count ) {
+		for ( $i = 0; $i < $count; $i += 250 ) {
+			delete_transient( 'rp_review_' . $token . '_' . intdiv( $i, 250 ) );
+		}
+	}
+
+	public function review( $token, $offset = 0, $approve = false ) {
+		$key = self::TRANSIENT_PREFIX . sanitize_key( $token );
+		$state = get_transient( $key );
+		if ( ! isset( $state['review'] ) || $state['review_owner'] !== get_current_user_id() || ! current_user_can( 'manage_options' ) ) {
+			return array( 'error' => __( 'Import review unavailable.', 'rootspersona' ) );
+		}
+		if ( $approve ) {
+			$count = $state['review'];
+			unset( $state['review'] );
+			if ( ! set_transient( $key, $state, self::TRANSIENT_TTL ) ) {
+				return array( 'error' => __( 'Import review unavailable.', 'rootspersona' ) );
+			}
+			$this->clear_review( $token, $count );
+			return array( 'approved' => true );
+		}
+		$offset = intdiv( absint( $offset ), 25 ) * 25;
+		$rows = $offset < $state['review'] ? get_transient( 'rp_review_' . $token . '_' . intdiv( $offset, 250 ) ) : array();
+		if ( ! is_array( $rows ) ) {
+			return array( 'error' => __( 'Import review unavailable.', 'rootspersona' ) );
+		}
+		return array( 'rows' => array_slice( $rows, $offset % 250, 25 ), 'total' => $state['review'],
+			'families_removed' => count( $state['remap']['stale_families'] ), 'batch' => $state['batch_id'], 'mode' => $state['mode'] );
+	}
+
 	public function process_chunk( $token ) {
 		if ( ! Rootspersona_Db_Upgrade::unicode_pending() ) {
 			return $this->import_chunk( $token );
@@ -230,6 +275,12 @@ class Rootspersona_Gedcom_Import_Session {
 			return array( 'error' => esc_html__( 'Import session expired or not found. Please upload the file again.', 'rootspersona' ) );
 		}
 
+		if ( isset( $state['review_owner'] ) && $state['review_owner'] !== get_current_user_id() ) {
+			return array( 'error' => __( 'Import review unavailable.', 'rootspersona' ) );
+		}
+		if ( isset( $state['review'] ) ) {
+			return array( 'needs_review' => true );
+		}
 		$time_budget = $this->clamp_budget( isset( $state['time_budget'] ) ? $state['time_budget'] : null );
 		if ( isset( $state['phase'] ) && 'photos' === $state['phase'] ) {
 			try {
@@ -350,7 +401,13 @@ class Rootspersona_Gedcom_Import_Session {
 	public function cancel( $token ) {
 		$key   = self::TRANSIENT_PREFIX . sanitize_key( $token );
 		$state = get_transient( $key );
+		if ( isset( $state['review_owner'] ) && $state['review_owner'] !== get_current_user_id() ) {
+			return array( 'error' => __( 'Import review unavailable.', 'rootspersona' ) );
+		}
 		if ( is_array( $state ) && ! empty( $state['file'] ) ) {
+			if ( isset( $state['review'] ) ) {
+				$this->clear_review( $token, $state['review'] );
+			}
 			$this->delete_file( $state['file'] );
 			if ( ! empty( $state['media_dir'] ) ) {
 				Rootspersona_Gedcom_Zip::remove( $state['media_dir'] );

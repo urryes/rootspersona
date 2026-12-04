@@ -342,6 +342,11 @@ class Rootspersona_Chart {
 		$batch  = isset( $_POST['batch_id'] ) ? absint( wp_unslash( $_POST['batch_id'] ) ) : 1;
 		$root   = isset( $_POST['root'] ) ? preg_replace( '/[^A-Za-z0-9_\-]/', '', sanitize_text_field( wp_unslash( $_POST['root'] ) ) ) : '';
 		$couple = isset( $_POST['couple'] ) && 'wife' === $_POST['couple'] ? 'wife' : 'husband';
+		if ( isset( $_POST['rp_print'] ) ) {
+			require_once ROOTSPERSONA_PLUGIN_DIR . 'php/chart-print.php';
+			rootspersona_chart_print( $batch, $root, $couple );
+			exit;
+		}
 		// phpcs:ignore Squiz.PHP.DiscouragedFunctions.Discouraged -- a large tree takes a while to lay out.
 		set_time_limit( 300 );
 		if ( '' !== $root && '' === self::person_label( $batch, $root ) ) {
@@ -409,7 +414,7 @@ class Rootspersona_Chart {
 			. '<label><input type="radio" name="couple" value="husband"' . checked( ! $wife, true, false ) . '/> ' . esc_html__( 'next to the husband\'s brothers and sisters', 'rootspersona' ) . '</label><br/>'
 			. '<label><input type="radio" name="couple" value="wife"' . checked( $wife, true, false ) . '/> ' . esc_html__( 'next to the wife\'s brothers and sisters', 'rootspersona' ) . '</label>'
 			. '<p class="description">' . esc_html__( 'The other family is joined to the couple by a line.', 'rootspersona' ) . '</p></td></tr></table>'
-			. '<p class="submit"><input type="submit" class="button button-primary" value="' . esc_attr__( 'Draw the chart', 'rootspersona' ) . '"/></p></form>';
+			. '<p class="submit"><input type="submit" class="button button-primary" value="' . esc_attr__( 'Draw the chart', 'rootspersona' ) . '"/> <button class="button" type="submit" name="rp_print" value="1">' . esc_html__( 'Prepare for printing', 'rootspersona' ) . '</button></p></form>';
 		wp_enqueue_script( 'rootspersona-chart-admin', plugins_url( 'js/rootspersona-chart-admin.js', ROOTSPERSONA_PLUGIN_FILE ), array(), defined( 'ROOTSPERSONA_VERSION' ) ? ROOTSPERSONA_VERSION : null, true );
 		wp_localize_script(
 			'rootspersona-chart-admin',

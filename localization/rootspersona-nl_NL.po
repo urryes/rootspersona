@@ -1403,3 +1403,165 @@ msgstr "Tonen"
 #: php/pages/class-RP-Tools-Page-Builder.php
 msgid "Documentation"
 msgstr "Documentatie"
+
+msgid "Ask about this photograph"
+msgstr "Stel een vraag over deze foto"
+
+msgid "Share one photograph for seven days. The recipient can answer once without signing in. You review the answer here."
+msgstr "De link is zeven dagen geldig. De ontvanger kan één keer zonder account antwoorden. U beoordeelt het antwoord hier."
+
+msgid "Question"
+msgstr "Vraag"
+
+msgid "Area"
+msgstr "Gebied"
+
+msgid "Whole photograph"
+msgstr "Hele foto"
+
+msgid "Create question link"
+msgstr "Vraaglink maken"
+
+msgid "Mark a new area for this question"
+msgstr "Nieuw gebied markeren"
+
+msgid "Drag on the photograph, or enter left, top, width and height as percentages."
+msgstr "Sleep over de foto of voer positie en afmetingen in procenten in."
+
+msgid "Left"
+msgstr "Links"
+
+msgid "Top"
+msgstr "Boven"
+
+msgid "Width"
+msgstr "Breedte"
+
+msgid "Height"
+msgstr "Hoogte"
+
+msgid "This photograph or a linked person has restricted access."
+msgstr "Deze foto of een gekoppelde persoon is afgeschermd."
+
+msgid "Append to caption"
+msgstr "Aan bijschrift toevoegen"
+
+msgid "Save as draft memory"
+msgstr "Herinnering als concept opslaan"
+
+msgid "Question link"
+msgstr "Vraaglink"
+
+msgid "Close link"
+msgstr "Link sluiten"
+
+msgid "Link closed"
+msgstr "Link gesloten"
+
+msgid "This question link is closed."
+msgstr "Deze vraaglink is gesloten."
+
+msgid "Please enter a shorter, nonempty answer."
+msgstr "Voer een korter, niet-leeg antwoord in."
+
+msgid "Thank you. Your answer is awaiting review."
+msgstr "Dank u. Uw antwoord wacht op beoordeling."
+
+msgid "Family photograph"
+msgstr "Familiefoto"
+
+msgid "Your name (optional)"
+msgstr "Uw naam (optioneel)"
+
+msgid "Your recollection"
+msgstr "Uw herinnering"
+
+msgid "Send answer"
+msgstr "Antwoord versturen"
+
+msgid "People in this person’s life"
+msgstr "Mensen in het leven van deze persoon"
+
+msgid "Describe a shared connection, such as classmates or fellow soldiers. Select a person to show it on both pages, or enter a name for someone without a page. Save the page to apply changes."
+msgstr "Beschrijf de band, bijvoorbeeld klasgenoten. Kies een persoon om de band op beide pagina’s te tonen of voer alleen een naam in. Sla de pagina op."
+
+msgid "Add a connection"
+msgstr "Band toevoegen"
+
+msgid "Connection"
+msgstr "Soort band"
+
+msgid "Choose photograph or document"
+msgstr "Foto of document kiezen"
+
+msgid "Clear"
+msgstr "Wissen"
+
+msgid "Remove connection"
+msgstr "Band verwijderen"
+
+msgid "Prepare for printing"
+msgstr "Afdruk voorbereiden"
+
+msgid "Choose the starting person for the printed chart."
+msgstr "Kies de beginpersoon voor de afdruk."
+
+msgid "Print family tree"
+msgstr "Stamboom afdrukken"
+
+msgid "Generations including the starting person"
+msgstr "Generaties inclusief de beginpersoon"
+
+msgid "Paper size"
+msgstr "Papierformaat"
+
+msgid "Branches to leave out"
+msgstr "Weg te laten takken"
+
+msgid "Update preview"
+msgstr "Voorbeeld bijwerken"
+
+msgid "Print or save PDF"
+msgstr "Afdrukken of als PDF opslaan"
+
+msgid "Drag a card or use the arrow keys to adjust this sheet. Updating the preview restores automatic placement."
+msgstr "Versleep kaarten of gebruik de pijltjestoetsen. Vernieuwen herstelt de automatische indeling."
+
+msgid "Same number, different people"
+msgstr "Zelfde nummer, verschillende personen"
+
+msgid "Birth date"
+msgstr "Geboortedatum"
+
+msgid "New person"
+msgstr "Nieuwe persoon"
+
+msgid "Person to remove"
+msgstr "Te verwijderen persoon"
+
+msgid "Import review unavailable."
+msgstr "Importvoorbeeld niet beschikbaar."
+
+msgid "Review before importing"
+msgstr "Controleren vóór import"
+
+msgid "Compared: names, sex, birth dates and parents. Other GEDCOM fields can also change."
+msgstr "Namen, geslacht, geboortedata en ouders zijn vergeleken. Andere GEDCOM-velden kunnen ook veranderen."
+
+msgid "Field"
+msgstr "Veld"
+
+msgid "On this site"
+msgstr "Op deze site"
+
+msgid "In the file"
+msgstr "In het bestand"
+
+msgid "Tree / mode / differences / families to remove"
+msgstr "Boom / modus / verschillen / te verwijderen gezinnen"
+
+msgid "Show more differences"
+msgstr "Meer verschillen tonen"
+
+msgid "Confirm and import this file"
+msgstr "Bevestigen en bestand importeren"

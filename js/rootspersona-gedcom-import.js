@@ -50,6 +50,41 @@
         jQuery('#rp-gedcom-cancel').val('Start over');
     }
 
+    function showReview(token) {
+        const box = $('<section>').insertBefore('#rp-gedcom-progressbar');
+        $('<h2>').text(rpReview.title).appendTo(box);
+        $('<p>').text(rpReview.scope).appendTo(box);
+        const summary = $('<p>').appendTo(box);
+        const table = $('<table class="widefat striped">').appendTo(box);
+        const head = $('<tr>').appendTo($('<thead>').appendTo(table));
+        rpReview.headers.forEach(label => $('<th>').text(label).appendTo(head));
+        const body = $('<tbody>').appendTo(table);
+        const more = $('<button type="button" class="button">').text(rpReview.more).appendTo(box);
+        const approve = $('<button type="button" class="button button-primary">').text(rpReview.approve).appendTo(box);
+        let offset = 0;
+        function request(confirmed) {
+            more.add(approve).prop('disabled', true);
+            $.post(ajaxTarget(), { action: 'rootspersona_action', form_action: 'reviewGedcomImport', token: token,
+                _wpnonce: nonce(), offset: offset, approve: confirmed ? 1 : 0 }).done(function (response) {
+                const data = unwrap(response);
+                if (data.error) { onError(data.error); return; }
+                if (data.approved) { box.remove(); pollChunk(token); return; }
+                summary.text(rpReview.summary + ': ' + [data.batch, data.mode, data.total, data.families_removed].join(' / '));
+                data.rows.forEach(fields => {
+                    const row = $('<tr>').appendTo(body);
+                    fields.forEach(value => $('<td>').text(value || '—').appendTo(row));
+                });
+                offset += data.rows.length;
+                more.toggle(offset < data.total);
+                more.add(approve).prop('disabled', false);
+            }).fail(function () { onError('Network error'); more.add(approve).prop('disabled', false); });
+        }
+        more.on('click', () => request(false));
+        approve.on('click', () => request(true));
+        setStatus('', false);
+        request(false);
+    }
+
     function pollChunk(token) {
         var target = ajaxTarget();
         if (!target) {
@@ -65,6 +100,10 @@
             var obj = unwrap(data);
             if (obj.error) {
                 onError(obj.error);
+                return;
+            }
+            if (obj.needs_review) {
+                showReview(token);
                 return;
             }
             if (obj.done) {
@@ -97,9 +136,9 @@
             token: token,
             _wpnonce: nonce()
         }, function () {
-            window.location.reload();
+            window.location.assign(rpReview.back);
         }).fail(function () {
-            window.location.reload();
+            onError('Network error while cancelling.');
         });
     }
 

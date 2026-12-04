@@ -45,6 +45,14 @@ Place `[rootspersona_archive]` on a page to list selected photographs and docume
 
 In the Media Library, open a PDF and choose a new document under **Replace file**, then click **Update**. The original URL, caption, collections and links to people are kept.
 
+On the attachment edit screen, use **Ask about this photograph** to share a question about the whole picture or a marked area. Copy the seven-day link and send it to a relative. The recipient can answer once without signing in. Review the answer on the same screen, append it to the caption or turn it into a draft memory. Closing the link stops further access to the question.
+
+Edit a WordPress persona page and open **People in this person’s life** to record friends, classmates or fellow soldiers. Select a person for a link on both pages, or enter a name for someone without a page. An optional photograph or document can accompany each connection.
+
+In Tools → RootsPersona → Draw the tree chart, choose a starting person and select **Prepare for printing**. Preview descendants on A4 or A3, limit the generations, omit branches and move cards before printing or saving a PDF through the browser.
+
+When uploading a GEDCOM into an existing tree, review differences in names, sex, birth dates and parents before confirming the import. The preview also lists new people and people scheduled for removal in Replace mode. Cancel to leave the genealogy records unchanged, or confirm to apply the selected import mode to the whole file.
+
 On a persona page, expand **Event sources** under a life event to see its individual citations, including folio references, quoted text, citation dates and evidence quality. Two citations to the same register remain separate. To recover citation dates from an older import, re-import the original GEDCOM into the same tree in Update mode.
 
 When preparing a GEDCOM biography for import, keep paragraph, emphasis and list markup in the person's NOTE if you want visitors to see that formatting. Biography display supports HTML allowed in WordPress posts, including `<p>`, `<strong>`, `<ul>` and `<li>`. Converting the note to plain text before import discards those distinctions.
@@ -192,6 +200,12 @@ Upgrade to 2.4.0 first, then to the current version.
 9. Settings → Privacy: who counts as living, what visitors see, a page for private people.
 
 == Changelog ==
+
+= Unreleased =
+* Ask a relative about a photograph or a marked region through an expiring invitation. Review the answer before adding it to a caption or creating a draft memory.
+* Record friendships and other personal connections, with optional links to another persona and supporting media.
+* Prepare a printable descendant chart with selectable generations and branches, movable cards and A4 or A3 output.
+* Review changes to names, sex, birth dates and parents before confirming a GEDCOM re-import into an existing tree.
 
 = 4.8.0 =
 * The full surname list from `[rootspersona_surnames]` now sorts alphabetically. Use `order="count"` for frequency order. With a limit, `count="10" order="alpha"` lists the ten most frequent surnames in alphabetical order.

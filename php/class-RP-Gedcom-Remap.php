@@ -32,7 +32,7 @@ class Rootspersona_Gedcom_Remap {
 	 * @return array {report: string[], stale_families: string[], gone_people: string[]}
 	 * @throws Rootspersona_Gedcom_Mismatch When the numbering differs and $force is false.
 	 */
-	public static function prepare( $file, $batch, $force = false, $mode = 'update' ) {
+	public static function prepare( $file, $batch, $force = false, $mode = 'update', $review = false ) {
 		$out  = array(
 			'report'         => array(),
 			'stale_families' => array(),
@@ -280,6 +280,9 @@ class Rootspersona_Gedcom_Remap {
 		}
 
 		/* Report */
+		if ( $review ) {
+			$out['preview'] = self::preview( $site, $ged, $map, $mode, $different );
+		}
 		if ( $by_code ) {
 			/* translators: %d: number of people */
 			$out['report'][] = sprintf( _n( '%d person has another number in the file than on the site; recognised by the code of the genealogy program, they kept their page.', '%d people have other numbers in the file than on the site; recognised by the code of the genealogy program, they kept their pages.', $by_code, 'rootspersona' ), $by_code );
@@ -327,7 +330,61 @@ class Rootspersona_Gedcom_Remap {
 		return $out;
 	}
 
-	/* ------------------------------------------------------------------ */
+	private static function parents_by_child( $families, $map = array() ) {
+		$result = array();
+		foreach ( $families as $family ) {
+			foreach ( $family['c'] as $child ) {
+				foreach ( array( $family['h'], $family['w'] ) as $parent ) {
+					if ( '' !== $parent ) {
+						$result[ $child ][ $map[ $parent ] ?? $parent ] = true;
+					}
+				}
+			}
+		}
+		return $result;
+	}
+
+	private static function preview( $site, $ged, $map, $mode, $different ) {
+		$rows = array();
+		$existing = self::parents_by_child( $site['families'] );
+		$incoming = self::parents_by_child( $ged['families'], $map );
+		foreach ( $different as $pair ) {
+			$rows[] = array( $pair[0], __( 'Same number, different people', 'rootspersona' ), $pair[1], $pair[2] );
+		}
+		$additions = array();
+		foreach ( $map as $from => $to ) {
+			$new = $ged['people'][ $from ];
+			$old = $site['people'][ $to ] ?? null;
+			$name = $new['name'] . ' (' . $to . ')';
+			if ( ! $old ) {
+				$additions[] = array( $name, __( 'New person', 'rootspersona' ), '', $new['name'] );
+				continue;
+			}
+			if ( 'add' === $mode ) {
+				continue;
+			}
+			foreach ( array( 'birth_date' => __( 'Birth date', 'rootspersona' ), 'name' => __( 'Name', 'rootspersona' ), 'sex' => __( 'Sex', 'rootspersona' ) ) as $field => $label ) {
+				$before = $old[ $field ] ?? '';
+				$after = $new[ $field ] ?? '';
+				if ( $before !== $after ) {
+					$rows[] = array( $name, $label, $before, $after );
+				}
+			}
+			$before = array_keys( $existing[ $to ] ?? array() );
+			$after = array_keys( $incoming[ $from ] ?? array() );
+			sort( $before, SORT_STRING );
+			sort( $after, SORT_STRING );
+			if ( $before !== $after ) {
+				$rows[] = array( $name, __( 'Parents', 'rootspersona' ), implode( ', ', $before ), implode( ', ', $after ) );
+			}
+		}
+		if ( 'replace' === $mode ) {
+			foreach ( array_diff_key( $site['people'], array_flip( $map ) ) as $id => $person ) {
+				$rows[] = array( $id, __( 'Person to remove', 'rootspersona' ), $person['name'], '' );
+			}
+		}
+		return array_merge( $rows, $additions );
+	}
 
 	/**
 	 * People and families already in the tree.
@@ -354,6 +411,7 @@ class Rootspersona_Gedcom_Remap {
 		foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT rie.indi_id AS i, red.event_date AS d FROM {$wpdb->prefix}rootspersona_indi_event rie JOIN {$wpdb->prefix}rootspersona_event_detail red ON red.id = rie.event_id WHERE rie.indi_batch_id = %d AND UPPER(red.event_type) = 'BIRTH'", $b ), ARRAY_A ) as $r ) {
 			if ( isset( $out['people'][ $r['i'] ] ) && ! $out['people'][ $r['i'] ]['year'] ) {
 				$out['people'][ $r['i'] ]['year'] = Rootspersona_Persona_Helper::year_of( (string) $r['d'] );
+				$out['people'][ $r['i'] ]['birth_date'] = trim( (string) $r['d'] );
 			}
 		}
 		foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT id, uid, spouse1, spouse2 FROM {$wpdb->prefix}rootspersona_fam WHERE batch_id = %d", $b ), ARRAY_A ) as $r ) {
@@ -451,6 +509,7 @@ class Rootspersona_Gedcom_Remap {
 					$r['given_full'] = self::norm( $val );
 				} elseif ( 2 === $level && 'DATE' === $tag && 'BIRT' === $sub && ! $r['year'] ) {
 					$r['year'] = Rootspersona_Persona_Helper::year_of( $val );
+					$r['birth_date'] = $val;
 				}
 				unset( $r );
 			} elseif ( 'FAM' === $type && 1 === $level ) {
