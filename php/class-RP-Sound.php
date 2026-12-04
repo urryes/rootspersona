@@ -5,8 +5,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /**
  * Sound-alike keys for names, so that the search finds spelling variants:
- * Фисенко / Фесенко, Петров / Петроф / Petrov / Petroff, Юрий / Yuri / Yury,
- * Петрова / Петров, Топоровская / Тапаровский.
+ * Вилинов / Велинов, Петров / Петроф / Petrov / Petroff, Юрий / Yuri / Yury,
+ * Петрова / Петров, Долинская / Далинский.
  *
  * Both Cyrillic and Latin spellings are reduced to one sound alphabet, so a name
  * typed in Latin letters finds its Cyrillic record and back. The rules are those
@@ -86,7 +86,7 @@ class Rootspersona_Sound {
 		}
 		$w = preg_replace( '/[td]s/', 'C', $w );
 		if ( strlen( $w ) >= 5 ) {
-			// Feminine surnames: Петрова = Петров, Топоровская = Топоровский.
+			// Feminine surnames: Петрова = Петров, Долинская = Долинский.
 			$w = preg_replace( array( '/([oe])va$/', '/([sC])k(aja|aia|a)$/' ), array( '$1v', '$1ki' ), $w );
 		}
 		// A run of vowels counts as its last one; three vowel groups.

@@ -1011,22 +1011,6 @@ foreach ( $rows as $g => $row ) {
 	}
 }
 printf( "laid %d of %d units, overlaps %d\n", count( $laid ), count( $units ), $over );
-// The family of the user's example: where the children stand relative to their parents.
-foreach ( array( 'Фисенко|Василий Иосифович' ) as $who ) {
-	list( $sn, $gn ) = explode( '|', $who );
-	foreach ( $people as $id => $p ) {
-		if ( $p['surname'] === $sn && $p['given'] === $gn ) {
-			foreach ( $p['fams'] as $fid ) {
-				$f  = $fams[ $fid ];
-				$sp = array_values( array_filter( array( $f['h'], $f['w'] ) ) );
-				$px = array_sum( array_map( function ( $s ) use ( $box ) { return $box[ $s ][0] + $box[ $s ][2] / 2; }, $sp ) ) / count( $sp );
-				foreach ( $f['kids'] as $k ) {
-					printf( "  %s %s: %+d px from the parents\n", $people[ $k ]['surname'], $people[ $k ]['given'], $box[ $k ][0] + $box[ $k ][2] / 2 - $px );
-				}
-			}
-		}
-	}
-}
 foreach ( $rows as $g => $row ) {
 	for ( $i = 1; $i < count( $row ); $i++ ) {
 		$a = $units[ $row[ $i - 1 ] ]; $b = $units[ $row[ $i ] ];
@@ -1055,16 +1039,24 @@ foreach ( $units as $u => $un ) {
 	foreach ( $un['members'] as $m ) { $line[] = $people[ $m ]['surname'] . ' ' . $people[ $m ]['given']; }
 	$notes = array();
 	foreach ( $un['members'] as $m ) { foreach ( $people[ $m ]['fams'] as $fid ) { $fm = $fams[ $fid ]; if ( $fm['h'] === $m && $fm['w'] && isset( $at[ $fm['w'] ] ) ) { $adj = 1 === abs( $at[ $fm['h'] ] - $at[ $fm['w'] ] ); if ( ! $adj && $fm['kids'] ) { $bad++; } $notes[] = ( $adj ? 'рядом' : 'НЕ рядом' ) . ' (' . count( $fm['kids'] ) . ' детей): ' . $people[ $fm['w'] ]['given']; } } }
-	if ( false !== strpos( implode( ' ', $line ), 'Михаил Юрьевич' ) || false !== strpos( implode( ' ', $line ), 'Юрий Юрьевич' ) ) { echo implode( ' | ', $line ), "\n    ", implode( '; ', $notes ), "\n"; }
+	if ( isset( $at[ $root ] ) ) { echo implode( ' | ', $line ), "\n    ", implode( '; ', $notes ), "\n"; }
 }
 echo "couples with children not side by side: $bad\n";
-foreach ( $people as $id => $p ) {
-	if ( 'Михаил Юрьевич' !== $p['given'] && 'Юрий Юрьевич' !== $p['given'] ) { continue; }
-	foreach ( $p['fams'] as $fid ) {
-		$fm = $fams[ $fid ]; $w = $fm['w'];
-		$wx = $w ? sprintf( '%d..%d', $box[ $w ][0], $box[ $w ][0] + $box[ $w ][2] ) : '-';
-		printf( "%s + %s: husband %d..%d, wife %s\n", $p['given'], $w ? $people[ $w ]['surname'] . ' ' . $people[ $w ]['given'] : '?', $box[ $id ][0], $box[ $id ][0] + $box[ $id ][2], $wx );
-		foreach ( $fm['kids'] as $k ) { printf( "     child %s %s at %d..%d\n", $people[ $k ]['given'], $people[ $k ]['b'] ?: '', $box[ $k ][0], $box[ $k ][0] + $box[ $k ][2] ); }
+// Inspect the selected root's family using the IDs from this tree.
+foreach ( $people[ $root ]['fams'] ?? array() as $fid ) {
+	$family = $fams[ $fid ];
+	$centers = array();
+	foreach ( array( $family['h'], $family['w'] ) as $parent ) {
+		if ( ! isset( $box[ $parent ] ) ) { continue; }
+		list( $left, , $width ) = $box[ $parent ];
+		$centers[] = $left + $width / 2;
+		printf( "  %s %s at %d..%d\n", $people[ $parent ]['given'], $people[ $parent ]['surname'], $left, $left + $width );
+	}
+	if ( ! $centers ) { continue; }
+	$midpoint = array_sum( $centers ) / count( $centers );
+	foreach ( $family['kids'] as $child ) {
+		list( $left, , $width ) = $box[ $child ];
+		printf( "     child %s %s at %d..%d (%+d px from the parents)\n", $people[ $child ]['given'], $people[ $child ]['surname'], $left, $left + $width, $left + $width / 2 - $midpoint );
 	}
 }
 

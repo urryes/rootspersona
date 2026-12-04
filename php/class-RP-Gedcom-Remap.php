@@ -503,8 +503,8 @@ class Rootspersona_Gedcom_Remap {
 	}
 
 	/**
-	 * Surname words, in the masculine form as well (Орешкина → орешкин), so that
-	 * "Ищенко (Орешкина)" on the site meets "/Орешкина/" with _MARN Ищенко in the file.
+	 * Surname words, in the masculine form as well (Вересова → вересов), so that
+	 * "Светлова (Вересова)" on the site meets "/Вересова/" with _MARN Светлова in the file.
 	 *
 	 * @return string[]
 	 */

@@ -234,7 +234,7 @@ form#editPersonaForm input.submitPersonFormClick {
 }
 
 
-/* Lightbox sizing (dop.urryes.ru): fit content, leave room for 3 caption lines.
+/* Lightbox sizing: fit content, leave room for 3 caption lines.
    Higher specificity than Thickbox (#TB_window img#TB_Image) so our rules win. */
 #TB_window {
     width: auto !important;

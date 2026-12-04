@@ -5,7 +5,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /**
  * Photos named in the GEDCOM file (OBJE): the file points to the author's
- * computer ("f:\Family\Photos\Ivanov Ivan.jpg"), which the site cannot reach.
+ * computer ("Photos/Thomas Ashworth.jpg"), which the site cannot reach.
  * The author picks the photo folder once on Tools → Upload photos; the browser
  * sends only the files the tree refers to, one at a time. Each goes to the
  * media library and onto the persona pages of the people it belongs to:
@@ -460,7 +460,7 @@ class Rootspersona_Media_Import {
 
 	/**
 	 * A caption from a photo title of the GEDCOM file, which programs often fill
-	 * with the file name: "Заложков-Андрей-Давыдович[3]" → "Заложков Андрей Давыдович".
+	 * with the file name: "Луговой-Павел-Львович[3]" → "Луговой Павел Львович".
 	 *
 	 * @param string $title
 	 * @return string

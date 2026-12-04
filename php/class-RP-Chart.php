@@ -755,8 +755,8 @@ class Rootspersona_Chart {
 	}
 
 	/**
-	 * A box label: "Филенко Иван Иванович (1918-?)", "Плюха (Зябкина) Ольга",
-	 * "Андреев Виктор Сергеевич (04.05.1981) <Праправнук>". Words in brackets
+	 * A box label: "Луговой Павел Львович (1842-?)", "Светлова (Речная) Анна",
+	 * "Вересов Лев Павлович (08.03.1867) <Праправнук>". Words in brackets
 	 * (birth surname, another form of the name) may be missing in the tree.
 	 *
 	 * @return array|null {words[] required, extra[] in brackets, birth, death}
@@ -951,7 +951,7 @@ class Rootspersona_Chart {
 			$given   = array_values( array_filter( preg_split( '/\s+/u', self::norm( $r['given'] ) ), 'strlen' ) );
 			$surname = array_filter( preg_split( '/[\s\/()]+/u', self::norm( $r['surname'] ) ), 'strlen' );
 			if ( '' === trim( (string) $r['given'] ) && '' === trim( (string) $r['surname'] ) ) {
-				// Only the full GEDCOM form: "Иван Иванович /Филенко/".
+				// Only the full GEDCOM form: "Павел Львович /Луговой/".
 				$parts   = explode( '/', self::norm( $r['personal_name'] ) );
 				$given   = array_values( array_filter( preg_split( '/\s+/u', $parts[0] ), 'strlen' ) );
 				$surname = isset( $parts[1] ) ? array_filter( preg_split( '/\s+/u', $parts[1] ), 'strlen' ) : array();

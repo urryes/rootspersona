@@ -128,7 +128,7 @@
 
 	/*
 	 * Sound key of a word: the same rules as Rootspersona_Sound::key() in PHP
-	 * (keep them alike). Фесенко and Fisenko give the key of Фисенко.
+	 * (keep them alike). Велинов and Vilinov give the key of Вилинов.
 	 */
 	var CYR = {
 		'а': 'a', 'б': 'b', 'в': 'v', 'г': 'g', 'ґ': 'g', 'д': 'd', 'е': 'e', 'є': 'je',

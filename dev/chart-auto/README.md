@@ -7,14 +7,12 @@
 Запуск (внутри WordPress):
 
 ```
-RPB=1 RPROOT=I13 wp eval-file dev/chart-auto/chart-auto.php
+RPB=1 RPROOT=I6 wp eval-file dev/chart-auto/chart-auto.php
 ```
 
 - `RPB` — номер древа (Batch Id), `RPROOT` — от кого считать родство в подписях.
 - `inspect-chart.php` — диагностика, вызывается в конце: наложения, далёкие связи, пары не рядом и т. п.
 
-Откуда: домашний ПК Юрия, `C:\Users\urrye\Dev\rp-bench\scripts\chart-auto.php` (21.10.2026 16:04, самая новая) и `R:\PROJECT\rootspersona\docs\inspect-chart.php`. Перенесено в git 29.10.2026; изменено только: путь к `inspect-chart.php` (был абсолютный путь домашнего ПК) и защита от прямого запуска. Снимок на 8 минут старше — `R:\PROJECT\rootspersona\docs\chart-auto-mockup.php`.
-
-Решения Юрия по раскладке — в записках чата плагина (`notes/rootspersona-release-state.md`, запись 21.10.2026).
+В демонстрационном древе из [demo-family.ged](../../demo/demo-family.ged) у Артура Эшворта (`I6`) две семьи. Выберите его в `RPROOT`, чтобы проверить положение супругов и детей на схеме.
 
 Чего не хватает до встроенной функции: подписи «Родословное Древо», «N поколение» и родство вшиты по-русски; подписи рядов слева обрезаются во вьюере; пишет в батч 901 и создаёт страницу-макет; нет кнопки в админке.

@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * People are found in the tree data itself, not in page text (a persona page holds
  * only a shortcode): every name (birth, married, also known as), nickname, places
  * and years. Several words narrow the result ("Eremenko 1951"). "ё" and "е" match,
- * and names that sound alike (Фесенко finds Фисенко, Petrov finds Петров: Rootspersona_Sound).
+ * and names that sound alike (Велинов finds Вилинов, Petrov finds Петров: Rootspersona_Sound).
  * Living/private people are left out for viewers who may not see them.
  */
 class Rootspersona_Search {

@@ -329,7 +329,7 @@ class Rootspersona_Option_Page_Builder
 		$this->row_end();
 
 		$this->row_start( __( 'Search', 'rootspersona' ) );
-		$this->show_checkbox( $options, 'no_sound_search', __( 'Also find names that sound alike', 'rootspersona' ), __( 'spelling variants: Fesenko finds Fisenko, Petroff finds Petrov, a name typed in Latin letters finds its Cyrillic spelling. Exact matches come first.', 'rootspersona' ) );
+		$this->show_checkbox( $options, 'no_sound_search', __( 'Also find names that sound alike', 'rootspersona' ), __( 'spelling variants: Velinov finds Vilinov, Petroff finds Petrov, a name typed in Latin letters finds its Cyrillic spelling. Exact matches come first.', 'rootspersona' ) );
 		$this->row_end();
 
 		$this->row_start( __( 'Remembrance days by e-mail', 'rootspersona' ) );

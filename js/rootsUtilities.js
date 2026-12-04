@@ -91,7 +91,7 @@ function rpApplyLightboxCaptionHtml() {
         rpCaption.html(normalizedHtml).show();
     }
 
-    // dop.urryes.ru: resize window to fit image + caption (no excess space below)
+    // Resize window to fit image + caption (no excess space below)
     var tbImage = jQuery('#TB_Image');
     if (tbImage.length) {
         var imgEl = tbImage[0];

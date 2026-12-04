@@ -1232,8 +1232,8 @@ if ( ! class_exists( 'Roots_Persona' ) ) {
         /**
          * Normalize page titles for persona pages (remove comma between surname and given name).
          *
-         * Example: "Прачева (Бурлакина) Фисенко, Мавра Дмитриевна"
-         * becomes   "Прачева (Бурлакина) Фисенко Мавра Дмитриевна".
+         * Example: "Луговая (Вересова) Светлова, Анна Львовна"
+         * becomes   "Луговая (Вересова) Светлова Анна Львовна".
          *
          * @param string $title
          * @param int    $post_id

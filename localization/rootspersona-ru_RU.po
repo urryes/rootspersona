@@ -3161,8 +3161,8 @@ msgid "Also find names that sound alike"
 msgstr "Находить и созвучные имена"
 
 #: php/pages/class-RP-Option-Page-Builder.php
-msgid "spelling variants: Fesenko finds Fisenko, Petroff finds Petrov, a name typed in Latin letters finds its Cyrillic spelling. Exact matches come first."
-msgstr "варианты написания: по «Фесенко» найдётся Фисенко, по «Петроф» — Петров, имя, набранное латиницей, найдёт его написание кириллицей. Точные совпадения идут первыми."
+msgid "spelling variants: Velinov finds Vilinov, Petroff finds Petrov, a name typed in Latin letters finds its Cyrillic spelling. Exact matches come first."
+msgstr "варианты написания: по «Велинов» найдётся Вилинов, по «Петроф» — Петров, имя, набранное латиницей, найдёт его написание кириллицей. Точные совпадения идут первыми."
 
 #: php/class-RP-Wizard.php
 #, php-format
