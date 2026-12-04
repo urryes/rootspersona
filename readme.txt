@@ -4,7 +4,7 @@ Tags: genealogy, GEDCOM, family tree, ancestors, family history
 Requires at least: 6.0
 Requires PHP: 7.4
 Tested up to: 7.1
-Stable tag: 4.7.0
+Stable tag: 4.8.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -192,6 +192,16 @@ Upgrade to 2.4.0 first, then to the current version.
 9. Settings → Privacy: who counts as living, what visitors see, a page for private people.
 
 == Changelog ==
+
+= 4.8.0 =
+* The full surname list from `[rootspersona_surnames]` now sorts alphabetically. Use `order="count"` for frequency order. With a limit, `count="10" order="alpha"` lists the ten most frequent surnames in alphabetical order.
+* Choose the name order in generated page titles and the name columns in the index. Optional Spanish sorting ignores leading particles such as “de la” and keeps internal particles in place. Archive card and Chronicle can show given names and surnames on separate lines. Their avatar initials now use the given name when available.
+* Abbreviated lifespans preserve GEDCOM date qualifiers and ranges. Living people with a known birth year show that year alone. The Hide dates setting also hides the birth-year label.
+* View individual source citations alongside life events, including page or folio, quoted text, citation date and evidence quality. Multiple citations to the same source remain distinct. Re-import the original GEDCOM in Update mode to recover citation dates missing from earlier imports. The readme explains how to preserve paragraphs, emphasis and lists in GEDCOM biographies.
+* Private people are excluded from search results, index totals and family counts for visitors without access. Links to private pages and placeholder avatars also respect the visitor's access.
+* Replace a PDF in the Media Library while keeping its URL, caption, collections and links to people. Open the PDF, select its replacement under Replace file and click Update.
+* Redesigned the admin tools, settings and GEDCOM import screens. Removing a tree or its pages now previews counts and requires confirmation for the selected tree. Removed the admin donation prompts.
+* Restored controls in the public person index and limited front-end scripts and styles to the views that use them. Updated bundled translations and corrected Russian plural forms in the setup wizard.
 
 = 4.7.0 =
 * Build a family archive from selected Media Library items with `[rootspersona_archive]`. Give collections shareable links, group multi-sheet documents, and browse up to 24 items per page. Search captions and titles or filter by person, material type, collection and date.
