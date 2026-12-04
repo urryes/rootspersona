@@ -135,7 +135,12 @@
             form_action: 'cancelGedcomImport',
             token: token,
             _wpnonce: nonce()
-        }, function () {
+        }, function (data) {
+            var result = unwrap(data);
+            if (!result.cancelled) {
+                onError(result.error || 'Unexpected server response.');
+                return;
+            }
             window.location.assign(rpReview.back);
         }).fail(function () {
             onError('Network error while cancelling.');

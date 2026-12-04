@@ -71,13 +71,15 @@ add_action( 'admin_init', static function () {
 } );
 
 /** Apply the persona and page rules only to people encountered on the current results page. */
-function rootspersona_catalog_visible_person( $id ) {
+function rootspersona_catalog_visible_person( $id, $as_guest = false ) {
     global $wpdb;
     static $allowed = array();
-    $key = get_current_blog_id() . ':' . get_current_user_id() . ':' . $id;
+    $viewer = $as_guest ? 0 : get_current_user_id();
+    $key = get_current_blog_id() . ':' . $viewer . ':' . $id;
     $page = get_post( $id );
     if ( ! $page || 'publish' !== $page->post_status || post_password_required( $page )
-        || ( ! is_user_logged_in() && 'true' === get_post_meta( $id, 'permissions', true ) ) ) return false;
+        || ( $as_guest && '' !== $page->post_password )
+        || ( ! $viewer && 'true' === get_post_meta( $id, 'permissions', true ) ) ) return false;
     if ( ! isset( $allowed[ $key ] ) ) {
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Resolve the genealogy identity once per viewer and page per request.
         $rows = $wpdb->get_results( $wpdb->prepare( "SELECT id,batch_id FROM {$wpdb->prefix}rootspersona_indi WHERE wp_page_id=%s LIMIT 2", (string) $id ) );
@@ -86,7 +88,7 @@ function rootspersona_catalog_visible_person( $id ) {
         $person = Rootspersona_Dao_Factory::get_rp_persona_dao()->get_persona( $rows[0]->id, $rows[0]->batch_id );
         $options = (array) get_option( 'rootspersona_plugin', array() ) + array( 'privacy_living'=>false, 'privacy_default'=>false );
         $allowed[ $key ] = $person && (int) $person->page === (int) $id && $person->privacy !== Rootspersona_Persona_Helper::EXC
-            && ! Rootspersona_Persona_Helper::is_restricted( Rootspersona_Persona_Helper::score_user(), Rootspersona_Persona_Helper::score_persona( $person, $options ) );
+            && ! Rootspersona_Persona_Helper::is_restricted( $as_guest ? Rootspersona_Persona_Helper::GUEST : Rootspersona_Persona_Helper::score_user(), Rootspersona_Persona_Helper::score_persona( $person, $options ) );
     }
     return $allowed[ $key ];
 }

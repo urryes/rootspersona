@@ -47,6 +47,9 @@ try {
 
 	$photo = wp_insert_attachment( array( 'post_mime_type' => 'image/png', 'post_title' => 'QA photo', 'post_status' => 'inherit' ) );
 	update_post_meta( $photo, '_wp_attached_file', 'qa/photo.png' );
+	update_post_meta( $photo, '_rp_photo_tags', array( array( 'person' => $photo ) ) );
+	$check( ! rootspersona_question_photo_allowed( $photo ), 'unresolved genealogy identity blocks a guest invitation' );
+	delete_post_meta( $photo, '_rp_photo_tags' );
 	$_POST = array( 'rp_question_nonce' => wp_create_nonce( 'rp_question_' . $photo ), 'rp_ask' => '1', 'rp_question_text' => 'Who is here?' );
 	do_action( 'edit_attachment', $photo );
 	$questions = get_posts( array( 'post_type' => 'rp_photo_question', 'post_status' => 'private', 'post_parent' => $photo ) );

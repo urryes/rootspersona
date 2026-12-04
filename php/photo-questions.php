@@ -20,7 +20,13 @@ function rootspersona_shared_media_visible( $id ) {
 	}
 	$private = array_map( 'intval', Rootspersona_Persona_Helper::get_private_page_ids( Rootspersona_Persona_Helper::GUEST ) );
 	$tags = get_post_meta( $id, '_rp_photo_tags', true );
-	$linked = array_filter( array_merge( array( $photo->post_parent ), is_array( $tags ) ? array_column( $tags, 'person' ) : array() ) );
+	$people = is_array( $tags ) ? array_filter( array_column( $tags, 'person' ) ) : array();
+	foreach ( array_unique( $people ) as $person ) {
+		if ( ! rootspersona_catalog_visible_person( $person, true ) ) {
+			return false;
+		}
+	}
+	$linked = array_filter( array_merge( array( $photo->post_parent ), $people ) );
 	foreach ( $linked as $page ) {
 		$p = get_post( $page );
 		if ( ! $p || ! is_post_publicly_viewable( $p ) || '' !== $p->post_password || 'true' === get_post_meta( $page, 'permissions', true ) || in_array( (int) $page, $private, true ) ) {
