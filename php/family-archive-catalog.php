@@ -88,6 +88,7 @@ function rootspersona_catalog_record( $id ) {
     $data['ids'] = array_merge( array( $id ), $data['sheets'] ?? array() );
     $data['people'] = array();
     foreach ( $data['ids'] as $sheet ) {
+        if ( ! Rootspersona_Private_Media::can_view( $sheet ) ) return null;
         $file = get_post( $sheet );
         if ( ! $file || 'attachment' !== $file->post_type || ! is_post_publicly_viewable( $file ) || post_password_required( $file ) ) return null;
         if ( $file->post_parent ) {

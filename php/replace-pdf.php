@@ -3,7 +3,7 @@
 defined( 'ABSPATH' ) || exit;
 
 add_filter( 'attachment_fields_to_edit', static function ( $fields, $post ) {
-    if ( 'application/pdf' === $post->post_mime_type && current_user_can( 'upload_files' ) && current_user_can( 'edit_post', $post->ID ) ) {
+    if ( ! Rootspersona_Private_Media::is_private( $post->ID ) && 'application/pdf' === $post->post_mime_type && current_user_can( 'upload_files' ) && current_user_can( 'edit_post', $post->ID ) ) {
         $fields['rp_replace_pdf'] = array(
             'label' => 'PDF',
             'input' => 'html',
@@ -21,7 +21,7 @@ add_action( 'post_edit_form_tag', static function ( $post ) {
 } );
 
 add_action( 'add_meta_boxes_attachment', static function ( $post ) {
-    if ( 'application/pdf' !== $post->post_mime_type || ! current_user_can( 'upload_files' ) || ! current_user_can( 'edit_post', $post->ID ) ) {
+    if ( Rootspersona_Private_Media::is_private( $post->ID ) || 'application/pdf' !== $post->post_mime_type || ! current_user_can( 'upload_files' ) || ! current_user_can( 'edit_post', $post->ID ) ) {
         return;
     }
     add_meta_box( 'rp-replace-pdf', __( 'Replace file', 'rootspersona' ), static function ( $file ) {
@@ -49,6 +49,7 @@ add_action( 'edit_attachment', static function ( $id ) {
 } );
 
 function rootspersona_replace_pdf( $id, $upload ) {
+    if ( Rootspersona_Private_Media::is_private( $id ) ) return new WP_Error( 'rp_private_file_edit', __( 'File replacement and image cropping are unavailable while this material is private.', 'rootspersona' ) );
     $error = new WP_Error( 'pdf_upload', __( 'Choose a valid PDF within the upload size limit.', 'rootspersona' ) );
     if ( UPLOAD_ERR_OK !== $upload['error'] || ! is_uploaded_file( $upload['tmp_name'] ) || $upload['size'] > wp_max_upload_size() ) {
         return $error;

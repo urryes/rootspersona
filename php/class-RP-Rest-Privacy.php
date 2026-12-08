@@ -45,6 +45,7 @@ class Rootspersona_Rest_Privacy {
 			$media = $wpdb->get_col( "SELECT ID FROM {$wpdb->posts} WHERE post_type='attachment' AND post_parent IN ($parents)" );
 			$ids = array_values( array_unique( array_merge( $ids, array_map( 'intval', (array) $media ) ) ) );
 		}
+		$ids = array_values( array_unique( array_merge( $ids, Rootspersona_Private_Media::restricted_ids() ) ) );
 		return $ids;
 	}
 

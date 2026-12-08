@@ -1581,3 +1581,51 @@ msgstr "Secundair bewijs, vastgelegd na de gebeurtenis"
 #: php/pages/panels/class-RP-Facts-Panel-Creator.php
 msgid "Direct and primary evidence, or predominance of evidence"
 msgstr "Direct en primair bewijs, of overwicht van het bewijs"
+
+#: php/class-RP-Private-Media.php
+msgid "A private storage directory outside the public website could not be created. The material has not been marked private."
+msgstr ""
+
+#: php/class-RP-Private-Media.php
+msgid "Access"
+msgstr ""
+
+#: php/class-RP-Private-Media.php
+msgid "Administrators only"
+msgstr ""
+
+#: php/class-RP-Private-Media.php
+msgid "Another media item uses this file. Upload a separate copy before marking this material private."
+msgstr ""
+
+#: php/class-RP-Private-Media.php
+msgid "File replacement and image cropping are unavailable while this material is private."
+msgstr ""
+
+#: php/class-RP-Private-Media.php
+msgid "Logged-in users (respecting linked people’s privacy)"
+msgstr ""
+
+#: php/class-RP-Private-Media.php
+msgid "Private material"
+msgstr ""
+
+#: php/class-RP-Private-Media.php
+msgid "The file operation could not be completed. Check the material and its access setting before sharing it. Verified safety copies have been retained if needed."
+msgstr ""
+
+#: php/class-RP-Private-Media.php
+msgid "The original and its thumbnails move to protected storage. Every file request checks access. Unchecking this makes the files public again. Previously downloaded files and external caches cannot be recalled."
+msgstr ""
+
+#: php/class-RP-Private-Media.php
+msgid "This material is being updated. Please try again later."
+msgstr ""
+
+#: php/class-RP-Private-Media.php
+msgid "Who may open it"
+msgstr ""
+
+#: php/class-RP-Private-Media.php
+msgid "You are not allowed to change this material’s access."
+msgstr ""

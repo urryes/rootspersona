@@ -222,6 +222,7 @@ function rootspersona_archive_visible_person($page){
     return $person && rest_do_request('/rootspersona/v1/persons/'.(int)$person->batch_id.'/'.rawurlencode($person->id))->get_status()===200;
 }
 function rootspersona_archive_media($id, $picture_html = '', $widget_caption = ''){
+    if ( ! Rootspersona_Private_Media::can_view( $id ) ) return '';
     $file=get_post($id);
     if(!$file || 'attachment'!==$file->post_type || !is_post_publicly_viewable($file) || post_password_required($file))return '';
     if($file->post_parent){

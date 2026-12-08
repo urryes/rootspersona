@@ -14,6 +14,8 @@ function rootspersona_question_photo_allowed( $id ) {
 }
 
 function rootspersona_shared_media_visible( $id ) {
+	// Invitations are public bearer links, so explicitly protected files cannot be shared.
+	if ( Rootspersona_Private_Media::is_private( $id ) ) { return false; }
 	$photo = get_post( $id );
 	if ( ! $photo || 'attachment' !== $photo->post_type || ! is_post_publicly_viewable( $photo ) || '' !== $photo->post_password ) {
 		return false;

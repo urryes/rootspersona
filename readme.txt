@@ -202,7 +202,8 @@ Upgrade to 2.4.0 first, then to the current version.
 == Changelog ==
 
 = Unreleased =
-* Apply persona visibility to the standard WordPress REST API: page and post lists, search totals, direct requests, revisions, autosaves, comments and oEmbed. Keep administrator editing available, protect viewer-specific responses from shared caching, and omit hidden ancestor paths from public child-page metadata. Direct media-file URLs require separate server-side file protection.
+* Mark individual Media Library photos and documents as private. Move the original and known generated copies outside the public directory and check access on every file request, including direct links. Access defaults to administrators; signed-in members can optionally be allowed subject to linked-person privacy. Unchecking the mark restores public files. Previously downloaded files and external caches cannot be recalled.
+* Apply persona visibility to the standard WordPress REST API: page and post lists, search totals, direct requests, revisions, autosaves, comments and oEmbed. Keep administrator editing available, protect viewer-specific responses from shared caching, and omit hidden ancestor paths from public child-page metadata. Unmarked media-file URLs remain public.
 * Restore bullets, numbering and indentation inside biographical notes. In Chronicle, expanded event sources use the full width of the facts container while remaining attached to their event. Evidence quality keeps the original QUAY code and adds a descriptive label.
 * Ask a relative about a photograph or a marked region through an expiring invitation. Review the answer before adding it to a caption or creating a draft memory.
 * Record friendships and other personal connections, with optional links to another persona and supporting media.
