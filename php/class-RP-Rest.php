@@ -6,6 +6,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 /** Read-only, viewer-scoped data API. Never serialize DAO objects directly. */
 class Rootspersona_Rest {
 	public static function init() {
+		require_once __DIR__ . '/class-RP-Rest-Privacy.php';
+		Rootspersona_Rest_Privacy::init();
 		add_action( 'rest_api_init', array( __CLASS__, 'register' ) );
 		add_filter( 'rest_post_dispatch', array( __CLASS__, 'cache_headers' ), 10, 3 );
 	}

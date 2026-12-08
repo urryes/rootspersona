@@ -87,3 +87,12 @@ wp eval-file wp-content/plugins/rootspersona/dev/tests/rest-api.php
 ```
 
 The `dev/` tools are kept in git and are not included in WordPress.org releases.
+
+
+## Core WordPress REST privacy
+
+RootsPersona also applies the current viewer's persona visibility to core WordPress REST post/page collections and search (including totals), direct items, revisions, autosaves, comments and oEmbed. A restricted item returns the same neutral 404 as a missing item. Registered REST post-type bases are resolved from WordPress rather than assuming that all personas are pages. Requests to edit a persona remain available to administrators with the WordPress edit capability. An editor or subscriber cannot bypass genealogy privacy with context=edit.
+
+Embedded responses are filtered too. Public child-page metadata uses a neutral ID link if the normal permalink would contain a hidden ancestor's slug. Viewer-dependent core responses carry private/no-store and Cookie/Authorization cache variation headers. An external cache must respect these headers; previously cached public responses need to be purged after deployment.
+
+REST descriptions of attachments whose WordPress parent is a restricted persona are excluded. This does not make the underlying media file private. Unattached/shared media cannot safely be classified from post_parent alone. A fully private media feature requires protected storage for originals and all generated sizes, authorization on every download, and removal of the earlier public copies and caches. Names deliberately copied into public prose or third-party API responses remain outside this core REST filter.
