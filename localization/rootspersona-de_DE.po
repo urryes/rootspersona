@@ -1573,3 +1573,19 @@ msgstr "Weitere Unterschiede anzeigen"
 
 msgid "Confirm and import this file"
 msgstr "Bestätigen und importieren"
+
+#: php/pages/panels/class-RP-Facts-Panel-Creator.php
+msgid "Unreliable evidence or estimated data"
+msgstr "Unzuverlässige Belege oder geschätzte Angaben"
+
+#: php/pages/panels/class-RP-Facts-Panel-Creator.php
+msgid "Questionable reliability of evidence"
+msgstr "Belege von fraglicher Zuverlässigkeit"
+
+#: php/pages/panels/class-RP-Facts-Panel-Creator.php
+msgid "Secondary evidence, recorded after the event"
+msgstr "Sekundäre Belege, nach dem Ereignis aufgezeichnet"
+
+#: php/pages/panels/class-RP-Facts-Panel-Creator.php
+msgid "Direct and primary evidence, or predominance of evidence"
+msgstr "Direkte und primäre Belege oder Überwiegen der Belege"

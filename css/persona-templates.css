@@ -88,6 +88,21 @@
 	margin-top: 0.75em;
 }
 
+/* Restore document lists only in biography text, not in family widgets. */
+.rp-tpl .rp-bio ul,
+.rp-tpl .rp-bio ol {
+	margin-block: 0.75em;
+	padding-inline-start: 1.75em;
+	list-style-position: outside;
+}
+.rp-tpl .rp-bio ul { list-style-type: disc; }
+.rp-tpl .rp-bio ol { list-style-type: decimal; }
+.rp-tpl .rp-bio ul ul { list-style-type: circle; }
+.rp-tpl .rp-bio ul ul ul { list-style-type: square; }
+.rp-tpl .rp-bio li { display: list-item; }
+.rp-tpl .rp-bio li + li { margin-block-start: 0.25em; }
+.rp-tpl .rp-bio li > :where(ul, ol) { margin-block: 0.25em; }
+
 .rp-bio img {
 	max-width: 100%;
 	height: auto;
@@ -734,6 +749,17 @@
 	display: grid;
 	grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
 	gap: 0.6rem 1.2rem;
+}
+
+/* Keep the event and its disclosure together; use the full facts row while open. */
+.rp-chron__fact { min-width: 0; }
+.rp-chron__fact:has(.rp-event-sources[open]) {
+	grid-column: 1 / -1;
+}
+.rp-tpl .rp-event-sources > ol {
+	list-style: decimal outside;
+	margin-block: 0.5em 0;
+	padding-inline-start: 1.6em;
 }
 
 .rp-chron__fact dt {

@@ -1565,3 +1565,19 @@ msgstr "Meer verschillen tonen"
 
 msgid "Confirm and import this file"
 msgstr "Bevestigen en bestand importeren"
+
+#: php/pages/panels/class-RP-Facts-Panel-Creator.php
+msgid "Unreliable evidence or estimated data"
+msgstr "Onbetrouwbaar bewijs of geschatte gegevens"
+
+#: php/pages/panels/class-RP-Facts-Panel-Creator.php
+msgid "Questionable reliability of evidence"
+msgstr "Bewijs van twijfelachtige betrouwbaarheid"
+
+#: php/pages/panels/class-RP-Facts-Panel-Creator.php
+msgid "Secondary evidence, recorded after the event"
+msgstr "Secundair bewijs, vastgelegd na de gebeurtenis"
+
+#: php/pages/panels/class-RP-Facts-Panel-Creator.php
+msgid "Direct and primary evidence, or predominance of evidence"
+msgstr "Direct en primair bewijs, of overwicht van het bewijs"

@@ -33,7 +33,16 @@ class Rootspersona_Facts_Panel_Creator
                 $html .= '<div>' . esc_html__('Citation date', 'rootspersona') . ': ' . esc_html(Rootspersona_Date::format($cite['date'])) . '</div>';
             }
             if ('' !== (string) $cite['quality']) {
-                $html .= '<div>' . esc_html__('Evidence quality (QUAY)', 'rootspersona') . ': ' . esc_html($cite['quality']) . '</div>';
+                $quality = (string) $cite['quality'];
+                // GEDCOM enumset-QUAY: keep the original code and explain the author's assessment.
+                $labels = array(
+                    '0' => __('Unreliable evidence or estimated data', 'rootspersona'),
+                    '1' => __('Questionable reliability of evidence', 'rootspersona'),
+                    '2' => __('Secondary evidence, recorded after the event', 'rootspersona'),
+                    '3' => __('Direct and primary evidence, or predominance of evidence', 'rootspersona'),
+                );
+                $html .= '<div>' . esc_html__('Evidence quality (QUAY)', 'rootspersona') . ': ' . esc_html($quality)
+                    . (isset($labels[$quality]) ? ' — ' . esc_html($labels[$quality]) : '') . '</div>';
             }
             $html .= '</li>';
         }

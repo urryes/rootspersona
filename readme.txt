@@ -202,6 +202,7 @@ Upgrade to 2.4.0 first, then to the current version.
 == Changelog ==
 
 = Unreleased =
+* Restore bullets, numbering and indentation inside biographical notes. In Chronicle, expanded event sources use the full width of the facts container while remaining attached to their event. Evidence quality keeps the original QUAY code and adds a descriptive label.
 * Ask a relative about a photograph or a marked region through an expiring invitation. Review the answer before adding it to a caption or creating a draft memory.
 * Record friendships and other personal connections, with optional links to another persona and supporting media.
 * Prepare a printable descendant chart with selectable generations and branches, movable cards and A4 or A3 output.

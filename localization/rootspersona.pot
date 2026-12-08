@@ -4963,3 +4963,19 @@ msgstr ""
 
 msgid "Confirm and import this file"
 msgstr ""
+
+#: php/pages/panels/class-RP-Facts-Panel-Creator.php
+msgid "Unreliable evidence or estimated data"
+msgstr ""
+
+#: php/pages/panels/class-RP-Facts-Panel-Creator.php
+msgid "Questionable reliability of evidence"
+msgstr ""
+
+#: php/pages/panels/class-RP-Facts-Panel-Creator.php
+msgid "Secondary evidence, recorded after the event"
+msgstr ""
+
+#: php/pages/panels/class-RP-Facts-Panel-Creator.php
+msgid "Direct and primary evidence, or predominance of evidence"
+msgstr ""

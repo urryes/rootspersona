@@ -1626,3 +1626,19 @@ msgstr "Afficher d’autres différences"
 
 msgid "Confirm and import this file"
 msgstr "Confirmer et importer le fichier"
+
+#: php/pages/panels/class-RP-Facts-Panel-Creator.php
+msgid "Unreliable evidence or estimated data"
+msgstr "Éléments de preuve non fiables ou données estimées"
+
+#: php/pages/panels/class-RP-Facts-Panel-Creator.php
+msgid "Questionable reliability of evidence"
+msgstr "Fiabilité douteuse des éléments de preuve"
+
+#: php/pages/panels/class-RP-Facts-Panel-Creator.php
+msgid "Secondary evidence, recorded after the event"
+msgstr "Éléments de preuve secondaires, consignés après l’événement"
+
+#: php/pages/panels/class-RP-Facts-Panel-Creator.php
+msgid "Direct and primary evidence, or predominance of evidence"
+msgstr "Éléments de preuve directs et primaires, ou prépondérance des preuves"

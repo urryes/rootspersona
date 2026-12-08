@@ -24,6 +24,7 @@ $ged = <<<'GED'
 1 CHAR UTF-8
 0 @I1@ INDI
 1 NAME Test /Person/
+1 NOTE <p>Biography paragraph</p><ul><li>First point<ul><li>Nested point</li></ul></li><li>Second point</li></ul><ol><li>Numbered point</li></ol>
 1 BAPM
 2 DATE 8 MAY 1735
 2 PLAC Haro
@@ -57,6 +58,7 @@ try {
 	file_put_contents( $file, $ged . "\n" );
 	$loader = new Rootspersona_Gedcom_Loader();
 	$loader->load_tables( $file, $batch );
+	$wpdb->update( $prefix . 'source_cite', array( 'entry_date' => null ), array( 'source_batch_id' => $batch ) );
 	$loader->load_tables( $file, $batch );
 	$export = str_replace( "\r", '', ( new Rootspersona_Gedcom_Export() )->build( $batch ) );
 	$check( 3 === substr_count( $export, '2 SOUR @S1@' ) && 2 === substr_count( $export, '3 PAGE Folio 17' ), 're-import preserves separate citations without duplicates' );
@@ -74,8 +76,21 @@ try {
 		$check( 2 === count( $matches[1] ) && 1 === count( $baptism ) && 2 === substr_count( $baptism[0], '<li>' )
 			&& strpos( $baptism[0], 'Second transcript' ) !== false && strpos( $baptism[0], '1735' ) !== false
 			&& strpos( $baptism[0], 'href="https://example.org/folio17"' ) !== false
-			&& preg_match( '~QUAY\).*?: 0<~', $baptism[0] ), $template . ' groups both references under baptism and the third under death' );
+			&& strpos( $baptism[0], ': 0 — ' ) !== false, $template . ' groups both references under baptism and the third under death' );
+
+		$html = do_shortcode( '[rootsPersona personId="I1" batchId="116" template="' . $template . '" /]' );
+		$check( preg_match( '~<ul>\s*<li>First point~', $html ) && preg_match( '~<ol>\s*<li>Numbered point~', $html ), $template . ' preserves biography list markup' );
+		if ( 'chronicle' === $template && getenv( 'RP_CITATION_PREVIEW' ) ) {
+			$css = file_get_contents( ROOTSPERSONA_PLUGIN_DIR . 'css/persona-templates.css' ) . file_get_contents( ROOTSPERSONA_PLUGIN_DIR . 'css/person.css' );
+			file_put_contents( getenv( 'RP_CITATION_PREVIEW' ), '<!doctype html><meta charset="utf-8"><style>body{margin:16px}main{max-width:1100px;margin:auto}' . $css . '</style><main>' . $html . '</main>' );
+		}
 	}
+	foreach ( array( '0' => 'Unreliable evidence or estimated data', '1' => 'Questionable reliability of evidence', '2' => 'Secondary evidence, recorded after the event', '3' => 'Direct and primary evidence, or predominance of evidence' ) as $code => $description ) {
+		$quality_html = Rootspersona_Facts_Panel_Creator::citations_html( array( array( 'source' => 'Register', 'page' => '', 'text' => '', 'date' => '', 'quality' => (string) $code ) ), false );
+		$check( strpos( $quality_html, ': ' . $code . ' — ' . esc_html( __( $description, 'rootspersona' ) ) ) !== false, 'QUAY ' . $code . ' retains its code and explains its meaning' );
+	}
+	$unknown = Rootspersona_Facts_Panel_Creator::citations_html( array( array( 'source' => 'Register', 'page' => '', 'text' => '', 'date' => '', 'quality' => '9' ) ), false );
+	$check( strpos( $unknown, ': 9</div>' ) !== false, 'unknown quality code is preserved without an invented description' );
 	$dao = Rootspersona_Dao_Factory::get_rp_persona_dao();
 	$events = $dao->get_persona_events( 'I1', $batch, true );
 	$baptism = array_values( array_filter( $events, static function ( $e ) { return 'Baptism' === $e['type']; } ) )[0];

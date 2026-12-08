@@ -4994,3 +4994,19 @@ msgstr "Показать ещё расхождения"
 
 msgid "Confirm and import this file"
 msgstr "Подтвердить и импортировать файл"
+
+#: php/pages/panels/class-RP-Facts-Panel-Creator.php
+msgid "Unreliable evidence or estimated data"
+msgstr "Недостоверные свидетельства или предположительные данные"
+
+#: php/pages/panels/class-RP-Facts-Panel-Creator.php
+msgid "Questionable reliability of evidence"
+msgstr "Свидетельства сомнительной достоверности"
+
+#: php/pages/panels/class-RP-Facts-Panel-Creator.php
+msgid "Secondary evidence, recorded after the event"
+msgstr "Вторичные свидетельства, записанные после события"
+
+#: php/pages/panels/class-RP-Facts-Panel-Creator.php
+msgid "Direct and primary evidence, or predominance of evidence"
+msgstr "Прямые первичные свидетельства или преобладание подтверждающих свидетельств"
