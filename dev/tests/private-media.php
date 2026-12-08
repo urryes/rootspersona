@@ -23,6 +23,10 @@ try {
     update_post_meta( $id, '_wp_attachment_backup_sizes', array( 'full-orig' => array( 'file' => 'portrait-e123.png' ) ) );
     update_post_meta( $id, '_rp_catalog_since', time() );
     $original_url = wp_get_attachment_url( $id );
+    $demo_page = (int) $wpdb->get_var( "SELECT wp_page_id FROM {$wpdb->prefix}rootspersona_indi WHERE batch_id=1 AND id='I1'" );
+    $check( $demo_page > 0, 'synthetic demo persona is available for the API integration check' );
+    wp_update_post( array( 'ID' => $demo_page, 'post_content' => '[rootsPersona personId="I1" batchId="1" picFile1="' . esc_url( $original_url ) . '" /]' ) );
+    update_option( 'rootspersona_plugin', array_merge( (array) get_option( 'rootspersona_plugin' ), array( 'privacy_default' => 'Pub', 'privacy_living' => 'Pub', 'hide_pictures' => false ) ) );
     $fields = Rootspersona_Private_Media::fields( array(), get_post( $id ) );
     $check( false !== strpos( $fields['rp_private_material']['html'], 'attachments[' . $id . '][rp_nonce]' ), 'modal nonce belongs to the serialized attachment fields' );
     $deny_meta = static function ( $value, $object, $key ) { return Rootspersona_Private_Media::META === $key ? false : $value; };
@@ -36,6 +40,8 @@ try {
     $private = get_attached_file( $id );
     $check( is_file( $private ) && hash_file( 'sha256', $private ) === hash( 'sha256', $bytes ) && false === strpos( wp_normalize_path( $private ), wp_normalize_path( ABSPATH ) ), 'verified bytes are outside the public WordPress directory' );
     $check( false !== strpos( wp_get_attachment_url( $id ), 'rp_private_media=' ) && false === strpos( wp_get_attachment_url( $id ), 'portrait' ), 'authorized URL is opaque and checked by WordPress' );
+    $api = $call( '/rootspersona/v1/persons/1/I1' )->get_data();
+    $check( isset( $api['photos'][0] ) && $api['photos'][0] === wp_get_attachment_url( $id ), 'persona data API returns a valid raw protected URL for an authorized viewer' );
     $thumb = wp_get_attachment_image_src( $id, 'thumbnail' );
     $check( false !== strpos( $thumb[0], 'rp_private_media=' ) && $thumb[0] !== wp_get_attachment_url( $id ), 'thumbnail uses its own protected endpoint variant' );
     $check( false === wp_get_attachment_image_srcset( $id ), 'responsive images cannot publish old public size URLs' );
@@ -49,6 +55,8 @@ try {
         $check( 404 === $call( '/wp/v2/media/' . $id )->get_status(), "$role cannot read the core media REST item" );
         $check( array() === $call( '/wp/v2/media', array( 'include' => array( $id ) ) )->get_data(), "$role cannot enumerate the item through REST include" );
         $check( null === rootspersona_catalog_record( $id ), "$role cannot see archive metadata" );
+        $api = $call( '/rootspersona/v1/persons/1/I1' )->get_data();
+        $check( isset( $api['photos'] ) && array() === $api['photos'], "$role persona API omits the private photograph and its old filename" );
         $check( false === strpos( apply_filters( 'the_content', '<img src="' . esc_url( $original_url ) . '">' ), $original_url ), "$role content no longer contains the old original URL" );
         $check( is_wp_error( Rootspersona_Private_Media::set_private( $id, false ) ), "$role cannot change the access mark" );
         $check( ! current_user_can( 'read_post', $id ) && ! current_user_can( 'edit_post', $id ) && ! current_user_can( 'delete_post', $id ), "$role cannot bypass the mark using direct administration URLs" );

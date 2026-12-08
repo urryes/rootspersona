@@ -213,7 +213,8 @@ class Rootspersona_Rest {
 				foreach ( $atts as $key => $value ) {
 					$value = html_entity_decode( (string) $value, ENT_QUOTES, 'UTF-8' );
 					if ( preg_match( '/^picfile\d+$/', $key ) && esc_url_raw( $value, array( 'http', 'https' ) ) ) {
-						$out['photos'][] = esc_url_raw( $value, array( 'http', 'https' ) );
+						$value = Rootspersona_Private_Media::rewrite_url( $value );
+						if ( $value ) { $out['photos'][] = esc_url_raw( $value, array( 'http', 'https' ) ); }
 					}
 				}
 			}

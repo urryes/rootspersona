@@ -287,6 +287,10 @@ class Rootspersona_Private_Media {
 		}
 		return $replace ? strtr( $html, $replace ) : $html;
 	}
+	/** The data API needs a raw URL rather than HTML-escaped query separators. */
+	public static function rewrite_url( $url ) {
+		return html_entity_decode( self::rewrite_html( $url ), ENT_QUOTES, 'UTF-8' );
+	}
 
 	public static function filter_queries( $query ) {
 		$types = (array) $query->get( 'post_type' );
