@@ -102,7 +102,7 @@ add_action( 'edit_attachment', static function ( $photo ) {
 				$rect = $tag['rect'];
 			}
 		}
-		$coords = $_POST['rp_question_rect'] ?? array();
+		$coords = isset( $_POST['rp_question_rect'] ) && is_array( $_POST['rp_question_rect'] ) ? array_map( 'sanitize_text_field', wp_unslash( $_POST['rp_question_rect'] ) ) : array();
 		if ( is_array( $coords ) && 4 === count( array_filter( $coords, 'is_numeric' ) ) && 4 === count( $coords ) ) {
 			$custom = array_map( static function ( $v ) { return (float) $v / 100; }, array_values( $coords ) );
 			if ( min( $custom ) >= 0 && $custom[2] > 0 && $custom[3] > 0 && $custom[0] + $custom[2] <= 1.00001 && $custom[1] + $custom[3] <= 1.00001 ) {
@@ -160,6 +160,7 @@ add_action( 'template_redirect', static function () {
 	if ( ! isset( $_GET['rp_question'] ) ) {
 		return;
 	}
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Public expiring invitation; reads are authorized by its keyed URL, POST answers verify a separate nonce below.
 	$id = absint( $_GET['rp_question'] );
 	$key = sanitize_text_field( wp_unslash( $_GET['key'] ?? '' ) );
 	$q = get_post( $id );
@@ -170,7 +171,7 @@ add_action( 'template_redirect', static function () {
 		|| (int) get_post_meta( $id, '_rp_expires', true ) <= time() || 'open' !== get_post_meta( $id, '_rp_answer', true ) || ! rootspersona_question_photo_allowed( $q->post_parent ) ) {
 		wp_die( esc_html__( 'This question link is closed.', 'rootspersona' ), '', array( 'response' => 404 ) );
 	}
-	if ( 'POST' === ( $_SERVER['REQUEST_METHOD'] ?? '' ) ) {
+	if ( 'POST' === sanitize_text_field( wp_unslash( $_SERVER['REQUEST_METHOD'] ?? '' ) ) ) {
 		check_admin_referer( 'rp_answer_' . $id );
 		$answer = sanitize_textarea_field( wp_unslash( $_POST['answer'] ?? '' ) );
 		$name = sanitize_text_field( wp_unslash( $_POST['name'] ?? '' ) );
@@ -191,6 +192,7 @@ add_action( 'template_redirect', static function () {
 		}
 		header( 'Content-Type: ' . $mime );
 		header( 'X-Content-Type-Options: nosniff' );
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_readfile -- Stream a validated local image after the invitation and public-media visibility checks.
 		readfile( $path );
 		exit;
 	}
@@ -204,7 +206,9 @@ add_action( 'template_redirect', static function () {
 	<style>body{max-width:48rem;margin:auto;padding:1rem;font:1.1rem/1.5 system-ui}figure{position:relative;margin:0;width:fit-content}img{display:block;max-width:100%;height:auto}.region{position:absolute;outline:3px solid orange;box-shadow:0 0 0 1px black}label{display:block;margin:1em 0}textarea,input,button{box-sizing:border-box;font:inherit;padding:.45em;max-width:100%}textarea{width:100%}</style>
 	<h1><?php echo esc_html( $q->post_title ); ?></h1><figure><img alt="<?php esc_attr_e( 'Family photograph', 'rootspersona' ); ?>" src="<?php echo esc_url( add_query_arg( 'image', 1, $url ) ); ?>">
 	<?php if ( is_array( $rect ) && 4 === count( $rect ) ) {
-		printf( '<span class="region" style="left:%.4F%%;top:%.4F%%;width:%.4F%%;height:%.4F%%"></span>', ...array_map( static function ( $v ) { return 100 * $v; }, $rect ) );
+		$coords = array_map( 'floatval', array_values( $rect ) );
+		$style = sprintf( 'left:%.4F%%;top:%.4F%%;width:%.4F%%;height:%.4F%%', 100 * $coords[0], 100 * $coords[1], 100 * $coords[2], 100 * $coords[3] );
+		echo '<span class="region" style="' . esc_attr( $style ) . '"></span>';
 	} ?></figure><form method="post" action="<?php echo esc_url( $url ); ?>"><?php wp_nonce_field( 'rp_answer_' . $id, '_wpnonce', false ); ?>
 	<label><?php esc_html_e( 'Your name (optional)', 'rootspersona' ); ?> <input name="name" maxlength="100"></label>
 	<label><?php esc_html_e( 'Your recollection', 'rootspersona' ); ?><textarea name="answer" required rows="5" maxlength="5000"></textarea></label>

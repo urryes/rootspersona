@@ -106,7 +106,8 @@ class Rootspersona_Rest_Privacy {
 		}
 		if ( $id && ! self::is_admin_edit( $request, $id ) && self::restricted( $id ) ) {
 			// Same neutral error as a missing object; never echo a title, slug or URL.
-			$message = 'rest_comment_invalid_id' === $error_code ? __( 'Invalid comment ID.' ) : ( 'oembed_invalid_url' === $error_code ? __( 'Not Found' ) : __( 'Invalid post ID.' ) );
+			// phpcs:ignore WordPress.WP.I18n.TextDomainMismatch -- Reuse core translations verbatim so missing and restricted objects have identical errors.
+			$message = 'rest_comment_invalid_id' === $error_code ? __( 'Invalid comment ID.', 'default' ) : ( 'oembed_invalid_url' === $error_code ? __( 'Not Found', 'default' ) : __( 'Invalid post ID.', 'default' ) );
 			return new WP_Error( $error_code, $message, array( 'status' => 404 ) );
 		}
 		return $result;

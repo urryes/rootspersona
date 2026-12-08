@@ -58,6 +58,17 @@ class Rootspersona_Private_Media {
 		return array_values( array_filter( array_map( 'intval', $ids ), static function ( $id ) { return ! self::can_view( $id ); } ) );
 	}
 
+	/** Explicit direct adapter: these verified local paths must never use FTP or SSH transport. */
+	private static function filesystem() {
+		static $filesystem;
+		if ( ! $filesystem ) {
+			require_once ABSPATH . 'wp-admin/includes/class-wp-filesystem-base.php';
+			require_once ABSPATH . 'wp-admin/includes/class-wp-filesystem-direct.php';
+			$filesystem = new WP_Filesystem_Direct( false );
+		}
+		return $filesystem;
+	}
+
 	private static function inside( $path, $base ) {
 		$path = wp_normalize_path( $path );
 		$base = untrailingslashit( wp_normalize_path( $base ) );
@@ -67,6 +78,7 @@ class Rootspersona_Private_Media {
 
 	/** Refuse an in-webroot directory even when explicitly configured. */
 	public static function storage_root( $create = false ) {
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Server-provided filesystem path is resolved with realpath and constrained below; unslashing corrupts Windows paths.
 		$document = ! empty( $_SERVER['DOCUMENT_ROOT'] ) ? realpath( $_SERVER['DOCUMENT_ROOT'] ) : false;
 		$webroot = $document ?: realpath( ABSPATH );
 		$configured = defined( 'ROOTSPERSONA_PRIVATE_MEDIA_DIR' ) ? ROOTSPERSONA_PRIVATE_MEDIA_DIR : get_option( self::ROOT );
@@ -76,9 +88,9 @@ class Rootspersona_Private_Media {
 		$existing = file_exists( $path ) ? realpath( $path ) : ( realpath( dirname( $path ) ) ? realpath( dirname( $path ) ) . '/' . basename( $path ) : false );
 		if ( ! $existing || self::inside( $existing, $webroot ) || self::inside( $existing, realpath( ABSPATH ) ) || self::inside( $existing, WP_CONTENT_DIR ) ) { return self::storage_error(); }
 		if ( $create && ! is_dir( $existing ) && ! wp_mkdir_p( $existing ) ) { return self::storage_error(); }
-		if ( ! is_dir( $existing ) || ( $create && ! is_writable( $existing ) ) ) { return self::storage_error(); }
+		if ( ! is_dir( $existing ) || ( $create && ! wp_is_writable( $existing ) ) ) { return self::storage_error(); }
 		if ( $create ) {
-			@chmod( $existing, 0700 );
+			self::filesystem()->chmod( $existing, 0700 );
 			update_option( self::ROOT, wp_normalize_path( realpath( $existing ) ), false );
 		}
 		return wp_normalize_path( realpath( $existing ) );
@@ -124,8 +136,9 @@ class Rootspersona_Private_Media {
 			if ( basename( $name ) !== $name || false !== strpos( $name, '\\' ) ) { return self::error(); }
 			$path = $directory . '/' . $name;
 			if ( ! file_exists( $path ) ) { continue; }
-			if ( is_link( $path ) || ! is_file( $path ) || ! self::inside( realpath( $path ), $base ) || ! is_readable( $path ) || ! is_writable( $directory ) ) { return self::error(); }
+			if ( is_link( $path ) || ! is_file( $path ) || ! self::inside( realpath( $path ), $base ) || ! is_readable( $path ) || ! wp_is_writable( $directory ) ) { return self::error(); }
 			$relative = ltrim( substr( wp_normalize_path( realpath( $path ) ), strlen( wp_normalize_path( $base ) ) ), '/' );
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Fresh ownership check before moving a physical file; a stale cache would be unsafe.
 			$owner = $wpdb->get_var( $wpdb->prepare( "SELECT post_id FROM {$wpdb->postmeta} WHERE meta_key='_wp_attached_file' AND meta_value=%s AND post_id<>%d LIMIT 1", $relative, $id ) );
 			if ( $owner || $wpdb->last_error ) { return self::error( 'rp_private_shared' ); }
 			$files[ $relative ] = realpath( $path );
@@ -154,20 +167,20 @@ class Rootspersona_Private_Media {
 			if ( is_wp_error( $source ) ) { return $source; }
 			$directory = $root . '/' . bin2hex( random_bytes( 16 ) );
 			if ( ! wp_mkdir_p( $directory ) ) { return self::error(); }
-			@chmod( $directory, 0700 );
+			self::filesystem()->chmod( $directory, 0700 );
 			$manifest = array( 'access' => $access, 'directory' => basename( $directory ), 'main' => '', 'files' => array() );
 			foreach ( $source['files'] as $relative => $path ) {
 				$key = bin2hex( random_bytes( 12 ) );
 				$ext = strtolower( pathinfo( $path, PATHINFO_EXTENSION ) );
 				$stored = $key . ( preg_match( '/^[a-z0-9]{1,10}$/D', $ext ) ? '.' . $ext : '.bin' );
 				$target = $directory . '/' . $stored;
-				if ( ! copy( $path, $target ) || hash_file( 'sha256', $path ) !== hash_file( 'sha256', $target ) ) { self::cleanup( $manifest ); @unlink( $target ); @rmdir( $directory ); return self::error(); }
-				@chmod( $target, 0600 );
+				if ( ! copy( $path, $target ) || hash_file( 'sha256', $path ) !== hash_file( 'sha256', $target ) ) { self::cleanup( $manifest ); self::filesystem()->delete( $target, false, 'f' ); self::filesystem()->delete( $directory, false, 'd' ); return self::error(); }
+				self::filesystem()->chmod( $target, 0600 );
 				$manifest['files'][ $key ] = array( 'relative' => $relative, 'stored' => $stored );
 				if ( $relative === $source['main'] ) { $manifest['main'] = $key; }
 			}
 			foreach ( $source['files'] as $path ) {
-				if ( ! unlink( $path ) ) {
+				if ( ! self::filesystem()->delete( $path, false, 'f' ) ) {
 					// Roll back removed public copies; never discard the private safety copy on failure.
 					if ( self::restore_copies( $manifest ) ) { self::cleanup( $manifest ); }
 					return self::error();
@@ -220,13 +233,13 @@ class Rootspersona_Private_Media {
 		self::cleanup( $manifest ); clean_post_cache( $id ); return true;
 	}
 	private static function rollback_restored( $paths ) {
-		foreach ( $paths as $path ) { if ( is_file( $path ) && ! is_link( $path ) ) { unlink( $path ); } }
+		foreach ( $paths as $path ) { if ( is_file( $path ) && ! is_link( $path ) ) { self::filesystem()->delete( $path, false, 'f' ); } }
 	}
 
 	private static function cleanup( $manifest ) {
-		foreach ( $manifest['files'] as $key => $entry ) { $path = self::private_path( $manifest, $key ); if ( $path ) { unlink( $path ); } }
+		foreach ( $manifest['files'] as $key => $entry ) { $path = self::private_path( $manifest, $key ); if ( $path ) { self::filesystem()->delete( $path, false, 'f' ); } }
 		$root = self::storage_root();
-		if ( ! is_wp_error( $root ) && preg_match( '/^[a-f0-9]{32}$/D', $manifest['directory'] ?? '' ) ) { @rmdir( $root . '/' . $manifest['directory'] ); }
+		if ( ! is_wp_error( $root ) && preg_match( '/^[a-f0-9]{32}$/D', $manifest['directory'] ?? '' ) ) { self::filesystem()->delete( $root . '/' . $manifest['directory'], false, 'd' ); }
 	}
 
 	public static function delete_files( $id ) {
@@ -304,20 +317,27 @@ class Rootspersona_Private_Media {
 
 	/** One authorization check per request, including requests that already know the URL. */
 	public static function deliver() {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only endpoint presence check; authenticated authorization follows.
 		if ( isset( $_GET['rp_private_media'] ) ) {
+			// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only download; access is checked against the current user on every request.
 			$id = is_scalar( $_GET['rp_private_media'] ) ? absint( $_GET['rp_private_media'] ) : 0;
 			$key = isset( $_GET['rp_variant'] ) && is_string( $_GET['rp_variant'] ) ? sanitize_key( wp_unslash( $_GET['rp_variant'] ) ) : '';
+			// phpcs:enable WordPress.Security.NonceVerification.Recommended
 			$manifest = get_post_meta( $id, self::META, true );
 			$path = is_array( $manifest ) && self::can_view( $id ) ? self::private_path( $manifest, $key ?: $manifest['main'] ) : false;
 			nocache_headers(); header( 'Cache-Control: private, no-store, max-age=0' ); header( 'Vary: Cookie, Authorization' ); header( 'X-Content-Type-Options: nosniff' ); header( 'X-Robots-Tag: noindex, noarchive' );
 			if ( ! $path ) { status_header( 404 ); exit; }
-			if ( ! in_array( $_SERVER['REQUEST_METHOD'], array( 'GET', 'HEAD' ), true ) ) { status_header( 405 ); header( 'Allow: GET, HEAD' ); exit; }
+			$method = sanitize_text_field( wp_unslash( $_SERVER['REQUEST_METHOD'] ?? '' ) );
+			if ( ! in_array( $method, array( 'GET', 'HEAD' ), true ) ) { status_header( 405 ); header( 'Allow: GET, HEAD' ); exit; }
 			$type = wp_check_filetype( $path )['type'] ?: 'application/octet-stream';
 			$inline = in_array( $type, array( 'image/jpeg', 'image/png', 'image/gif', 'image/webp', 'image/avif', 'application/pdf' ), true );
 			header( 'Content-Type: ' . ( $inline ? $type : 'application/octet-stream' ) );
 			header( 'Content-Disposition: ' . ( $inline ? 'inline' : 'attachment' ) . '; filename="material-' . $id . '.' . pathinfo( $path, PATHINFO_EXTENSION ) . '"' );
 			header( 'Content-Length: ' . filesize( $path ) );
-			if ( 'HEAD' !== $_SERVER['REQUEST_METHOD'] ) { readfile( $path ); }
+			if ( 'HEAD' !== $method ) {
+				// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_readfile -- Stream an authenticated local file; WP_Filesystem::get_contents would buffer potentially large documents in memory.
+				readfile( $path );
+			}
 			exit;
 		}
 		if ( is_attachment() && self::is_private( get_queried_object_id() ) && ! self::can_view( get_queried_object_id() ) ) { nocache_headers(); status_header( 404 ); exit; }
@@ -338,7 +358,10 @@ class Rootspersona_Private_Media {
 		return $fields;
 	}
 	public static function meta_box( $post ) {
-		if ( current_user_can( 'manage_options' ) ) { add_meta_box( 'rp-private-material', __( 'Private material', 'rootspersona' ), static function ( $post ) { echo self::controls( $post->ID ); }, 'attachment', 'side' ); }
+		if ( current_user_can( 'manage_options' ) ) { add_meta_box( 'rp-private-material', __( 'Private material', 'rootspersona' ), static function ( $post ) {
+			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- controls() escapes every value and returns intentional form markup, including input and select elements.
+			echo self::controls( $post->ID );
+		}, 'attachment', 'side' ); }
 	}
 	public static function save_fields( $post, $attachment ) {
 		if ( ! empty( $attachment['present'] ) && isset( $attachment['rp_nonce'] ) && is_string( $attachment['rp_nonce'] ) && wp_verify_nonce( sanitize_text_field( wp_unslash( $attachment['rp_nonce'] ) ), 'rp_private_' . $post['ID'] ) ) {
@@ -353,8 +376,10 @@ class Rootspersona_Private_Media {
 		if ( is_wp_error( $result ) ) { wp_die( esc_html( $result->get_error_message() ), '', array( 'response' => 409, 'back_link' => true ) ); }
 	}
 	public static function block_image_editor() {
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- This guard only refuses image editing; the core AJAX handler performs its nonce/capability checks.
 		$id = isset( $_REQUEST['postid'] ) && is_scalar( $_REQUEST['postid'] ) ? absint( $_REQUEST['postid'] ) : 0;
 		if ( ! $id && isset( $_REQUEST['id'] ) && is_scalar( $_REQUEST['id'] ) ) { $id = absint( $_REQUEST['id'] ); }
+		// phpcs:enable WordPress.Security.NonceVerification.Recommended
 		if ( self::is_private( $id ) ) { wp_die( esc_html__( 'File replacement and image cropping are unavailable while this material is private.', 'rootspersona' ), '', array( 'response' => 403 ) ); }
 	}
 	public static function block_rest_edit( $result, $server, $request ) {
@@ -373,7 +398,9 @@ class Rootspersona_Private_Media {
 		return $caps;
 	}
 	public static function prevent_cache( $rendering = false ) {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only detect the presence of a read-only download parameter to disable caching.
 		if ( true !== $rendering && ! isset( $_GET['rp_private_media'] ) ) { return; }
+		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound -- Standard cache-plugin interoperability constant.
 		if ( ! defined( 'DONOTCACHEPAGE' ) ) { define( 'DONOTCACHEPAGE', true ); }
 		if ( ! headers_sent() ) { nocache_headers(); header( 'Cache-Control: private, no-store, max-age=0' ); }
 	}

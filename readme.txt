@@ -4,7 +4,7 @@ Tags: genealogy, GEDCOM, family tree, ancestors, family history
 Requires at least: 6.0
 Requires PHP: 7.4
 Tested up to: 7.1
-Stable tag: 4.8.0
+Stable tag: 4.9.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -201,7 +201,7 @@ Upgrade to 2.4.0 first, then to the current version.
 
 == Changelog ==
 
-= Unreleased =
+= 4.9.0 =
 * Mark individual Media Library photos and documents as private. Move the original and known generated copies outside the public directory and check access on every file request, including direct links. Access defaults to administrators; signed-in members can optionally be allowed subject to linked-person privacy. Unchecking the mark restores public files. Previously downloaded files and external caches cannot be recalled.
 * Apply persona visibility to the standard WordPress REST API: page and post lists, search totals, direct requests, revisions, autosaves, comments and oEmbed. Keep administrator editing available, protect viewer-specific responses from shared caching, and omit hidden ancestor paths from public child-page metadata. Unmarked media-file URLs remain public.
 * Restore bullets, numbering and indentation inside biographical notes. In Chronicle, expanded event sources use the full width of the facts container while remaining attached to their event. Evidence quality keeps the original QUAY code and adds a descriptive label.

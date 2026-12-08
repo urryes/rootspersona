@@ -40,7 +40,7 @@ function rootspersona_connection_editor( $post ) {
 		echo '<label>' . esc_html__( 'Name', 'rootspersona' ) . ' <input class="rp-peer-name" autocomplete="off" name="' . esc_attr( $prefix . '[name]' ) . '" value="' . esc_attr( $peer ? get_the_title( $peer ) : ( $record->post_title ?? '' ) ) . '"></label> ';
 		echo '<input type="hidden" class="rp-peer" name="' . esc_attr( $prefix . '[peer]' ) . '" value="' . (int) $peer . '"><span class="rp-peer-results"></span>';
 		echo '<label>' . esc_html__( 'Connection', 'rootspersona' ) . ' <input name="' . esc_attr( $prefix . '[label]' ) . '" value="' . esc_attr( $record->post_content ?? '' ) . '"></label> ';
-		echo '<input type="hidden" class="rp-evidence" name="' . esc_attr( $prefix . '[evidence]' ) . '" value="' . $media . '"><button type="button" class="button rp-media">' . esc_html__( 'Choose photograph or document', 'rootspersona' ) . '</button> <span class="rp-media-name">' . esc_html( $media ? get_the_title( $media ) : '' ) . '</span> <button type="button" class="button-link rp-media-clear">' . esc_html__( 'Clear', 'rootspersona' ) . '</button> ';
+		echo '<input type="hidden" class="rp-evidence" name="' . esc_attr( $prefix . '[evidence]' ) . '" value="' . (int) $media . '"><button type="button" class="button rp-media">' . esc_html__( 'Choose photograph or document', 'rootspersona' ) . '</button> <span class="rp-media-name">' . esc_html( $media ? get_the_title( $media ) : '' ) . '</span> <button type="button" class="button-link rp-media-clear">' . esc_html__( 'Clear', 'rootspersona' ) . '</button> ';
 		if ( $record ) {
 			echo '<label><input type="checkbox" name="' . esc_attr( $prefix . '[remove]' ) . '" value="1"> ' . esc_html__( 'Remove connection', 'rootspersona' ) . '</label>';
 		}
@@ -60,6 +60,7 @@ add_action( 'save_post_page', static function ( $page ) {
 		|| ! current_user_can( 'edit_post', $page ) || ! current_user_can( 'edit_pages' ) || ! rootspersona_archive_person_for_page( $page ) ) {
 		return;
 	}
+	// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Validate each record and sanitize individual fields below after nonce and capability checks.
 	foreach ( wp_unslash( $_POST['rp_connection'] ) as $id => $row ) {
 		if ( ! ctype_digit( (string) $id ) || ! is_array( $row ) ) {
 			continue;
