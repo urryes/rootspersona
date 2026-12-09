@@ -77,6 +77,7 @@ In RootsPersona Tools, select **Remove a tree or its pages**, choose the tree, r
 
 * Each person is Public, Members only or Private; the default for living people is a setting.
 * A person without dates is judged by their own events and by their relatives.
+* Individual photographs and documents can be marked **Private material** in the Media Library to protect the files themselves, including direct links. Include the separate private storage directory in your backups (see the FAQ).
 * Hidden people get "Private" as their page title, a noindex tag, and are left out of sitemaps, menus, search, the front page and the export. Visitors can be sent to a page you choose.
 
 = Editing on the site =
@@ -186,6 +187,12 @@ RootsPersona is translated by the community at [translate.wordpress.org](https:/
 = I am upgrading from a version earlier than 2.4.0. =
 
 Upgrade to 2.4.0 first, then to the current version.
+
+= Can I protect a photograph or document itself? =
+
+Open the item in the WordPress Media Library and enable **Private material**. Access defaults to administrators. You can instead allow signed-in users, subject to the privacy of every linked person. The original and known generated copies move outside the public website directory; WordPress checks access on every file request, including direct links. Unchecking the mark makes the files public again. Previously downloaded files, external caches and copies made elsewhere cannot be recalled.
+
+**Include the private storage directory in your backups, together with the database.** Backing up uploads alone is no longer sufficient. The directory is created beside the public website directory; its absolute path is stored in the `rootspersona_private_media_root` option. A server administrator can choose another location with `ROOTSPERSONA_PRIVATE_MEDIA_DIR` in wp-config.php. When moving the site, copy the private directory too and update its path. If protected storage cannot be created outside the public directory, the item is not marked private. Deactivating the plugin leaves these files protected but unavailable until the plugin is reactivated.
 
 == Screenshots ==
 
