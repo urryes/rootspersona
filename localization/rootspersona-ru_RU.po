@@ -5127,3 +5127,7 @@ msgstr "Родитель"
 #, php-format
 msgid "%1$s is the %3$s of %2$s."
 msgstr "Кем приходится %1$s второму человеку (%2$s)? %3$s."
+
+#: php/family-archive-catalog.php
+msgid "Also search transcripts (3 or more characters)"
+msgstr "Искать и в расшифровках (от 3 символов)"

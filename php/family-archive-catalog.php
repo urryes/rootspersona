@@ -11,7 +11,7 @@ add_action( 'wp_enqueue_scripts', static function () {
 
 add_filter( 'Yoast\WP\SEO\allowlist_permalink_vars', static function ( $vars ) {
     if ( is_page( (int) get_option( 'rootspersona_archive_page' ) ) ) {
-        $vars = array_merge( $vars, array( 'ra_type','ra_person','ra_name','ra_q','ra_period','ra_set','ra_order','ra_page','ra_start','ra_before','ra_item','ra_sheet' ) );
+        $vars = array_merge( $vars, array( 'ra_type','ra_person','ra_name','ra_q','ra_text','ra_period','ra_set','ra_order','ra_page','ra_start','ra_before','ra_item','ra_sheet' ) );
     }
     return $vars;
 } );
@@ -121,6 +121,7 @@ add_shortcode( 'rootspersona_archive', static function () {
     };
     $filters = array();
     foreach ( array( 'ra_type','ra_person','ra_name','ra_q','ra_set','ra_period','ra_order' ) as $key ) $filters[$key] = mb_substr( $param( $key ), 0, 180 );
+    $filters['ra_text'] = '1' === $param( 'ra_text' ) ? '1' : '';
     if ( mb_strtolower( __( 'Undated', 'rootspersona' ) ) === mb_strtolower( $filters['ra_period'] ) ) $filters['ra_period'] = 'unknown';
     $filters['ra_period'] = str_replace( array('–','—',' '), array('-','-',''), $filters['ra_period'] );
     $page = max( 1, min( 1000000, absint( $param( 'ra_page' ) ) ) );
@@ -166,6 +167,7 @@ add_shortcode( 'rootspersona_archive', static function () {
     <?php if ( ! get_option( 'permalink_structure' ) ) { ?><input type="hidden" name="page_id" value="<?php echo absint( get_queried_object_id() ); ?>"><?php } ?>
     <?php if ( $filters['ra_person'] ) { ?><input type="hidden" name="ra_person" value="<?php echo esc_attr( $filters['ra_person'] ); ?>"><?php } ?>
     <label><?php esc_html_e( 'Title or caption', 'rootspersona' ); ?> <input type="search" name="ra_q" value="<?php echo esc_attr( $filters['ra_q'] ); ?>"></label>
+    <label><span><input type="checkbox" name="ra_text" value="1" <?php checked( $filters['ra_text'], '1' ); ?>> <?php esc_html_e( 'Also search transcripts (3 or more characters)', 'rootspersona' ); ?></span></label>
     <label><?php esc_html_e( 'Person', 'rootspersona' ); ?> <input type="search" name="ra_name" placeholder="<?php esc_attr_e( 'Given name or surname', 'rootspersona' ); ?>" list="rp-catalog-names" data-lookup="<?php echo esc_url( admin_url( 'admin-ajax.php' ) ); ?>" value="<?php echo esc_attr( $filters['ra_name'] ); ?>"></label>
     <datalist id="rp-catalog-names"></datalist>
     <label><?php esc_html_e( 'Year or date range', 'rootspersona' ); ?> <input name="ra_period" list="rp-catalog-periods" placeholder="<?php esc_attr_e( 'For example, 1970–1979', 'rootspersona' ); ?>" value="<?php echo esc_attr( 'unknown' === $filters['ra_period'] ? __( 'Undated', 'rootspersona' ) : $filters['ra_period'] ); ?>"></label>

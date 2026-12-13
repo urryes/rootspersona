@@ -8,6 +8,11 @@ add_action( 'init', static function () {
     ) );
 } );
 
+// Match phrases across line breaks without changing the displayed transcript.
+function rootspersona_catalog_transcript( $text ) {
+    return trim( preg_replace( '/\s+/u', ' ', (string) $text ) );
+}
+
 // Keep searchable fields separate from the editor's serialized, multi-sheet record.
 function rootspersona_catalog_index( $id ) {
     if ( ! get_post_meta( $id, '_rp_catalog_since', true ) || 'attachment' !== get_post_type( $id ) ) return;
@@ -36,10 +41,16 @@ function rootspersona_catalog_index( $id ) {
     update_post_meta( $id, '_rp_ra_type', $item['type'] ?? ( wp_attachment_is_image( $id ) ? 'photo' : 'document' ) );
     update_post_meta( $id, '_rp_ra_year', absint( $item['year'] ?? 0 ) );
     update_post_meta( $id, '_rp_ra_title', wp_slash( $item['title'] ?? '' ) );
+    // An empty value also marks an item as processed for this version.
+    update_post_meta( $id, '_rp_ra_transcript', wp_slash( rootspersona_catalog_transcript( $item['text'] ?? '' ) ) );
 }
 
 function rootspersona_catalog_meta_changed( $unused, $id, $key ) {
     if ( '_rp_catalog_item' === $key || '_rp_catalog_since' === $key ) {
+        if ( '_rp_catalog_since' === $key && ! get_post_meta( $id, $key, true ) ) {
+            delete_post_meta( $id, '_rp_ra_transcript' );
+            return;
+        }
         rootspersona_catalog_index( $id );
     }
     if ( '_rp_photo_tags' === $key ) {
@@ -58,16 +69,16 @@ function rootspersona_catalog_backfill() {
     global $wpdb;
     // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Select the next unindexed batch from current metadata.
     $ids = $wpdb->get_col( "SELECT DISTINCT c.post_id FROM {$wpdb->postmeta} c JOIN {$wpdb->posts} p ON p.ID=c.post_id AND p.post_type='attachment'
-        WHERE c.meta_key='_rp_catalog_since' AND NOT EXISTS (SELECT 1 FROM {$wpdb->postmeta} t WHERE t.post_id=c.post_id AND t.meta_key='_rp_ra_title') LIMIT 40" );
+        WHERE c.meta_key='_rp_catalog_since' AND NOT EXISTS (SELECT 1 FROM {$wpdb->postmeta} t WHERE t.post_id=c.post_id AND t.meta_key='_rp_ra_transcript') LIMIT 40" );
     if ( $wpdb->last_error ) return false;
     foreach ( $ids as $id ) rootspersona_catalog_index( $id );
-    if ( ! $ids ) update_option( 'rootspersona_catalog_indexed_v1', 1, false );
+    if ( ! $ids ) update_option( 'rootspersona_catalog_indexed_v2', 1, false );
     elseif ( ! wp_next_scheduled( 'rootspersona_catalog_backfill' ) ) wp_schedule_single_event( time()+10, 'rootspersona_catalog_backfill' );
     return count( $ids );
 }
 add_action( 'rootspersona_catalog_backfill', 'rootspersona_catalog_backfill' );
 add_action( 'admin_init', static function () {
-    if ( ! get_option( 'rootspersona_catalog_indexed_v1' ) && ! wp_next_scheduled( 'rootspersona_catalog_backfill' ) ) wp_schedule_single_event( time(), 'rootspersona_catalog_backfill' );
+    if ( ! get_option( 'rootspersona_catalog_indexed_v2' ) && ! wp_next_scheduled( 'rootspersona_catalog_backfill' ) ) wp_schedule_single_event( time(), 'rootspersona_catalog_backfill' );
 } );
 
 /** Apply the persona and page rules only to people encountered on the current results page. */
@@ -108,8 +119,17 @@ function rootspersona_catalog_candidates( $f, $start, $limit ) {
     }
     if ( $f['ra_q'] ) {
         $like = '%' . $wpdb->esc_like( $f['ra_q'] ) . '%';
-        $sql .= " AND ($title LIKE %s OR p.post_excerpt LIKE %s)";
+        $sql .= " AND ($title LIKE %s OR p.post_excerpt LIKE %s";
         array_push( $params, $like, $like );
+        if ( '1' === ( $f['ra_text'] ?? '' ) ) {
+            $phrase = rootspersona_catalog_transcript( $f['ra_q'] );
+            if ( mb_strlen( $phrase ) >= 3 ) {
+                $sql .= " OR EXISTS (SELECT 1 FROM {$wpdb->postmeta} tr USE INDEX (post_id)
+                    WHERE tr.post_id=p.ID AND tr.meta_key='_rp_ra_transcript' AND tr.meta_value LIKE %s)";
+                $params[] = '%' . $wpdb->esc_like( $phrase ) . '%';
+            }
+        }
+        $sql .= ')';
     }
     if ( $f['ra_person'] ) {
         $sql .= " AND EXISTS (SELECT 1 FROM {$wpdb->postmeta} m WHERE m.post_id=p.ID AND m.meta_key='_rp_ra_person' AND m.meta_value=%s)";
@@ -162,11 +182,14 @@ add_action( 'wp_ajax_nopriv_rp_catalog_people', 'rootspersona_catalog_suggest_pe
 function rootspersona_catalog_window( $filters, $cursor, $back ) {
     $items = array();
     $position = $cursor;
+    $exhausted = false;
     for ( $batch = 0; $batch < 4; $batch++ ) {
         $size = $back ? min( 24, $position ) : 24;
         if ( ! $size ) break;
         $start = $back ? $position - $size : $position;
         $ids = rootspersona_catalog_candidates( $filters, $start, $size );
+        // A short first forward batch already proves there are no further matches.
+        $exhausted = ! $back && ! $items && ( ! $ids || count( $ids ) < $size );
         if ( ! $ids ) break;
         _prime_post_caches( $ids, false, true );
         foreach ( $back ? array_reverse( $ids ) : $ids as $id ) {
@@ -179,5 +202,5 @@ function rootspersona_catalog_window( $filters, $cursor, $back ) {
     }
     $first = $back ? $position : $cursor;
     $end = $back ? $cursor : $position;
-    return array( $back ? array_reverse( $items, true ) : $items, $first, $end, (bool) rootspersona_catalog_candidates( $filters, $end, 1 ) );
+    return array( $back ? array_reverse( $items, true ) : $items, $first, $end, ! $exhausted && (bool) rootspersona_catalog_candidates( $filters, $end, 1 ) );
 }
