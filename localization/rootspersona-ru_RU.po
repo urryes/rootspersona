@@ -5088,8 +5088,8 @@ msgid "Ancestor circle"
 msgstr "Круг предков"
 
 #: php/class-RP-Chart.php
-msgid "Path between two people"
-msgstr "Путь между людьми"
+msgid "How are two people related?"
+msgstr "Как связаны два человека?"
 
 #: php/class-RP-Chart.php
 msgid "Choose a starting person"
@@ -5122,3 +5122,8 @@ msgstr "На схеме нет родственников в этом напра
 #: php/class-RP-Chart.php
 msgid "Parent"
 msgstr "Родитель"
+
+#: php/class-RP-Chart.php
+#, php-format
+msgid "%1$s is the %3$s of %2$s."
+msgstr "Кем приходится %1$s второму человеку (%2$s)? %3$s."

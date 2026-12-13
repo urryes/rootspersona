@@ -1031,7 +1031,9 @@ class Rootspersona_Chart {
 			'fan' => __( 'Ancestor fan', 'rootspersona' ),
 			'hourglass' => __( 'Hourglass chart', 'rootspersona' ),
 			'circle' => __( 'Ancestor circle', 'rootspersona' ),
-			'route' => __( 'Path between two people', 'rootspersona' ),
+			'route' => __( 'How are two people related?', 'rootspersona' ),
+			/* translators: 1: first person, 2: second person, 3: relationship of the first to the second. */
+			'relation' => __( '%1$s is the %3$s of %2$s.', 'rootspersona' ),
 			'focusPerson' => __( 'Choose a starting person', 'rootspersona' ),
 			'endPerson' => __( 'Choose a second person', 'rootspersona' ),
 			'generations' => __( 'Generation depth', 'rootspersona' ),
@@ -1052,6 +1054,11 @@ class Rootspersona_Chart {
 			/* translators: %s: number of spouses drawn on the chart. */
 			'sp'    => __( 'Spouses: %s', 'rootspersona' ),
 		);
+		if ( class_exists( 'Rootspersona_Kinship' ) && Rootspersona_Kinship::enabled() ) {
+			$texts['kinship'] = rest_url( 'rootspersona/v1/kinship' );
+			$texts['batch']   = (int) $atts['batch'];
+			$texts['nonce']   = is_user_logged_in() ? wp_create_nonce( 'wp_rest' ) : '';
+		}
 		return '<div class="rp-treechart' . ( 'wide' === $atts['width'] ? ' rp-treechart--wide' : '' ) . '" style="--rp-treechart-height:' . esc_attr( $height ) . '" data-error="' . esc_attr__( 'The chart could not be loaded.', 'rootspersona' ) . '" data-src="' . esc_url( add_query_arg( 'v', (int) $info['version'], $info['url'] ) ) . '"'
 			. ' data-links="' . esc_url( add_query_arg( 'v', (int) $info['version'], $url . '/' . $links ) ) . '" data-texts="' . esc_attr( wp_json_encode( $texts ) ) . '">'
 			. '<div class="rp-treechart__bar">'

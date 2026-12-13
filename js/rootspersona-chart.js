@@ -688,6 +688,7 @@
 		var go = control( 'button' );
 		go.type = 'button';
 		go.textContent = t.buildView;
+		var revision = 0;
 		var status = control( 'span' );
 		status.setAttribute( 'role', 'status' );
 		chart.root.insertBefore( panel, chart.view );
@@ -711,6 +712,7 @@
 			first.hidden = go.hidden = original;
 			last.hidden = mode.value !== 'route';
 			depth.hidden = original || ! last.hidden;
+			revision++;
 			status.textContent = '';
 			if ( original && chart.svg !== source.svg ) { swap( source ); }
 		}
@@ -739,9 +741,35 @@
 			return [];
 		}
 
+		// The calculator describes the first person relative to the second.
+		// Retain the local steps when disabled, offline or denied by privacy settings.
+		function explain( path, steps ) {
+			var request = revision;
+			var a = path[0], b = path[ path.length - 1 ];
+			var names = [ people.get( a ).name, people.get( b ).name ];
+			status.textContent = [ names[0] ].concat( steps.map( function ( kind ) {
+				return t[ 'via_' + kind ];
+			} ) ).join( ' → ' ) + ( a === b ? '' : ' (' + names[1] + ')' );
+			if ( ! t.kinship ) { return; }
+			var url = new URL( t.kinship, document.baseURI );
+			url.searchParams.set( 'batch', t.batch );
+			url.searchParams.set( 'a', a );
+			url.searchParams.set( 'b', b );
+			fetch( url, { credentials: 'same-origin', headers: t.nonce ? { 'X-WP-Nonce': t.nonce } : {} } )
+				.then( function ( res ) { return res.ok ? res.json() : null; } )
+				.then( function ( result ) {
+					if ( request !== revision || ! result || ! result.ok || result.none || ! result.term ) { return; }
+					var args = names.concat( result.term );
+					status.textContent = a === b ? names[0] + ' — ' + result.term :
+						t.relation.replace( /%([123])\$s/g, function ( _, n ) { return args[ n - 1 ]; } );
+				} )
+				.catch( function () {} );
+		}
+
 		function draw() {
 			var type = mode.value, root = choices.get( first.value ), end = choices.get( last.value );
 			var limit = Number( depth.value );
+			revision++;
 			status.textContent = '';
 			if ( ! root || ( type === 'route' && ! end ) ) {
 				status.textContent = t.chooseName;
@@ -783,7 +811,7 @@
 			}
 			function box( id, x, y ) {
 				person( id, 'translate(' + x + ' ' + y + ')', 'rect', { x: -100, y: -34, width: 200, height: 68,
-					rx: 10, stroke: '#50827c', fill: id === root ? '#ffdf9a' : '#e1f3ee' }, '', 184 );
+					rx: 10, stroke: '#50827c', fill: id === root || ( type === 'route' && id === end ) ? '#ffdf9a' : '#e1f3ee' }, '', 184 );
 			}
 			if ( type === 'fan' || type === 'circle' ) {
 				var fan = type === 'fan', radius = 110;
@@ -811,6 +839,39 @@
 				box( root, 0, 0 );
 				radius = radius + 12;
 				next.full = { x: -radius, y: -radius, w: 2 * radius, h: fan ? radius + 50 : 2 * radius };
+			} else if ( type === 'route' ) {
+				var path = route( root, end );
+				if ( ! path.length ) { status.textContent = t.noRoute; return; }
+				var steps = path.slice( 1 ).map( function ( id, i ) {
+					return [ 'parents', 'children', 'spouses' ].find( function ( kind ) {
+						return relatives( path[ i ], kind ).includes( id );
+					} );
+				} );
+				// Each reversal starts a new branch. Put the shared person halfway
+				// between the branches, and keep married partners on the same row.
+				function fork( i ) {
+					return ( steps[ i - 1 ] === 'parents' && steps[ i ] === 'children' ) ||
+						( steps[ i - 1 ] === 'children' && steps[ i ] === 'parents' );
+				}
+				var x = 0, y = 0, top = 0, bottom = 0;
+				box( root, x, y );
+				steps.forEach( function ( kind, i ) {
+					var px = x, py = y;
+					if ( kind === 'spouses' ) {
+						x += 312;
+						shape( edges, 'path', { d: 'M' + px + ' ' + y + 'H' + x, 'stroke-dasharray': '6 4' } );
+						shape( svg, 'text', { x: px + 156, y: y - 9, 'text-anchor': 'middle', fill: '#315b58', 'font-size': 13 }, t.via_spouses );
+					} else {
+						x += ( fork( i ) ? 132 : 0 ) + ( fork( i + 1 ) ? 132 : 0 );
+						y += kind === 'parents' ? -124 : 124;
+						shape( edges, 'path', { d: 'M' + px + ' ' + py + 'V' + ( py + y ) / 2 + 'H' + x + 'V' + y } );
+					}
+					box( path[ i + 1 ], x, y );
+					top = Math.min( top, y );
+					bottom = Math.max( bottom, y );
+				} );
+				next.full = { x: -118, y: top - 52, w: x + 236, h: bottom - top + 104 };
+				explain( path, steps );
 			} else {
 				var rows = [ [ root ] ], links = [], placed = new Map();
 				function branch( kind ) {
@@ -829,17 +890,8 @@
 						if ( current.length ) { rows[ kind === 'parents' ? 'unshift' : 'push' ]( current ); }
 					}
 				}
-				if ( type === 'route' ) {
-					var path = route( root, end );
-					if ( ! path.length ) { status.textContent = t.noRoute; return; }
-					rows = path.map( function ( id, i ) {
-						if ( i ) { links.push( [ path[ i - 1 ], id ] ); }
-						return [ id ];
-					} );
-				} else {
-					if ( type !== 'children' ) { branch( 'parents' ); }
-					if ( type !== 'parents' ) { branch( 'children' ); }
-				}
+				if ( type !== 'children' ) { branch( 'parents' ); }
+				if ( type !== 'parents' ) { branch( 'children' ); }
 				var width = 224 * Math.max.apply( null, rows.map( function ( row ) { return row.length; } ) );
 				rows.forEach( function ( row, j ) {
 					row.forEach( function ( id, i ) {
@@ -851,10 +903,6 @@
 				links.forEach( function ( pair ) {
 					var a = placed.get( pair[0] ), b = placed.get( pair[1] ), y = ( a[1] + b[1] ) / 2;
 					shape( edges, 'path', { d: 'M' + a.join( ' ' ) + 'C' + a[0] + ' ' + y + ' ' + b[0] + ' ' + y + ' ' + b.join( ' ' ) } );
-					if ( type === 'route' ) {
-						var kind = [ 'parents', 'children', 'spouses' ].find( function ( k ) { return relatives( pair[0], k ).includes( pair[1] ); } );
-						shape( svg, 'text', { x: 8, y: y + 5, fill: '#315b58', 'font-size': 13 }, t[ 'via_' + kind ] );
-					}
 				} );
 				next.full = { x: -width / 2, y: -58, w: width, h: rows.length * 116 };
 			}

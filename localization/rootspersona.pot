@@ -5057,7 +5057,7 @@ msgid "Ancestor circle"
 msgstr ""
 
 #: php/class-RP-Chart.php
-msgid "Path between two people"
+msgid "How are two people related?"
 msgstr ""
 
 #: php/class-RP-Chart.php
@@ -5090,4 +5090,9 @@ msgstr ""
 
 #: php/class-RP-Chart.php
 msgid "Parent"
+msgstr ""
+
+#: php/class-RP-Chart.php
+#, php-format
+msgid "%1$s is the %3$s of %2$s."
 msgstr ""
