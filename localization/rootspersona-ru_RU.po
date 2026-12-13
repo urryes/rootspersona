@@ -5058,3 +5058,67 @@ msgstr "Кому разрешён доступ"
 #: php/class-RP-Private-Media.php
 msgid "You are not allowed to change this material’s access."
 msgstr "У вас нет права изменять доступ к этому материалу."
+
+#: php/class-RP-Chart.php
+msgid "Chart view"
+msgstr "Вид схемы"
+
+#: php/class-RP-Chart.php
+msgid "Original chart"
+msgstr "Исходная схема"
+
+#: php/class-RP-Chart.php
+msgid "Ancestor chart"
+msgstr "Предки"
+
+#: php/class-RP-Chart.php
+msgid "Descendant chart"
+msgstr "Потомки"
+
+#: php/class-RP-Chart.php
+msgid "Ancestor fan"
+msgstr "Веер предков"
+
+#: php/class-RP-Chart.php
+msgid "Hourglass chart"
+msgstr "Песочные часы"
+
+#: php/class-RP-Chart.php
+msgid "Ancestor circle"
+msgstr "Круг предков"
+
+#: php/class-RP-Chart.php
+msgid "Path between two people"
+msgstr "Путь между людьми"
+
+#: php/class-RP-Chart.php
+msgid "Choose a starting person"
+msgstr "Выберите человека"
+
+#: php/class-RP-Chart.php
+msgid "Choose a second person"
+msgstr "Выберите второго человека"
+
+#: php/class-RP-Chart.php
+msgid "Generation depth"
+msgstr "Глубина поколений"
+
+#: php/class-RP-Chart.php
+msgid "Build chart"
+msgstr "Построить"
+
+#: php/class-RP-Chart.php
+msgid "Select a name from the list."
+msgstr "Выберите имя из списка."
+
+#: php/class-RP-Chart.php
+msgid "No path on this chart."
+msgstr "На этой схеме путь не найден."
+
+#: php/class-RP-Chart.php
+msgid "No relatives in this direction on this chart."
+msgstr "На схеме нет родственников в этом направлении."
+
+#: php/class-RP-Chart.php
+msgid "Parent"
+msgstr "Родитель"

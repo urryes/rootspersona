@@ -108,15 +108,15 @@
 	cursor: pointer;
 	text-decoration: none !important;
 }
-.rp-treechart a.rp-treechart-person:hover rect {
+.rp-treechart a.rp-treechart-person:hover :is(rect, path) {
 	stroke: #333 !important;
 	stroke-width: 2 !important;
 }
-.rp-treechart .rp-treechart-hit rect {
+.rp-treechart .rp-treechart-hit :is(rect, path) {
 	stroke: var(--rp-treechart-hit) !important;
 	stroke-width: 4 !important;
 }
-.rp-treechart .rp-treechart-current rect {
+.rp-treechart .rp-treechart-current :is(rect, path) {
 	stroke: var(--rp-treechart-current) !important;
 	stroke-width: 6 !important;
 }
@@ -125,22 +125,22 @@
 .rp-treechart.is-selecting a.rp-treechart-person:not(.rp-treechart-sel):not(.rp-treechart-anc):not(.rp-treechart-desc):not(.rp-treechart-sp) {
 	opacity: 0.3;
 }
-.rp-treechart .rp-treechart-sel rect {
+.rp-treechart .rp-treechart-sel :is(rect, path) {
 	stroke: var(--rp-treechart-sel) !important;
 	stroke-width: 5px !important;
 	vector-effect: non-scaling-stroke;
 }
-.rp-treechart .rp-treechart-anc rect {
+.rp-treechart .rp-treechart-anc :is(rect, path) {
 	stroke: var(--rp-treechart-anc) !important;
 	stroke-width: 4px !important;
 	vector-effect: non-scaling-stroke;
 }
-.rp-treechart .rp-treechart-desc rect {
+.rp-treechart .rp-treechart-desc :is(rect, path) {
 	stroke: var(--rp-treechart-desc) !important;
 	stroke-width: 4px !important;
 	vector-effect: non-scaling-stroke;
 }
-.rp-treechart .rp-treechart-sp rect {
+.rp-treechart .rp-treechart-sp :is(rect, path) {
 	stroke: var(--rp-treechart-sp) !important;
 	stroke-width: 3px !important;
 	vector-effect: non-scaling-stroke;
@@ -286,3 +286,30 @@
 		--rp-treechart-line: rgba(255, 255, 255, 0.2);
 	}
 }
+
+.rp-treechart__views {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	flex-wrap: wrap;
+	padding: 6px 0 12px;
+}
+.rp-treechart__views :is(select, input, button) {
+	width: auto;
+	min-width: 0;
+	max-width: 100%;
+	font: inherit;
+	font-size: 14px;
+	padding: 7px 10px;
+	border: 1px solid #8da7a3;
+	border-radius: 6px;
+	background: #fff;
+	color: #173a38;
+}
+.rp-treechart__views input { flex: 1 1 220px; }
+.rp-treechart__views button { background: #205d55; color: white; cursor: pointer; }
+.rp-treechart__views [hidden] { display: none !important; }
+.rp-treechart__views [role=status]:not(:empty) { flex-basis: 100%; font-size: 14px; }
+.rp-treechart .rp-derived { background: #fafcfb; font-family: system-ui, sans-serif; }
+.rp-treechart:is(:fullscreen, .is-full) { display: flex; flex-direction: column; overflow: auto; }
+.rp-treechart:is(:fullscreen, .is-full) .rp-treechart__view { flex: 1 0 240px; height: auto; min-height: 240px; }

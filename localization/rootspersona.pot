@@ -5027,3 +5027,67 @@ msgstr ""
 #: php/class-RP-Private-Media.php
 msgid "You are not allowed to change this material’s access."
 msgstr ""
+
+#: php/class-RP-Chart.php
+msgid "Chart view"
+msgstr ""
+
+#: php/class-RP-Chart.php
+msgid "Original chart"
+msgstr ""
+
+#: php/class-RP-Chart.php
+msgid "Ancestor chart"
+msgstr ""
+
+#: php/class-RP-Chart.php
+msgid "Descendant chart"
+msgstr ""
+
+#: php/class-RP-Chart.php
+msgid "Ancestor fan"
+msgstr ""
+
+#: php/class-RP-Chart.php
+msgid "Hourglass chart"
+msgstr ""
+
+#: php/class-RP-Chart.php
+msgid "Ancestor circle"
+msgstr ""
+
+#: php/class-RP-Chart.php
+msgid "Path between two people"
+msgstr ""
+
+#: php/class-RP-Chart.php
+msgid "Choose a starting person"
+msgstr ""
+
+#: php/class-RP-Chart.php
+msgid "Choose a second person"
+msgstr ""
+
+#: php/class-RP-Chart.php
+msgid "Generation depth"
+msgstr ""
+
+#: php/class-RP-Chart.php
+msgid "Build chart"
+msgstr ""
+
+#: php/class-RP-Chart.php
+msgid "Select a name from the list."
+msgstr ""
+
+#: php/class-RP-Chart.php
+msgid "No path on this chart."
+msgstr ""
+
+#: php/class-RP-Chart.php
+msgid "No relatives in this direction on this chart."
+msgstr ""
+
+#: php/class-RP-Chart.php
+msgid "Parent"
+msgstr ""

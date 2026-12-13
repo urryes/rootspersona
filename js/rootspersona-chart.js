@@ -98,6 +98,7 @@
 				self.start();
 				self.bind();
 				self.fromAddress();
+				if ( self.linksReady ) { self.linksReady.then( function () { self.enableViews(); } ); }
 			} )
 			.catch( function () {
 				self.view.innerHTML = '<p class="rp-treechart__loading">' + ( self.root.getAttribute( 'data-error' ) || 'The chart could not be loaded.' ) + '</p>';
@@ -130,7 +131,7 @@
 		// Not smaller than a few boxes, not much larger than the whole chart.
 		var f = this.full;
 		var minW = Math.min( f.w, 300 );
-		var maxW = Math.max( f.w, f.h ) * 1.5;
+		var maxW = Math.max( f.w, f.h, f.h * v.w / v.h ) * 1.5;
 		if ( v.w < minW || v.w > maxW ) {
 			var k = ( v.w < minW ? minW : maxW ) / v.w;
 			v = { x: v.x + v.w * ( 1 - k ) / 2, y: v.y + v.h * ( 1 - k ) / 2, w: v.w * k, h: v.h * k };
@@ -486,8 +487,9 @@
 			}
 		} );
 		this.selected = id;
+		if ( this.pickRoot ) { this.pickRoot( id ); }
 		this.root.classList.add( 'is-selecting' );
-		this.fillCard( a, count );
+		this.fillCard( this.originalBox ? this.originalBox( id ) || a : a, count );
 		this.address( id );
 	};
 
@@ -523,22 +525,7 @@
 	Chart.prototype.fillCard = function ( a, count ) {
 		var card = this.card;
 		var t    = this.texts;
-		// The name and years as the box shows them, line by line.
-		var lines = [];
-		Array.prototype.forEach.call( a.querySelectorAll( 'text' ), function ( text ) {
-			var spans = text.querySelectorAll( 'tspan' );
-			if ( spans.length ) {
-				Array.prototype.forEach.call( spans, function ( s ) {
-					if ( s.textContent.trim() ) {
-						lines.push( s.textContent.trim() );
-					}
-				} );
-			} else if ( text.textContent.trim() ) {
-				lines.push( text.textContent.trim() );
-			}
-		} );
-		// The box breaks lines where it runs out of width: name, then years, then a note.
-		var label = lines.join( ' ' ).replace( /\s+/g, ' ' ).replace( /-\s+/g, '-' );
+		var label = boxLabel( a );
 		card.querySelector( '.rp-treechart__card-name' ).textContent = label.replace( /\s*(\((?=[\d?.\s-])|<)/g, '\n$1' ).trim();
 		var img   = card.querySelector( '.rp-treechart__card-photo' );
 		var image = a.querySelector( 'image' );
@@ -622,6 +609,261 @@
 			this.set( this.v );
 		}
 	};
+
+	function boxLabel( a ) {
+		// The name and years as the box shows them, line by line.
+		var lines = [];
+		Array.prototype.forEach.call( a.querySelectorAll( 'text' ), function ( text ) {
+			var spans = text.querySelectorAll( 'tspan' );
+			if ( spans.length ) {
+				Array.prototype.forEach.call( spans, function ( s ) {
+					if ( s.textContent.trim() ) {
+						lines.push( s.textContent.trim() );
+					}
+				} );
+			} else if ( text.textContent.trim() ) {
+				lines.push( text.textContent.trim() );
+			}
+		} );
+		// The box breaks lines where it runs out of width: name, then years, then a note.
+		var label = lines.join( ' ' ).replace( /\s+/g, ' ' ).replace( /-\s+/g, '-' );
+		return label;
+	}
+
+	// Derived views only use linked boxes from the published chart.
+	var viewSerial = 0;
+	Chart.prototype.enableViews = function () {
+		var chart = this, t = chart.texts;
+		if ( ! t.original || ! chart.boxes.length ) { return; }
+		var source = { svg: chart.svg, rows: chart.rows, full: chart.full, boxes: chart.boxes, people: chart.people };
+		var people = new Map(), choices = new Map();
+		source.boxes.forEach( function ( box ) {
+			if ( ! box.id || people.has( box.id ) ) { return; }
+			var name = boxLabel( box.el ) || box.id;
+			var label = name + ' · ' + box.id;
+			people.set( box.id, { name: name, label: label, el: box.el } );
+			choices.set( label, box.id );
+		} );
+
+		function relatives( id, kind ) {
+			var ids = ( chart.links[ kind ][ id ] || [] ).map( String );
+			return Array.from( new Set( ids ) ).filter( function ( other ) {
+				return other !== id && people.has( other );
+			} );
+		}
+		if ( ! source.boxes.some( function ( b ) {
+			return relatives( b.id, 'parents' ).length || relatives( b.id, 'spouses' ).length;
+		} ) ) { return; }
+
+		var panel = document.createElement( 'div' );
+		panel.className = 'rp-treechart__views';
+		function control( tag, label ) {
+			var el = document.createElement( tag );
+			if ( label ) { el.setAttribute( 'aria-label', label ); }
+			panel.appendChild( el );
+			return el;
+		}
+		var mode = control( 'select', t.layout );
+		[ 'original', 'parents', 'children', 'fan', 'hourglass', 'circle', 'route' ].forEach( function ( key ) {
+			mode.add( new Option( t[ key ], key ) );
+		} );
+		var list = control( 'datalist' );
+		list.id = 'rp-view-people-' + ++viewSerial;
+		choices.forEach( function ( id, label ) { list.appendChild( new Option( label, label ) ); } );
+		function picker( label ) {
+			var el = control( 'input', label );
+			el.type = 'search';
+			el.placeholder = label;
+			el.setAttribute( 'list', list.id );
+			el.addEventListener( 'focus', function () { el.select(); } );
+			el.addEventListener( 'keydown', function ( e ) {
+				if ( e.key === 'Enter' ) { e.preventDefault(); draw(); }
+			} );
+			return el;
+		}
+		var first = picker( t.focusPerson ), last = picker( t.endPerson );
+		var depth = control( 'select', t.generations );
+		for ( var n = 1; n <= 6; n++ ) { depth.add( new Option( t.generations + ' · ' + n, n ) ); }
+		depth.value = '3';
+		var go = control( 'button' );
+		go.type = 'button';
+		go.textContent = t.buildView;
+		var status = control( 'span' );
+		status.setAttribute( 'role', 'status' );
+		chart.root.insertBefore( panel, chart.view );
+		chart.pickRoot = function ( id ) {
+			if ( people.has( id ) ) { first.value = people.get( id ).label; }
+		};
+		chart.originalBox = function ( id ) { return people.has( id ) && people.get( id ).el; };
+		chart.pickRoot( chart.selected );
+
+		function swap( next ) {
+			chart.clear();
+			chart.input.value = '';
+			chart.search( '' );
+			chart.view.replaceChild( next.svg, chart.svg );
+			Object.assign( chart, next );
+			if ( next === source && source.camera ) { chart.set( source.camera ); }
+			else { chart.fit(); }
+		}
+		function configure() {
+			var original = mode.value === 'original';
+			first.hidden = go.hidden = original;
+			last.hidden = mode.value !== 'route';
+			depth.hidden = original || ! last.hidden;
+			status.textContent = '';
+			if ( original && chart.svg !== source.svg ) { swap( source ); }
+		}
+		configure();
+		mode.addEventListener( 'change', configure );
+		go.addEventListener( 'click', draw );
+
+		// Breadth-first search includes marriages, with each person queued once.
+		function route( start, end ) {
+			var queue = [ start ], prev = new Map( [ [ start, null ] ] );
+			for ( var i = 0; i < queue.length; i++ ) {
+				var id = queue[ i ];
+				if ( id === end ) {
+					var path = [];
+					while ( id !== null ) { path.push( id ); id = prev.get( id ); }
+					return path.reverse();
+				}
+				[ 'parents', 'children', 'spouses' ].forEach( function ( kind ) {
+					relatives( id, kind ).forEach( function ( other ) {
+						if ( prev.has( other ) ) { return; }
+						prev.set( other, id );
+						queue.push( other );
+					} );
+				} );
+			}
+			return [];
+		}
+
+		function draw() {
+			var type = mode.value, root = choices.get( first.value ), end = choices.get( last.value );
+			var limit = Number( depth.value );
+			status.textContent = '';
+			if ( ! root || ( type === 'route' && ! end ) ) {
+				status.textContent = t.chooseName;
+				( root ? last : first ).focus();
+				return;
+			}
+			function shape( parent, tag, attrs, text ) {
+				var el = document.createElementNS( 'http://www.w3.org/2000/svg', tag );
+				Object.keys( attrs ).forEach( function ( key ) { el.setAttribute( key, attrs[ key ] ); } );
+				if ( text ) { el.textContent = text; }
+				if ( parent ) { parent.appendChild( el ); }
+				return el;
+			}
+			var svg = shape( null, 'svg', { 'class': 'rp-derived', 'aria-label': t[ type ] } );
+			var next = { svg: svg, boxes: [], people: [], rows: null };
+			var edges = shape( svg, 'g', { fill: 'none', stroke: '#78938e', 'stroke-width': 2 } );
+			function person( id, transform, tag, attrs, angle, width ) {
+				var p = people.get( id );
+				var a = shape( svg, 'a', { 'class': 'rp-treechart-person', 'data-rp-person': id,
+					href: chart.href( p.el ), transform: transform, 'aria-label': p.name } );
+				shape( a, 'title', {}, p.label );
+				shape( a, tag, attrs );
+				var lines = [ '' ];
+				p.name.split( ' ' ).forEach( function ( word ) {
+					var i = lines.length - 1;
+					if ( lines[ i ] && lines[ i ].length + word.length > width / 8 && i < 2 ) { lines.push( word ); }
+					else { lines[ i ] += ( lines[ i ] ? ' ' : '' ) + word; }
+				} );
+				var text = shape( a, 'text', { transform: angle, 'text-anchor': 'middle', 'font-size': 14, fill: '#173a38' } );
+				lines.forEach( function ( line, i ) {
+					var span = shape( text, 'tspan', { x: 0, y: 5 + 17 * ( i - ( lines.length - 1 ) / 2 ) }, line );
+					if ( line.length * 8 > width ) {
+						span.setAttribute( 'textLength', width );
+						span.setAttribute( 'lengthAdjust', 'spacingAndGlyphs' );
+					}
+				} );
+				next.boxes.push( { el: a, id: id } );
+				next.people.push( { el: a, text: norm( p.name ) } );
+			}
+			function box( id, x, y ) {
+				person( id, 'translate(' + x + ' ' + y + ')', 'rect', { x: -100, y: -34, width: 200, height: 68,
+					rx: 10, stroke: '#50827c', fill: id === root ? '#ffdf9a' : '#e1f3ee' }, '', 184 );
+			}
+			if ( type === 'fan' || type === 'circle' ) {
+				var fan = type === 'fan', radius = 110;
+				function polar( r, a ) { return [ r * Math.cos( a ), r * Math.sin( a ) ].join( ' ' ); }
+				// Repeat shared ancestors in each branch, but never revisit an ancestor on the same path.
+				function ring( chain, from, to ) {
+					var level = chain.length;
+					if ( level > limit ) { return; }
+					var ids = relatives( chain[ level - 1 ], 'parents' ).filter( function ( id ) { return ! chain.includes( id ); } );
+					var step = ( to - from ) / ids.length;
+					ids.forEach( function ( id, i ) {
+						var a = from + step * i, b = a + step, mid = ( a + b ) / 2;
+						var r = 110 + ( level - 1 ) * 200, s = r + 200;
+						radius = Math.max( radius, s );
+						var arc = step > Math.PI ? ' 0 1 ' : ' 0 0 ';
+						var d = 'M' + polar( r, a ) + 'L' + polar( s, a ) + 'A' + s + ' ' + s + arc + '1 ' + polar( s, b )
+							+ 'L' + polar( r, b ) + 'A' + r + ' ' + r + arc + '0 ' + polar( r, a ) + 'Z';
+						var rotation = mid * 180 / Math.PI + ( Math.cos( mid ) < 0 ? 180 : 0 );
+						person( id, '', 'path', { d: d, stroke: '#fff', 'stroke-width': 3, fill: level % 2 ? '#c8e8df' : '#deebfa' },
+							'translate(' + polar( r + 100, mid ) + ') rotate(' + rotation + ')', 178 );
+						ring( chain.concat( id ), a, b );
+					} );
+				}
+				ring( [ root ], Math.PI, ( fan ? 2 : 3 ) * Math.PI - 0.0001 );
+				box( root, 0, 0 );
+				radius = radius + 12;
+				next.full = { x: -radius, y: -radius, w: 2 * radius, h: fan ? radius + 50 : 2 * radius };
+			} else {
+				var rows = [ [ root ] ], links = [], placed = new Map();
+				function branch( kind ) {
+					var seen = new Set( [ root ] ), current = [ root ];
+					for ( var i = 0; i < limit && current.length; i++ ) {
+						var layer = new Set();
+						current.forEach( function ( id ) {
+							relatives( id, kind ).forEach( function ( other ) {
+								if ( seen.has( other ) ) { return; }
+								layer.add( other );
+								links.push( [ id, other ] );
+							} );
+						} );
+						current = Array.from( layer );
+						current.forEach( function ( id ) { seen.add( id ); } );
+						if ( current.length ) { rows[ kind === 'parents' ? 'unshift' : 'push' ]( current ); }
+					}
+				}
+				if ( type === 'route' ) {
+					var path = route( root, end );
+					if ( ! path.length ) { status.textContent = t.noRoute; return; }
+					rows = path.map( function ( id, i ) {
+						if ( i ) { links.push( [ path[ i - 1 ], id ] ); }
+						return [ id ];
+					} );
+				} else {
+					if ( type !== 'children' ) { branch( 'parents' ); }
+					if ( type !== 'parents' ) { branch( 'children' ); }
+				}
+				var width = 224 * Math.max.apply( null, rows.map( function ( row ) { return row.length; } ) );
+				rows.forEach( function ( row, j ) {
+					row.forEach( function ( id, i ) {
+						var x = ( i - ( row.length - 1 ) / 2 ) * 224, y = j * 116;
+						placed.set( id, [ x, y ] );
+						box( id, x, y );
+					} );
+				} );
+				links.forEach( function ( pair ) {
+					var a = placed.get( pair[0] ), b = placed.get( pair[1] ), y = ( a[1] + b[1] ) / 2;
+					shape( edges, 'path', { d: 'M' + a.join( ' ' ) + 'C' + a[0] + ' ' + y + ' ' + b[0] + ' ' + y + ' ' + b.join( ' ' ) } );
+					if ( type === 'route' ) {
+						var kind = [ 'parents', 'children', 'spouses' ].find( function ( k ) { return relatives( pair[0], k ).includes( pair[1] ); } );
+						shape( svg, 'text', { x: 8, y: y + 5, fill: '#315b58', 'font-size': 13 }, t[ 'via_' + kind ] );
+					}
+				} );
+				next.full = { x: -width / 2, y: -58, w: width, h: rows.length * 116 };
+			}
+			if ( next.boxes.length === 1 && type !== 'route' ) { status.textContent = t.noBranch; return; }
+			if ( chart.svg === source.svg ) { source.camera = chart.v; }
+			swap( next );
+		}
+	};
+
 
 	function init() {
 		document.querySelectorAll( '.rp-treechart[data-src]' ).forEach( function ( el ) {
