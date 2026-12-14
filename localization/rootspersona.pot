@@ -5100,3 +5100,27 @@ msgstr ""
 #: php/family-archive-catalog.php
 msgid "Also search transcripts (3 or more characters)"
 msgstr ""
+
+#: php/family-archive-catalog.php
+msgid "Also match tagged people and years"
+msgstr ""
+
+#: php/class-RP-Search.php
+msgid "Family stories"
+msgstr ""
+
+#: php/class-RP-Search.php
+msgid "View all in the family archive"
+msgstr ""
+
+#: php/class-RP-Search.php
+msgid "Exclude transcripts"
+msgstr ""
+
+#: php/class-RP-Search.php
+msgid "Search all people, stories, photos and documents"
+msgstr ""
+
+#: php/class-RP-Search.php
+msgid "Search people, stories and the archive…"
+msgstr ""

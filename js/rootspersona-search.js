@@ -363,7 +363,7 @@
 			panel.textContent = '';
 			active = -1;
 			var total = (data.people_total || 0) + (data.site_total || 0);
-			if (!total) {
+			if (!total && !cfg.i18n.unified) {
 				panel.appendChild(el('div', 'rp-search__empty', cfg.i18n.none));
 				open();
 				return;
@@ -391,8 +391,10 @@
 				});
 				panel.appendChild(s);
 			}
-			var more = el('a', 'rp-search__more', cfg.i18n.all.replace('%s', String(total)));
-			more.href = data.more_url;
+			var more = el('a', 'rp-search__more', cfg.i18n.unified || cfg.i18n.all.replace('%s', String(total)));
+			var target = new URL(form.action, document.baseURI);
+			target.searchParams.set(cfg.param, q);
+			more.href = target.href;
 			more.setAttribute('role', 'option');
 			more.setAttribute('aria-selected', 'false');
 			panel.appendChild(more);
@@ -412,7 +414,7 @@
 						}
 					})
 					.catch(function () {
-						remote(q);
+						if (q === lastQuery) { remote(q); }
 					});
 				return;
 			}
@@ -444,6 +446,9 @@
 		input.addEventListener('input', function () {
 			var q = input.value.trim();
 			clearTimeout(timer);
+			lastQuery = q;
+			close();
+			panel.textContent = '';
 			if (q.length < 2) {
 				lastQuery = '';
 				close();
@@ -451,7 +456,6 @@
 			}
 			// The local index answers at once; a server request waits for a pause in typing.
 			timer = setTimeout(function () {
-				lastQuery = q;
 				search(q);
 			}, index ? 40 : 250);
 		});

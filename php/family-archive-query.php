@@ -117,10 +117,22 @@ function rootspersona_catalog_candidates( $f, $start, $limit ) {
         $sql .= " AND EXISTS (SELECT 1 FROM {$wpdb->postmeta} m WHERE m.post_id=p.ID AND m.meta_key='_rp_ra_type' AND m.meta_value=%s)";
         $params[] = $f['ra_type'];
     }
+    // The global search accepts a name OR a title. Explicit archive filters still intersect.
+    $person_match = "(EXISTS (SELECT 1 FROM {$wpdb->postmeta} m WHERE m.post_id=p.ID AND m.meta_key='_rp_ra_name' AND m.meta_value LIKE %s)
+            OR EXISTS (SELECT 1 FROM {$wpdb->postmeta} m JOIN {$wpdb->posts} person ON person.ID=CAST(SUBSTRING(m.meta_value,2) AS UNSIGNED)
+            WHERE m.post_id=p.ID AND m.meta_key='_rp_ra_person' AND LEFT(m.meta_value,1)='p' AND person.post_title LIKE %s))";
     if ( $f['ra_q'] ) {
         $like = '%' . $wpdb->esc_like( $f['ra_q'] ) . '%';
         $sql .= " AND ($title LIKE %s OR p.post_excerpt LIKE %s";
         array_push( $params, $like, $like );
+        if ( '1' === ( $f['ra_any'] ?? '' ) ) {
+            $sql .= ' OR ' . $person_match;
+            array_push( $params, $like, $like );
+            if ( preg_match( '/^[0-9]{4}$/D', $f['ra_q'] ) ) {
+                $sql .= " OR EXISTS (SELECT 1 FROM {$wpdb->postmeta} yr WHERE yr.post_id=p.ID AND yr.meta_key='_rp_ra_year' AND yr.meta_value=%s)";
+                $params[] = $f['ra_q'];
+            }
+        }
         if ( '1' === ( $f['ra_text'] ?? '' ) ) {
             $phrase = rootspersona_catalog_transcript( $f['ra_q'] );
             if ( mb_strlen( $phrase ) >= 3 ) {
@@ -137,9 +149,7 @@ function rootspersona_catalog_candidates( $f, $start, $limit ) {
     }
     if ( $f['ra_name'] ) {
         $search = '%' . $wpdb->esc_like( $f['ra_name'] ) . '%';
-        $sql .= " AND (EXISTS (SELECT 1 FROM {$wpdb->postmeta} m WHERE m.post_id=p.ID AND m.meta_key='_rp_ra_name' AND m.meta_value LIKE %s)
-            OR EXISTS (SELECT 1 FROM {$wpdb->postmeta} m JOIN {$wpdb->posts} person ON person.ID=CAST(SUBSTRING(m.meta_value,2) AS UNSIGNED)
-            WHERE m.post_id=p.ID AND m.meta_key='_rp_ra_person' AND LEFT(m.meta_value,1)='p' AND person.post_title LIKE %s))";
+        $sql .= ' AND ' . $person_match;
         array_push( $params, $search, $search );
     }
     $year = 'CAST(y.meta_value AS UNSIGNED)';
@@ -179,7 +189,7 @@ add_action( 'wp_ajax_rp_catalog_people', 'rootspersona_catalog_suggest_people' )
 add_action( 'wp_ajax_nopriv_rp_catalog_people', 'rootspersona_catalog_suggest_people' );
 
 /** Keep privacy checks live and bounded even when most candidates are private. */
-function rootspersona_catalog_window( $filters, $cursor, $back ) {
+function rootspersona_catalog_window( $filters, $cursor, $back, $preview = 0 ) {
     $items = array();
     $position = $cursor;
     $exhausted = false;
@@ -196,11 +206,17 @@ function rootspersona_catalog_window( $filters, $cursor, $back ) {
             $position += $back ? -1 : 1;
             $item = rootspersona_catalog_record( $id );
             if ( $item ) $items[ $id ] = $item;
+            // Previews stop at the first extra visible result. A private candidate
+            // must not by itself trigger a "view all" link in unified search.
+            if ( $preview && count( $items ) > $preview ) {
+                array_pop( $items );
+                return array( $items, $cursor, $position - 1, true );
+            }
             if ( count( $items ) === 24 ) break 2;
         }
         if ( count( $ids ) < $size ) break;
     }
     $first = $back ? $position : $cursor;
     $end = $back ? $cursor : $position;
-    return array( $back ? array_reverse( $items, true ) : $items, $first, $end, ! $exhausted && (bool) rootspersona_catalog_candidates( $filters, $end, 1 ) );
+    return array( $back ? array_reverse( $items, true ) : $items, $first, $end, ! $preview && ! $exhausted && (bool) rootspersona_catalog_candidates( $filters, $end, 1 ) );
 }

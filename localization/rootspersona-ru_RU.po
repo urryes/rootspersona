@@ -5131,3 +5131,27 @@ msgstr "Кем приходится %1$s второму человеку (%2$s)?
 #: php/family-archive-catalog.php
 msgid "Also search transcripts (3 or more characters)"
 msgstr "Искать и в расшифровках (от 3 символов)"
+
+#: php/family-archive-catalog.php
+msgid "Also match tagged people and years"
+msgstr "Учитывать отмеченных людей и год"
+
+#: php/class-RP-Search.php
+msgid "Family stories"
+msgstr "Семейные истории"
+
+#: php/class-RP-Search.php
+msgid "View all in the family archive"
+msgstr "Все совпадения в семейном архиве"
+
+#: php/class-RP-Search.php
+msgid "Exclude transcripts"
+msgstr "Исключить расшифровки"
+
+#: php/class-RP-Search.php
+msgid "Search all people, stories, photos and documents"
+msgstr "Искать среди людей, историй, фотографий и документов"
+
+#: php/class-RP-Search.php
+msgid "Search people, stories and the archive…"
+msgstr "Поиск по людям, историям и архиву…"

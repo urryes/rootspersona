@@ -18,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 class Rootspersona_Search_Index {
 
-	const FORMAT_VERSION = 2;
+	const FORMAT_VERSION = 3;
 
 	const OPTION = 'rootspersona_search_index';
 
@@ -34,7 +34,25 @@ class Rootspersona_Search_Index {
 		add_action( 'save_post', array( __CLASS__, 'post_changed' ), 10, 2 );
 		add_action( 'trashed_post', array( __CLASS__, 'mark_dirty' ) );
 		add_action( 'deleted_post', array( __CLASS__, 'mark_dirty' ) );
+		foreach ( array( 'added_post_meta', 'updated_post_meta', 'deleted_post_meta' ) as $hook ) {
+			add_action( $hook, array( __CLASS__, 'permission_changed' ), 10, 3 );
+		}
 		add_action( 'admin_init', array( __CLASS__, 'build_if_missing' ) );
+	}
+
+	/** Same visitor access rules in the public file and full search. */
+	public static function public_post_filter() {
+		return array(
+			'relation' => 'OR',
+			array( 'key' => 'permissions', 'compare' => 'NOT EXISTS' ),
+			array( 'key' => 'permissions', 'value' => 'true', 'compare' => '!=' ),
+		);
+	}
+
+	public static function permission_changed( $meta_id, $post_id, $key ) {
+		if ( 'permissions' === $key ) {
+			self::mark_dirty();
+		}
 	}
 
 	public static function mark_dirty() {
@@ -142,7 +160,7 @@ class Rootspersona_Search_Index {
 		return array(
 			'v'      => 1,
 			'people' => $people,
-			'site'   => self::site(),
+			'site'   => self::site( Rootspersona_Persona_Helper::GUEST === $uscore ),
 		);
 	}
 
@@ -287,12 +305,16 @@ class Rootspersona_Search_Index {
 	 *
 	 * @return array[]
 	 */
-	protected static function site() {
+	protected static function site( $guest = true ) {
 		$options = get_option( 'rootspersona_plugin' );
 		$parent  = isset( $options['parent_page'] ) ? (int) $options['parent_page'] : 0;
 		$types   = array_values( array_diff( get_post_types( array( 'public' => true, 'exclude_from_search' => false ) ), array( 'attachment' ) ) );
 		$args    = array(
 			'post_type'              => $types,
+			'has_password'           => false,
+			// A public file can be generated during an administrator request.
+			// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- Exclude members-only publications when building cached suggestions.
+			'meta_query'             => $guest ? self::public_post_filter() : array(),
 			'post_status'            => 'publish',
 			'posts_per_page'         => 5000,
 			'orderby'                => 'date',

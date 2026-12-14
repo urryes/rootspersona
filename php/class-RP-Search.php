@@ -39,7 +39,7 @@ class Rootspersona_Search {
 	 * @return array
 	 */
 	public static function allow_url_params( $vars ) {
-		return array_merge( (array) $vars, array( self::PARAM, 'rp_pp', 'rp_sp' ) );
+		return array_merge( (array) $vars, array( self::PARAM, 'rp_pp', 'rp_sp', 'rp_text' ) );
 	}
 
 	/**
@@ -149,9 +149,10 @@ class Rootspersona_Search {
 	 * @param string $q
 	 * @param int    $limit
 	 * @param int    $offset
+	 * @param array|null $matched_pages Optional output of ranked page IDs for story lookup.
 	 * @return array { total: int, items: array[] }
 	 */
-	public static function people( $q, $limit, $offset = 0 ) {
+	public static function people( $q, $limit, $offset = 0, &$matched_pages = null ) {
 		$empty = array( 'total' => 0, 'items' => array() );
 		$terms = self::terms( $q );
 		if ( ! $terms ) {
@@ -201,14 +202,24 @@ class Rootspersona_Search {
 			}
 		);
 
+		if ( is_array( $matched_pages ) ) {
+			foreach ( array_slice( $people, 0, 20 ) as $match ) {
+				$matched_pages[] = $found[ $match['key'] ];
+			}
+		}
+		// Build permalinks only for this page, with one batched post lookup.
 		$items = array();
-		foreach ( array_slice( $people, $offset, $limit ) as $p ) {
+		$slice = array_slice( $people, $offset, $limit );
+		if ( $slice ) {
+			_prime_post_caches( array_column( $slice, 'page' ), false, false );
+		}
+		foreach ( $slice as $p ) {
 			$items[] = array(
 				'name'  => $p['name'],
 				'years' => $p['years'],
 				'place' => $p['place'],
 				'note'  => $p['note'],
-				'url'   => $p['url'],
+				'url'   => get_permalink( $p['page'] ),
 				'batch' => (int) strtok( $p['key'], '|' ),
 				'id'    => (string) substr( $p['key'], strpos( $p['key'], '|' ) + 1 ),
 			);
@@ -383,7 +394,7 @@ class Rootspersona_Search {
 				'birth_year' => (int) $by,
 				'death_year' => (int) $dy,
 				'sort'       => self::norm( $primary['surname'] . ' ' . $primary['given'] ),
-				'url'        => get_permalink( $page ),
+				'page'       => $page,
 				'key'        => $key,
 			);
 		}
@@ -449,9 +460,10 @@ class Rootspersona_Search {
 	 * @param string $q
 	 * @param int    $limit
 	 * @param int    $paged
+	 * @param array|null $stories Optional output of posts linked to the tree.
 	 * @return array { total: int, items: array[] }
 	 */
-	public static function site( $q, $limit, $paged = 1 ) {
+	public static function site( $q, $limit, $paged = 1, &$stories = null ) {
 		$q = trim( (string) $q );
 		if ( mb_strlen( $q ) < 2 ) {
 			return array( 'total' => 0, 'items' => array() );
@@ -461,6 +473,9 @@ class Rootspersona_Search {
 		$types   = array_values( array_diff( get_post_types( array( 'public' => true, 'exclude_from_search' => false ) ), array( 'attachment' ) ) );
 		$args    = array(
 			's'                   => $q,
+			'has_password'        => false,
+			// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- Exclude restricted posts before counting and paging.
+			'meta_query'          => is_user_logged_in() ? array() : Rootspersona_Search_Index::public_post_filter(),
 			'post_type'           => $types,
 			'post_status'         => 'publish',
 			'posts_per_page'      => $limit,
@@ -475,6 +490,14 @@ class Rootspersona_Search {
 		$query = new WP_Query( $args );
 		$items = array();
 		foreach ( $query->posts as $post ) {
+			if ( ! is_user_logged_in() && 'true' === get_post_meta( $post->ID, 'permissions', true ) ) {
+				continue;
+			}
+			if ( is_array( $stories ) && 'post' === $post->post_type &&
+				( metadata_exists( 'post', $post->ID, '_rp_story_about' ) || metadata_exists( 'post', $post->ID, '_rp_story_mentions' ) ) ) {
+				$stories[ $post->ID ] = $post;
+				continue;
+			}
 			$type    = get_post_type_object( $post->post_type );
 			$items[] = array(
 				'title'   => html_entity_decode( get_the_title( $post ), ENT_QUOTES, 'UTF-8' ),
@@ -530,7 +553,7 @@ class Rootspersona_Search {
 	public static function box_shortcode( $atts ) {
 		$atts = shortcode_atts(
 			array(
-				'placeholder' => __( 'Search people and the site…', 'rootspersona' ),
+				'placeholder' => __( 'Search people, stories and the archive…', 'rootspersona' ),
 				'results'     => '',
 			),
 			$atts,
@@ -555,6 +578,70 @@ class Rootspersona_Search {
 			. '</form>';
 	}
 
+	/** Include linked posts even when the name is absent from the article text. */
+	private static function story_results( $stories, $pages ) {
+		if ( $pages ) {
+			$related = get_posts( array(
+				'post_type'        => 'post',
+				'post_status'      => 'publish',
+				'has_password'     => false,
+				'posts_per_page'   => 10,
+				'suppress_filters' => false,
+				// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- Match either repeatable relationship for the top twenty people.
+				'meta_query'       => array(
+					'relation' => 'OR',
+					array( 'key' => '_rp_story_about', 'value' => $pages, 'compare' => 'IN' ),
+					array( 'key' => '_rp_story_mentions', 'value' => $pages, 'compare' => 'IN' ),
+				),
+			) );
+			foreach ( $related as $post ) {
+				if ( is_user_logged_in() || 'true' !== get_post_meta( $post->ID, 'permissions', true ) ) {
+					$stories[ $post->ID ] = $post;
+				}
+			}
+		}
+		if ( ! $stories ) {
+			return '';
+		}
+		$html = '<section class="rp-search-results__group"><h2>' . esc_html__( 'Family stories', 'rootspersona' ) . '</h2><ul class="rp-search-results__list">';
+		foreach ( $stories as $story ) {
+			$html .= '<li class="rp-search-results__item"><a href="' . esc_url( get_permalink( $story ) ) . '">' . esc_html( get_the_title( $story ) ) . '</a></li>';
+		}
+		return $html . '</ul></section>';
+	}
+
+	/** Read live records only on submission. Never export attachment data to the browser index. */
+	private static function archive_results( $q, $text ) {
+		$id = (int) get_option( 'rootspersona_archive_page' );
+		if ( ! $id || ! get_post( $id ) || ! function_exists( 'rootspersona_catalog_window' ) || mb_strlen( $q ) < 2 || mb_strlen( $q ) > 180 ||
+			! is_post_publicly_viewable( $id ) || post_password_required( $id ) ||
+			( ! is_user_logged_in() && 'true' === get_post_meta( $id, 'permissions', true ) ) ) {
+			return null;
+		}
+		$html = '';
+		$filters = array( 'ra_q' => $q, 'ra_any' => '1', 'ra_text' => $text ? '1' : '',
+			'ra_person' => '', 'ra_name' => '', 'ra_set' => '', 'ra_period' => '', 'ra_order' => '' );
+		foreach ( array( 'photo' => __( 'Photographs', 'rootspersona' ), 'document' => __( 'Documents', 'rootspersona' ) ) as $type => $label ) {
+			$filters['ra_type'] = $type;
+			list( $records, , , $more ) = rootspersona_catalog_window( $filters, 0, false, 6 );
+			if ( ! $records ) {
+				continue;
+			}
+			$url = add_query_arg( array_map( 'rawurlencode', array_filter( $filters, 'strlen' ) ), get_permalink( $id ) );
+			$html .= '<section class="rp-search-results__group"><h2>' . esc_html( $label ) . '</h2><ul class="rp-search-results__list">';
+			foreach ( $records as $file => $item ) {
+				$html .= '<li class="rp-search-results__item"><a href="' . esc_url( add_query_arg( 'ra_item', $file, $url ) ) . '">'
+					. esc_html( $item['title'] ?: $label ) . '</a> <span class="rp-search__years">' . esc_html( rootspersona_catalog_year( $item ) ) . '</span></li>';
+			}
+			$html .= '</ul>';
+			if ( $more ) {
+				$html .= '<a href="' . esc_url( $url ) . '">' . esc_html__( 'View all in the family archive', 'rootspersona' ) . '</a>';
+			}
+			$html .= '</section>';
+		}
+		return $html;
+	}
+
 	/**
 	 * Full results page.
 	 *
@@ -568,6 +655,7 @@ class Rootspersona_Search {
 		$box  = 'yes' === $box || ( 'no' !== $box && 0 === self::$boxes );
 		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- read-only search and paging.
 		$q  = isset( $_GET[ self::PARAM ] ) ? sanitize_text_field( wp_unslash( $_GET[ self::PARAM ] ) ) : '';
+		$text = isset( $_GET['rp_text'] ) && '1' === $_GET['rp_text'] && mb_strlen( $q ) >= 3;
 		$pp = isset( $_GET['rp_pp'] ) ? max( 1, absint( $_GET['rp_pp'] ) ) : 1;
 		$sp = isset( $_GET['rp_sp'] ) ? max( 1, absint( $_GET['rp_sp'] ) ) : 1;
 		// phpcs:enable
@@ -578,10 +666,17 @@ class Rootspersona_Search {
 		}
 		$per_people = 20;
 		$per_site   = 10;
-		$people     = self::people( $q, $per_people, ( $pp - 1 ) * $per_people );
-		$site       = self::site( $q, $per_site, $sp );
-
-		if ( ! $people['total'] && ! $site['total'] ) {
+		$pages      = array();
+		$stories    = array();
+		$people     = self::people( $q, $per_people, ( $pp - 1 ) * $per_people, $pages );
+		$site       = self::site( $q, $per_site, $sp, $stories );
+		$archive    = self::archive_results( $q, $text );
+		$family     = $archive . self::story_results( $stories, $pages );
+		if ( null !== $archive && mb_strlen( $q ) >= 3 ) {
+			$toggle = add_query_arg( 'rp_text', $text ? false : '1', self::results_url( $q, get_permalink() ) );
+			$html .= '<p><a href="' . esc_url( $toggle ) . '">' . ( $text ? esc_html__( 'Exclude transcripts', 'rootspersona' ) : esc_html__( 'Also search transcripts (3 or more characters)', 'rootspersona' ) ) . '</a></p>';
+		}
+		if ( ! $people['total'] && ! $site['items'] && $site['total'] <= $per_site && ! $family ) {
 			return $html . '<p class="rp-search-results__none">' . esc_html__( 'Nothing found.', 'rootspersona' ) . '</p></div>';
 		}
 		if ( $people['total'] ) {
@@ -595,19 +690,19 @@ class Rootspersona_Search {
 					. ( '' !== $p['place'] ? '<br/><span class="rp-search__place">' . esc_html( $p['place'] ) . '</span>' : '' )
 					. '</li>';
 			}
-			$html .= '</ul>' . self::pager( $q, 'rp_pp', $pp, (int) ceil( $people['total'] / $per_people ), $sp ) . '</section>';
+			$html .= '</ul>' . self::pager( $q, 'rp_pp', $pp, (int) ceil( $people['total'] / $per_people ), $sp, $text ) . '</section>';
 		}
-		if ( $site['total'] ) {
+		$html .= $family;
+		if ( $site['items'] || $site['total'] > $per_site ) {
 			$html .= '<section class="rp-search-results__group"><h2>'
-				/* translators: %s: number of posts and pages found. */
-				. esc_html( Rootspersona_I18n::sprintf( __( 'On the site (%s)', 'rootspersona' ), number_format_i18n( $site['total'] ) ) ) . '</h2><ul class="rp-search-results__list">';
+				. esc_html__( 'On the site', 'rootspersona' ) . '</h2><ul class="rp-search-results__list">';
 			foreach ( $site['items'] as $s ) {
 				$html .= '<li class="rp-search-results__item"><a href="' . esc_url( $s['url'] ) . '">' . esc_html( $s['title'] ) . '</a>'
 					. ( '' !== $s['type'] ? ' <span class="rp-search__type">' . esc_html( $s['type'] ) . '</span>' : '' )
 					. ( '' !== $s['excerpt'] ? '<br/><span class="rp-search__excerpt">' . esc_html( $s['excerpt'] ) . '</span>' : '' )
 					. '</li>';
 			}
-			$html .= '</ul>' . self::pager( $q, 'rp_sp', $sp, (int) ceil( $site['total'] / $per_site ), $pp ) . '</section>';
+			$html .= '</ul>' . self::pager( $q, 'rp_sp', $sp, (int) ceil( $site['total'] / $per_site ), $pp, $text ) . '</section>';
 		}
 		return $html . '</div>';
 	}
@@ -615,12 +710,12 @@ class Rootspersona_Search {
 	/**
 	 * « 1 2 3 » for one group; the other group's page is kept in the links.
 	 */
-	protected static function pager( $q, $param, $current, $pages, $other_page ) {
+	protected static function pager( $q, $param, $current, $pages, $other_page, $text ) {
 		if ( $pages < 2 ) {
 			return '';
 		}
 		$other = 'rp_pp' === $param ? 'rp_sp' : 'rp_pp';
-		$base  = add_query_arg( array( self::PARAM => rawurlencode( $q ), $other => $other_page ), get_permalink() );
+		$base  = add_query_arg( array( self::PARAM => rawurlencode( $q ), $other => $other_page, 'rp_text' => $text ? '1' : false ), get_permalink() );
 		$out   = '<nav class="rp-search-results__pager">';
 		for ( $i = 1; $i <= $pages; $i++ ) {
 			if ( $pages > 9 && $i > 2 && $i < $pages - 1 && abs( $i - $current ) > 2 ) {
@@ -646,7 +741,7 @@ class Rootspersona_Search {
 		$url = plugin_dir_url( ROOTSPERSONA_PLUGIN_DIR . 'rootspersona.php' );
 		Rootspersona_Template_Colors::enqueue_palette();
 		wp_enqueue_style( 'rootspersona-search', $url . 'css/rootspersona-search.css', array(), $ver );
-		wp_enqueue_script( 'rootspersona-search', $url . 'js/rootspersona-search.js', array(), $ver, true );
+		wp_enqueue_script( 'rootspersona-search', $url . 'js/rootspersona-search.js', array(), (string) filemtime( __DIR__ . '/../js/rootspersona-search.js' ), true );
 		wp_localize_script(
 			'rootspersona-search',
 			'rootspersonaSearch',
@@ -663,6 +758,7 @@ class Rootspersona_Search {
 				'sound'    => Rootspersona_Sound::enabled() ? 1 : 0,
 				'param'    => self::PARAM,
 				'i18n'     => array(
+					'unified' => __( 'Search all people, stories, photos and documents', 'rootspersona' ),
 					'people'  => __( 'People', 'rootspersona' ),
 					'site'    => __( 'On the site', 'rootspersona' ),
 					/* translators: %s: number of results. */
