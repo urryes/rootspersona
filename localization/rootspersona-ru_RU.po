@@ -5155,3 +5155,43 @@ msgstr "Искать среди людей, историй, фотографий
 #: php/class-RP-Search.php
 msgid "Search people, stories and the archive…"
 msgstr "Поиск по людям, историям и архиву…"
+
+#: php/class-RP-Search.php
+msgid "All results"
+msgstr "Все результаты"
+
+#: php/class-RP-Search.php
+msgid "Other publications"
+msgstr "Другие публикации"
+
+#: php/class-RP-Search.php
+msgid "Advanced search"
+msgstr "Расширенный поиск"
+
+#: php/class-RP-Search.php
+msgid "From year"
+msgstr "С года"
+
+#: php/class-RP-Search.php
+msgid "To year"
+msgstr "По год"
+
+#: php/class-RP-Search.php
+msgid "Apply filters"
+msgstr "Применить фильтры"
+
+#: php/class-RP-Search.php
+msgid "Reset filters"
+msgstr "Сбросить фильтры"
+
+#: php/class-RP-Search.php
+msgid "Enter a year from 1 to 9999."
+msgstr "Укажите год от 1 до 9999."
+
+#: php/class-RP-Search.php
+msgid "The first year must not exceed the last year."
+msgstr "Начальный год не может быть позже конечного."
+
+#: php/class-RP-Search.php
+msgid "People use birth year and place. Archive items use their year and the place in the record, title or caption. Publications use the publication year and place mentioned in the text."
+msgstr "Для людей учитываются год и место рождения. Для фото и документов — год материала и место в карточке, названии или подписи. Для историй и других публикаций — год публикации и упоминание места в тексте."

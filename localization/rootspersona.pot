@@ -5124,3 +5124,43 @@ msgstr ""
 #: php/class-RP-Search.php
 msgid "Search people, stories and the archive…"
 msgstr ""
+
+#: php/class-RP-Search.php
+msgid "All results"
+msgstr ""
+
+#: php/class-RP-Search.php
+msgid "Other publications"
+msgstr ""
+
+#: php/class-RP-Search.php
+msgid "Advanced search"
+msgstr ""
+
+#: php/class-RP-Search.php
+msgid "From year"
+msgstr ""
+
+#: php/class-RP-Search.php
+msgid "To year"
+msgstr ""
+
+#: php/class-RP-Search.php
+msgid "Apply filters"
+msgstr ""
+
+#: php/class-RP-Search.php
+msgid "Reset filters"
+msgstr ""
+
+#: php/class-RP-Search.php
+msgid "Enter a year from 1 to 9999."
+msgstr ""
+
+#: php/class-RP-Search.php
+msgid "The first year must not exceed the last year."
+msgstr ""
+
+#: php/class-RP-Search.php
+msgid "People use birth year and place. Archive items use their year and the place in the record, title or caption. Publications use the publication year and place mentioned in the text."
+msgstr ""

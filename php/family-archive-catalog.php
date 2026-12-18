@@ -11,7 +11,7 @@ add_action( 'wp_enqueue_scripts', static function () {
 
 add_filter( 'Yoast\WP\SEO\allowlist_permalink_vars', static function ( $vars ) {
     if ( is_page( (int) get_option( 'rootspersona_archive_page' ) ) ) {
-        $vars = array_merge( $vars, array( 'ra_type','ra_person','ra_name','ra_q','ra_text','ra_any','ra_period','ra_set','ra_order','ra_page','ra_start','ra_before','ra_item','ra_sheet' ) );
+        $vars = array_merge( $vars, array( 'ra_type','ra_person','ra_name','ra_q','ra_place','ra_text','ra_any','ra_period','ra_set','ra_order','ra_page','ra_start','ra_before','ra_item','ra_sheet' ) );
     }
     return $vars;
 } );
@@ -38,6 +38,7 @@ function rootspersona_catalog_fields( $file ) {
     <p><label><?php esc_html_e( 'Curated collections', 'rootspersona' ); ?> <input class="widefat" name="rp_catalog_sets" value="<?php echo esc_attr( is_array( $sets ) ? implode( ', ', $sets ) : '' ); ?>" placeholder="<?php esc_attr_e( 'For example, Wartime friends, School years', 'rootspersona' ); ?>"></label>
     <?php esc_html_e( 'Separate collection names with commas. An item can belong to several collections. Visitors can open a collection by clicking its name.', 'rootspersona' ); ?></p>
     <p><label><?php esc_html_e( 'Type', 'rootspersona' ); ?> <select name="rp_catalog_type"><option value="photo"><?php esc_html_e( 'Photograph', 'rootspersona' ); ?></option><option value="document" <?php selected( $item['type'] ?? ( wp_attachment_is_image( $file ) ? 'photo' : 'document' ), 'document' ); ?>><?php esc_html_e( 'Document', 'rootspersona' ); ?></option></select></label></p>
+    <p><label><?php esc_html_e( 'Place', 'rootspersona' ); ?> <input class="widefat" name="rp_catalog_place" maxlength="180" value="<?php echo esc_attr( $item['place'] ?? '' ); ?>"></label></p>
     <p><label><?php esc_html_e( 'Year of the item', 'rootspersona' ); ?> <input name="rp_catalog_year" type="number" min="1" max="9999" value="<?php echo esc_attr( $item['year'] ?? '' ); ?>"></label>
     <label><input type="checkbox" name="rp_catalog_approx" <?php checked( ! empty( $item['approx'] ) ); ?>> <?php esc_html_e( 'Approximate', 'rootspersona' ); ?></label></p>
     <p><label><?php esc_html_e( 'Document transcript', 'rootspersona' ); ?><textarea class="widefat" rows="4" name="rp_catalog_text"><?php echo esc_textarea( $item['text'] ?? '' ); ?></textarea></label></p>
@@ -72,6 +73,7 @@ add_action( 'edit_attachment', static function ( $id ) {
         'title' => sanitize_text_field( wp_unslash( $_POST['rp_catalog_title'] ?? '' ) ),
         'type' => 'document' === sanitize_key( wp_unslash( $_POST['rp_catalog_type'] ?? '' ) ) ? 'document' : 'photo',
         'year' => $year > 0 && $year <= 9999 ? $year : '', 'approx' => isset( $_POST['rp_catalog_approx'] ),
+        'place' => mb_substr( sanitize_text_field( wp_unslash( $_POST['rp_catalog_place'] ?? '' ) ), 0, 180 ),
         'text' => sanitize_textarea_field( wp_unslash( $_POST['rp_catalog_text'] ?? '' ) ),
         'sheets' => array_values( array_unique( $sheets ) ),
     ) ) );
@@ -120,7 +122,7 @@ add_shortcode( 'rootspersona_archive', static function () {
         return isset( $_GET[$name] ) && is_string( $_GET[$name] ) ? sanitize_text_field( wp_unslash( $_GET[$name] ) ) : '';
     };
     $filters = array();
-    foreach ( array( 'ra_type','ra_person','ra_name','ra_q','ra_set','ra_period','ra_order' ) as $key ) $filters[$key] = mb_substr( $param( $key ), 0, 180 );
+    foreach ( array( 'ra_type','ra_person','ra_name','ra_q','ra_place','ra_set','ra_period','ra_order' ) as $key ) $filters[$key] = mb_substr( $param( $key ), 0, 180 );
     $filters['ra_any'] = '1' === $param( 'ra_any' ) ? '1' : '';
     $filters['ra_text'] = '1' === $param( 'ra_text' ) ? '1' : '';
     if ( mb_strtolower( __( 'Undated', 'rootspersona' ) ) === mb_strtolower( $filters['ra_period'] ) ) $filters['ra_period'] = 'unknown';
@@ -148,7 +150,7 @@ add_shortcode( 'rootspersona_archive', static function () {
         }
         if ( wp_attachment_is_image( $sheet ) ) $out .= rootspersona_archive_media( $sheet ) ?: wp_get_attachment_image( $sheet, 'large' );
         $out .= '<p><a href="'.esc_url( wp_get_attachment_url( $sheet ) ).'">' . esc_html__( 'View original', 'rootspersona' ) . '</a></p>';
-        $out .= wpautop( esc_html( trim( rootspersona_catalog_year( $item ) . ' ' . wp_get_attachment_caption( $id ) ) ) );
+        $out .= wpautop( esc_html( trim( rootspersona_catalog_year( $item ) . ' ' . ( $item['place'] ?? '' ) . ' ' . wp_get_attachment_caption( $id ) ) ) );
         if ( ! empty( $item['text'] ) ) $out .= '<h3>' . esc_html__( 'Transcript', 'rootspersona' ) . '</h3>'.wpautop( esc_html( $item['text'] ) );
         return '<section class="rp-catalog">'.$out.'</section>';
     }
@@ -172,6 +174,7 @@ add_shortcode( 'rootspersona_archive', static function () {
     <label><span><input type="checkbox" name="ra_text" value="1" <?php checked( $filters['ra_text'], '1' ); ?>> <?php esc_html_e( 'Also search transcripts (3 or more characters)', 'rootspersona' ); ?></span></label>
     <label><?php esc_html_e( 'Person', 'rootspersona' ); ?> <input type="search" name="ra_name" placeholder="<?php esc_attr_e( 'Given name or surname', 'rootspersona' ); ?>" list="rp-catalog-names" data-lookup="<?php echo esc_url( admin_url( 'admin-ajax.php' ) ); ?>" value="<?php echo esc_attr( $filters['ra_name'] ); ?>"></label>
     <datalist id="rp-catalog-names"></datalist>
+    <label><?php esc_html_e( 'Place', 'rootspersona' ); ?> <input name="ra_place" maxlength="180" value="<?php echo esc_attr( $filters['ra_place'] ); ?>"></label>
     <label><?php esc_html_e( 'Year or date range', 'rootspersona' ); ?> <input name="ra_period" list="rp-catalog-periods" placeholder="<?php esc_attr_e( 'For example, 1970–1979', 'rootspersona' ); ?>" value="<?php echo esc_attr( 'unknown' === $filters['ra_period'] ? __( 'Undated', 'rootspersona' ) : $filters['ra_period'] ); ?>"></label>
     <datalist id="rp-catalog-periods"><option value="<?php esc_attr_e( 'Undated', 'rootspersona' ); ?>"></option><?php for ( $decade = 10 * (int) floor( (int) gmdate( 'Y' ) / 10 ); $decade >= 1800; $decade -= 10 ) echo '<option value="' . (int) $decade . '–' . (int) ( $decade + 9 ) . '"></option>'; ?></datalist>
     <label><?php esc_html_e( 'Collection', 'rootspersona' ); ?> <input name="ra_set" placeholder="<?php esc_attr_e( 'Collection name', 'rootspersona' ); ?>" value="<?php echo esc_attr( $filters['ra_set'] ); ?>"></label>
@@ -208,7 +211,7 @@ add_shortcode( 'rootspersona_archive', static function () {
         <small><?php
         /* translators: %d: total number of sheets in the document. */
         $sheets = count( $item['ids'] ) > 1 ? sprintf( __( 'Sheets: %d', 'rootspersona' ), count( $item['ids'] ) ) : '';
-        echo esc_html( implode( ' · ', array_filter( array( 'photo' === $item['type'] ? __( 'Photograph', 'rootspersona' ) : __( 'Document', 'rootspersona' ), rootspersona_catalog_year( $item ), $sheets ) ) ) ); ?></small>
+        echo esc_html( implode( ' · ', array_filter( array( 'photo' === $item['type'] ? __( 'Photograph', 'rootspersona' ) : __( 'Document', 'rootspersona' ), rootspersona_catalog_year( $item ), $item['place'] ?? '', $sheets ) ) ) ); ?></small>
         <?php if ( $caption ) { ?><p><?php echo esc_html( $caption ); ?></p><?php } ?>
         <?php if ( $sets && ! is_wp_error( $sets ) ) { ?><div class="rp-catalog-sets"><?php esc_html_e( 'Collections:', 'rootspersona' ); ?> <?php
             $links = array();

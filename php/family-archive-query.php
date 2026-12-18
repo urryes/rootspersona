@@ -41,6 +41,11 @@ function rootspersona_catalog_index( $id ) {
     update_post_meta( $id, '_rp_ra_type', $item['type'] ?? ( wp_attachment_is_image( $id ) ? 'photo' : 'document' ) );
     update_post_meta( $id, '_rp_ra_year', absint( $item['year'] ?? 0 ) );
     update_post_meta( $id, '_rp_ra_title', wp_slash( $item['title'] ?? '' ) );
+    if ( ! empty( $item['place'] ) ) {
+        update_post_meta( $id, '_rp_ra_place', wp_slash( $item['place'] ) );
+    } else {
+        delete_post_meta( $id, '_rp_ra_place' );
+    }
     // An empty value also marks an item as processed for this version.
     update_post_meta( $id, '_rp_ra_transcript', wp_slash( rootspersona_catalog_transcript( $item['text'] ?? '' ) ) );
 }
@@ -49,6 +54,7 @@ function rootspersona_catalog_meta_changed( $unused, $id, $key ) {
     if ( '_rp_catalog_item' === $key || '_rp_catalog_since' === $key ) {
         if ( '_rp_catalog_since' === $key && ! get_post_meta( $id, $key, true ) ) {
             delete_post_meta( $id, '_rp_ra_transcript' );
+            delete_post_meta( $id, '_rp_ra_place' );
             return;
         }
         rootspersona_catalog_index( $id );
@@ -110,7 +116,7 @@ function rootspersona_catalog_candidates( $f, $start, $limit ) {
     $title = "COALESCE(NULLIF(t.meta_value,''),p.post_title)";
     $sql = "SELECT p.ID FROM {$wpdb->posts} p JOIN {$wpdb->postmeta} c ON c.post_id=p.ID AND c.meta_key='_rp_catalog_since'";
     // Both fields exist on every indexed item. A meta_key lookup here can rescan the catalogue for every row.
-    if ( $f['ra_q'] || 'title' === $f['ra_order'] ) $sql .= " JOIN {$wpdb->postmeta} t USE INDEX (post_id) ON t.post_id=p.ID AND t.meta_key='_rp_ra_title'";
+    if ( $f['ra_q'] || ! empty( $f['ra_place'] ) || 'title' === $f['ra_order'] ) $sql .= " JOIN {$wpdb->postmeta} t USE INDEX (post_id) ON t.post_id=p.ID AND t.meta_key='_rp_ra_title'";
     if ( $f['ra_period'] || in_array( $f['ra_order'], array( 'year','recent' ), true ) ) $sql .= " JOIN {$wpdb->postmeta} y USE INDEX (post_id) ON y.post_id=p.ID AND y.meta_key='_rp_ra_year'";
     $sql .= " WHERE p.post_type='attachment' AND p.post_status='inherit'";
     if ( $f['ra_type'] ) {
@@ -142,6 +148,13 @@ function rootspersona_catalog_candidates( $f, $start, $limit ) {
             }
         }
         $sql .= ')';
+    }
+    if ( ! empty( $f['ra_place'] ) ) {
+        $place = '%' . $wpdb->esc_like( $f['ra_place'] ) . '%';
+        $sql .= " AND ($title LIKE %s OR p.post_excerpt LIKE %s OR EXISTS
+            (SELECT 1 FROM {$wpdb->postmeta} loc USE INDEX (post_id)
+             WHERE loc.post_id=p.ID AND loc.meta_key='_rp_ra_place' AND loc.meta_value LIKE %s))";
+        array_push( $params, $place, $place, $place );
     }
     if ( $f['ra_person'] ) {
         $sql .= " AND EXISTS (SELECT 1 FROM {$wpdb->postmeta} m WHERE m.post_id=p.ID AND m.meta_key='_rp_ra_person' AND m.meta_value=%s)";
