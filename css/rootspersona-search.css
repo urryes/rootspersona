@@ -254,3 +254,10 @@
 	line-height: 1.45;
 	overflow-wrap: anywhere;
 }
+
+.rp-relatives[hidden], .rp-relatives [hidden], .rp-search-results > [hidden] {
+	display: none !important;
+}
+.rp-relatives .rp-kin__picker { margin-top: .8em; max-width: 100%; }
+.rp-relatives .rp-kin__list { z-index: 20; }
+.rp-search-results__pager button:disabled { opacity: .5; cursor: default; }

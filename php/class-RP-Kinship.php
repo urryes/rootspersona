@@ -112,9 +112,10 @@ class Rootspersona_Kinship {
 		$found = Rootspersona_Search::people( (string) $request->get_param( 'q' ), 40 );
 		$out   = array();
 		foreach ( $found['items'] as $p ) {
-			if ( isset( $p['batch'] ) && (int) $p['batch'] === $batch ) {
+			if ( isset( $p['batch'] ) && ( ! $batch || (int) $p['batch'] === $batch ) ) {
 				$out[] = array(
 					'id'    => $p['id'],
+					'batch' => $p['batch'],
 					'name'  => $p['name'],
 					'years' => $p['years'],
 				);
@@ -134,17 +135,22 @@ class Rootspersona_Kinship {
 	public static function rest_labels( $request ) {
 		$batch = (int) $request->get_param( 'batch' );
 		$me    = (string) $request->get_param( 'me' );
+		$labels = self::labels( $batch, $me, $request->get_param( 'ids' ) );
+		$response = rest_ensure_response( (object) $labels );
+		$response->header( 'Cache-Control', 'private, no-store, max-age=0' );
+		return $response;
+	}
+
+	public static function labels( $batch, $me, $ids ) {
 		$labels = array();
 		$connected = array();
-		foreach ( array_unique( $request->get_param( 'ids' ) ) as $id ) {
+		foreach ( array_unique( $ids ) as $id ) {
 			$result = self::calculate( $batch, $id, $me, $connected );
 			if ( ! empty( $result['ok'] ) && ! empty( $result['term'] ) ) {
 				$labels[ $id ] = $me === $id ? __( 'This is you.', 'rootspersona' ) : $result['term'];
 			}
 		}
-		$response = rest_ensure_response( (object) $labels );
-		$response->header( 'Cache-Control', 'private, no-store, max-age=0' );
-		return $response;
+		return $labels;
 	}
 
 	/**
@@ -209,6 +215,88 @@ class Rootspersona_Kinship {
 		}
 		self::$graphs[ $batch ] = $g;
 		return $g;
+	}
+
+	/** Breadth first from one or more roots. A side selects the first parent only. */
+	private static function generations( $g, $roots, $direction, $limit = 0, $side = '' ) {
+		$seen = array_fill_keys( $roots, 0 );
+		$layer = $roots;
+		for ( $level = 1; $layer && ( ! $limit || $level <= $limit ); $level++ ) {
+			$next = array();
+			foreach ( $layer as $id ) {
+				foreach ( $g[ $direction ][ $id ] ?? array() as $relative ) {
+					if ( isset( $seen[ $relative ] ) || ( 1 === $level && $side && $side !== $g['sex'][ $relative ] ) ) {
+						continue;
+					}
+					$seen[ $relative ] = $level;
+					$next[] = $relative;
+				}
+			}
+			$layer = $next;
+		}
+		return $seen;
+	}
+
+	/** Return search keys only. Search applies its normal page visibility checks afterwards. */
+	public static function relatives( $batch, $root, $relation, $side = '', $limit = 0, $exact = false ) {
+		$g = self::graph( $batch );
+		if ( ! isset( $g['sex'][ $root ] ) || ! self::visible( $g, $root ) ) {
+			return null;
+		}
+		$roots = array( $root );
+		switch ( $relation ) {
+			case 'family':
+				$ids = self::any_path( $g, $root, null );
+				break;
+			case 'blood':
+				$up = self::generations( $g, $roots, 'parents' );
+				$ids = self::generations( $g, array_keys( $up ), 'children' );
+				break;
+			case 'ancestors':
+			case 'descendants':
+				$up = 'ancestors' === $relation;
+				$ids = self::generations( $g, $roots, $up ? 'parents' : 'children', $limit, $up ? $side : '' );
+				if ( $exact && $limit ) {
+					$ids = array_filter( $ids, static function ( $depth ) use ( $limit ) {
+						return $depth === $limit;
+					} );
+				}
+				break;
+			case 'spouses':
+				$ids = array_flip( $g['spouses'][ $root ] ?? array() );
+				break;
+			case 'siblings':
+			case 'cousins':
+				$distance = 'siblings' === $relation ? 1 : 2;
+				$up = self::generations( $g, $roots, 'parents', $distance, $side );
+				$tops = array_keys( $up, $distance, true );
+				$down = self::generations( $g, $tops, 'children', $distance );
+				$ids = array_filter( $down, static function ( $depth ) use ( $distance ) {
+					return $distance === $depth;
+				} );
+				// Descendants of grandparents include our siblings and ourselves.
+				if ( 2 === $distance ) {
+					foreach ( $g['parents'][ $root ] ?? array() as $parent ) {
+						foreach ( $g['children'][ $parent ] ?? array() as $sibling ) {
+							unset( $ids[ $sibling ] );
+						}
+					}
+				}
+				break;
+			default:
+				return array();
+		}
+		unset( $ids[ $root ] );
+		$keys = array();
+		foreach ( $ids as $id => $unused ) {
+			$keys[ $batch . '|' . $id ] = true;
+		}
+		return $keys;
+	}
+
+	public static function reference_name( $batch, $id ) {
+		$g = self::graph( $batch );
+		return self::visible( $g, $id ) ? get_the_title( $g['page'][ $id ] ) : '';
 	}
 
 	/**
@@ -738,6 +826,7 @@ class Rootspersona_Kinship {
 			'rootspersona-kinship',
 			'rootspersonaKinship',
 			array(
+				'filter'   => rest_url( 'rootspersona/v1/kinship/filter' ),
 				'labels'   => rest_url( 'rootspersona/v1/kinship/labels' ),
 				'endpoint' => rest_url( 'rootspersona/v1/kinship' ),
 				'people'   => rest_url( 'rootspersona/v1/kinship/people' ),
@@ -749,6 +838,31 @@ class Rootspersona_Kinship {
 					'forget'     => __( 'Forget me', 'rootspersona' ),
 					/* translators: %s: name of the person the visitor marked as themselves. */
 					'toYou'      => __( 'Related to you (%s):', 'rootspersona' ),
+					'relationship' => __( 'Relationship filter', 'rootspersona' ),
+					'noFilter' => __( 'No relationship filter', 'rootspersona' ),
+					'family' => __( 'All relatives, including by marriage', 'rootspersona' ),
+					'blood' => __( 'Relatives through parents and children', 'rootspersona' ),
+					'ancestors' => __( 'Ancestors', 'rootspersona' ),
+					'descendants' => __( 'Descendants', 'rootspersona' ),
+					'siblings' => __( 'Siblings and half-siblings', 'rootspersona' ),
+					'cousins' => __( 'First cousins', 'rootspersona' ),
+					'spouses' => __( 'Spouses', 'rootspersona' ),
+					'reference' => __( 'Relative to', 'rootspersona' ),
+					'side' => __( 'Family line', 'rootspersona' ),
+					'both' => __( 'Both sides', 'rootspersona' ),
+					'paternal' => __( 'Paternal side', 'rootspersona' ),
+					'maternal' => __( 'Maternal side', 'rootspersona' ),
+					'exact' => __( 'Only the selected generation', 'rootspersona' ),
+					'depth' => __( 'Generations to include', 'rootspersona' ),
+					'unlimited' => __( 'All generations', 'rootspersona' ),
+					'another' => __( 'Choose a person from the tree', 'rootspersona' ),
+					'choose' => __( 'Find a person by name', 'rootspersona' ),
+					'peopleOnly' => __( 'Only people are shown. The selected person is excluded.', 'rootspersona' ),
+					'depthHelp' => __( '1 includes parents or children, 2 also includes grandparents or grandchildren.', 'rootspersona' ),
+					'pickFirst' => __( 'Choose a person from the suggestions first.', 'rootspersona' ),
+					'previous' => __( 'Previous page', 'rootspersona' ),
+					'next' => __( 'Next page', 'rootspersona' ),
+					'wait' => __( 'Searching…', 'rootspersona' ),
 					'kinLabel'   => __( 'Related to you', 'rootspersona' ),
 					'isYou'      => __( 'This is you.', 'rootspersona' ),
 					'askMe'      => __( 'Are you in this family tree? Find yourself, and every page will tell how its person is related to you.', 'rootspersona' ),

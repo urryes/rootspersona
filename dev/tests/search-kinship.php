@@ -53,6 +53,40 @@ try {
 	$check( ! isset( $labels['hidden'] ) && ! isset( $labels['other'] ), 'Unavailable and unrelated people omitted' );
 	$check( ! (array) $call( 'hidden', array( 'me' ) )->get_data(), 'Unavailable reference person' );
 	$check( 400 === $call( 'me', array_fill( 0, 21, 'mom' ) )->get_status(), 'Bounded page size' );
+	$graph['sex'] += array( 'grandma' => 'F', 'aunt' => 'F', 'cousin' => 'M', 'half' => 'F', 'child' => 'M', 'grandchild' => 'F' );
+	$graph['parents'] += array(
+		'mom' => array( 'grandma' ), 'aunt' => array( 'grandma' ), 'cousin' => array( 'aunt' ),
+		'half' => array( 'dad' ), 'child' => array( 'me', 'partner' ), 'grandchild' => array( 'child' ),
+	);
+	foreach ( $graph['parents'] as $child => $parents ) {
+		foreach ( $parents as $parent ) {
+			$graph['children'][ $parent ][] = $child;
+		}
+	}
+	$prop->setValue( null, array( $batch => $graph ) + $original );
+	$expect = static function ( $relation, $side, $limit, $exact, $expected ) use ( $batch, $check ) {
+		$keys = Rootspersona_Kinship::relatives( $batch, 'me', $relation, $side, $limit, $exact );
+		$ids = array_map( static function ( $key ) {
+			return explode( '|', $key )[1];
+		}, array_keys( $keys ) );
+		sort( $ids );
+		sort( $expected );
+		$check( $ids === $expected, $relation . ' ' . $side . ' depth ' . $limit );
+	};
+	$expect( 'ancestors', 'F', 0, false, array( 'mom', 'grandma' ) );
+	$expect( 'ancestors', 'M', 0, false, array( 'dad' ) );
+	$expect( 'ancestors', '', 2, true, array( 'grandma' ) );
+	$expect( 'descendants', '', 1, false, array( 'child' ) );
+	$expect( 'descendants', '', 2, true, array( 'grandchild' ) );
+	$expect( 'siblings', '', 0, false, array( 'sib', 'half' ) );
+	$expect( 'siblings', 'F', 0, false, array( 'sib' ) );
+	$expect( 'cousins', '', 0, false, array( 'cousin' ) );
+	$expect( 'cousins', 'M', 0, false, array() );
+	$expect( 'spouses', '', 0, false, array( 'partner' ) );
+	$blood = array( 'mom', 'dad', 'grandma', 'aunt', 'sib', 'half', 'cousin', 'child', 'grandchild' );
+	$expect( 'blood', '', 0, false, $blood );
+	$expect( 'family', '', 0, false, array_merge( $blood, array( 'partner', 'remote' ) ) );
+	$check( null === Rootspersona_Kinship::relatives( $batch, 'hidden', 'family' ), 'Reject hidden reference' );
 } finally {
 	remove_filter( 'option_rootspersona_plugin', $enabled );
 	$prop->setValue( null, $original );

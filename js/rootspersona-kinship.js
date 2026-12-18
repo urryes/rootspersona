@@ -91,8 +91,9 @@
 		input.addEventListener('input', function () {
 			clearTimeout(timer);
 			var q = input.value.trim();
+			last = q;
+			list.hidden = true;
 			if (q.length < 2) {
-				list.hidden = true;
 				return;
 			}
 			timer = setTimeout(function () {
@@ -110,13 +111,16 @@
 						var b = el('button', 'rp-kin__option');
 						b.type = 'button';
 						b.appendChild(el('span', 'rp-kin__opt-name', p.name));
+						if (!batch) {
+							b.appendChild(el('span', 'rp-kin__opt-years', '#' + p.batch + ' · ' + p.id));
+						}
 						if (p.years) {
 							b.appendChild(el('span', 'rp-kin__opt-years', p.years));
 						}
 						b.addEventListener('click', function () {
 							input.value = p.name;
 							list.hidden = true;
-							onPick({ id: p.id, name: p.name });
+							onPick({ id: p.id, name: p.name, batch: p.batch });
 						});
 						li.appendChild(b);
 						list.appendChild(li);
@@ -327,7 +331,200 @@
 		});
 	}
 
+	// Keep the reference person in this form only. Never change the visitor's saved identity.
+	function relativeFilter(panel) {
+		var form = document.getElementById(panel.dataset.form);
+		if (!form || panel.childNodes.length) { return; }
+		var kind = form.elements.namedItem('rp_kind');
+		var details = panel.closest('details');
+		var results = el('section', 'rp-search-results__group');
+		results.setAttribute('aria-live', 'polite');
+		results.hidden = true;
+		details.parentNode.appendChild(results);
+		var fields = el('div', 'rp-refine__fields');
+		panel.appendChild(fields);
+		var selected = null, version = 0, pending = null;
+		function select(label, entries) {
+			var wrap = el('label', '', label);
+			var field = el('select');
+			entries.forEach(function (pair) { field.add(new Option(pair[1], pair[0])); });
+			wrap.appendChild(field);
+			fields.appendChild(wrap);
+			return field;
+		}
+		var relation = select(t.relationship, [
+			['', t.noFilter], ['family', t.family], ['blood', t.blood], ['ancestors', t.ancestors],
+			['descendants', t.descendants], ['siblings', t.siblings], ['cousins', t.cousins], ['spouses', t.spouses]
+		]);
+		var reference = select(t.reference, []);
+		var side = select(t.side, [['', t.both], ['M', t.paternal], ['F', t.maternal]]);
+		var depth = select(t.depth, [['0', t.unlimited]]);
+		for (var n = 1; n <= 40; n++) { depth.add(new Option(n, n)); }
+		var only = el('label', 'rp-relatives__only');
+		var exact = el('input');
+		exact.type = 'checkbox';
+		only.appendChild(exact);
+		only.appendChild(document.createTextNode(' ' + t.exact));
+		panel.appendChild(only);
+		var choose = picker(0, t.choose, function (p) {
+			selected = p;
+			update();
+		});
+		var search = choose.querySelector('input');
+		search.addEventListener('input', function () { selected = null; update(); });
+		search.addEventListener('keydown', function (e) {
+			if (e.key === 'Enter') { e.preventDefault(); }
+		});
+		panel.appendChild(choose);
+		var note = el('p', 'rp-kin__hint');
+		panel.appendChild(note);
+
+		function references() {
+			var previous = reference.value;
+			reference.textContent = '';
+			try {
+				for (var i = 0; i < localStorage.length; i++) {
+					var match = /^rootspersonaKinMe:([1-9][0-9]*)$/.exec(localStorage.key(i));
+					if (!match) { continue; }
+					var me = getMe(match[1]);
+					if (me && me.id) {
+						reference.add(new Option(t.thisIsMe + ' · ' + me.name + ' (#' + match[1] + ')', match[1]));
+					}
+				}
+			} catch (e) {}
+			reference.add(new Option(t.another, 'other'));
+			if (previous) { reference.value = previous; }
+			if (!reference.value) { reference.selectedIndex = 0; }
+		}
+		function showResults(active) {
+			results.hidden = !active;
+			for (var node = details.nextElementSibling; node && node !== results; node = node.nextElementSibling) {
+				node.hidden = active;
+			}
+		}
+		function update() {
+			version++;
+			if (pending) { pending.abort(); }
+			showResults(false);
+			results.textContent = '';
+			var value = relation.value;
+			panel.hidden = !!kind.value && kind.value !== 'people';
+			if (panel.hidden) { value = relation.value = ''; }
+			reference.parentNode.hidden = !value;
+			choose.hidden = !value || reference.value !== 'other';
+			side.parentNode.hidden = ['ancestors', 'siblings', 'cousins'].indexOf(value) === -1;
+			depth.parentNode.hidden = value !== 'ancestors' && value !== 'descendants';
+			only.hidden = depth.parentNode.hidden || depth.value === '0';
+			note.hidden = !value;
+			note.textContent = t.peopleOnly + (depth.parentNode.hidden ? '' : ' ' + t.depthHelp);
+		}
+		references();
+		update();
+		relation.addEventListener('change', function () {
+			if (relation.value) { kind.value = 'people'; kind.dispatchEvent(new Event('input')); }
+			update();
+		});
+		[kind, reference, side, depth, exact].forEach(function (field) { field.addEventListener('change', update); });
+		window.addEventListener('storage', function (e) {
+			if (!e.key || e.key.indexOf('rootspersonaKinMe:') === 0) { references(); update(); }
+		});
+		// Build marks with text nodes, keeping names and locations out of HTML parsing.
+		function marked(tag, cls, value, query) {
+			var node = el(tag, cls);
+			var words = query.split(/[\s,;]+/).filter(function (word) {
+				return word.length >= 2 && word.length <= 180;
+			}).slice(0, 5);
+			if (!words.length) {
+				node.textContent = value;
+				return node;
+			}
+			var alternatives = words.map(function (word) {
+				return word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/[её]/gi, '[её]');
+			});
+			value.split(new RegExp('(' + alternatives.join('|') + ')', 'iu')).forEach(function (part, i) {
+				node.appendChild(i % 2 ? el('mark', '', part) : document.createTextNode(part));
+			});
+			return node;
+		}
+
+		function render(data, request) {
+			results.textContent = '';
+			results.appendChild(el('h2', '', relation.options[relation.selectedIndex].text + ' · ' + data.reference + ' (' + data.total + ')'));
+			if (!data.total) { results.appendChild(el('p', '', t.notFound)); return; }
+			var list = el('ul', 'rp-search-results__list');
+			data.items.forEach(function (p) {
+				var row = el('li', 'rp-search-results__item');
+				var link = marked('a', '', p.name, request.q);
+				link.href = p.url;
+				row.appendChild(link);
+				if (p.years) { row.appendChild(marked('span', 'rp-search__years', ' ' + p.years, request.q)); }
+				if (p.relationship) { row.appendChild(el('span', 'rp-search__kin', p.relationship)); }
+				['note', 'place'].forEach(function (key) {
+					if (p[key]) { row.appendChild(el('br')); row.appendChild(marked('span', 'rp-search__' + key, p[key], request.q + ' ' + request.rp_place)); }
+				});
+				list.appendChild(row);
+			});
+			results.appendChild(list);
+			if (data.pages > 1) {
+				var nav = el('nav', 'rp-search-results__pager');
+				function pageButton(label, page) {
+					var button = el('button', '', label);
+					button.type = 'button';
+					button.disabled = page < 1 || page > data.pages;
+					button.addEventListener('click', function () {
+						run(Object.assign({}, request, { page: page }));
+						results.scrollIntoView({ block: 'start' });
+					});
+					nav.appendChild(button);
+				}
+				pageButton(t.previous, data.page - 1);
+				nav.appendChild(el('span', '', data.page + ' / ' + data.pages));
+				pageButton(t.next, data.page + 1);
+				results.appendChild(nav);
+			}
+		}
+		function run(request) {
+			var current = ++version;
+			if (pending) { pending.abort(); }
+			pending = window.AbortController ? new AbortController() : null;
+			showResults(true);
+			results.textContent = t.wait;
+			var headers = { 'Content-Type': 'application/json' };
+			if (cfg.nonce) { headers['X-WP-Nonce'] = cfg.nonce; }
+			fetch(cfg.filter, {
+				method: 'POST', credentials: 'same-origin', cache: 'no-store', headers: headers,
+				body: JSON.stringify(request), signal: pending ? pending.signal : undefined
+			}).then(function (response) {
+				return response.json();
+			}).then(function (data) {
+				if (current !== version) { return; }
+				if (!data.items) { results.textContent = data.message || t.error; return; }
+				render(data, request);
+			}).catch(function () { if (current === version) { results.textContent = t.error; } });
+		}
+		form.addEventListener('submit', function (event) {
+			if (!relation.value) { return; }
+			event.preventDefault();
+			var other = reference.value === 'other';
+			var anchor = other ? selected : getMe(reference.value);
+			if (!anchor) {
+				details.open = true;
+				note.textContent = t.pickFirst;
+				search.focus();
+				return;
+			}
+			var values = new FormData(form);
+			run({
+				batch: Number(other ? anchor.batch : reference.value), root: anchor.id, relation: relation.value,
+				exact: !only.hidden && exact.checked, side: side.parentNode.hidden ? '' : side.value, depth: depth.parentNode.hidden ? 0 : Number(depth.value),
+				q: (values.get('rp_search') || '').trim(), rp_place: values.get('rp_place') || '',
+				rp_from: values.get('rp_from') || '', rp_to: values.get('rp_to') || '', page: 1
+			});
+		});
+	}
+
 	function start() {
+		if (cfg.filter) { document.querySelectorAll('.rp-relatives').forEach(relativeFilter); }
 		if (cfg.labels && document.querySelector('[data-rp-kin-id]')) {
 			refreshLabels();
 			window.addEventListener('storage', function (event) {

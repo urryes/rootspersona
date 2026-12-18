@@ -5199,3 +5199,83 @@ msgstr "Для людей учитываются год и место рожде
 #: php/class-RP-Kinship.php
 msgid "Related to you"
 msgstr "Кем приходится вам"
+
+#: php/class-RP-Kinship.php
+msgid "Relationship filter"
+msgstr "Фильтр по родству"
+
+#: php/class-RP-Kinship.php
+msgid "No relationship filter"
+msgstr "Без ограничения по родству"
+
+#: php/class-RP-Kinship.php
+msgid "All relatives, including by marriage"
+msgstr "Все родственники, включая родство через брак"
+
+#: php/class-RP-Kinship.php
+msgid "Relatives through parents and children"
+msgstr "Родственники по связям родителей и детей"
+
+#: php/class-RP-Kinship.php
+msgid "Siblings and half-siblings"
+msgstr "Братья и сёстры, включая неполнородных"
+
+#: php/class-RP-Kinship.php
+msgid "First cousins"
+msgstr "Двоюродные братья и сёстры"
+
+#: php/class-RP-Kinship.php
+msgid "Relative to"
+msgstr "Относительно кого искать"
+
+#: php/class-RP-Kinship.php
+msgid "Family line"
+msgstr "Линия родства"
+
+#: php/class-RP-Kinship.php
+msgid "Both sides"
+msgstr "Обе линии"
+
+#: php/class-RP-Kinship.php
+msgid "Paternal side"
+msgstr "По отцу"
+
+#: php/class-RP-Kinship.php
+msgid "Maternal side"
+msgstr "По матери"
+
+#: php/class-RP-Kinship.php
+msgid "Generations to include"
+msgstr "Глубина поиска в поколениях"
+
+#: php/class-RP-Kinship.php
+msgid "All generations"
+msgstr "Все поколения"
+
+#: php/class-RP-Kinship.php
+msgid "Choose a person from the tree"
+msgstr "Выбрать человека из древа"
+
+#: php/class-RP-Kinship.php
+msgid "Only people are shown. The selected person is excluded."
+msgstr "В результатах будут только люди, кроме выбранного человека."
+
+#: php/class-RP-Kinship.php
+msgid "1 includes parents or children, 2 also includes grandparents or grandchildren."
+msgstr "1 — родители или дети, 2 — также бабушки и дедушки или внуки."
+
+#: php/class-RP-Kinship.php
+msgid "Choose a person from the suggestions first."
+msgstr "Сначала выберите человека из подсказок."
+
+#: php/class-RP-Kinship.php
+msgid "Previous page"
+msgstr "Предыдущая страница"
+
+#: php/class-RP-Kinship.php
+msgid "Next page"
+msgstr "Следующая страница"
+
+#: php/class-RP-Kinship.php
+msgid "Only the selected generation"
+msgstr "Только выбранное поколение"

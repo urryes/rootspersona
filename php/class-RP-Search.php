@@ -54,7 +54,60 @@ class Rootspersona_Search {
 		}
 	}
 
+	/** Personal search runs outside the cacheable page, without exposing the reference in URLs. */
+	public static function rest_relatives( $request ) {
+		$filters = self::filters( $request->get_params() );
+		if ( $filters['rp_to'] && (int) $filters['rp_from'] > (int) $filters['rp_to'] ) {
+			return new WP_Error( 'invalid_years', __( 'The first year must not exceed the last year.', 'rootspersona' ), array( 'status' => 400 ) );
+		}
+		$batch = (int) $request['batch'];
+		$root = (string) $request['root'];
+		$filters['relatives'] = Rootspersona_Kinship::relatives( $batch, $root, $request['relation'], $request['side'], (int) $request['depth'], (bool) $request['exact'] );
+		if ( null === $filters['relatives'] ) {
+			return new WP_Error( 'unknown', __( 'This person is not in the tree.', 'rootspersona' ), array( 'status' => 404 ) );
+		}
+		$page = (int) $request['page'];
+		$q = sanitize_text_field( $request['q'] );
+		$unused = null;
+		$people = self::people( $q, 20, ( $page - 1 ) * 20, $unused, $filters );
+		$people['reference'] = Rootspersona_Kinship::reference_name( $batch, $root );
+		$people['page'] = $page;
+		$people['pages'] = (int) ceil( $people['total'] / 20 );
+		$terms = Rootspersona_Kinship::labels( $batch, $root, array_column( $people['items'], 'id' ) );
+		foreach ( $people['items'] as &$item ) {
+			$item['relationship'] = $terms[ $item['id'] ] ?? '';
+		}
+		unset( $item );
+		$response = rest_ensure_response( $people );
+		$response->header( 'Cache-Control', 'private, no-store, max-age=0' );
+		return $response;
+	}
+
 	public static function register_route() {
+		register_rest_route(
+			'rootspersona/v1',
+			'/kinship/filter',
+			array(
+				'methods' => 'POST',
+				'permission_callback' => static function () {
+					return Rootspersona_Kinship::enabled();
+				},
+				'callback' => array( __CLASS__, 'rest_relatives' ),
+				'args' => array(
+					'batch' => array( 'type' => 'integer', 'required' => true, 'minimum' => 1 ),
+					'root' => array( 'type' => 'string', 'pattern' => '^[A-Za-z0-9_-]+$', 'required' => true, 'maxLength' => 128 ),
+					'relation' => array( 'type' => 'string', 'required' => true, 'enum' => array( 'family', 'blood', 'ancestors', 'descendants', 'siblings', 'cousins', 'spouses' ) ),
+					'side' => array( 'type' => 'string', 'default' => '', 'enum' => array( '', 'M', 'F' ) ),
+					'exact' => array( 'type' => 'boolean', 'default' => false ),
+					'depth' => array( 'type' => 'integer', 'default' => 0, 'minimum' => 0, 'maximum' => 40 ),
+					'page' => array( 'type' => 'integer', 'default' => 1, 'minimum' => 1, 'maximum' => 100000 ),
+					'q' => array( 'type' => 'string', 'default' => '', 'maxLength' => 180 ),
+					'rp_place' => array( 'type' => 'string', 'default' => '', 'maxLength' => 180 ),
+					'rp_from' => array( 'type' => 'string', 'default' => '', 'pattern' => '^(?:[1-9][0-9]{0,3})?$' ),
+					'rp_to' => array( 'type' => 'string', 'default' => '', 'pattern' => '^(?:[1-9][0-9]{0,3})?$' ),
+				),
+			)
+		);
 		register_rest_route(
 			'rootspersona/v1',
 			'/search',
@@ -183,6 +236,9 @@ class Rootspersona_Search {
 			}
 		}
 
+		if ( isset( $filters['relatives'] ) ) {
+			$found = array_intersect_key( $found, $filters['relatives'] );
+		}
 		// Leave out people the viewer may not see.
 		$hidden = array_flip( Rootspersona_Persona_Helper::get_private_page_ids( Rootspersona_Persona_Helper::score_user() ) );
 		foreach ( $found as $key => $page ) {
@@ -862,7 +918,12 @@ class Rootspersona_Search {
 		foreach ( array( 'rp_from' => __( 'From year', 'rootspersona' ), 'rp_to' => __( 'To year', 'rootspersona' ) ) as $key => $label ) {
 			$html .= '<label>' . esc_html( $label ) . '<input type="number" min="1" max="9999" name="' . esc_attr( $key ) . '" value="' . esc_attr( $filters[ $key ] ) . '"' . $attr . '></label>';
 		}
-		$html .= '</div><p>' . esc_html__( 'People use birth year and place. Archive items use their year and the place in the record, title or caption. Publications use the publication year and place mentioned in the text.', 'rootspersona' ) . '</p>'
+		$html .= '</div>';
+		if ( Rootspersona_Kinship::enabled() ) {
+			Rootspersona_Kinship::enqueue();
+			$html .= '<div class="rp-relatives" data-form="' . esc_attr( $id ) . '"></div>';
+		}
+		$html .= '<p>' . esc_html__( 'People use birth year and place. Archive items use their year and the place in the record, title or caption. Publications use the publication year and place mentioned in the text.', 'rootspersona' ) . '</p>'
 			. '<button type="submit"' . $attr . '>' . esc_html__( 'Apply filters', 'rootspersona' ) . '</button> '
 			. '<a href="' . esc_url( self::results_url( $q, get_permalink() ) ) . '">' . esc_html__( 'Reset filters', 'rootspersona' ) . '</a>';
 		return $html . ( $box ? '' : '</form>' ) . '</details>';

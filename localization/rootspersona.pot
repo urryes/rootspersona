@@ -5168,3 +5168,83 @@ msgstr ""
 #: php/class-RP-Kinship.php
 msgid "Related to you"
 msgstr ""
+
+#: php/class-RP-Kinship.php
+msgid "Relationship filter"
+msgstr ""
+
+#: php/class-RP-Kinship.php
+msgid "No relationship filter"
+msgstr ""
+
+#: php/class-RP-Kinship.php
+msgid "All relatives, including by marriage"
+msgstr ""
+
+#: php/class-RP-Kinship.php
+msgid "Relatives through parents and children"
+msgstr ""
+
+#: php/class-RP-Kinship.php
+msgid "Siblings and half-siblings"
+msgstr ""
+
+#: php/class-RP-Kinship.php
+msgid "First cousins"
+msgstr ""
+
+#: php/class-RP-Kinship.php
+msgid "Relative to"
+msgstr ""
+
+#: php/class-RP-Kinship.php
+msgid "Family line"
+msgstr ""
+
+#: php/class-RP-Kinship.php
+msgid "Both sides"
+msgstr ""
+
+#: php/class-RP-Kinship.php
+msgid "Paternal side"
+msgstr ""
+
+#: php/class-RP-Kinship.php
+msgid "Maternal side"
+msgstr ""
+
+#: php/class-RP-Kinship.php
+msgid "Generations to include"
+msgstr ""
+
+#: php/class-RP-Kinship.php
+msgid "All generations"
+msgstr ""
+
+#: php/class-RP-Kinship.php
+msgid "Choose a person from the tree"
+msgstr ""
+
+#: php/class-RP-Kinship.php
+msgid "Only people are shown. The selected person is excluded."
+msgstr ""
+
+#: php/class-RP-Kinship.php
+msgid "1 includes parents or children, 2 also includes grandparents or grandchildren."
+msgstr ""
+
+#: php/class-RP-Kinship.php
+msgid "Choose a person from the suggestions first."
+msgstr ""
+
+#: php/class-RP-Kinship.php
+msgid "Previous page"
+msgstr ""
+
+#: php/class-RP-Kinship.php
+msgid "Next page"
+msgstr ""
+
+#: php/class-RP-Kinship.php
+msgid "Only the selected generation"
+msgstr ""
