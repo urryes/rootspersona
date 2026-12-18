@@ -242,3 +242,15 @@
 @media (max-width: 520px) {
 	.rp-refine__fields label:nth-child(-n+2) { grid-column: 1 / -1; }
 }
+
+.rp-search-results .rp-search__kin:not([hidden]) {
+	display: inline-block;
+	margin: .15em .4em;
+	padding: .18em .65em;
+	border-radius: .6em;
+	background: #e4f3ea;
+	color: #174936;
+	font-size: .88em;
+	line-height: 1.45;
+	overflow-wrap: anywhere;
+}

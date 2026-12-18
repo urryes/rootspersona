@@ -5195,3 +5195,7 @@ msgstr "Начальный год не может быть позже конеч
 #: php/class-RP-Search.php
 msgid "People use birth year and place. Archive items use their year and the place in the record, title or caption. Publications use the publication year and place mentioned in the text."
 msgstr "Для людей учитываются год и место рождения. Для фото и документов — год материала и место в карточке, названии или подписи. Для историй и других публикаций — год публикации и упоминание места в тексте."
+
+#: php/class-RP-Kinship.php
+msgid "Related to you"
+msgstr "Кем приходится вам"

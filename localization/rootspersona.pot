@@ -5164,3 +5164,7 @@ msgstr ""
 #: php/class-RP-Search.php
 msgid "People use birth year and place. Archive items use their year and the place in the record, title or caption. Publications use the publication year and place mentioned in the text."
 msgstr ""
+
+#: php/class-RP-Kinship.php
+msgid "Related to you"
+msgstr ""

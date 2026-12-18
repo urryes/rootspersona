@@ -48,6 +48,29 @@ class Rootspersona_Kinship {
 	/* ------------------------------------------------------------------ */
 
 	public static function register_route() {
+		$id_schema = array( 'type' => 'string', 'pattern' => '^[A-Za-z0-9_-]+$', 'maxLength' => 128 );
+		register_rest_route(
+			'rootspersona/v1',
+			'/kinship/labels',
+			array(
+				'methods'             => 'POST',
+				'callback'            => array( __CLASS__, 'rest_labels' ),
+				'permission_callback' => static function () {
+					return self::enabled();
+				},
+				'args'                => array(
+					'batch' => array( 'type' => 'integer', 'required' => true, 'minimum' => 1 ),
+					'me'    => $id_schema + array( 'required' => true ),
+					'ids'   => array(
+						'type'     => 'array',
+						'required' => true,
+						'items'    => $id_schema,
+						'minItems' => 1,
+						'maxItems' => 20,
+					),
+				),
+			)
+		);
 		register_rest_route(
 			'rootspersona/v1',
 			'/kinship',
@@ -104,6 +127,23 @@ class Rootspersona_Kinship {
 		if ( is_user_logged_in() ) {
 			$response->header( 'Cache-Control', 'private, no-store, max-age=0' );
 		}
+		return $response;
+	}
+
+	/** One page of results in one tree. Return only labels for visible endpoints. */
+	public static function rest_labels( $request ) {
+		$batch = (int) $request->get_param( 'batch' );
+		$me    = (string) $request->get_param( 'me' );
+		$labels = array();
+		$connected = array();
+		foreach ( array_unique( $request->get_param( 'ids' ) ) as $id ) {
+			$result = self::calculate( $batch, $id, $me, $connected );
+			if ( ! empty( $result['ok'] ) && ! empty( $result['term'] ) ) {
+				$labels[ $id ] = $me === $id ? __( 'This is you.', 'rootspersona' ) : $result['term'];
+			}
+		}
+		$response = rest_ensure_response( (object) $labels );
+		$response->header( 'Cache-Control', 'private, no-store, max-age=0' );
 		return $response;
 	}
 
@@ -254,24 +294,30 @@ class Rootspersona_Kinship {
 	 * @return array { ok, term, chain: [{name,url,step}], code? }
 	 */
 	public static function relate( $batch, $a, $b ) {
+		return self::calculate( $batch, $a, $b );
+	}
+
+	/** Passing a component map requests terms only, without names or chain queries. */
+	private static function calculate( $batch, $a, $b, &$connected = null ) {
+		$labels_only = null !== $connected;
 		$g = self::graph( $batch );
 		if ( ! isset( $g['sex'][ $a ] ) || ! isset( $g['sex'][ $b ] ) || ! self::visible( $g, $a ) || ! self::visible( $g, $b ) ) {
 			return array( 'ok' => false, 'code' => 'unknown', 'message' => __( 'This person is not in the tree.', 'rootspersona' ) );
 		}
 		if ( $a === $b ) {
-			return array( 'ok' => true, 'term' => __( 'the same person', 'rootspersona' ), 'chain' => self::chain( $g, $batch, array( $a ) ) );
+			return array( 'ok' => true, 'term' => __( 'the same person', 'rootspersona' ), 'chain' => $labels_only ? array() : self::chain( $g, $batch, array( $a ) ) );
 		}
 		$lang = self::lang();
 
 		$link = self::blood( $g, $a, $b );
 		if ( $link ) {
 			$term = self::blood_term( $lang, $link['up'], $link['down'], $g['sex'][ $a ], $link['half'], self::top_sex( $g, $link ), 'nom' );
-			return self::result( $term, self::chain( $g, $batch, self::blood_path( $link, $a, $b ) ), $lang, $a, $b );
+			return self::result( $term, $labels_only ? array() : self::chain( $g, $batch, self::blood_path( $link, $a, $b ) ), $lang, $a, $b );
 		}
 
 		// Husband or wife.
 		if ( in_array( $b, isset( $g['spouses'][ $a ] ) ? $g['spouses'][ $a ] : array(), true ) ) {
-			return self::result( self::word( $lang, 'F' === $g['sex'][ $a ] ? 'wife' : 'husband' ), self::chain( $g, $batch, array( $a, $b ) ), $lang, $a, $b );
+			return self::result( self::word( $lang, 'F' === $g['sex'][ $a ] ? 'wife' : 'husband' ), $labels_only ? array() : self::chain( $g, $batch, array( $a, $b ) ), $lang, $a, $b );
 		}
 
 		// a is a blood relative of b's husband or wife.
@@ -279,7 +325,7 @@ class Rootspersona_Kinship {
 			$link = self::blood( $g, $a, $s );
 			if ( $link && $link['up'] + $link['down'] <= 12 ) {
 				$term = self::in_law_of_spouse( $lang, $link, $g['sex'][ $a ], $g['sex'][ $s ], self::top_sex( $g, $link ) );
-				return self::result( $term, self::chain( $g, $batch, array_merge( self::blood_path( $link, $a, $s ), array( $b ) ) ), $lang, $a, $b );
+				return self::result( $term, $labels_only ? array() : self::chain( $g, $batch, array_merge( self::blood_path( $link, $a, $s ), array( $b ) ) ), $lang, $a, $b );
 			}
 		}
 
@@ -288,14 +334,22 @@ class Rootspersona_Kinship {
 			$link = self::blood( $g, $s, $b );
 			if ( $link && $link['up'] + $link['down'] <= 12 ) {
 				$term = self::spouse_of_relative( $lang, $link, $g['sex'][ $a ], $g['sex'][ $s ], $g['sex'][ $b ], self::top_sex( $g, $link ) );
-				return self::result( $term, self::chain( $g, $batch, array_merge( array( $a ), self::blood_path( $link, $s, $b ) ) ), $lang, $a, $b );
+				return self::result( $term, $labels_only ? array() : self::chain( $g, $batch, array_merge( array( $a ), self::blood_path( $link, $s, $b ) ) ), $lang, $a, $b );
 			}
 		}
 
 		// Further by marriage: the shortest chain of any family links.
-		$path = self::any_path( $g, $a, $b );
-		if ( $path ) {
-			return self::result( self::word( $lang, 'by_marriage' ), self::chain( $g, $batch, $path ), $lang, $a, $b );
+		if ( $labels_only ) {
+			if ( ! $connected ) {
+				$connected = self::any_path( $g, $b, null );
+			}
+			$linked = array_key_exists( $a, $connected );
+		} else {
+			$path = self::any_path( $g, $a, $b );
+			$linked = ! empty( $path );
+		}
+		if ( $linked ) {
+			return self::result( self::word( $lang, 'by_marriage' ), $labels_only ? array() : self::chain( $g, $batch, $path ), $lang, $a, $b );
 		}
 		return array( 'ok' => true, 'term' => '', 'none' => true, 'message' => __( 'No family link between these two people was found in the tree.', 'rootspersona' ), 'chain' => array() );
 	}
@@ -310,12 +364,12 @@ class Rootspersona_Kinship {
 		return isset( $g['sex'][ $link['top'] ] ) ? $g['sex'][ $link['top'] ] : '';
 	}
 
-	/** Shortest chain over parent, child and marriage links. */
+	/** Shortest chain, or the whole reachable component when the target is null. */
 	private static function any_path( $g, $a, $b ) {
 		$prev  = array( $a => null );
 		$queue = array( $a );
-		while ( $queue ) {
-			$cur = array_shift( $queue );
+		for ( $i = 0; isset( $queue[ $i ] ); $i++ ) {
+			$cur = $queue[ $i ];
 			if ( $cur === $b ) {
 				$path = array();
 				for ( $id = $b; null !== $id; $id = $prev[ $id ] ) {
@@ -335,7 +389,7 @@ class Rootspersona_Kinship {
 				}
 			}
 		}
-		return null;
+		return null === $b ? $prev : null;
 	}
 
 	/* ------------------------------------------------------------------ */
@@ -671,7 +725,7 @@ class Rootspersona_Kinship {
 			. '</section>';
 	}
 
-	private static function enqueue() {
+	public static function enqueue() {
 		if ( self::$enqueued ) {
 			return;
 		}
@@ -679,11 +733,12 @@ class Rootspersona_Kinship {
 		$ver = defined( 'ROOTSPERSONA_VERSION' ) ? ROOTSPERSONA_VERSION : null;
 		Rootspersona_Template_Colors::enqueue_palette();
 		wp_enqueue_style( 'rootspersona-kinship', plugins_url( 'css/rootspersona-kinship.css', ROOTSPERSONA_PLUGIN_FILE ), array(), $ver );
-		wp_enqueue_script( 'rootspersona-kinship', plugins_url( 'js/rootspersona-kinship.js', ROOTSPERSONA_PLUGIN_FILE ), array(), $ver, true );
+		wp_enqueue_script( 'rootspersona-kinship', plugins_url( 'js/rootspersona-kinship.js', ROOTSPERSONA_PLUGIN_FILE ), array(), (string) filemtime( __DIR__ . '/../js/rootspersona-kinship.js' ), true );
 		wp_localize_script(
 			'rootspersona-kinship',
 			'rootspersonaKinship',
 			array(
+				'labels'   => rest_url( 'rootspersona/v1/kinship/labels' ),
 				'endpoint' => rest_url( 'rootspersona/v1/kinship' ),
 				'people'   => rest_url( 'rootspersona/v1/kinship/people' ),
 				'nonce'    => is_user_logged_in() ? wp_create_nonce( 'wp_rest' ) : '',
@@ -694,6 +749,7 @@ class Rootspersona_Kinship {
 					'forget'     => __( 'Forget me', 'rootspersona' ),
 					/* translators: %s: name of the person the visitor marked as themselves. */
 					'toYou'      => __( 'Related to you (%s):', 'rootspersona' ),
+					'kinLabel'   => __( 'Related to you', 'rootspersona' ),
 					'isYou'      => __( 'This is you.', 'rootspersona' ),
 					'askMe'      => __( 'Are you in this family tree? Find yourself, and every page will tell how its person is related to you.', 'rootspersona' ),
 					'findMe'     => __( 'Find yourself', 'rootspersona' ),

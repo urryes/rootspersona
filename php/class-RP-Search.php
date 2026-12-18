@@ -934,9 +934,14 @@ class Rootspersona_Search {
 			$html .= '<section class="rp-search-results__group"><h2>'
 				/* translators: %s: number of people found. */
 				. esc_html( Rootspersona_I18n::sprintf( __( 'People (%s)', 'rootspersona' ), number_format_i18n( $people['total'] ) ) ) . '</h2><ul class="rp-search-results__list">';
+			$kinship = Rootspersona_Kinship::enabled() && ! empty( $people['items'] );
+			if ( $kinship ) {
+				Rootspersona_Kinship::enqueue();
+			}
 			foreach ( $people['items'] as $p ) {
 				$html .= '<li class="rp-search-results__item"><a href="' . esc_url( $p['url'] ) . '">' . self::highlight( $p['name'], $pattern ) . '</a>'
 					. ( '' !== $p['years'] ? ' <span class="rp-search__years">' . self::highlight( $p['years'], $pattern ) . '</span>' : '' )
+					. ( $kinship ? '<span hidden class="rp-search__kin" data-batch="' . absint( $p['batch'] ) . '" data-rp-kin-id="' . esc_attr( $p['id'] ) . '"></span>' : '' )
 					. ( '' !== $p['note'] ? '<br/><span class="rp-search__note">' . self::highlight( $p['note'], $pattern ) . '</span>' : '' )
 					. ( '' !== $p['place'] ? '<br/><span class="rp-search__place">' . self::highlight( $p['place'], $pattern ) . '</span>' : '' )
 					. '</li>';

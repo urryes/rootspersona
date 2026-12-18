@@ -66,6 +66,7 @@
 			} else {
 				window.localStorage.removeItem(meKey(batch));
 			}
+			refreshLabels();
 		} catch (e) {}
 	}
 
@@ -271,7 +272,73 @@
 		sec.appendChild(result);
 	}
 
+	// Personal labels never enter cached HTML, the public index or the URL.
+	var revision = 0;
+	function refreshLabels() {
+		var current = ++revision;
+		var groups = new Map();
+		document.querySelectorAll('[data-rp-kin-id]').forEach(function (node) {
+			node.hidden = true;
+			node.textContent = '';
+			var batch = node.getAttribute('data-batch');
+			if (!groups.has(batch)) {
+				groups.set(batch, []);
+			}
+			groups.get(batch).push(node);
+		});
+		groups.forEach(function (nodes, batch) {
+			var me = getMe(batch);
+			if (!me || typeof me.id !== 'string' || !me.id) {
+				return;
+			}
+			var headers = { 'Content-Type': 'application/json' };
+			if (cfg.nonce) {
+				headers['X-WP-Nonce'] = cfg.nonce;
+			}
+			var ids = Array.from(new Set(nodes.map(function (node) {
+				return node.getAttribute('data-rp-kin-id');
+			})));
+			function load(page) {
+				fetch(cfg.labels, {
+					method: 'POST', credentials: 'same-origin', cache: 'no-store', headers: headers,
+					body: JSON.stringify({ batch: Number(batch), me: me.id, ids: page })
+				}).then(function (response) {
+					return response.ok ? response.json() : null;
+				}).then(function (labels) {
+					var active = getMe(batch);
+					if (!labels || current !== revision || !active || active.id !== me.id) {
+						return;
+					}
+					nodes.forEach(function (node) {
+						var id = node.getAttribute('data-rp-kin-id');
+						if (!Object.prototype.hasOwnProperty.call(labels, id) || typeof labels[id] !== 'string') {
+							return;
+						}
+						node.textContent = id === me.id ? t.isYou : t.kinLabel + ' · ' + labels[id];
+						node.hidden = false;
+					});
+				}).catch(function () {
+					// Keep the ordinary results usable when REST is unavailable.
+				});
+			}
+			for (var i = 0; i < ids.length; i += 20) {
+				load(ids.slice(i, i + 20));
+			}
+		});
+	}
+
 	function start() {
+		if (cfg.labels && document.querySelector('[data-rp-kin-id]')) {
+			refreshLabels();
+			window.addEventListener('storage', function (event) {
+				if (!event.key || event.key.indexOf('rootspersonaKinMe:') === 0) {
+					refreshLabels();
+				}
+			});
+			window.addEventListener('pageshow', function (event) {
+				if (event.persisted) { refreshLabels(); }
+			});
+		}
 		Array.prototype.forEach.call(document.querySelectorAll('[data-rp-kin]'), function (sec) {
 			if (sec.getAttribute('data-rp-kin-ready')) {
 				return;
