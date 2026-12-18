@@ -190,3 +190,16 @@
 	border-color: var(--rp-accent, #8a5a2b);
 	color: var(--rp-accent-ink, #fff);
 }
+
+.rp-search-results .rp-search-results__item mark {
+	background-color: #ffe49a;
+	color: #372809;
+	border-radius: .16em;
+	padding: 0 .06em;
+	box-decoration-break: clone;
+	-webkit-box-decoration-break: clone;
+}
+
+.rp-search-results__item .rp-search__excerpt {
+	overflow-wrap: anywhere;
+}
