@@ -5279,3 +5279,15 @@ msgstr "Следующая страница"
 #: php/class-RP-Kinship.php
 msgid "Only the selected generation"
 msgstr "Только выбранное поколение"
+
+#: php/class-RP-Kinship.php
+msgid "Stories about these relatives or mentioning them."
+msgstr "Истории об этих родственниках и публикации, в которых они отмечены."
+
+#: php/class-RP-Kinship.php
+msgid "Items with these relatives tagged on any sheet."
+msgstr "Материалы, на которых отмечены эти родственники. Учитываются все листы документа."
+
+#: php/class-RP-Kinship.php
+msgid "No matching materials found."
+msgstr "Подходящие материалы не найдены."

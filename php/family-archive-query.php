@@ -156,6 +156,13 @@ function rootspersona_catalog_candidates( $f, $start, $limit ) {
              WHERE loc.post_id=p.ID AND loc.meta_key='_rp_ra_place' AND loc.meta_value LIKE %s))";
         array_push( $params, $place, $place, $place );
     }
+    if ( isset( $f['ra_relatives'] ) ) {
+        if ( ! $f['ra_relatives'] ) return array();
+        $slots = implode( ',', array_fill( 0, count( $f['ra_relatives'] ), '%s' ) );
+        $sql .= " AND EXISTS (SELECT 1 FROM {$wpdb->postmeta} rel USE INDEX (post_id)
+            WHERE rel.post_id=p.ID AND rel.meta_key='_rp_ra_person' AND rel.meta_value IN ($slots))";
+        $params = array_merge( $params, $f['ra_relatives'] );
+    }
     if ( $f['ra_person'] ) {
         $sql .= " AND EXISTS (SELECT 1 FROM {$wpdb->postmeta} m WHERE m.post_id=p.ID AND m.meta_key='_rp_ra_person' AND m.meta_value=%s)";
         $params[] = $f['ra_person'];

@@ -68,6 +68,13 @@ class Rootspersona_Search {
 		}
 		$page = (int) $request['page'];
 		$q = sanitize_text_field( $request['q'] );
+		if ( 'people' !== $request['kind'] ) {
+			$materials = self::related_materials( $request, $filters, $q );
+			$materials['reference'] = Rootspersona_Kinship::reference_name( $batch, $root );
+			$response = rest_ensure_response( $materials );
+			$response->header( 'Cache-Control', 'private, no-store, max-age=0' );
+			return $response;
+		}
 		$unused = null;
 		$people = self::people( $q, 20, ( $page - 1 ) * 20, $unused, $filters );
 		$people['reference'] = Rootspersona_Kinship::reference_name( $batch, $root );
@@ -83,6 +90,144 @@ class Rootspersona_Search {
 		return $response;
 	}
 
+	/** Only put linked page IDs in the query, even for a very large family. */
+	private static function linked_relatives( $keys, $stories ) {
+		global $wpdb;
+		if ( ! $keys ) {
+			return array();
+		}
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Read current relationship keys, never cache private search results.
+		$linked = $stories
+			? $wpdb->get_col( "SELECT DISTINCT meta_value FROM {$wpdb->postmeta} WHERE meta_key IN ('_rp_story_about','_rp_story_mentions')" )
+			: $wpdb->get_col( "SELECT DISTINCT meta_value FROM {$wpdb->postmeta} WHERE meta_key='_rp_ra_person' AND meta_value LIKE 'p%'" );
+		$linked = array_flip( (array) $linked );
+		$pages = array();
+		foreach ( array_intersect_key( self::published(), $keys ) as $key => $page ) {
+			if ( isset( $linked[ $stories ? $page : 'p' . $page ] ) ) {
+				$pages[ $page ] = explode( '|', $key, 2 )[1];
+			}
+		}
+		return $pages;
+	}
+
+	/** Recheck live links and access before including the title, any names or a snippet. */
+	private static function related_materials( $request, $filters, $q ) {
+		$result = array( 'items' => array(), 'next' => null );
+		$story = 'story' === $request['kind'];
+		if ( ! function_exists( 'rootspersona_catalog_visible_person' ) ) {
+			return $result;
+		}
+		if ( ! $story ) {
+			$archive = self::archive_page();
+			if ( ! $archive ) {
+				return $result;
+			}
+		}
+		$pages = self::linked_relatives( $filters['relatives'], $story );
+		if ( ! $pages ) {
+			return $result;
+		}
+		$pattern = self::match_pattern( $q, ! $story );
+		if ( $story ) {
+			$args = self::publication_filters( array(
+				'post_type' => 'post', 'post_status' => 'publish', 'has_password' => false,
+				'posts_per_page' => 24, 'no_found_rows' => true, 'ignore_sticky_posts' => true,
+				'orderby' => array( 'date' => 'DESC', 'ID' => 'DESC' ), 's' => $q,
+				// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- Match either explicit story relationship.
+				'meta_query' => array(
+					'relation' => 'OR',
+					array( 'key' => '_rp_story_about', 'compare' => 'IN', 'value' => array_keys( $pages ) ),
+					array( 'key' => '_rp_story_mentions', 'compare' => 'IN', 'value' => array_keys( $pages ) ),
+				),
+			), $filters );
+		} else {
+			$catalog = self::archive_filters( $q, $request['transcripts'], $filters );
+			$catalog['ra_type'] = $request['kind'];
+			$catalog['ra_relatives'] = array();
+			foreach ( $pages as $page => $person ) {
+				$catalog['ra_relatives'][] = 'p' . $page;
+			}
+		}
+		$cursor = (int) $request['cursor'];
+		$shown = array();
+		for ( $round = 0; $round < 4; $round++ ) {
+			if ( $story ) {
+				$args['offset'] = $cursor;
+				$ids = wp_list_pluck( ( new WP_Query( $args ) )->posts, 'ID' );
+			} else {
+				$ids = rootspersona_catalog_candidates( $catalog, $cursor, 24 );
+				if ( $ids ) {
+					_prime_post_caches( $ids, false, true );
+				}
+			}
+			foreach ( $ids as $id ) {
+				$cursor++;
+				if ( $story ) {
+					$post = get_post( $id );
+					if ( ! $post || ! is_post_publicly_viewable( $post ) || post_password_required( $post )
+						|| ( ! is_user_logged_in() && 'true' === get_post_meta( $id, 'permissions', true ) ) ) {
+						continue;
+					}
+					$tags = array_merge( get_post_meta( $id, '_rp_story_about' ), get_post_meta( $id, '_rp_story_mentions' ) );
+				} else {
+					$item = rootspersona_catalog_record( $id );
+					if ( ! $item ) {
+						continue;
+					}
+					$tags = array();
+					foreach ( $item['people'] as $key => $name ) {
+						if ( 'p' === $key[0] ) {
+							$tags[] = substr( $key, 1 );
+						}
+					}
+				}
+				$matches = array();
+				foreach ( array_unique( array_filter( $tags, 'is_numeric' ) ) as $tag ) {
+					if ( isset( $pages[ $tag ] ) && rootspersona_catalog_visible_person( $tag ) ) {
+						$matches[ $tag ] = get_the_title( $tag );
+						if ( 3 === count( $matches ) ) {
+							break;
+						}
+					}
+				}
+				if ( ! $matches ) {
+					continue;
+				}
+				if ( count( $result['items'] ) >= 20 ) {
+					$result['next'] = $cursor - 1;
+					break 2;
+				}
+				$shown += array_intersect_key( $pages, $matches );
+				$snippet = $story ? self::post_fragment( $post, $pattern ) : self::fragment( wp_strip_all_tags( wp_get_attachment_caption( $id ) ), $pattern );
+				if ( ! $story && ! $snippet && $request['transcripts'] && mb_strlen( $q ) >= 3 ) {
+					$snippet = self::fragment( $item['text'] ?? '', $pattern );
+				}
+				$result['items'][] = array(
+					'name' => $story ? get_the_title( $post ) : ( $item['title'] ?: __( 'Family archive', 'rootspersona' ) ),
+					'url' => $story ? get_permalink( $post ) : add_query_arg( 'ra_item', $id, get_permalink( $archive ) ),
+					'years' => $story ? get_the_date( 'Y', $post ) : rootspersona_catalog_year( $item ),
+					'place' => $story ? '' : ( $item['place'] ?? '' ),
+					'note' => $snippet,
+					'matches' => $matches,
+				);
+			}
+			if ( ! $ids || count( $ids ) < 24 ) {
+				break;
+			}
+		}
+		$terms = Rootspersona_Kinship::labels( (int) $request['batch'], $request['root'], array_values( $shown ) );
+		foreach ( $result['items'] as &$row ) {
+			$names = array();
+			foreach ( $row['matches'] as $tag => $name ) {
+				$term = $terms[ $shown[ $tag ] ] ?? '';
+				$names[] = $term ? $name . ' · ' . $term : $name;
+			}
+			$row['matches'] = $names;
+		}
+		unset( $row );
+		return $result;
+	}
+
 	public static function register_route() {
 		register_rest_route(
 			'rootspersona/v1',
@@ -96,6 +241,9 @@ class Rootspersona_Search {
 				'args' => array(
 					'batch' => array( 'type' => 'integer', 'required' => true, 'minimum' => 1 ),
 					'root' => array( 'type' => 'string', 'pattern' => '^[A-Za-z0-9_-]+$', 'required' => true, 'maxLength' => 128 ),
+					'kind' => array( 'type' => 'string', 'enum' => array( 'people', 'photo', 'document', 'story' ), 'default' => 'people' ),
+					'transcripts' => array( 'type' => 'boolean', 'default' => false ),
+					'cursor' => array( 'type' => 'integer', 'default' => 0, 'minimum' => 0, 'maximum' => 2400000 ),
 					'relation' => array( 'type' => 'string', 'required' => true, 'enum' => array( 'family', 'blood', 'ancestors', 'descendants', 'siblings', 'cousins', 'spouses' ) ),
 					'side' => array( 'type' => 'string', 'default' => '', 'enum' => array( '', 'M', 'F' ) ),
 					'exact' => array( 'type' => 'boolean', 'default' => false ),
@@ -800,17 +948,17 @@ class Rootspersona_Search {
 		return $html . '</ul></section>';
 	}
 
-	/** Read live records only on submission. Never export attachment data to the browser index. */
-	private static function archive_results( $q, $text, $advanced ) {
+	private static function archive_page() {
 		$id = (int) get_option( 'rootspersona_archive_page' );
-		if ( ! $id || ! get_post( $id ) || ! function_exists( 'rootspersona_catalog_window' ) || ( mb_strlen( $q ) < 2 && ( ! $advanced || '' !== $q ) ) || mb_strlen( $q ) > 180 ||
-			! is_post_publicly_viewable( $id ) || post_password_required( $id ) ||
-			( ! is_user_logged_in() && 'true' === get_post_meta( $id, 'permissions', true ) ) ) {
-			return null;
+		if ( ! $id || ! get_post( $id ) || ! function_exists( 'rootspersona_catalog_window' )
+			|| ! is_post_publicly_viewable( $id ) || post_password_required( $id )
+			|| ( ! is_user_logged_in() && 'true' === get_post_meta( $id, 'permissions', true ) ) ) {
+			return 0;
 		}
-		$html = '';
-		$pattern = self::match_pattern( $q, true );
-		$location = self::match_pattern( $advanced['rp_place'] ?? '', true );
+		return $id;
+	}
+
+	private static function archive_filters( $q, $text, $advanced ) {
 		$filters = array( 'ra_q' => $q, 'ra_any' => '1', 'ra_text' => $text ? '1' : '',
 			'ra_person' => '', 'ra_name' => '', 'ra_set' => '', 'ra_period' => '', 'ra_order' => '' );
 		if ( $advanced ) {
@@ -819,6 +967,19 @@ class Rootspersona_Search {
 				$filters['ra_period'] = sprintf( '%04d-%04d', $advanced['rp_from'] ?: 1, $advanced['rp_to'] ?: 9999 );
 			}
 		}
+		return $filters;
+	}
+
+	/** Read live records only on submission. Never export attachment data to the browser index. */
+	private static function archive_results( $q, $text, $advanced ) {
+		$id = self::archive_page();
+		if ( ! $id || ( mb_strlen( $q ) < 2 && ( ! $advanced || '' !== $q ) ) || mb_strlen( $q ) > 180 ) {
+			return null;
+		}
+		$html = '';
+		$pattern = self::match_pattern( $q, true );
+		$location = self::match_pattern( $advanced['rp_place'] ?? '', true );
+		$filters = self::archive_filters( $q, $text, $advanced );
 		foreach ( array( 'photo' => __( 'Photographs', 'rootspersona' ), 'document' => __( 'Documents', 'rootspersona' ) ) as $type => $label ) {
 			if ( ! empty( $advanced['rp_kind'] ) && $type !== $advanced['rp_kind'] ) {
 				continue;

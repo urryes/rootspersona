@@ -376,6 +376,13 @@
 			if (e.key === 'Enter') { e.preventDefault(); }
 		});
 		panel.appendChild(choose);
+		var transcriptLabel = el('label', 'rp-relatives__only');
+		var transcripts = el('input');
+		transcripts.type = 'checkbox';
+		transcripts.checked = !!form.elements.namedItem('rp_text');
+		transcriptLabel.appendChild(transcripts);
+		transcriptLabel.appendChild(document.createTextNode(' ' + t.transcripts));
+		panel.appendChild(transcriptLabel);
 		var note = el('p', 'rp-kin__hint');
 		panel.appendChild(note);
 
@@ -408,23 +415,25 @@
 			showResults(false);
 			results.textContent = '';
 			var value = relation.value;
-			panel.hidden = !!kind.value && kind.value !== 'people';
+			panel.hidden = kind.value === 'site';
 			if (panel.hidden) { value = relation.value = ''; }
 			reference.parentNode.hidden = !value;
 			choose.hidden = !value || reference.value !== 'other';
 			side.parentNode.hidden = ['ancestors', 'siblings', 'cousins'].indexOf(value) === -1;
 			depth.parentNode.hidden = value !== 'ancestors' && value !== 'descendants';
 			only.hidden = depth.parentNode.hidden || depth.value === '0';
+			transcriptLabel.hidden = !value || (kind.value !== 'photo' && kind.value !== 'document');
 			note.hidden = !value;
-			note.textContent = t.peopleOnly + (depth.parentNode.hidden ? '' : ' ' + t.depthHelp);
+			var help = kind.value === 'story' ? t.linkedStories : (!transcriptLabel.hidden ? t.taggedItems : t.peopleOnly);
+			note.textContent = help + (depth.parentNode.hidden ? '' : ' ' + t.depthHelp);
 		}
 		references();
 		update();
 		relation.addEventListener('change', function () {
-			if (relation.value) { kind.value = 'people'; kind.dispatchEvent(new Event('input')); }
+			if (relation.value && !kind.value) { kind.value = 'people'; kind.dispatchEvent(new Event('input')); }
 			update();
 		});
-		[kind, reference, side, depth, exact].forEach(function (field) { field.addEventListener('change', update); });
+		[kind, reference, side, depth, exact, transcripts].forEach(function (field) { field.addEventListener('change', update); });
 		window.addEventListener('storage', function (e) {
 			if (!e.key || e.key.indexOf('rootspersonaKinMe:') === 0) { references(); update(); }
 		});
@@ -449,8 +458,10 @@
 
 		function render(data, request) {
 			results.textContent = '';
-			results.appendChild(el('h2', '', relation.options[relation.selectedIndex].text + ' · ' + data.reference + ' (' + data.total + ')'));
-			if (!data.total) { results.appendChild(el('p', '', t.notFound)); return; }
+			var materials = request.kind !== 'people';
+			var title = relation.options[relation.selectedIndex].text + ' · ' + data.reference;
+			results.appendChild(el('h2', '', materials ? kind.options[kind.selectedIndex].text + ' · ' + title : title + ' (' + data.total + ')'));
+			if (!data.items.length) { results.appendChild(el('p', '', materials ? t.noMaterials : t.notFound)); }
 			var list = el('ul', 'rp-search-results__list');
 			data.items.forEach(function (p) {
 				var row = el('li', 'rp-search-results__item');
@@ -462,9 +473,30 @@
 				['note', 'place'].forEach(function (key) {
 					if (p[key]) { row.appendChild(el('br')); row.appendChild(marked('span', 'rp-search__' + key, p[key], request.q + ' ' + request.rp_place)); }
 				});
+				(p.matches || []).forEach(function (name) {
+					row.appendChild(el('br'));
+					row.appendChild(marked('span', 'rp-search__kin', name, request.q));
+				});
 				list.appendChild(row);
 			});
 			results.appendChild(list);
+			if (materials && (request.previous.length || data.next !== null)) {
+				var pages = el('nav', 'rp-search-results__pager');
+				function navigate(label, cursor, history) {
+					var button = el('button', '', label);
+					button.type = 'button';
+					button.addEventListener('click', function () {
+						run(Object.assign({}, request, { cursor: cursor, previous: history }));
+						results.scrollIntoView({ block: 'start' });
+					});
+					pages.appendChild(button);
+				}
+				var stack = request.previous.slice();
+				if (stack.length) { navigate(t.previous, stack.pop(), stack); }
+				pages.appendChild(el('span', '', String(request.previous.length + 1)));
+				if (data.next !== null) { navigate(t.next, data.next, request.previous.concat(request.cursor)); }
+				results.appendChild(pages);
+			}
 			if (data.pages > 1) {
 				var nav = el('nav', 'rp-search-results__pager');
 				function pageButton(label, page) {
@@ -493,7 +525,7 @@
 			if (cfg.nonce) { headers['X-WP-Nonce'] = cfg.nonce; }
 			fetch(cfg.filter, {
 				method: 'POST', credentials: 'same-origin', cache: 'no-store', headers: headers,
-				body: JSON.stringify(request), signal: pending ? pending.signal : undefined
+				body: JSON.stringify(Object.assign({}, request, { previous: undefined })), signal: pending ? pending.signal : undefined
 			}).then(function (response) {
 				return response.json();
 			}).then(function (data) {
@@ -516,6 +548,8 @@
 			var values = new FormData(form);
 			run({
 				batch: Number(other ? anchor.batch : reference.value), root: anchor.id, relation: relation.value,
+				kind: kind.value || 'people', cursor: 0, previous: [],
+				transcripts: !transcriptLabel.hidden && transcripts.checked,
 				exact: !only.hidden && exact.checked, side: side.parentNode.hidden ? '' : side.value, depth: depth.parentNode.hidden ? 0 : Number(depth.value),
 				q: (values.get('rp_search') || '').trim(), rp_place: values.get('rp_place') || '',
 				rp_from: values.get('rp_from') || '', rp_to: values.get('rp_to') || '', page: 1
