@@ -6216,3 +6216,35 @@ msgstr "Ссылка на семейную книгу для печати."
 #: js/rootspersona-book-block.js:49
 msgid "Link text"
 msgstr "Текст ссылки"
+
+#: php/class-RP-Tree-Check.php
+msgid "Show active findings"
+msgstr "Показать актуальные замечания"
+
+#: php/class-RP-Tree-Check.php
+msgid "Show dismissed pairs"
+msgstr "Показать скрытые пары"
+
+#: php/class-RP-Tree-Check.php
+msgid "Compare records"
+msgstr "Сравнить записи"
+
+#: php/class-RP-Tree-Check.php
+msgid "Names"
+msgstr "Имена"
+
+#: php/class-RP-Tree-Check.php
+msgid ""
+"The same name and overlapping birth dates do not prove identity. Compare "
+"original sources."
+msgstr ""
+"Совпадение имени и даты рождения не доказывает, что это один человек. "
+"Сверьте первоисточники."
+
+#: php/class-RP-Tree-Check.php
+msgid "Restore pair"
+msgstr "Вернуть пару"
+
+#: php/class-RP-Tree-Check.php
+msgid "Not the same person"
+msgstr "Это разные люди"

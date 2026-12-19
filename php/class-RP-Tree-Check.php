@@ -123,10 +123,45 @@ final class Rootspersona_Tree_Check {
 		return $findings;
 	}
 
+	/** Propose pairs with matching names and overlapping known birth dates. */
+	public static function duplicate_pairs( $graph, $aliases, $events, $details ) {
+		$index = $pairs = array();
+		foreach ( $graph['page'] as $id => $unused ) {
+			$dates = array();
+			foreach ( $events[ $id ]['BIRT'] ?? array() as $date ) { $range = self::bounds( $date ); if ( $range ) { $dates[] = $range; } }
+			if ( ! $dates ) { continue; }
+			$low = max( array_column( $dates, 0 ) ); $high = min( array_column( $dates, 1 ) );
+			if ( $low > $high ) { continue; }
+			foreach ( array_unique( $aliases[ $id ] ?? array() ) as $name ) {
+				$key = str_replace( 'ё', 'е', mb_strtolower( trim( preg_replace( '/[\s\/]+/u', ' ', $name ) ) ) );
+				if ( ! preg_match( '/\p{L}.*\s+.*\p{L}/u', $key ) ) { continue; }
+				foreach ( $index[ $key ] ?? array() as $other => $range ) {
+					if ( (string) $other === (string) $id || $low > $range[1] || $high < $range[0] ) { continue; }
+					$ids = array( (string) $other, (string) $id ); sort( $ids, SORT_STRING );
+					$pairs[ wp_json_encode( $ids ) ] = $ids;
+				}
+				$index[ $key ][ $id ] = array( $low, $high );
+			}
+		}
+		return array_values( $pairs );
+	}
+
+	private static function pair_key( $batch, $a, $b ) {
+		$ids = array( (string) $a, (string) $b ); sort( $ids, SORT_STRING );
+		return hash( 'sha256', wp_json_encode( array( (int) $batch, $ids ) ) );
+	}
+
+	private static function person_sources( $batch, $person ) {
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Only for a pair already displayed to an administrator.
+		$rows = $wpdb->get_results( $wpdb->prepare( "SELECT s.source_title,c.source_page FROM {$wpdb->prefix}rootspersona_indi_cite i JOIN {$wpdb->prefix}rootspersona_source_cite c ON c.id=i.cite_id JOIN {$wpdb->prefix}rootspersona_source s ON s.id=c.source_id AND s.batch_id=c.source_batch_id WHERE i.indi_batch_id=%d AND i.indi_id=%s", $batch, $person ) );
+		return array_map( static function ( $row ) { return trim( $row->source_title . ' ' . $row->source_page ); }, (array) $rows );
+	}
+
 	public static function scan( $batch ) {
 		global $wpdb;
 		$graph = Rootspersona_Kinship::graph( $batch );
-		$names = $events = array();
+		$names = $events = $aliases = $details = array();
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Read the current tree on explicit administrator request.
 		$rows = $wpdb->get_results( $wpdb->prepare(
 			"SELECT i.indi_id,n.personal_name FROM {$wpdb->prefix}rootspersona_indi_name i
@@ -137,12 +172,13 @@ final class Rootspersona_Tree_Check {
 			return null;
 		}
 		foreach ( $rows as $row ) {
+			$aliases[ $row->indi_id ][] = trim( preg_replace( '/[\s\/]+/u', ' ', (string) $row->personal_name ) );
 			if ( ! isset( $names[ $row->indi_id ] ) ) {
 				$names[ $row->indi_id ] = trim( preg_replace( '/[\s\/]+/u', ' ', (string) $row->personal_name ) );
 			}
 		}
 		$rows = $wpdb->get_results( $wpdb->prepare(
-			"SELECT i.indi_id,e.event_type,e.event_date FROM {$wpdb->prefix}rootspersona_indi_event i
+			"SELECT i.indi_id,e.event_type,e.event_date,e.place FROM {$wpdb->prefix}rootspersona_indi_event i
 			JOIN {$wpdb->prefix}rootspersona_event_detail e ON e.id=i.event_id
 			WHERE i.indi_batch_id=%d AND UPPER(e.event_type) IN ('BIRT','DEAT','BIRTH','DEATH')", $batch
 		) );
@@ -151,6 +187,7 @@ final class Rootspersona_Tree_Check {
 		}
 		foreach ( $rows as $row ) {
 			$events[ $row->indi_id ][ substr( strtoupper( $row->event_type ), 0, 4 ) ][] = (string) $row->event_date;
+			$details[ $row->indi_id ][] = array( substr( strtoupper( $row->event_type ), 0, 4 ), (string) $row->event_date, (string) $row->place );
 		}
 		// The navigation graph deliberately drops self-links. Restore them for diagnostics only.
 		$self = $wpdb->get_col( $wpdb->prepare(
@@ -165,7 +202,9 @@ final class Rootspersona_Tree_Check {
 		foreach ( $self as $id ) {
 			$graph['parents'][ $id ][] = $id;
 		}
-		return array( $graph['page'], $names, self::inspect( $graph, $names, $events ) );
+		$findings = array_values( array_filter( self::inspect( $graph, $names, $events ), static function ( $row ) { return 'duplicate' !== $row[0]; } ) );
+		foreach ( self::duplicate_pairs( $graph, $aliases, $events, $details ) as $pair ) { $findings[] = array( 'duplicate', array( $pair[0], $pair[1] ), '' ); }
+		return array( $graph['page'], $names, $findings, $graph, $aliases, $details );
 	}
 
 	public static function render() {
@@ -200,7 +239,27 @@ final class Rootspersona_Tree_Check {
 			echo '<p>' . esc_html__( 'Could not read the tree. Check the database connection.', 'rootspersona' ) . '</p>';
 			return;
 		}
-		list( $pages, $names, $findings ) = $data;
+		list( $pages, $names, $findings, $graph, $aliases, $details ) = $data;
+		$ignored = (array) get_option( 'rootspersona_ignored_duplicates', array() );
+		if ( isset( $_POST['rp_pair_action'] ) ) {
+			check_admin_referer( 'rootspersona_duplicate_review' );
+			$a = isset( $_POST['rp_a'] ) ? sanitize_text_field( wp_unslash( $_POST['rp_a'] ) ) : '';
+			$b = isset( $_POST['rp_b'] ) ? sanitize_text_field( wp_unslash( $_POST['rp_b'] ) ) : '';
+			$action = sanitize_key( wp_unslash( $_POST['rp_pair_action'] ) );
+			if ( isset( $pages[ $a ], $pages[ $b ] ) && $a !== $b && in_array( $action, array( 'ignore', 'restore' ), true ) ) {
+				$key = self::pair_key( $batch, $a, $b );
+				if ( 'ignore' === $action ) { $ignored[ $key ] = true; } else { unset( $ignored[ $key ] ); }
+				update_option( 'rootspersona_ignored_duplicates', $ignored, false );
+			}
+		}
+		$show_ignored = isset( $_GET['rp_ignored'] ) && '1' === $_GET['rp_ignored']; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only display.
+		$findings = array_values( array_filter( $findings, static function ( $row ) use ( $batch, $ignored, $show_ignored ) {
+			if ( 'duplicate' !== $row[0] ) { return ! $show_ignored; }
+			return $show_ignored === isset( $ignored[ self::pair_key( $batch, $row[1][0], $row[1][1] ) ] );
+		} ) );
+		$view_url = add_query_arg( array( 'rp_tree' => $batch, 'rp_ignored' => $show_ignored ? false : '1' ), admin_url( 'tools.php?page=rootsPersona_tools&rootspage=checktree' ) );
+		echo '<p><a href="' . esc_url( $view_url ) . '">' . esc_html( $show_ignored ? __( 'Show active findings', 'rootspersona' ) : __( 'Show dismissed pairs', 'rootspersona' ) ) . '</a></p>';
+
 		$labels = array(
 			'cycle' => __( 'Cycle in parent links', 'rootspersona' ),
 			'reversed' => __( 'Death before birth', 'rootspersona' ),
@@ -263,6 +322,25 @@ final class Rootspersona_Tree_Check {
 				} else {
 					echo esc_html( $name );
 				}
+			}
+			if ( 'duplicate' === $code ) {
+				echo '<details><summary>' . esc_html__( 'Compare records', 'rootspersona' ) . '</summary><div class="rp-duplicate-compare">';
+				foreach ( $ids as $person ) {
+					$sources = self::person_sources( $batch, $person );
+					echo '<section><h4>' . esc_html( ( $names[ $person ] ?? '' ) . ' [' . $person . ']' ) . '</h4>';
+					echo '<p><strong>' . esc_html__( 'Names', 'rootspersona' ) . ':</strong> ' . esc_html( implode( ', ', array_unique( $aliases[ $person ] ?? array() ) ) ) . '</p>';
+					foreach ( $details[ $person ] ?? array() as $event ) { echo '<p>' . esc_html( ( 'BIRT' === $event[0] ? __( 'Birth', 'rootspersona' ) : __( 'Death', 'rootspersona' ) ) . ': ' . $event[1] . ' ' . $event[2] ) . '</p>'; }
+					foreach ( array( 'parents' => __( 'Parents', 'rootspersona' ), 'spouses' => __( 'Spouses', 'rootspersona' ), 'children' => __( 'Children', 'rootspersona' ) ) as $kind => $label ) {
+						$people = array(); foreach ( $graph[ $kind ][ $person ] ?? array() as $relative ) { $people[] = ( $names[ $relative ] ?? '' ) . ' [' . $relative . ']'; }
+						if ( $people ) { echo '<p><strong>' . esc_html( $label ) . ':</strong> ' . esc_html( implode( ', ', $people ) ) . '</p>'; }
+					}
+					if ( $sources ) { echo '<p><strong>' . esc_html__( 'Sources', 'rootspersona' ) . ':</strong> ' . esc_html( implode( '; ', $sources ) ) . '</p>'; }
+					echo '</section>';
+				}
+				echo '</div><p>' . esc_html__( 'The same name and overlapping birth dates do not prove identity. Compare original sources.', 'rootspersona' ) . '</p>';
+				echo '<form method="post">'; wp_nonce_field( 'rootspersona_duplicate_review' );
+				echo '<input type="hidden" name="rp_a" value="' . esc_attr( $ids[0] ) . '"><input type="hidden" name="rp_b" value="' . esc_attr( $ids[1] ) . '">';
+				echo '<button class="button" name="rp_pair_action" value="' . ( $show_ignored ? 'restore' : 'ignore' ) . '">' . esc_html( $show_ignored ? __( 'Restore pair', 'rootspersona' ) : __( 'Not the same person', 'rootspersona' ) ) . '</button></form></details>';
 			}
 			echo '</td><td>' . esc_html( $evidence ) . '</td></tr>';
 		}
