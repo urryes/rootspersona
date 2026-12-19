@@ -76,7 +76,25 @@ Edges have `type`, `source` and `target`. `parent_child` points from parent to c
 - `GET /kinship/people?batch=1&q=...` — calculator's person picker.
 - `GET /index` — search index for authenticated users.
 
-Their names and response formats are unchanged. Separate WP-CLI commands are not part of this change.
+The picker also accepts batch 0 to search across trees. Each suggestion includes its batch. Search suggestions stay compact. Full results, highlights and archive sections are provided by the search results shortcode.
+
+## Relationship queries in 5.0.0
+
+Enable the relationship block in RootsPersona settings. These two POST routes are read-only and return private, non-cacheable results. Do not log request bodies containing family IDs. A visitor’s “This is me” selection lives in browser storage and does not confer access rights.
+
+- POST /kinship/labels accepts batch, me and ids (one to twenty person IDs in the same tree). The response maps visible IDs to translated terms. Missing, inaccessible and unrelated people have no label.
+- POST /kinship/filter accepts batch, root, relation and optional kind. Values for relation are family, blood, ancestors, descendants, siblings, cousins and spouses. The selected person is excluded. The family graph includes spouses. The blood option follows parent and child links as recorded, which may include adoption.
+- Use side M or F for the first parent on a branch. Depth 0 means all generations. For ancestors and descendants, use depth 1–40 with exact true for a single generation. Pass q, rp_place, rp_from and rp_to as strings. Year limits are inclusive.
+- The default kind people uses page numbers starting at 1 and returns up to 20 items plus total, page, pages and reference. Photo, document and story searches use kind photo, document or story, cursor 0 and the next cursor from the response. A null next ends the list. At most 96 candidates are examined per request. A long run of inaccessible records can hide later matches.
+- Archive matches require person tags. Story matches require explicit subject or mention links. Setting transcripts to true includes existing transcriptions for queries of at least three characters. Items include up to three matched names with relationship labels.
+
+Example request body for grandparents of a person in tree 1
+
+~~~json
+{"batch":1,"root":"I1","relation":"ancestors","depth":2,"exact":true,"kind":"people"}
+~~~
+
+The tree consistency report is restricted to administrators in Tools → RootsPersona. It has no public REST endpoint.
 
 ## Development checks
 

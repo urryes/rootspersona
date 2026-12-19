@@ -87,3 +87,13 @@
     .rp-admin-bar .rp-version { display: none; }
     .rp-admin .form-table th, .rp-admin .form-table td { width: auto; }
 }
+
+/* Read-only tree diagnostics. The category is always written out. */
+.rp-admin .rp-check-summary { display: flex; flex-wrap: wrap; gap: .5em; margin: 1em 0; }
+.rp-admin .rp-check-level { border: 1px solid currentColor; border-radius: 5px; padding: .35em .65em; font-weight: 600; }
+.rp-admin .rp-check-0 { color: #982c29; }
+.rp-admin .rp-check-1 { color: #79500c; }
+.rp-admin .rp-check-2 { color: #295972; }
+.rp-admin .rp-check-table td { overflow-wrap: anywhere; }
+.rp-admin .rp-check-table th { font-weight: 600; }
+.rp-admin .rp-check-table + .page-numbers, .rp-admin .rp-check-table ~ .page-numbers { display: inline-block; padding: .5em; }

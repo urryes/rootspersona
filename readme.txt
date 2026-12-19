@@ -3,8 +3,8 @@ Contributors: ed4becky, urryes
 Tags: genealogy, GEDCOM, family tree, ancestors, family history
 Requires at least: 6.0
 Requires PHP: 7.4
-Tested up to: 7.1
-Stable tag: 4.9.0
+Tested up to: 7.2
+Stable tag: 5.0.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -36,6 +36,18 @@ Everything is free. No account, no external service, your data stays on your sit
 * A map of the places of the person's life (OpenStreetMap), when the GEDCOM file has coordinates.
 * Three layouts — Classic, Archive card and Chronicle — with colour sets and a live preview. A page can be printed in parts, so your own text, memoirs or audio can sit between them, in the block editor or in Elementor.
 * schema.org markup (Person) for search engines.
+
+= Check a tree for errors =
+
+As an administrator, open Tools → RootsPersona → Tree maintenance → Check tree data. Select a tree and click Run checks. The report lists errors first, then records to review and people without family links. Open a linked page to review the person. The check never edits, deletes or merges records.
+
+The report flags ancestry cycles, death before birth and a child born before a parent. It also checks for inconsistent birth or death dates, parents under 14, lifespans of at least 111 completed years and people with the same primary name and birth year. Namesakes can be different people. Check the original documents before correcting anything.
+
+= Explore your family =
+
+In the chart toolbar, choose ancestors, descendants, hourglass, fan or circle and a depth of one to six generations. To see how two people are related, select both names and build the chart. These views use people linked on the original chart. Switch back to restore the previous zoom and position.
+
+Submit a search to see people, photographs, documents, linked family stories and other publications together. Matching words are highlighted. Transcript search is optional and requires at least three characters. Advanced search accepts a type, a place and either or both year limits, even without a name.
 
 = Family archive =
 
@@ -99,6 +111,18 @@ Choose the layout, colours, privacy rules and what each page shows in Settings �
 When the tree changes, export it again from your program and upload it with the same Batch Id: the pages are updated, new people can get pages.
 
 == Frequently Asked Questions ==
+
+= How are incomplete dates checked? =
+
+The checker compares Gregorian years, months and exact days conservatively. A year alone can mean any day in that year. Approximate dates, date ranges, invalid dates and dates with explicit calendar tags are skipped. A clean report does not certify the tree. Fix the source GEDCOM if it is your master copy, then review the changes on re-import.
+
+= How do I find relatives and their records? =
+
+Enable the relationship block on persona pages. Open Advanced search, select People, Photographs, Documents or Family stories and choose a relationship. Use the person marked as yourself in this browser or pick another person temporarily. For ancestors and descendants, choose a depth and optionally just that generation. The paternal or maternal side follows the first parent on that side. Parent links may include adoptive relationships.
+
+People are filtered by birth year and place. Archive items use their year and place, title or caption. Stories use their publication year and mentions of a place. Link a person to a photograph or any document sheet, or mark them as the subject of a story or someone mentioned. A matching surname alone does not establish a family link. Personal filters require JavaScript and are reset on reload.
+
+After upgrading, visit the dashboard and let WordPress run its scheduled tasks to index existing transcripts in batches of 40. If WP-Cron is disabled, run scheduled events through your normal scheduler. No OCR service is used.
 
 = Can I try RootsPersona before installing it? =
 
@@ -207,6 +231,11 @@ Open the item in the WordPress Media Library and enable **Private material**. Ac
 9. Settings → Privacy: who counts as living, what visitors see, a page for private people.
 
 == Changelog ==
+
+= 5.0.0 =
+* Add a read-only tree check with nine diagnostics and links to the affected records.
+* Add six chart views, including a diagram connecting two people.
+* Combine search results, highlight matches and filter by place, period, type and relationship. Include optional transcript search and linked archive items.
 
 = 4.9.0 =
 * Mark individual Media Library photos and documents as private. Move the original and known generated copies outside the public directory and check access on every file request, including direct links. Access defaults to administrators; signed-in members can optionally be allowed subject to linked-person privacy. Unchecking the mark restores public files. Previously downloaded files and external caches cannot be recalled.

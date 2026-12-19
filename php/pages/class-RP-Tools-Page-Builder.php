@@ -65,6 +65,7 @@ class Rootspersona_Tools_Page_Builder {
             $html .= self::row( __( 'Family book', 'rootspersona' ), admin_url( 'tools.php?page=rootspersona-book' ), 'book-alt' );
         }
         $html .= '</section></div><section class="rp-tool-group rp-maintenance"><h2>' . esc_html__( 'Tree maintenance', 'rootspersona' ) . '</h2>';
+        $html .= self::row( __( 'Check tree data', 'rootspersona' ), add_query_arg( 'rootspage', 'checktree', $base ), 'yes-alt' );
         $batch_ids = $batch_ids ?: array( 1 );
         foreach ( array(
             'syncPersonaDbToPages' => __( 'Sync page titles from database', 'rootspersona' ),
