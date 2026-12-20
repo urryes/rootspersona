@@ -233,6 +233,8 @@ Open the item in the WordPress Media Library and enable **Private material**. Ac
 == Changelog ==
 
 = 5.0.0 =
+* Compare possible duplicate people side by side, including alternate names, dates, places, family links and person-level sources. Dismiss or restore pairs without changing the tree.
+* Keep the relationship box available when themes or page builders render a persona more than once.
 * Add a read-only tree check with nine diagnostics and links to the affected records.
 * Add six chart views, including a diagram connecting two people.
 * Combine search results, highlight matches and filter by place, period, type and relationship. Include optional transcript search and linked archive items.
