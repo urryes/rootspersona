@@ -784,14 +784,12 @@ class Rootspersona_Kinship {
 	 * @return string
 	 */
 	public static function html( $persona, $options, $page_id ) {
-		static $printed = false;
-		if ( $printed || ! self::enabled( $options ) || ! $page_id || empty( $persona->id ) ) {
+		if ( ! self::enabled( $options ) || ! $page_id || empty( $persona->id ) ) {
 			return '';
 		}
 		if ( isset( $persona->full_name ) && 'Private' === $persona->full_name ) {
 			return '';
 		}
-		$printed = true;
 		self::enqueue();
 		$name = isset( $persona->full_name ) ? trim( preg_replace( '/\s+/u', ' ', str_replace( '/', ' ', (string) $persona->full_name ) ) ) : '';
 		return '<section class="rp-kin" data-rp-kin="page" data-batch="' . esc_attr( (string) (int) $persona->batch_id ) . '" data-id="' . esc_attr( (string) $persona->id ) . '" data-name="' . esc_attr( $name ) . '">'

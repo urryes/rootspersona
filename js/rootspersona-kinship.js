@@ -558,6 +558,7 @@
 	}
 
 	function start() {
+		var displayed = {};
 		if (cfg.filter) { document.querySelectorAll('.rp-relatives').forEach(relativeFilter); }
 		if (cfg.labels && document.querySelector('[data-rp-kin-id]')) {
 			refreshLabels();
@@ -575,7 +576,10 @@
 				return;
 			}
 			sec.setAttribute('data-rp-kin-ready', '1');
-			if (sec.getAttribute('data-rp-kin') === 'page') {
+		if (sec.getAttribute('data-rp-kin') === 'page') {
+				var key = JSON.stringify([sec.getAttribute('data-batch'), sec.getAttribute('data-id')]);
+				if (displayed[key]) { sec.remove(); return; }
+				displayed[key] = true;
 				pageBlock(sec);
 			} else {
 				toolBlock(sec);
