@@ -87,7 +87,7 @@
  */
 (function () {
 	'use strict';
-	var CHUNK = 100;
+	var pendingFinish = false;
 
 	document.addEventListener('DOMContentLoaded', function () {
 		var form = document.getElementById('rp-add-pages-form');
@@ -109,35 +109,16 @@
 			return tpl.replace('%1$s', a).replace('%2$s', b);
 		}
 
-		function postChunk(values) {
-			var body = new FormData();
-			body.append('action', 'rootspersona_add_pages');
-			body.append('_wpnonce', form.querySelector('input[name="_wpnonce"]').value);
-			body.append('batch_id', form.querySelector('input[name="batch_id"]').value);
-			values.forEach(function (v) {
-				body.append('persons[]', v);
-			});
-			return fetch(cfg.ajaxurl, { method: 'POST', body: body, credentials: 'same-origin' })
-				.then(function (r) {
-					return r.json();
-				})
-				.then(function (json) {
-					if (!json || !json.success) {
-						throw new Error(json && json.data && json.data.message ? json.data.message : cfg.i18n.failed);
-					}
-					return json.data;
-				});
-		}
-
 		form.addEventListener('submit', function (e) {
 			var selected = Array.prototype.filter.call(sel.options, function (o) {
 				return o.selected;
 			});
-			if (!selected.length) {
+			if (!selected.length && !pendingFinish) {
 				return; // let the server answer "No people selected."
 			}
 			e.preventDefault();
 			if (submit) {
+				if (submit.disabled) { return; }
 				submit.disabled = true;
 			}
 			document.body.style.cursor = 'wait';
@@ -148,52 +129,39 @@
 			var errors = 0;
 			var lines = [];
 
-			function next() {
-				if (done >= total) {
-					document.body.style.cursor = 'default';
-					if (submit) {
-						submit.disabled = false;
-					}
+			function report(message) {
+				say(format(cfg.i18n.progress, String(done), String(total)) + ' ' + message);
+			}
+			report('');
+			window.rpPageQueue.run(cfg.ajaxurl, form.querySelector('input[name="_wpnonce"]').value,
+				form.querySelector('input[name="batch_id"]').value,
+				selected.map(function (o) { return o.value; }), function (processed, data) {
+					created += data.created;
+					errors += data.errors;
+					data.lines.forEach(function (line) {
+						var tmp = document.createElement('textarea');
+						tmp.innerHTML = line;
+						lines.push(tmp.value);
+					});
+					selected.slice(done, processed).forEach(function (o) { o.remove(); });
+					done = processed;
+					pendingFinish = true;
+					report('');
+				}, report).then(function () {
+					pendingFinish = false;
 					say(format(cfg.i18n.finished, String(created), String(errors)));
-					if (msg && lines.length) {
+					if (msg) {
 						lines.forEach(function (line) {
 							msg.appendChild(document.createElement('br'));
 							msg.appendChild(document.createTextNode(line));
 						});
 					}
-					return;
-				}
-				var slice = selected.slice(done, done + CHUNK);
-				postChunk(slice.map(function (o) {
-					return o.value;
-				}))
-					.then(function (data) {
-						created += data.created;
-						errors += data.errors;
-						data.lines.forEach(function (line) {
-							// Lines arrive as escaped HTML; show them as plain text.
-							var tmp = document.createElement('div');
-							tmp.innerHTML = line;
-							lines.push(tmp.textContent);
-						});
-						slice.forEach(function (o) {
-							o.parentNode.removeChild(o);
-						});
-						done += slice.length;
-						say(format(cfg.i18n.progress, String(done), String(total)));
-						next();
-					})
-					.catch(function (err) {
-						document.body.style.cursor = 'default';
-						if (submit) {
-							submit.disabled = false;
-						}
-						say(format(cfg.i18n.stopped, String(created), String(total)) + ' ' + err.message);
-					});
-			}
-
-			say(format(cfg.i18n.progress, '0', String(total)));
-			next();
+				}).catch(function (err) {
+					say(format(cfg.i18n.stopped, String(done), String(total)) + ' ' + err.message + ' ' + window.rpQueueText.resume);
+				}).finally(function () {
+					document.body.style.cursor = 'default';
+					if (submit) { submit.disabled = false; }
+				});
 		});
 	});
 })();

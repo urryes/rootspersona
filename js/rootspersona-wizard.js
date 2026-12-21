@@ -1,27 +1,12 @@
 /**
  * RootsPersona setup wizard, step 2: save layout and privacy, then create the
- * persona pages in chunks of 100 with a progress bar, then go on.
+ * persona pages in small batches with a progress bar, then go on.
  */
 ( function () {
 	'use strict';
 	var form = document.querySelector( 'form[data-rp-wizard="pages"]' );
 	if ( ! form ) {
 		return;
-	}
-	function post( data ) {
-		var body = new FormData();
-		Object.keys( data ).forEach( function ( k ) {
-			if ( Array.isArray( data[ k ] ) ) {
-				data[ k ].forEach( function ( v ) {
-					body.append( k + '[]', v );
-				} );
-			} else {
-				body.append( k, data[ k ] );
-			}
-		} );
-		return fetch( form.getAttribute( 'data-ajax' ), { method: 'POST', credentials: 'same-origin', body: body } ).then( function ( r ) {
-			return r.json();
-		} );
 	}
 	form.addEventListener( 'submit', function ( e ) {
 		e.preventDefault();
@@ -36,8 +21,15 @@
 			var el = form.querySelector( '[name="' + name + '"]:checked' ) || form.querySelector( 'select[name="' + name + '"]' );
 			return el ? el.value : '';
 		};
+		if ( button.disabled ) { return; }
 		button.disabled = true;
-		post( {
+		progress.hidden = false;
+		var made = 0, errors = [];
+		var url = form.getAttribute( 'data-ajax' );
+		function report( message ) {
+			status.textContent = doneText.replace( '%1$d', made ).replace( '%2$d', total ) + ' ' + message;
+		}
+		window.rpPageQueue.post( url, {
 			action: 'rootspersona_setup_save',
 			_wpnonce: form.getAttribute( 'data-save-nonce' ),
 			persona_template: checked( 'persona_template' ),
@@ -45,37 +37,19 @@
 			living_unknown: checked( 'living_unknown' ),
 			living_age: ( form.querySelector( '[name="living_age"]' ) || {} ).value || ''
 		} ).then( function () {
-			if ( ! total ) {
-				window.location = form.getAttribute( 'data-next' );
-				return;
-			}
-			progress.hidden = false;
-			var made = 0;
-			var next = function () {
-				var chunk = people.splice( 0, 100 );
-				if ( ! chunk.length ) {
-					window.location = form.getAttribute( 'data-next' );
-					return;
-				}
-				post( {
-					action: 'rootspersona_add_pages',
-					_wpnonce: form.getAttribute( 'data-pages-nonce' ),
-					batch_id: form.getAttribute( 'data-batch' ),
-					persons: chunk
-				} ).then( function ( r ) {
-					if ( ! r || ! r.success ) {
-						throw new Error( r && r.data && r.data.message ? r.data.message : 'error' );
-					}
-					made += chunk.length;
+			return window.rpPageQueue.run( url, form.getAttribute( 'data-pages-nonce' ),
+				form.getAttribute( 'data-batch' ), people, function ( done, data ) {
+					if ( data.errors ) { errors.push( data.lines.join( ' ' ) ); }
+					made = done;
 					bar.style.width = Math.round( made / total * 100 ) + '%';
-					status.textContent = doneText.replace( '%1$d', made ).replace( '%2$d', total );
-					next();
-				} ).catch( function ( err ) {
-					status.textContent = err.message;
-					button.disabled = false;
-				} );
-			};
-			next();
+					report( '' );
+				}, report );
+		} ).then( function () {
+			if ( errors.length ) { throw new Error( errors.join( ' ' ) ); }
+			window.location = form.getAttribute( 'data-next' );
+		} ).catch( function ( err ) {
+			report( err.message + ' ' + window.rpQueueText.resume );
+			button.disabled = false;
 		} );
 	} );
 }() );

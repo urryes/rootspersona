@@ -234,6 +234,8 @@ Open the item in the WordPress Media Library and enable **Private material**. Ac
 
 = Next release =
 
+* The setup wizard and Add Uploaded Persons now create pages in smaller, adaptive batches. Temporary server errors trigger up to three retries. Submit again to resume after an interruption.
+
 * Fixed the suggestion form disappearing when an SEO plugin processes persona shortcodes before the page is displayed.
 
 = 5.0.0 =

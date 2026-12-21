@@ -843,15 +843,27 @@ if ( ! class_exists( 'Roots_Persona' ) ) {
          * @param array    $options  Plugin options.
          * @return array { lines: string[] (escaped HTML), created: int, errors: int }
          */
-        function create_persona_pages( $persons, $batch_id, $options ) {
+        function create_persona_pages( $persons, $batch_id, $options, $deadline = null ) {
+            $dao = Rootspersona_Dao_Factory::get_rp_indi_dao();
             $result = array(
+                'processed' => 0,
                 'lines'   => array(),
                 'created' => 0,
                 'errors'  => 0,
             );
             foreach ( $persons as $person_raw ) {
+                // Always attempt one person, even on a slow host.
+                if ( $deadline && $result['processed'] && microtime( true ) >= $deadline ) {
+                    break;
+                }
+                $result['processed']++;
                 $parts = explode( '|', $person_raw, 2 );
                 $p     = $parts[0];
+                // A gateway may have lost the response to a completed request.
+                $linked = $dao->get_page_id( $p, $batch_id );
+                if ( $linked && get_post_status( $linked ) && 'trash' !== get_post_status( $linked ) ) {
+                    continue;
+                }
                 $name  = isset( $parts[1] ) ? $parts[1] : '';
                 if ( '' === trim( $name ) ) {
                     $name = trim( preg_replace( '/\s+/u', ' ', (string) Rootspersona_Dao_Factory::get_rp_persona_dao()->get_fullname( $p, $batch_id ) ) );
@@ -869,12 +881,16 @@ if ( ! class_exists( 'Roots_Persona' ) ) {
                     $result['lines'][] = esc_html__( 'Error creating page for', 'rootspersona' ) . ' ' . esc_html( $p );
                 }
                 // phpcs:ignore Squiz.PHP.DiscouragedFunctions.Discouraged
-                set_time_limit( 60 );
+                if ( ! $deadline && function_exists( 'set_time_limit' ) ) {
+                    set_time_limit( 60 );
+                }
             }
             if ( $result['created'] > 0 ) {
                 delete_transient( Rootspersona_Persona_Helper::GUEST_PRIVATE_PAGES );
                 // Photos uploaded before these pages existed.
-                Rootspersona_Media_Import::apply_all( (int) $batch_id );
+                if ( ! $deadline ) {
+                    Rootspersona_Media_Import::apply_all( (int) $batch_id );
+                }
             }
             return $result;
         }
@@ -900,9 +916,29 @@ if ( ! class_exists( 'Roots_Persona' ) ) {
                 wp_send_json_error( array( 'message' => __( 'No people selected.', 'rootspersona' ) ) );
             }
 
-            $result = $this->create_persona_pages( $persons, $batch_id, get_option( 'rootspersona_plugin' ) );
-            // New pages: their people on the tree chart get links.
-            Rootspersona_Chart::relink( (int) $batch_id );
+            $mode = isset( $_POST['rp_mode'] ) ? sanitize_key( wp_unslash( $_POST['rp_mode'] ) ) : '';
+            $locked = Rootspersona_Db_Upgrade::take_unicode_lock();
+            if ( false === $locked ) {
+                wp_send_json_error( array( 'message' => __( 'Waiting for the active database operation.', 'rootspersona' ) ), 503 );
+            }
+            try {
+                if ( 'finish' === $mode ) {
+                    Rootspersona_Media_Import::apply_all( (int) $batch_id );
+                    Rootspersona_Chart::relink( (int) $batch_id );
+                    $result = array( 'finished' => true );
+                } else {
+                    // Older clients expect the entire selection in a single response.
+                    $deadline = 'step' === $mode ? microtime( true ) + 7 : null;
+                    $result = $this->create_persona_pages( $persons, $batch_id, get_option( 'rootspersona_plugin' ), $deadline );
+                    if ( ! $deadline ) {
+                        Rootspersona_Chart::relink( (int) $batch_id );
+                    }
+                }
+            } finally {
+                if ( $locked ) {
+                    Rootspersona_Db_Upgrade::release_unicode_lock();
+                }
+            }
             wp_send_json_success( $result );
         }
 
@@ -1578,11 +1614,12 @@ if ( ! class_exists( 'Roots_Persona' ) ) {
             $this->register_core_scripts();
             wp_enqueue_script( 'rootsUtilities' );
             // Add persons: Ctrl/Shift multi-select must account for list scroll (see js file).
+            Rootspersona_Wizard::register_queue();
             wp_register_script(
                 'rp-persons-add-multiselect',
                 plugins_url( 'js/rp-persons-add-multiselect.js', __FILE__ ),
-                array(),
-                $this->persona_version,
+                array( 'rp-page-queue' ),
+                (string) filemtime( __DIR__ . '/js/rp-persons-add-multiselect.js' ),
                 true
             );
             wp_localize_script(

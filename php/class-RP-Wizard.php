@@ -14,6 +14,19 @@ if ( ! defined( 'ABSPATH' ) ) {
  * the photo folder upload, the hub and search shortcodes.
  */
 class Rootspersona_Wizard {
+	public static function register_queue() {
+		if ( wp_script_is( 'rp-page-queue', 'registered' ) ) {
+			return;
+		}
+		wp_register_script( 'rp-page-queue', plugins_url( 'js/rp-page-queue.js', ROOTSPERSONA_PLUGIN_FILE ), array(), (string) filemtime( __DIR__ . '/../js/rp-page-queue.js' ), true );
+		wp_localize_script( 'rp-page-queue', 'rpQueueText', array(
+			'failed' => __( 'The server did not answer. Check the import log.', 'rootspersona' ),
+			/* translators: %d: seconds before retrying. */
+			'retry' => __( 'Retrying in %d seconds.', 'rootspersona' ),
+			'resume' => __( 'Submit again to resume. Linked pages will be skipped.', 'rootspersona' ),
+		) );
+	}
+
 
 	const PAGE     = 'rootspersona-setup';
 	const ACTION   = 'rootspersona_setup';
@@ -186,7 +199,8 @@ class Rootspersona_Wizard {
 		$living  = $o['privacy_living'] ?? 'Mbr';
 		$unknown = ( $o['living_unknown'] ?? 'living' ) === 'dead' ? 'dead' : 'living';
 		$next    = self::photos_waiting( $batch ) ? 'photos' : 'front';
-		wp_enqueue_script( 'rootspersona-wizard', plugins_url( 'js/rootspersona-wizard.js', ROOTSPERSONA_PLUGIN_FILE ), array(), (string) filemtime( plugin_dir_path( ROOTSPERSONA_PLUGIN_FILE ) . 'js/rootspersona-wizard.js' ), true );
+		self::register_queue();
+		wp_enqueue_script( 'rootspersona-wizard', plugins_url( 'js/rootspersona-wizard.js', ROOTSPERSONA_PLUGIN_FILE ), array( 'rp-page-queue' ), (string) filemtime( plugin_dir_path( ROOTSPERSONA_PLUGIN_FILE ) . 'js/rootspersona-wizard.js' ), true );
 
 		echo '<h2>' . esc_html__( 'Step 2. Pages and privacy', 'rootspersona' ) . '</h2>'
 			. '<p>' . esc_html( sprintf( /* translators: 1: people in the tree, 2: people without a page */ __( 'Every person gets a page of their own on your site. The tree has %1$s people; %2$s of them have no page yet.', 'rootspersona' ), number_format_i18n( $all ), number_format_i18n( count( $missing ) ) ) ) . '</p>'
