@@ -234,6 +234,7 @@ Open the item in the WordPress Media Library and enable **Private material**. Ac
 
 = Next release =
 
+* The classic descendant chart opens with three generations. Expand individual branches or use Show full chart for up to ten generations, including without JavaScript.
 * The classic descendant chart loads relatives in batches and stops circular family links without hiding shared descendants on other branches.
 
 * The setup wizard and Add Uploaded Persons now create pages in smaller, adaptive batches. Temporary server errors trigger up to three retries. Submit again to resume after an interruption.

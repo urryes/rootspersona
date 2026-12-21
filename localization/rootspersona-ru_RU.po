@@ -6248,3 +6248,15 @@ msgstr "Вернуть пару"
 #: php/class-RP-Tree-Check.php
 msgid "Not the same person"
 msgstr "Это разные люди"
+
+msgid "Show next generations"
+msgstr "Показать следующие поколения"
+
+msgid "Show full chart"
+msgstr "Показать всю схему"
+
+msgid "Loading descendants…"
+msgstr "Загрузка потомков…"
+
+msgid "The branch could not be loaded. Try again or open the full chart."
+msgstr "Не удалось загрузить ветвь. Попробуйте ещё раз или откройте всю схему."

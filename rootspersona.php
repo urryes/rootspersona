@@ -457,6 +457,9 @@ if ( ! class_exists( 'Roots_Persona' ) ) {
                     // Edit links once per page: with the last part, or with the whole page.
                     $edit_links = in_array( $part, array( 'all', 'family', 'rest' ), true );
                     if ( 'classic' === $template ) {
+                        if ( ! is_admin() && ! is_feed() && is_singular() && empty( $options['hide_descendancy'] ) && get_permalink( get_queried_object_id() ) ) {
+                            $options['rp_branch'] = Rootspersona_Descendancy_Panel_Creator::requested_branch();
+                        }
                         $persona = $factory->get_with_options( $persona_id, $batch_id, $options );
                         $block   = $builder->build( $persona, $options, Rootspersona_Persona_Helper::get_page_id(), $part );
                     } else {

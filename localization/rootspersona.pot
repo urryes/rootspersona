@@ -5836,3 +5836,15 @@ msgstr ""
 #: php/class-RP-Tree-Check.php
 msgid "Not the same person"
 msgstr ""
+
+msgid "Show next generations"
+msgstr ""
+
+msgid "Show full chart"
+msgstr ""
+
+msgid "Loading descendants…"
+msgstr ""
+
+msgid "The branch could not be loaded. Try again or open the full chart."
+msgstr ""

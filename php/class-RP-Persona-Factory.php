@@ -370,6 +370,10 @@ class Rootspersona_Persona_Factory
                     }
                     $children = $this->get_children($family['fams'], $batch_id, $options, $dao);
                     $person->marriages[$index]['children'] = $children;
+                    // The next row is loaded only to check whether a visible child exists.
+                    if (Rootspersona_Descendancy_Panel_Creator::collapsed($options, $level, $person, $family)) {
+                        continue;
+                    }
                     foreach ($children as $child) {
                         if (!empty($child->id) && $child->full_name !== 'Private' && !isset($seen[$child->id])) {
                             $next[$child->id] = $child;

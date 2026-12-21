@@ -7,6 +7,32 @@ if ( ! defined( 'ABSPATH' ) ) {
 class Rootspersona_Descendancy_Panel_Creator
 {
     const MAX_LEVEL = 10;
+    const STEP = 3;
+
+    // Keys select branches within the normal permission-checked tree, never arbitrary people.
+    public static function requested_branch()
+    {
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only display preference.
+        $value = isset($_GET['rp_branch']) && is_string($_GET['rp_branch']) ? sanitize_text_field(wp_unslash($_GET['rp_branch'])) : '';
+        if ('all' === $value) {
+            return null;
+        }
+        return preg_match('/^[a-f0-9]{20}(?:[.][a-f0-9]{20}){0,2}$/D', $value) ? explode('.', $value) : array();
+    }
+
+    private static function branch_key($person, $family)
+    {
+        return substr(hash('sha256', wp_json_encode(array((string) $person->batch_id, (string) $person->id, (string) $family['fams']))), 0, 20);
+    }
+
+    public static function collapsed($options, $level, $person, $family)
+    {
+        if (!isset($options['rp_branch']) || $level % self::STEP !== 0 || $level >= self::MAX_LEVEL) {
+            return false;
+        }
+        $index = intdiv($level, self::STEP) - 1;
+        return ($options['rp_branch'][$index] ?? '') !== self::branch_key($person, $family);
+    }
 
     /**
      *
@@ -17,11 +43,24 @@ class Rootspersona_Descendancy_Panel_Creator
     public static function create($persona, $options)
     {
 
+        if (isset($options['rp_branch'])) {
+            $options['rp_url'] = get_permalink(get_queried_object_id());
+        }
+        $body = self::build_level($persona, $options, 1);
+        $tools = '';
+        if (false !== strpos($body, 'class="rp-branch-more"')) {
+            wp_enqueue_script('rp-descendants', plugins_url('js/rp-descendants.js', ROOTSPERSONA_PLUGIN_FILE), array(), (string) filemtime(ROOTSPERSONA_PLUGIN_DIR . 'js/rp-descendants.js'), true);
+            wp_localize_script('rp-descendants', 'rpDescendants', array(
+                'loading' => __('Loading descendants…', 'rootspersona'),
+                'failed' => __('The branch could not be loaded. Try again or open the full chart.', 'rootspersona'),
+            ));
+            $tools = '<p><a class="rp-descendants-all" rel="nofollow" href="' . esc_url(add_query_arg('rp_branch', 'all', $options['rp_url'])) . '#rp-descendants">'
+                . esc_html__('Show full chart', 'rootspersona') . '</a></p>';
+        }
         $block = '<section class="rp_truncate">'
             . Rootspersona_Persona_Helper::get_banner($options, __('Descendancy Chart', 'rootspersona'))
-            . '<div class="rp_descendants" style="padding:10px 4px;">'
-            . Rootspersona_Descendancy_Panel_Creator::build_level($persona, $options, 1)
-            . '</div></section>';
+            . '<div class="rp_descendants" style="padding:10px 4px;"' . (array_key_exists('rp_branch', $options) && null === $options['rp_branch'] ? ' id="rp-descendants"' : '') . '>'
+            . $tools . $body . '</div></section>';
         return $block;
     }
 
@@ -122,13 +161,29 @@ class Rootspersona_Descendancy_Panel_Creator
 
             $block .= '</div>';
             if ($lvl < self::MAX_LEVEL && !empty($marriage['children'])) {
-                $cnt2 = isset($marriage['children'])?count($marriage['children']):0;
-                // recurse children
-                for ($idx2 = 0; $idx2 < $cnt2; $idx2++) {
-                    $child = $marriage['children'][$idx2];
-                    if ($child->full_name != 'Private')
-                        $block .= Rootspersona_Descendancy_Panel_Creator::build_level($child, $options, $lvl + 1, $path);
+                $boundary = isset($options['rp_branch']) && 0 === $lvl % self::STEP;
+                $collapsed = self::collapsed($options, $lvl, $persona, $marriage);
+                $children = '';
+                foreach ($marriage['children'] as $child) {
+                    if ($child->full_name === 'Private' || isset($path[$child->id]) || ($collapsed && empty($child->id))) {
+                        continue;
+                    }
+                    if ($collapsed) {
+                        $keys = array_slice($options['rp_branch'], 0, intdiv($lvl, self::STEP) - 1);
+                        $keys[] = self::branch_key($persona, $marriage);
+                        $url = add_query_arg('rp_branch', implode('.', $keys), $options['rp_url']);
+                        $children = '<a class="rp-branch-more" rel="nofollow" style="display:inline-block;margin:0.35em 0 0.6em;padding-left:' . (int) ($lvl * 2) . 'em" href="'
+                            . esc_url($url) . '#rp-branch-' . esc_attr(end($keys)) . '">'
+                            . esc_html__('Show next generations', 'rootspersona') . '</a>';
+                        break;
+                    }
+                    $children .= self::build_level($child, $options, $lvl + 1, $path);
                 }
+                if ($boundary && '' !== $children) {
+                    $key = self::branch_key($persona, $marriage);
+                    $children = '<div class="rp-branch" id="rp-branch-' . esc_attr($key) . '">' . $children . '</div>';
+                }
+                $block .= $children;
             }
         }
         return $block;
