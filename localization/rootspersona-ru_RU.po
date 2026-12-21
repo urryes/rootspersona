@@ -6282,3 +6282,9 @@ msgstr "Повторная попытка через %d сек."
 
 msgid "Submit again to resume. Linked pages will be skipped."
 msgstr "Для продолжения нажмите кнопку ещё раз. Уже привязанные страницы будут пропущены."
+
+msgid "To edit profiles in Elementor, enable Person profiles under Post Types in Elementor settings."
+msgstr "Чтобы редактировать карточки в Elementor, откройте настройки Elementor и отметьте «Персоны» в разделе «Типы записей»."
+
+msgid "To edit profiles in SiteOrigin, enable Person profiles under Settings > Page Builder > Post Types."
+msgstr "Чтобы редактировать карточки в SiteOrigin, откройте «Настройки» → Page Builder → «Типы записей» и отметьте «Персоны»."

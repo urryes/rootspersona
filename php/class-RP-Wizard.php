@@ -190,6 +190,19 @@ class Rootspersona_Wizard {
 		}
 	}
 
+	private static function builder_hints() {
+		if ( ! Rootspersona_Persona_Type::enabled() ) {
+			return;
+		}
+		$type = Rootspersona_Persona_Type::TYPE;
+		if ( defined( 'ELEMENTOR_VERSION' ) && ! post_type_supports( $type, 'elementor' ) ) {
+			echo '<p data-rp-builder-hint>' . esc_html__( 'To edit profiles in Elementor, enable Person profiles under Post Types in Elementor settings.', 'rootspersona' ) . '</p>';
+		}
+		if ( function_exists( 'siteorigin_panels_setting' ) && ! in_array( $type, (array) siteorigin_panels_setting( 'post-types' ), true ) ) {
+			echo '<p data-rp-builder-hint>' . esc_html__( 'To edit profiles in SiteOrigin, enable Person profiles under Settings > Page Builder > Post Types.', 'rootspersona' ) . '</p>';
+		}
+	}
+
 	private static function step_pages( $batch ) {
 		$o       = get_option( 'rootspersona_plugin' );
 		$o       = is_array( $o ) ? $o : array();
@@ -216,10 +229,11 @@ class Rootspersona_Wizard {
 
 		if ( 'new' === get_option( Rootspersona_Persona_Type::MODE ) ) {
 			echo '<fieldset><legend>' . esc_html__( 'Where to store people', 'rootspersona' ) . '</legend>'
-				. '<label><input type="radio" name="rp_storage" value="rp_persona" checked> ' . esc_html__( 'People — separate from WordPress Pages (recommended)', 'rootspersona' ) . '</label><br>'
+				. '<label><input type="radio" name="rp_storage" value="rp_persona" checked> ' . esc_html__( 'People â€” separate from WordPress Pages (recommended)', 'rootspersona' ) . '</label><br>'
 				. '<label><input type="radio" name="rp_storage" value="page"> ' . esc_html__( 'WordPress Pages (classic)', 'rootspersona' ) . '</label>'
 				. '<p>' . esc_html__( 'This choice applies to all trees on this site and is locked when you continue.', 'rootspersona' ) . '</p></fieldset>';
 		}
+		self::builder_hints();
 		echo '<h3>' . esc_html__( 'Layout of the pages', 'rootspersona' ) . '</h3><div class="rp-wizard__layouts">';
 		$about = array(
 			'classic'   => __( 'Panels with the facts, the family and a small tree of ancestors.', 'rootspersona' ),
@@ -317,6 +331,7 @@ class Rootspersona_Wizard {
 	}
 
 	private static function step_done( $batch ) {
+		self::builder_hints();
 		update_option( self::DONE, 1, false );
 		$hub    = self::page_with( 'rootspersona_hub' );
 		$search = self::page_with( 'rootspersona_search_results' );

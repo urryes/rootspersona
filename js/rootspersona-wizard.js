@@ -8,6 +8,14 @@
 	if ( ! form ) {
 		return;
 	}
+	function toggleHints() {
+		var classic = form.querySelector( '[name="rp_storage"][value="page"]:checked' );
+		form.querySelectorAll( '[data-rp-builder-hint]' ).forEach( function ( hint ) {
+			hint.hidden = !! classic;
+		} );
+	}
+	form.addEventListener( 'change', toggleHints );
+	toggleHints();
 	form.addEventListener( 'submit', function ( e ) {
 		e.preventDefault();
 		var button   = form.querySelector( 'button[type="submit"]' );

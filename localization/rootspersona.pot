@@ -5870,3 +5870,9 @@ msgstr ""
 
 msgid "Submit again to resume. Linked pages will be skipped."
 msgstr ""
+
+msgid "To edit profiles in Elementor, enable Person profiles under Post Types in Elementor settings."
+msgstr ""
+
+msgid "To edit profiles in SiteOrigin, enable Person profiles under Settings > Page Builder > Post Types."
+msgstr ""
