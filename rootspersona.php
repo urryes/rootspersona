@@ -286,6 +286,7 @@ require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Hub.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Chart.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Chart-Auto.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Persona-Type.php';
+require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Persona-Migration.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Wizard.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Sound.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Suggest.php';
@@ -853,6 +854,15 @@ if ( ! class_exists( 'Roots_Persona' ) ) {
          * @return array { lines: string[] (escaped HTML), created: int, errors: int }
          */
         function create_persona_pages( $persons, $batch_id, $options, $deadline = null ) {
+            $migration = get_option( Rootspersona_Persona_Migration::JOURNAL );
+            if ( $migration && 'complete' !== $migration['state'] ) {
+                return array(
+                    'processed' => count( $persons ),
+                    'created' => 0,
+                    'errors' => count( $persons ),
+                    'lines' => array( esc_html__( 'Finish or roll back the profile migration before creating more profiles.', 'rootspersona' ) ),
+                );
+            }
             $dao = Rootspersona_Dao_Factory::get_rp_indi_dao();
             $result = array(
                 'processed' => 0,
@@ -1939,6 +1949,8 @@ if ( ! class_exists( 'Roots_Persona' ) ) {
                         echo Rootspersona_Media_Import::render_page(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped while built.
                     } elseif ( $page === 'export' ) {
                         echo Rootspersona_Gedcom_Export::render_page(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped while built.
+                    } elseif ( $page === 'migrate-personas' ) {
+                        Rootspersona_Persona_Migration::render();
                     } elseif ( $page === 'checktree' ) {
                         Rootspersona_Tree_Check::render();
                     } elseif ( $page === 'chartdraw' ) {
@@ -1971,6 +1983,9 @@ if ( ! class_exists( 'Roots_Persona' ) ) {
 
                     $builder = new Rootspersona_Tools_Page_Builder();
                     echo wp_kses( $builder->build( $options, $batch_ids ), $this->get_admin_tools_form_allowed_html() );
+                    if ( ! is_multisite() && ( 'page' === Rootspersona_Persona_Type::storage( $options ) || get_option( Rootspersona_Persona_Migration::JOURNAL ) ) ) {
+                        echo '<p><a class="button" href="' . esc_url( admin_url( 'tools.php?page=rootsPersona_tools&rootspage=migrate-personas' ) ) . '">' . esc_html__( 'Migrate person profiles', 'rootspersona' ) . '</a></p>';
+                    }
                 }
             } catch ( Exception $e ) {
                 $msg = $e->getMessage();

@@ -5888,3 +5888,48 @@ msgstr ""
 
 msgid "The branch could not be loaded. Try again or open the full chart."
 msgstr ""
+
+msgid "Migrate person profiles"
+msgstr ""
+
+msgid ""
+"Back up the site before converting linked persona pages. Continue in batches"
+" until the operation completes."
+msgstr ""
+
+msgid "Profile migration is available on single-site installations."
+msgstr ""
+
+msgid "Another migration process is running."
+msgstr ""
+
+msgid "Confirm that you have a backup before proceeding."
+msgstr ""
+
+msgid "Ready to migrate"
+msgstr ""
+
+msgid "Migration in progress"
+msgstr ""
+
+msgid "Migration complete"
+msgstr ""
+
+msgid "Rollback in progress"
+msgstr ""
+
+msgid "Rollback complete"
+msgstr ""
+
+msgid "I have a backup of this site."
+msgstr ""
+
+msgid "Migrate next batch"
+msgstr ""
+
+msgid "Roll back next batch"
+msgstr ""
+
+msgid ""
+"Finish or roll back the profile migration before creating more profiles."
+msgstr ""

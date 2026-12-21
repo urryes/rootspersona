@@ -6300,3 +6300,50 @@ msgstr "Загрузка потомков…"
 
 msgid "The branch could not be loaded. Try again or open the full chart."
 msgstr "Не удалось загрузить ветвь. Попробуйте ещё раз или откройте всю схему."
+
+msgid "Migrate person profiles"
+msgstr "Перенос страниц персон"
+
+msgid ""
+"Back up the site before converting linked persona pages. Continue in batches"
+" until the operation completes."
+msgstr ""
+"Перед переносом страниц персон сделайте резервную копию сайта. Обрабатывайте"
+" партии до завершения операции."
+
+msgid "Profile migration is available on single-site installations."
+msgstr "Перенос профилей доступен для одиночных установок WordPress."
+
+msgid "Another migration process is running."
+msgstr "Уже выполняется другая операция переноса."
+
+msgid "Confirm that you have a backup before proceeding."
+msgstr "Прежде чем продолжить, подтвердите наличие резервной копии."
+
+msgid "Ready to migrate"
+msgstr "Всё готово к переносу"
+
+msgid "Migration in progress"
+msgstr "Выполняется перенос"
+
+msgid "Migration complete"
+msgstr "Перенос завершён"
+
+msgid "Rollback in progress"
+msgstr "Выполняется откат"
+
+msgid "Rollback complete"
+msgstr "Откат завершён"
+
+msgid "I have a backup of this site."
+msgstr "У меня есть резервная копия сайта."
+
+msgid "Migrate next batch"
+msgstr "Перенести следующую партию"
+
+msgid "Roll back next batch"
+msgstr "Вернуть следующую партию"
+
+msgid ""
+"Finish or roll back the profile migration before creating more profiles."
+msgstr "Завершите или отмените перенос перед созданием новых страниц персон."

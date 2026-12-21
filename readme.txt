@@ -238,6 +238,8 @@ Open the item in the WordPress Media Library and enable **Private material**. Ac
 
 = Next release =
 
+* Existing single-site trees stored as Pages can opt into person profiles from RootsPersona Tools. Back up the site, then run batches until complete. Existing links remain usable. Rollback restores the original page hierarchy and slugs. Complete the migration or rollback before creating more persona pages.
+
 * On new single-site installations, choose a separate Person profiles menu or classic Pages during setup. Existing trees keep their current storage and URLs.
 * The classic descendant chart opens with three generations. Expand individual branches or use Show full chart for up to ten generations, including without JavaScript.
 * The classic descendant chart loads relatives in batches and stops circular family links without hiding shared descendants on other branches.

@@ -43,7 +43,7 @@ class Rootspersona_Persona_Type {
 	}
 
 	public static function register() {
-		if ( ! self::enabled() || post_type_exists( self::TYPE ) ) {
+		if ( ( ! self::enabled() && ! get_option( Rootspersona_Persona_Migration::JOURNAL ) ) || post_type_exists( self::TYPE ) ) {
 			return;
 		}
 		register_post_type( self::TYPE, array(
