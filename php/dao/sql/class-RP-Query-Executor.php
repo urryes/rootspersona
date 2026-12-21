@@ -7,6 +7,60 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 class Rootspersona_Query_Executor
 {
+    private const FAMILY_CACHE_GROUP = 'rootspersona_family_rows';
+    private static $skip_family_cache = false;
+
+    /** Cache relationship rows only. Persona details and permissions are resolved live. */
+    public static function family_rows($sql_query)
+    {
+        if (self::$skip_family_cache || !wp_using_ext_object_cache()) {
+            return self::execute($sql_query);
+        }
+
+        $revision = wp_cache_get('revision', self::FAMILY_CACHE_GROUP);
+        if (false === $revision) {
+            $revision = wp_generate_uuid4();
+            wp_cache_add('revision', $revision, self::FAMILY_CACHE_GROUP);
+            $revision = wp_cache_get('revision', self::FAMILY_CACHE_GROUP);
+            if (false === $revision) {
+                return self::execute($sql_query);
+            }
+        }
+
+        $key = hash('sha256', $revision . $sql_query->get_query());
+        $rows = wp_cache_get($key, self::FAMILY_CACHE_GROUP);
+        if (is_array($rows)) {
+            return $rows;
+        }
+        $rows = self::execute($sql_query);
+        wp_cache_set($key, $rows, self::FAMILY_CACHE_GROUP, 10 * MINUTE_IN_SECONDS);
+        return $rows;
+    }
+
+    /** Watch direct wpdb writes as well as writes through the DAO. */
+    public static function observe_family_write($sql)
+    {
+        global $wpdb;
+        if (preg_match('/^\s*(?:START\s+TRANSACTION|BEGIN)\b/i', $sql)) {
+            self::$skip_family_cache = true;
+        }
+        $table = preg_quote($wpdb->prefix . 'rootspersona_fam', '/');
+        if (preg_match('/^\s*(?:INSERT|REPLACE|UPDATE|DELETE|TRUNCATE|DROP|ALTER)\b.*?[` ]' . $table . '(?:_child)?[`\s(;,]/is', $sql)) {
+            self::$skip_family_cache = true;
+            if (false === has_action('shutdown', array(__CLASS__, 'invalidate_family_cache'))) {
+                self::invalidate_family_cache();
+                // Invalidate again after autocommit writes or the enclosing import transaction.
+                add_action('shutdown', array(__CLASS__, 'invalidate_family_cache'), PHP_INT_MAX);
+            }
+        }
+        return $sql;
+    }
+
+    public static function invalidate_family_cache()
+    {
+        wp_cache_delete('revision', self::FAMILY_CACHE_GROUP);
+    }
+
     /**
      * @var resource
      */

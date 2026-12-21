@@ -245,6 +245,11 @@ add_action(
 );
 
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/dao/dao/class-RP-DAO-Factory.php';
+
+if ( wp_using_ext_object_cache() ) {
+	add_filter( 'query', array( 'Rootspersona_Query_Executor', 'observe_family_write' ) );
+}
+
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Batch-Removal.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Names.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Persona-Helper.php';

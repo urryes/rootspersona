@@ -788,14 +788,14 @@ class Rootspersona_Persona_Mysql_Dao extends Rootspersona_Mysql_DAO
     private $generationEvents = array();
     private $generationChildren = array();
 
-    private function group_query($sql, $ids, $batch)
+    private function group_query($sql, $ids, $batch, $cache_family_rows = false)
     {
         $query = new Rootspersona_Sql_Query($sql);
         foreach ($ids as $id) {
             $query->set($id);
         }
         $query->set_number($batch);
-        return Rootspersona_Query_Executor::execute($query);
+        return $cache_family_rows ? Rootspersona_Query_Executor::family_rows($query) : Rootspersona_Query_Executor::execute($query);
     }
 
     /** Fetch the next frontier without following unrelated branches. */
@@ -818,7 +818,7 @@ class Rootspersona_Persona_Mysql_Dao extends Rootspersona_Mysql_DAO
                 $query->set_number($batch);
             }
             $wanted = array_fill_keys($group, true);
-            foreach (Rootspersona_Query_Executor::execute($query) as $row) {
+            foreach (Rootspersona_Query_Executor::family_rows($query) as $row) {
                 $families[$row['id']] = true;
                 foreach (array(1, 2) as $side) {
                     $id = $row['s' . $side];
@@ -843,7 +843,7 @@ class Rootspersona_Persona_Mysql_Dao extends Rootspersona_Mysql_DAO
             }
             if ($with_children) {
                 $sql = "SELECT fam_id, child_id FROM rootspersona_fam_child WHERE fam_id IN ($marks) AND fam_batch_id = ?";
-                foreach ($this->group_query($sql, $group, $batch) as $row) {
+                foreach ($this->group_query($sql, $group, $batch, true) as $row) {
                     $this->generationChildren[$row['fam_id']][] = $row['child_id'];
                     $people[$row['child_id']] = true;
                 }
