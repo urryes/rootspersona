@@ -704,35 +704,7 @@ class Rootspersona_Persona_Mysql_Dao extends Rootspersona_Mysql_DAO
         ) {
             $persona = &self::$_pcache[$batch_id][$id];
         } else {
-            $sql1 = "SELECT ri.id AS id, ri.batch_id AS batch_id,"
-                . "IFNULL(rio.privacy_code,'Def') AS privacy"
-    /** Modified by AMSmith to remove duplicate suffix
-        . ",CONCAT_WS(' ', (trim(replace(rnp.personal_name,'/',' '))), NULLIF(rnp.suffix,'')) AS full_name"
-        **/
-                . ",trim(replace(replace(rnp.personal_name,'/',' '),'  ',' ')) AS full_name"
-                . ",rnp.prefix AS prefix"
-                . ",rnp.surname AS surname"
-                . ",rnp.given AS given"
-                . ",rnp.nickname AS nickname"
-                . ",rnp.surname_prefix AS surname_prefix"
-                . ",rnp.suffix AS suffix"
-                . ",ri.gender AS gender"
-                . ",rf.spouse1 AS father"
-                . ",rf.spouse2 AS mother"
-                . ",rfc.fam_id AS famc"
-                . ",rif.pedigree AS pedigree"
-                . ",ri.wp_page_id AS page"
-                . " FROM rootspersona_indi ri"
-                . " LEFT OUTER JOIN rootspersona_indi_option rio ON rio.indi_id = ri.id AND rio.indi_batch_id = ri.batch_id"
-                . " JOIN rootspersona_indi_name rip ON ri.id = rip.indi_id AND ri.batch_id = rip.indi_batch_id AND rip.seq_nbr = 1"
-                . " JOIN rootspersona_name_personal rnp ON rip.name_id = rnp.id"
-                . " LEFT OUTER JOIN rootspersona_fam_child rfc ON ri.id = rfc.child_id AND ri.batch_id = rfc.indi_batch_id"
-                . " LEFT OUTER JOIN rootspersona_fam rf ON rfc.fam_id = rf.id AND rfc.fam_batch_id = rf.batch_id"
-                . " LEFT OUTER JOIN rootspersona_indi_fam rif ON rif.indi_id = ri.id AND rif.indi_batch_id = ri.batch_id"
-                . " AND rif.fam_id = rfc.fam_id AND rif.fam_batch_id = rfc.fam_batch_id AND rif.link_type = 'C'"
-                . " WHERE ri.id = ? AND ri.batch_id = ? "
-                . " AND IFNULL(rio.privacy_code,'Def') != '"
-                . Rootspersona_Persona_Helper::EXC . "'";
+            $sql1 = $this->persona_sql('?');
             $sql_query = new Rootspersona_Sql_Query($sql1);
             $sql_query->set($id);
             $sql_query->set_number($batch_id);
@@ -743,29 +715,7 @@ class Rootspersona_Persona_Mysql_Dao extends Rootspersona_Mysql_DAO
                 $persona = Rootspersona_Persona_Helper::get_unknown();
             } else {
                 $rows = $this->get_birth_and_death_dates($batch_id, $id);
-                if (is_array($rows) && count($rows) > 0) {
-                    foreach ($rows as $r) {
-                        $t = isset($r['event_type']) ? (string) $r['event_type'] : '';
-                        $dt = isset($r['event_date']) ? (string) $r['event_date'] : '';
-                        $pl = isset($r['place']) ? (string) $r['place'] : '';
-                        $ut = strtoupper($t);
-                        if ($persona->birth_date === null || $persona->birth_date === '') {
-                            if (strpos($ut, 'BIRT') === 0 || strpos($ut, 'BIRTH') === 0) {
-                                $persona->birth_date  = $dt;
-                                $persona->birth_place = $pl !== '' ? $pl : null;
-                            }
-                        }
-                        if ($persona->death_date === null || $persona->death_date === '') {
-                            if (strpos($ut, 'DEAT') === 0 || strpos($ut, 'DEATH') === 0) {
-                                $persona->death_date  = $dt;
-                                $persona->death_place = $pl !== '' ? $pl : null;
-                            }
-                        }
-                        if (!empty($persona->birth_date) && !empty($persona->death_date)) {
-                            break;
-                        }
-                    }
-                }
+                $this->apply_dates($persona, $rows);
             }
             if (!isset(self::$_pcache[$batch_id])) {
                 self::$_pcache[$batch_id] = array();
@@ -774,6 +724,171 @@ class Rootspersona_Persona_Mysql_Dao extends Rootspersona_Mysql_DAO
             $persona = &self::$_pcache[$batch_id][$id];
         }
         return $persona;
+    }
+
+    private function persona_sql($marks)
+    {
+        return "SELECT ri.id AS id, ri.batch_id AS batch_id,"
+            . "IFNULL(rio.privacy_code,'Def') AS privacy"
+            . ",trim(replace(replace(rnp.personal_name,'/',' '),'  ',' ')) AS full_name"
+            . ",rnp.prefix AS prefix"
+            . ",rnp.surname AS surname"
+            . ",rnp.given AS given"
+            . ",rnp.nickname AS nickname"
+            . ",rnp.surname_prefix AS surname_prefix"
+            . ",rnp.suffix AS suffix"
+            . ",ri.gender AS gender"
+            . ",rf.spouse1 AS father"
+            . ",rf.spouse2 AS mother"
+            . ",rfc.fam_id AS famc"
+            . ",rif.pedigree AS pedigree"
+            . ",ri.wp_page_id AS page"
+            . " FROM rootspersona_indi ri"
+            . " LEFT OUTER JOIN rootspersona_indi_option rio ON rio.indi_id = ri.id AND rio.indi_batch_id = ri.batch_id"
+            . " JOIN rootspersona_indi_name rip ON ri.id = rip.indi_id AND ri.batch_id = rip.indi_batch_id AND rip.seq_nbr = 1"
+            . " JOIN rootspersona_name_personal rnp ON rip.name_id = rnp.id"
+            . " LEFT OUTER JOIN rootspersona_fam_child rfc ON ri.id = rfc.child_id AND ri.batch_id = rfc.indi_batch_id"
+            . " LEFT OUTER JOIN rootspersona_fam rf ON rfc.fam_id = rf.id AND rfc.fam_batch_id = rf.batch_id"
+            . " LEFT OUTER JOIN rootspersona_indi_fam rif ON rif.indi_id = ri.id AND rif.indi_batch_id = ri.batch_id"
+            . " AND rif.fam_id = rfc.fam_id AND rif.fam_batch_id = rfc.fam_batch_id AND rif.link_type = 'C'"
+            . " WHERE ri.id IN ($marks) AND ri.batch_id = ? "
+            . " AND IFNULL(rio.privacy_code,'Def') != '"
+            . Rootspersona_Persona_Helper::EXC . "'";
+    }
+
+    private function apply_dates($persona, $rows)
+    {
+        if (is_array($rows) && count($rows) > 0) {
+            foreach ($rows as $r) {
+                $t = isset($r['event_type']) ? (string) $r['event_type'] : '';
+                $dt = isset($r['event_date']) ? (string) $r['event_date'] : '';
+                $pl = isset($r['place']) ? (string) $r['place'] : '';
+                $ut = strtoupper($t);
+                if ($persona->birth_date === null || $persona->birth_date === '') {
+                    if (strpos($ut, 'BIRT') === 0 || strpos($ut, 'BIRTH') === 0) {
+                        $persona->birth_date  = $dt;
+                        $persona->birth_place = $pl !== '' ? $pl : null;
+                    }
+                }
+                if ($persona->death_date === null || $persona->death_date === '') {
+                    if (strpos($ut, 'DEAT') === 0 || strpos($ut, 'DEATH') === 0) {
+                        $persona->death_date  = $dt;
+                        $persona->death_place = $pl !== '' ? $pl : null;
+                    }
+                }
+                if (!empty($persona->birth_date) && !empty($persona->death_date)) {
+                    break;
+                }
+            }
+        }
+    }
+
+    // One instance per generation. Never share raw family data between trees.
+    private $generationFamilies = array();
+    private $generationEvents = array();
+    private $generationChildren = array();
+
+    private function group_query($sql, $ids, $batch)
+    {
+        $query = new Rootspersona_Sql_Query($sql);
+        foreach ($ids as $id) {
+            $query->set($id);
+        }
+        $query->set_number($batch);
+        return Rootspersona_Query_Executor::execute($query);
+    }
+
+    /** Fetch the next frontier without following unrelated branches. */
+    public function prepare_generation($ids, $batch, $with_children)
+    {
+        $this->generationFamilies = $this->generationEvents = $this->generationChildren = array();
+        $families = array();
+        $people = array();
+        foreach (array_chunk($ids, 200) as $group) {
+            $marks = implode(',', array_fill(0, count($group), '?'));
+            $sql = "SELECT id, spouse1 AS s1, spouse2 AS s2, indi_batch_id_1 AS b1, indi_batch_id_2 AS b2
+                    FROM rootspersona_fam WHERE (spouse1 IN ($marks) AND indi_batch_id_1 = ?)
+                    OR (spouse2 IN ($marks) AND indi_batch_id_2 = ?)";
+            $query = new Rootspersona_Sql_Query($sql);
+            for ($i = 0; $i < 2; $i++) {
+                foreach ($group as $id) {
+                    $query->set($id);
+                    $this->generationFamilies[$id] = array();
+                }
+                $query->set_number($batch);
+            }
+            $wanted = array_fill_keys($group, true);
+            foreach (Rootspersona_Query_Executor::execute($query) as $row) {
+                $families[$row['id']] = true;
+                foreach (array(1, 2) as $side) {
+                    $id = $row['s' . $side];
+                    if (isset($wanted[$id]) && $row['b' . $side] == $batch) {
+                        $this->generationFamilies[$id][$row['id']] = $row;
+                        $people[$row['s' . (3 - $side)]] = true;
+                    }
+                }
+            }
+        }
+        foreach (array_chunk(array_keys($families), 200) as $group) {
+            $marks = implode(',', array_fill(0, count($group), '?'));
+            foreach ($group as $id) {
+                $this->generationEvents[$id] = array();
+                $this->generationChildren[$id] = array();
+            }
+            $sql = "SELECT fe.fam_id, e.event_type, e.event_date, e.place, e.place_lat, e.place_long
+                    FROM rootspersona_fam_event fe JOIN rootspersona_event_detail e ON e.id = fe.event_id
+                    WHERE fe.fam_id IN ($marks) AND fe.fam_batch_id = ?";
+            foreach ($this->group_query($sql, $group, $batch) as $row) {
+                $this->generationEvents[$row['fam_id']][] = $row;
+            }
+            if ($with_children) {
+                $sql = "SELECT fam_id, child_id FROM rootspersona_fam_child WHERE fam_id IN ($marks) AND fam_batch_id = ?";
+                foreach ($this->group_query($sql, $group, $batch) as $row) {
+                    $this->generationChildren[$row['fam_id']][] = $row['child_id'];
+                    $people[$row['child_id']] = true;
+                }
+            }
+        }
+        $this->prime_people(array_keys($people), $batch);
+    }
+
+    private function prime_people($ids, $batch)
+    {
+        $ids = array_diff(array_filter($ids), array_keys(self::$_pcache[$batch] ?? array()));
+        foreach (array_chunk($ids, 200) as $group) {
+            $marks = implode(',', array_fill(0, count($group), '?'));
+            $sql = "SELECT ie.indi_id, e.event_type, e.event_date, e.place
+                    FROM rootspersona_indi_event ie JOIN rootspersona_event_detail e ON e.id = ie.event_id
+                    WHERE ie.indi_id IN ($marks) AND ie.indi_batch_id = ?
+                    AND (UPPER(e.event_type) LIKE 'BIRT%' OR UPPER(e.event_type) LIKE 'DEAT%'
+                         OR UPPER(e.event_type) LIKE 'BURI%' OR UPPER(e.event_type) LIKE 'CREM%'
+                         OR UPPER(e.event_type) LIKE 'PROB%')
+                    ORDER BY e.event_type, e.event_date";
+            $dates = array();
+            $deaths = array();
+            foreach ($this->group_query($sql, $group, $batch) as $event) {
+                $id = $event['indi_id'];
+                if (Rootspersona_Persona_Helper::is_death_event($event['event_type'])) {
+                    $deaths[$id] = true;
+                }
+                if (preg_match('/^(BIRT|DEAT)/i', $event['event_type'])) {
+                    $dates[$id][] = $event;
+                }
+            }
+            foreach ($this->group_query($this->persona_sql($marks), $group, $batch) as $row) {
+                $id = $row['id'];
+                if (isset(self::$_pcache[$batch][$id])) {
+                    continue;
+                }
+                $person = $this->read_row($row);
+                $this->apply_dates($person, $dates[$id] ?? array());
+                $year = Rootspersona_Persona_Helper::year_of($person->birth_date);
+                if ($year) {
+                    $person->is_living = empty($deaths[$id]) && Rootspersona_Persona_Helper::within_living_age($year);
+                }
+                self::$_pcache[$batch][$id] = $person;
+            }
+        }
     }
 
     /**
@@ -1026,18 +1141,22 @@ class Rootspersona_Persona_Mysql_Dao extends Rootspersona_Mysql_DAO
         ) {
             $families = &self::$_fcache[$batch_id][$id];
         } else {
-            // Every family of the person. (Joining the events here and keeping only
-            // "Marriage" rows dropped families whose only event was e.g. a divorce.)
-            $sql = "SELECT rf.id as id, rf.spouse1 AS s1, rf.spouse2 AS s2"
-                . " FROM rootspersona_fam rf"
-                . " WHERE ((rf.spouse1 = ? AND rf.indi_batch_id_1 = ?)"
-                . " OR (rf.spouse2 = ? AND rf.indi_batch_id_2 = ?))";
-            $sql_query = new Rootspersona_Sql_Query($sql);
-            $sql_query->set($id);
-            $sql_query->set_number($batch_id);
-            $sql_query->set($id);
-            $sql_query->set_number($batch_id);
-            $rows = Rootspersona_Query_Executor::execute($sql_query);
+            if (isset($this->generationFamilies[$id])) {
+                $rows = array_values($this->generationFamilies[$id]);
+            } else {
+                // Every family of the person. (Joining the events here and keeping only
+                // "Marriage" rows dropped families whose only event was e.g. a divorce.)
+                $sql = "SELECT rf.id as id, rf.spouse1 AS s1, rf.spouse2 AS s2"
+                    . " FROM rootspersona_fam rf"
+                    . " WHERE ((rf.spouse1 = ? AND rf.indi_batch_id_1 = ?)"
+                    . " OR (rf.spouse2 = ? AND rf.indi_batch_id_2 = ?))";
+                $sql_query = new Rootspersona_Sql_Query($sql);
+                $sql_query->set($id);
+                $sql_query->set_number($batch_id);
+                $sql_query->set($id);
+                $sql_query->set_number($batch_id);
+                $rows = Rootspersona_Query_Executor::execute($sql_query);
+            }
             $cnt = count($rows);
             $families = null;
             if ($cnt > 0) {
@@ -1096,6 +1215,9 @@ class Rootspersona_Persona_Mysql_Dao extends Rootspersona_Mysql_DAO
      */
     public function get_family_events($fam_id, $batch_id)
     {
+        if (isset($this->generationEvents[$fam_id])) {
+            return $this->generationEvents[$fam_id];
+        }
         $sql = "SELECT red.event_type AS event_type, red.event_date AS event_date, red.place AS place, red.place_lat AS place_lat, red.place_long AS place_long"
             . " FROM rootspersona_fam_event rfe"
             . " JOIN rootspersona_event_detail red ON red.id = rfe.event_id"
@@ -1135,6 +1257,9 @@ class Rootspersona_Persona_Mysql_Dao extends Rootspersona_Mysql_DAO
      */
     public function get_children($id, $batch_id)
     {
+        if (isset($this->generationChildren[$id])) {
+            return $this->generationChildren[$id];
+        }
         $sql = "SELECT rfc.child_id AS kid"
             . " FROM rootspersona_fam_child rfc"
             . " WHERE rfc.fam_id = ? AND rfc.fam_batch_id = ?";

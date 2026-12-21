@@ -136,17 +136,7 @@ class Rootspersona_Persona_Factory
             }
 
             if ($options['hide_descendancy'] == 0) {
-                // OK, let's build out what we have already, then fill in the rest
-                $cnt = empty($persona->marriages)?0:count($persona->marriages);
-                for ($idx = 0; $idx < $cnt; $idx++) {
-                    if(!empty($persona->marriages[$idx]['children'])) {
-                        $cnt2 = count($persona->marriages[$idx]['children']);
-                        for ($idx2 = 0; $idx2 < $cnt2; $idx2++) {
-                            $this->get_descendents($persona->marriages[$idx]['children'][$idx2],
-                                $uscore, $batch_id, $options);
-                        }
-                    }
-                }
+                $this->load_descendants($persona, $batch_id, $options);
             }
 
             // do I need evidence data?
@@ -241,9 +231,10 @@ class Rootspersona_Persona_Factory
      * @param integer $uscore
      * @return array
      */
-    protected function get_marriages($persona, $uscore, $options)
+    protected function get_marriages($persona, $uscore, $options, $dao = null)
     {
-        $marriages = Rootspersona_Dao_Factory::get_rp_persona_dao()->get_marriages($persona);
+        $dao = $dao ?? Rootspersona_Dao_Factory::get_rp_persona_dao();
+        $marriages = $dao->get_marriages($persona);
         $cnt = empty($marriages)?0:count($marriages);
         for ($idx = 0; $idx < $cnt; $idx++) {
             if (isset($marriages[$idx]['spouse1'])
@@ -334,28 +325,63 @@ class Rootspersona_Persona_Factory
      * @param array $options
      * @return array
      */
-    protected function get_children($fam_id, $batch_id, $options)
+    protected function get_children($fam_id, $batch_id, $options, $dao = null)
     {
         $uscore = $options['uscore'];
         $children = array();
-        $kids = Rootspersona_Dao_Factory::get_rp_persona_dao()
-            ->get_children($fam_id, $batch_id);
+        $dao = $dao ?? Rootspersona_Dao_Factory::get_rp_persona_dao();
+        $kids = $dao->get_children($fam_id, $batch_id);
         foreach ($kids as $kid) {
             $children[] = $this->get_persona($kid, $batch_id, $uscore, $options);
         }
         return $children;
     }
 
-    protected function get_descendents($persona, $uscore, $batch_id, $options)
+    private function load_descendants($root, $batch_id, $options)
     {
-        $persona->marriages = $this->get_marriages($persona, $uscore, $options);
-        $cnt = isset($persona->marriages)?count($persona->marriages):0;
-        for ($idx = 0; $idx < $cnt; $idx++) {
-            $persona->marriages[$idx]['children'] =
-                $this->get_children($persona->marriages[$idx]['fams'], $batch_id, $options);
-            $cnt2 = isset($persona->marriages[$idx]['children'])?count($persona->marriages[$idx]['children']):0;
-            for ($idx2 = 0; $idx2 < $cnt2; $idx2++) {
-                $this->get_descendents($persona->marriages[$idx]['children'][$idx2], $uscore, $batch_id, $options);
+        $seen = array($root->id => true);
+        $next = array();
+        foreach ((array) $root->marriages as $family) {
+            foreach ($family['children'] ?? array() as $child) {
+                if (!empty($child->id) && $child->full_name !== 'Private' && !isset($seen[$child->id])) {
+                    $next[$child->id] = $child;
+                }
+            }
+        }
+        // People are shared objects. Expand once even if two branches converge.
+        for ($level = 2; $next && $level <= Rootspersona_Descendancy_Panel_Creator::MAX_LEVEL; $level++) {
+            $current = $next;
+            $next = array();
+            $seen += array_fill_keys(array_keys($current), true);
+            $with_children = $level < Rootspersona_Descendancy_Panel_Creator::MAX_LEVEL;
+            $dao = Rootspersona_Dao_Factory::get_rp_persona_dao();
+            $dao->prepare_generation(array_keys($current), $batch_id, $with_children);
+            $pages = array();
+            foreach ($current as $person) {
+                $person->marriages = $this->get_marriages($person, $options['uscore'], $options, $dao);
+                foreach ((array) $person->marriages as $index => $family) {
+                    foreach (array('spouse1', 'spouse2') as $side) {
+                        if (!empty($family[$side]->page)) {
+                            $pages[(int) $family[$side]->page] = true;
+                        }
+                    }
+                    if (!$with_children) {
+                        continue;
+                    }
+                    $children = $this->get_children($family['fams'], $batch_id, $options, $dao);
+                    $person->marriages[$index]['children'] = $children;
+                    foreach ($children as $child) {
+                        if (!empty($child->id) && $child->full_name !== 'Private' && !isset($seen[$child->id])) {
+                            $next[$child->id] = $child;
+                        }
+                        if (!empty($child->page)) {
+                            $pages[(int) $child->page] = true;
+                        }
+                    }
+                }
+            }
+            foreach (array_chunk(array_keys($pages), 200) as $ids) {
+                _prime_post_caches($ids, false, false);
             }
         }
     }

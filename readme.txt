@@ -239,6 +239,7 @@ Open the item in the WordPress Media Library and enable **Private material**. Ac
 = Next release =
 
 * On new single-site installations, choose a separate Person profiles menu or classic Pages during setup. Existing trees keep their current storage and URLs.
+* The classic descendant chart loads relatives in batches and stops circular family links without hiding shared descendants on other branches.
 
 * The setup wizard and Add Uploaded Persons now create pages in smaller, adaptive batches. Temporary server errors trigger up to three retries. Submit again to resume after an interruption.
 
