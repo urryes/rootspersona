@@ -232,6 +232,10 @@ Open the item in the WordPress Media Library and enable **Private material**. Ac
 
 == Changelog ==
 
+= Next release =
+
+* Fixed the suggestion form disappearing when an SEO plugin processes persona shortcodes before the page is displayed.
+
 = 5.0.0 =
 * Compare possible duplicate people side by side, including alternate names, dates, places, family links and person-level sources. Dismiss or restore pairs without changing the tree.
 * Keep the relationship box available when themes or page builders render a persona more than once.

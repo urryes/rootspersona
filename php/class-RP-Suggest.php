@@ -27,9 +27,6 @@ class Rootspersona_Suggest {
 	const FILE_LIMIT  = 1048576;
 	const PER_HOUR    = 5;
 
-	/** @var bool The form is printed once per page, whatever the number of shortcode parts. */
-	private static $printed = false;
-
 	public static function init() {
 		add_action( 'init', array( __CLASS__, 'register' ) );
 		add_action( 'admin_post_' . self::ACTION, array( __CLASS__, 'handle' ) );
@@ -114,8 +111,8 @@ class Rootspersona_Suggest {
 	/* ------------------------------------------------------------------ */
 
 	/**
-	 * The form block for a persona page, or '' when switched off, already
-	 * printed, or the person is hidden from this visitor.
+	 * The form block for a persona page, or '' when switched off or the
+	 * person is hidden from this visitor.
 	 *
 	 * @param Rootspersona_Persona $persona
 	 * @param array                $options
@@ -123,18 +120,18 @@ class Rootspersona_Suggest {
 	 * @return string
 	 */
 	public static function html( $persona, $options, $page_id ) {
-		if ( self::$printed || ! self::enabled( $options ) || ! $page_id || empty( $persona->id ) ) {
+		if ( ! self::enabled( $options ) || ! $page_id || empty( $persona->id ) ) {
 			return '';
 		}
 		if ( ( isset( $persona->full_name ) && 'Private' === $persona->full_name ) || 'publish' !== get_post_status( $page_id ) ) {
 			return '';
 		}
-		self::$printed = true;
 		self::enqueue();
 
 		$sent = isset( $_GET['rp_suggest'] ) ? sanitize_key( wp_unslash( $_GET['rp_suggest'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- only picks the message to show.
 		$time = (string) time();
-		$out  = '<section class="rp-suggest" id="rp-suggest">';
+		$field_id = wp_unique_id( 'rp-suggest-field-' );
+		$out  = '<section class="rp-suggest" id="rp-suggest" data-rp-suggest-page="' . esc_attr( (string) (int) $page_id ) . '" data-rp-suggest-person="' . esc_attr( (string) $persona->id ) . '" data-rp-suggest-batch="' . esc_attr( (string) $persona->batch_id ) . '">';
 		if ( 'sent' === $sent ) {
 			$out .= '<p class="rp-suggest__done" role="status">' . esc_html__( 'Thank you! Your note has been sent to the keeper of the family tree.', 'rootspersona' ) . '</p>';
 		} elseif ( '' !== $sent ) {
@@ -144,14 +141,14 @@ class Rootspersona_Suggest {
 			. '<summary class="rp-suggest__toggle">' . esc_html__( 'Suggest a correction', 'rootspersona' ) . '</summary>'
 			. '<form class="rp-suggest__form" method="post" enctype="multipart/form-data" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">'
 			. '<p class="rp-suggest__hint">' . esc_html__( 'Do you know more about this person, or is something wrong — a date, a name, a place, a relative? Write it here; the keeper of the family tree will check it and add it to the tree.', 'rootspersona' ) . '</p>'
-			. '<p><label for="rp-suggest-text">' . esc_html__( 'What should be corrected or added', 'rootspersona' ) . '</label>'
-			. '<textarea id="rp-suggest-text" name="rp_text" rows="5" maxlength="' . (int) self::MAX_TEXT . '" required></textarea></p>'
-			. '<p><label for="rp-suggest-file">' . esc_html__( 'Optional photo or document (JPEG, PNG or PDF, up to 1 MB)', 'rootspersona' ) . '</label>'
-			. '<input id="rp-suggest-file" type="file" name="rp_file" accept=".jpg,.jpeg,.png,.pdf"/></p>'
-			. '<p class="rp-suggest__row"><span><label for="rp-suggest-name">' . esc_html__( 'Your name', 'rootspersona' ) . '</label>'
-			. '<input type="text" id="rp-suggest-name" name="rp_name" maxlength="100" autocomplete="name"/></span>'
-			. '<span><label for="rp-suggest-contact">' . esc_html__( 'E-mail or phone, for questions', 'rootspersona' ) . '</label>'
-			. '<input type="text" id="rp-suggest-contact" name="rp_contact" maxlength="200" autocomplete="email"/></span></p>'
+			. '<p><label for="' . esc_attr( $field_id ) . '-text">' . esc_html__( 'What should be corrected or added', 'rootspersona' ) . '</label>'
+			. '<textarea id="' . esc_attr( $field_id ) . '-text" name="rp_text" rows="5" maxlength="' . (int) self::MAX_TEXT . '" required></textarea></p>'
+			. '<p><label for="' . esc_attr( $field_id ) . '-file">' . esc_html__( 'Optional photo or document (JPEG, PNG or PDF, up to 1 MB)', 'rootspersona' ) . '</label>'
+			. '<input id="' . esc_attr( $field_id ) . '-file" type="file" name="rp_file" accept=".jpg,.jpeg,.png,.pdf"/></p>'
+			. '<p class="rp-suggest__row"><span><label for="' . esc_attr( $field_id ) . '-name">' . esc_html__( 'Your name', 'rootspersona' ) . '</label>'
+			. '<input type="text" id="' . esc_attr( $field_id ) . '-name" name="rp_name" maxlength="100" autocomplete="name"/></span>'
+			. '<span><label for="' . esc_attr( $field_id ) . '-contact">' . esc_html__( 'E-mail or phone, for questions', 'rootspersona' ) . '</label>'
+			. '<input type="text" id="' . esc_attr( $field_id ) . '-contact" name="rp_contact" maxlength="200" autocomplete="email"/></span></p>'
 			. '<p class="rp-suggest__trap" aria-hidden="true"><label>Website <input type="text" name="rp_website" tabindex="-1" autocomplete="off"/></label></p>'
 			. '<input type="hidden" name="action" value="' . esc_attr( self::ACTION ) . '"/>'
 			. '<input type="hidden" name="rp_person" value="' . esc_attr( (string) $persona->id ) . '"/>'
@@ -167,6 +164,7 @@ class Rootspersona_Suggest {
 
 	private static function enqueue() {
 		Rootspersona_Template_Colors::enqueue_palette();
+		wp_enqueue_script( 'rootspersona-suggest', plugins_url( 'js/rootspersona-suggest.js', ROOTSPERSONA_PLUGIN_FILE ), array(), defined( 'ROOTSPERSONA_VERSION' ) ? ROOTSPERSONA_VERSION : null, true );
 		wp_enqueue_style(
 			'rootspersona-suggest',
 			plugins_url( 'css/rootspersona-suggest.css', ROOTSPERSONA_PLUGIN_FILE ),
