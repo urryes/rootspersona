@@ -6,6 +6,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 class Rootspersona_Descendancy_Panel_Creator
 {
+    const MAX_LEVEL = 10;
 
     /**
      *
@@ -24,8 +25,15 @@ class Rootspersona_Descendancy_Panel_Creator
         return $block;
     }
 
-    public static function build_level($persona, $options, $lvl)
+    public static function build_level($persona, $options, $lvl, $path = array())
     {
+        // Stop a malformed cycle, but allow a shared descendant on different branches.
+        if (!empty($persona->id)) {
+            if (isset($path[$persona->id])) {
+                return '';
+            }
+            $path[$persona->id] = true;
+        }
         $indent1 = ($lvl - 1) * 2;
         $indent2 = $indent1 + 1;
 
@@ -113,13 +121,13 @@ class Rootspersona_Descendancy_Panel_Creator
             }
 
             $block .= '</div>';
-            if ($lvl < 10 && !empty($marriage['children'])) {
+            if ($lvl < self::MAX_LEVEL && !empty($marriage['children'])) {
                 $cnt2 = isset($marriage['children'])?count($marriage['children']):0;
                 // recurse children
                 for ($idx2 = 0; $idx2 < $cnt2; $idx2++) {
                     $child = $marriage['children'][$idx2];
                     if ($child->full_name != 'Private')
-                        $block .= Rootspersona_Descendancy_Panel_Creator::build_level($child, $options, $lvl + 1);
+                        $block .= Rootspersona_Descendancy_Panel_Creator::build_level($child, $options, $lvl + 1, $path);
                 }
             }
         }
