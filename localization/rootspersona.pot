@@ -5876,3 +5876,15 @@ msgstr ""
 
 msgid "To edit profiles in SiteOrigin, enable Person profiles under Settings > Page Builder > Post Types."
 msgstr ""
+
+msgid "Show next generations"
+msgstr ""
+
+msgid "Show full chart"
+msgstr ""
+
+msgid "Loading descendants…"
+msgstr ""
+
+msgid "The branch could not be loaded. Try again or open the full chart."
+msgstr ""

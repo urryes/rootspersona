@@ -6288,3 +6288,15 @@ msgstr "Чтобы редактировать карточки в Elementor, о�
 
 msgid "To edit profiles in SiteOrigin, enable Person profiles under Settings > Page Builder > Post Types."
 msgstr "Чтобы редактировать карточки в SiteOrigin, откройте «Настройки» → Page Builder → «Типы записей» и отметьте «Персоны»."
+
+msgid "Show next generations"
+msgstr "Показать следующие поколения"
+
+msgid "Show full chart"
+msgstr "Показать всю схему"
+
+msgid "Loading descendants…"
+msgstr "Загрузка потомков…"
+
+msgid "The branch could not be loaded. Try again or open the full chart."
+msgstr "Не удалось загрузить ветвь. Попробуйте ещё раз или откройте всю схему."
