@@ -2244,6 +2244,8 @@ if ( isset( $rootspersona_plugin ) ) {
     add_action( 'template_redirect', array( $rootspersona_plugin, 'redirect_private_persona' ), 1 );
     add_filter( 'wp_sitemaps_posts_query_args', array( $rootspersona_plugin, 'exclude_private_from_core_sitemap' ), 10, 2 );
     add_filter( 'wpseo_exclude_from_sitemap_by_post_ids', array( $rootspersona_plugin, 'exclude_private_from_yoast_sitemap' ) );
+    // Exclude IDs before AIOSEO paginates or resolves private permalinks.
+    add_filter( 'aioseo_sitemap_exclude_posts', array( $rootspersona_plugin, 'exclude_private_from_yoast_sitemap' ) );
     add_action( 'update_option_rootspersona_plugin', array( $rootspersona_plugin, 'flush_private_pages_cache' ) );
     add_filter( 'page_row_actions', array( 'Rootspersona_Edit_Page_Builder', 'row_actions' ), 10, 2 );
     add_filter( 'get_pages_query_args', array( $rootspersona_plugin, 'exclude_persona_pages_query' ), 10, 2 );
