@@ -890,10 +890,16 @@ class Rootspersona_Persona_Mysql_Dao extends Rootspersona_Mysql_DAO
         $sql = "SELECT rie.indi_id AS id, rie.indi_batch_id AS batch_id, red.event_type AS event_type, red.event_date AS event_date"
             . " FROM rootspersona_indi_event rie"
             . " JOIN rootspersona_event_detail red ON red.id = rie.event_id"
-            . " WHERE UPPER(red.event_type) LIKE 'BIRT%' OR UPPER(red.event_type) LIKE 'DEAT%'";
+            . " WHERE UPPER(red.event_type) LIKE 'BIRT%' OR UPPER(red.event_type) LIKE 'DEAT%' OR UPPER(red.event_type) LIKE 'BURI%' OR UPPER(red.event_type) LIKE 'CREM%' OR UPPER(red.event_type) LIKE 'PROB%'";
         $dates = array();
         foreach (Rootspersona_Query_Executor::execute(new Rootspersona_Sql_Query($sql)) as $d) {
             $key  = $d['batch_id'] . '|' . $d['id'];
+            if (Rootspersona_Persona_Helper::is_death_event($d['event_type'])) {
+                $dates[$key]['death_event'] = true;
+            }
+            if (!preg_match('/^(BIRT|DEAT)/i', $d['event_type'])) {
+                continue;
+            }
             $kind = strpos(strtoupper($d['event_type']), 'DEAT') === 0 ? 'death_date' : 'birth_date';
             if (empty($dates[$key][$kind])) {
                 $dates[$key][$kind] = (string) $d['event_date'];
@@ -910,6 +916,12 @@ class Rootspersona_Persona_Mysql_Dao extends Rootspersona_Mysql_DAO
             $key           = $r['batch_id'] . '|' . $r['id'];
             $p->birth_date = isset($dates[$key]['birth_date']) ? $dates[$key]['birth_date'] : '';
             $p->death_date = isset($dates[$key]['death_date']) ? $dates[$key]['death_date'] : '';
+            // With a known birth year, only this person's own death events override the age test.
+            $year = Rootspersona_Persona_Helper::year_of($p->birth_date);
+            if ($year && !empty($p->id)) {
+                $p->is_living = empty($p->death_date) && empty($dates[$key]['death_event'])
+                    && Rootspersona_Persona_Helper::within_living_age($year);
+            }
             $personas[]    = $p;
         }
         return $personas;
