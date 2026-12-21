@@ -84,7 +84,7 @@ class Rootspersona_Group_Sheet_Panel_Creator
         } else if ($fname == '?') {
             $a = esc_html( $fname );
         } else {
-            $a = '<a href="' . esc_url( $options['home_url'] . '?page_id=' . (int) $parent->page ) . '" itemprop="name">'
+            $a = '<a href="' . esc_url( get_permalink( (int) $parent->page ) ) . '" itemprop="name">'
                 . esc_html( $fname ) . '</a>';
         }
 
@@ -128,7 +128,7 @@ class Rootspersona_Group_Sheet_Panel_Creator
             . ' !important">'
             . __('Father', 'rootspersona')
             . '</td><td class="parent" colspan="2" style="border-color:' . $pframe_color . ' !important">'
-            . '<a href="' . esc_url( $options['home_url'] . '?page_id=' . (int) $grandfather->page ) . '" itemprop="name">'
+            . '<a href="' . esc_url( get_permalink( (int) $grandfather->page ) ) . '" itemprop="name">'
             . esc_html( $grandfather->full_name ) . '</a></td></tr>'
 
             . '<tr id="' . $ppfx . '_mother">'
@@ -136,7 +136,7 @@ class Rootspersona_Group_Sheet_Panel_Creator
             . ' !important">'
             . __('Mother', 'rootspersona')
             . '</td><td class="parent" colspan="2" style="border-color:' . $pframe_color . ' !important">'
-            . '<a href="' . esc_url( $options['home_url'] . '?page_id=' . (int) $grandmother->page ) . '" itemprop="name">'
+            . '<a href="' . esc_url( get_permalink( (int) $grandmother->page ) ) . '" itemprop="name">'
             . esc_html( $grandmother->full_name )
             . '</a></td></tr>';
         return $block;
@@ -170,8 +170,7 @@ class Rootspersona_Group_Sheet_Panel_Creator
             ) {
                 /* translators: Marriage row: short word before the spouse name (English "to Jane Doe"). */
                 $spouse = esc_html( _x( 'to', 'marriage: before spouse name', 'rootspersona' ) )
-                    . ' <a href="' . esc_url( $options['home_url'] )
-                    . '?page_id=' . (int) $associated->page
+                    . ' <a href="' . esc_url( get_permalink( (int) $associated->page ) )
                     . '" itemprop="attendees" itemscope itemtype="http://historical-data.org/HistoricalPerson.html">'
                     . '<span itemprop="name">' . esc_html( $associated->full_name ) . '</span></a> ';
             }
@@ -246,7 +245,7 @@ class Rootspersona_Group_Sheet_Panel_Creator
                 . '<td class="gender" style="' . $fill . 'border-color:' . $pframe_color . ' !important" itemprop="gender">'
                 . esc_html( $children[$idx]->gender )
                 . '</td><td class="child" colspan="3" style="' . $fill . 'border-color:' . $pframe_color . ' !important">'
-                . '<a href="' . esc_url( $options['home_url'] . '?page_id=' . (int) $children[$idx]->page ) . '" itemprop="name">'
+                . '<a href="' . esc_url( get_permalink( (int) $children[$idx]->page ) ) . '" itemprop="name">'
                 . esc_html( $children[$idx]->full_name ) . '</a>'
                 . self::pedigree_mark( $children[$idx] )
                 . '<span itemprop="birth" itemscope itemtype="http://historical-data.org/HistoricalEvent" itemref="' . $ppfx . '_bdate ' . $ppfx . '_bloc"></span>'

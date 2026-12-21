@@ -38,6 +38,9 @@ class Rootspersona_Persona_Installer
             } catch ( Exception $e ) {
                 throw $e;
             }
+            if ( false === $options && false === get_option( 'persona_plugin' ) ) {
+                Rootspersona_Persona_Type::install();
+            }
             $options = array();
             $options['version'] = $version;
             $post_page = empty($options['post_page']) ? 'page' : 'post';

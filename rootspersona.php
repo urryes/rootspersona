@@ -280,6 +280,7 @@ require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Map.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Hub.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Chart.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Chart-Auto.php';
+require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Persona-Type.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Wizard.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Sound.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Suggest.php';
@@ -1434,7 +1435,7 @@ if ( ! class_exists( 'Roots_Persona' ) ) {
         function exclude_private_from_core_sitemap( $args, $post_type ) {
             $options = get_option( 'rootspersona_plugin' );
             $type    = empty( $options['post_page'] ) ? 'page' : 'post';
-            if ( $post_type === $type ) {
+            if ( $post_type === $type || Rootspersona_Persona_Type::TYPE === $post_type ) {
                 $ids = Rootspersona_Persona_Helper::get_guest_private_page_ids();
                 if ( $ids ) {
                     // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_post__not_in -- Exclude private pages or the directory landing page before WordPress computes pagination.
@@ -1727,6 +1728,9 @@ if ( ! class_exists( 'Roots_Persona' ) ) {
                         $this->persona_version,
                         $options, $wpdb->prefix
                     );
+                if ( Rootspersona_Persona_Type::enabled() ) {
+                    delete_option( 'rewrite_rules' );
+                }
                 // A new site: the setup wizard opens once.
                 Rootspersona_Wizard::on_activate();
             } catch ( Exception $e ) {
@@ -1776,6 +1780,9 @@ if ( ! class_exists( 'Roots_Persona' ) ) {
          *
          */
         function persona_deactivate() {
+            if ( Rootspersona_Persona_Type::enabled() ) {
+                delete_option( 'rewrite_rules' );
+            }
             wp_clear_scheduled_hook( 'rootspersona_today_mail' );
             //$installer = new PersonaInstaller();
             //$installer->rootsPersonaUninstall();

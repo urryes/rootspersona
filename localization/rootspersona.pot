@@ -5836,3 +5836,37 @@ msgstr ""
 #: php/class-RP-Tree-Check.php
 msgid "Not the same person"
 msgstr ""
+
+msgid "Person profiles"
+msgstr ""
+
+msgid "Edit person"
+msgstr ""
+
+msgid "View person"
+msgstr ""
+
+msgid "Search people"
+msgstr ""
+
+msgid "Where to store people"
+msgstr ""
+
+msgid "People — separate from WordPress Pages (recommended)"
+msgstr ""
+
+msgid "WordPress Pages (classic)"
+msgstr ""
+
+msgid "This choice applies to all trees on this site and is locked when you continue."
+msgstr ""
+
+msgid "Storage has already been selected. Reload this page."
+msgstr ""
+
+#, php-format
+msgid "Retrying in %d seconds."
+msgstr ""
+
+msgid "Submit again to resume. Linked pages will be skipped."
+msgstr ""

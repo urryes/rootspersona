@@ -100,7 +100,7 @@ function rootspersona_story_links( $id, $key, &$seen = array() ) {
     return $out;
 }
 add_filter( 'the_content', static function ( $content ) {
-    if ( !is_page() || !in_the_loop() || !is_main_query() || post_password_required() || !class_exists('Rootspersona_Persona_Helper') ) return $content;
+    if ( !is_singular( array( 'page', 'rp_persona' ) ) || !in_the_loop() || !is_main_query() || post_password_required() || !class_exists('Rootspersona_Persona_Helper') ) return $content;
     $id=get_the_ID();
     if ( !is_user_logged_in() && 'true'===get_post_meta($id,'permissions',true) ) return $content;
     $helper='Rootspersona_Persona_Helper';
@@ -296,7 +296,7 @@ add_filter('render_block_core/image',static function($html,$block){
     return $media;
 },10,2);
 add_filter('the_content',static function($content){
-    if(!is_page() || !in_the_loop() || !is_main_query() || post_password_required())return $content;
+    if(!is_singular( array( 'page', 'rp_persona' ) ) || !in_the_loop() || !is_main_query() || post_password_required())return $content;
     // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key, WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- Fetch attachments linked to this person through the repeatable tag field.
     $ids=get_posts(array('post_type'=>'attachment','post_status'=>'inherit','fields'=>'ids','posts_per_page'=>-1,'meta_key'=>'_rp_tagged_page','meta_value'=>get_the_ID()));
     $media='';

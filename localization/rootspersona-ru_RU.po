@@ -6248,3 +6248,37 @@ msgstr "Вернуть пару"
 #: php/class-RP-Tree-Check.php
 msgid "Not the same person"
 msgstr "Это разные люди"
+
+msgid "Person profiles"
+msgstr "Персоны"
+
+msgid "Edit person"
+msgstr "Редактировать персону"
+
+msgid "View person"
+msgstr "Просмотреть персону"
+
+msgid "Search people"
+msgstr "Поиск персон"
+
+msgid "Where to store people"
+msgstr "Где хранить карточки персон"
+
+msgid "People — separate from WordPress Pages (recommended)"
+msgstr "Персоны — отдельно от страниц WordPress (рекомендуется)"
+
+msgid "WordPress Pages (classic)"
+msgstr "Страницы WordPress (классический режим)"
+
+msgid "This choice applies to all trees on this site and is locked when you continue."
+msgstr "Выбор действует для всех древ сайта. После перехода к следующему шагу изменить его будет нельзя."
+
+msgid "Storage has already been selected. Reload this page."
+msgstr "Режим хранения уже выбран. Обновите страницу."
+
+#, php-format
+msgid "Retrying in %d seconds."
+msgstr "Повторная попытка через %d сек."
+
+msgid "Submit again to resume. Linked pages will be skipped."
+msgstr "Для продолжения нажмите кнопку ещё раз. Уже привязанные страницы будут пропущены."

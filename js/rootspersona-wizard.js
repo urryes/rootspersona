@@ -32,6 +32,7 @@
 		window.rpPageQueue.post( url, {
 			action: 'rootspersona_setup_save',
 			_wpnonce: form.getAttribute( 'data-save-nonce' ),
+			rp_storage: checked( 'rp_storage' ),
 			persona_template: checked( 'persona_template' ),
 			privacy_living: checked( 'privacy_living' ),
 			living_unknown: checked( 'living_unknown' ),

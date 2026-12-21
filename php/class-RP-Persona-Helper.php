@@ -597,7 +597,7 @@ class Rootspersona_Persona_Helper
      */
     public static function find_existing_page_for_person( $indi_id, $batch_id, $options ) {
         global $wpdb;
-        $post_type = empty( $options['post_page'] ) ? 'page' : 'post';
+        $post_type = Rootspersona_Persona_Type::storage( $options );
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- admin batch add only.
         $rows = $wpdb->get_results(
             $wpdb->prepare(
@@ -627,7 +627,7 @@ class Rootspersona_Persona_Helper
     public static function relink_orphaned_indi_without_db_page( $batch_id, $options ) {
         global $wpdb;
         $batch_id = (string) ( $batch_id !== null && $batch_id !== '' ? $batch_id : '1' );
-        $post_type = empty( $options['post_page'] ) ? 'page' : 'post';
+        $post_type = Rootspersona_Persona_Type::storage( $options );
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
         $rows = $wpdb->get_results(
             $wpdb->prepare(
@@ -706,12 +706,15 @@ class Rootspersona_Persona_Helper
         }
 
         $my_post['post_content'] = $pageContent;
-        $post_page = empty($options['post_page']) ? 'page' : 'post';
+        $post_page = Rootspersona_Persona_Type::storage( $options );
+        if ( Rootspersona_Persona_Type::TYPE === $post_page ) {
+            Rootspersona_Persona_Type::choose( $post_page );
+        }
         $my_post['post_status'] = 'publish';
         $my_post['post_author'] = 0;
         $my_post['post_type'] = $post_page;
         $my_post['ping_status'] = get_option('default_ping_status');
-        if (isset($options['parent_page']) && get_post($options['parent_page']) != null) {
+        if (Rootspersona_Persona_Type::TYPE !== $post_page && isset($options['parent_page']) && get_post($options['parent_page']) != null) {
             $my_post['post_parent'] = $options['parent_page'];
         }
         // Insert the post into the database

@@ -96,7 +96,7 @@ class Rootspersona_Ancestors_Panel_Creator
         $block = '<div class="nospace" itemscope itemtype="http://historical-data.org/HistoricalPerson.html">'
             . '<meta itemprop="gender" content="' . esc_attr( $ancestor->gender ) . '"/>';
         if ($full_name != '?' && $full_name != '+') {
-            $block .= '<a href="' . esc_url( $options['home_url'] . '?page_id=' . (int) $ancestor->page ) . '">';
+            $block .= '<a href="' . esc_url( get_permalink( (int) $ancestor->page ) ) . '">';
         } else if ($full_name == '+') {
             $block .= '<a href="'
                 . esc_url(

@@ -37,6 +37,10 @@ Everything is free. No account, no external service, your data stays on your sit
 * Three layouts — Classic, Archive card and Chronicle — with colour sets and a live preview. A page can be printed in parts, so your own text, memoirs or audio can sit between them, in the block editor or in Elementor.
 * schema.org markup (Person) for search engines.
 
+= Where are people stored? =
+
+New single-site installations use a separate Person profiles menu by default. Choose WordPress Pages in the setup wizard before creating people if your theme requires page templates. The choice applies to all trees on that site. Profiles are created through RootsPersona, and the tree homepage and indexes remain ordinary pages. Existing installations and multisite keep their current storage. No migration runs on update.
+
 = Check a tree for errors =
 
 As an administrator, open Tools → RootsPersona → Tree maintenance → Check tree data. Select a tree and click Run checks. The report lists errors first, then records to review and people without family links. Open a linked page to review the person. The check never edits, deletes or merges records.
@@ -233,6 +237,8 @@ Open the item in the WordPress Media Library and enable **Private material**. Ac
 == Changelog ==
 
 = Next release =
+
+* On new single-site installations, choose a separate Person profiles menu or classic Pages during setup. Existing trees keep their current storage and URLs.
 
 * The setup wizard and Add Uploaded Persons now create pages in smaller, adaptive batches. Temporary server errors trigger up to three retries. Submit again to resume after an interruption.
 

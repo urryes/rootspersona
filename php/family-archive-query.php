@@ -196,7 +196,7 @@ function rootspersona_catalog_suggest_people() {
     $q = isset( $_GET['q'] ) && is_string( $_GET['q'] ) ? trim( sanitize_text_field( wp_unslash( $_GET['q'] ) ) ) : '';
     if ( mb_strlen( $q ) < 2 || mb_strlen( $q ) > 180 ) wp_send_json( array() );
     // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Read candidates from the current public directory, then apply persona privacy.
-    $ids = $wpdb->get_col( $wpdb->prepare( "SELECT p.ID FROM {$wpdb->posts} p WHERE p.post_type='page' AND p.post_status='publish' AND p.post_title LIKE %s
+    $ids = $wpdb->get_col( $wpdb->prepare( "SELECT p.ID FROM {$wpdb->posts} p WHERE p.post_type IN ('page','rp_persona') AND p.post_status='publish' AND p.post_title LIKE %s
         AND EXISTS (SELECT 1 FROM {$wpdb->prefix}rootspersona_indi i WHERE i.wp_page_id=p.ID) ORDER BY p.post_title,p.ID LIMIT 48", '%' . $wpdb->esc_like( $q ) . '%' ) );
     $names = array();
     foreach ( $ids as $id ) {

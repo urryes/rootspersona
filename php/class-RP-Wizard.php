@@ -214,6 +214,12 @@ class Rootspersona_Wizard {
 			/* translators: 1: number of pages created, 2: total number of pages to create. */
 			. ' data-done-text="' . esc_attr__( 'Pages created: %1$d of %2$d', 'rootspersona' ) . '">';
 
+		if ( 'new' === get_option( Rootspersona_Persona_Type::MODE ) ) {
+			echo '<fieldset><legend>' . esc_html__( 'Where to store people', 'rootspersona' ) . '</legend>'
+				. '<label><input type="radio" name="rp_storage" value="rp_persona" checked> ' . esc_html__( 'People — separate from WordPress Pages (recommended)', 'rootspersona' ) . '</label><br>'
+				. '<label><input type="radio" name="rp_storage" value="page"> ' . esc_html__( 'WordPress Pages (classic)', 'rootspersona' ) . '</label>'
+				. '<p>' . esc_html__( 'This choice applies to all trees on this site and is locked when you continue.', 'rootspersona' ) . '</p></fieldset>';
+		}
 		echo '<h3>' . esc_html__( 'Layout of the pages', 'rootspersona' ) . '</h3><div class="rp-wizard__layouts">';
 		$about = array(
 			'classic'   => __( 'Panels with the facts, the family and a small tree of ancestors.', 'rootspersona' ),
@@ -401,6 +407,9 @@ class Rootspersona_Wizard {
 		$o = get_option( 'rootspersona_plugin' );
 		$o = is_array( $o ) ? $o : array();
 		// phpcs:disable WordPress.Security.NonceVerification.Missing -- checked above.
+		if ( ! empty( $_POST['rp_storage'] ) && ! Rootspersona_Persona_Type::choose( sanitize_key( wp_unslash( $_POST['rp_storage'] ) ) ) ) {
+			wp_send_json_error( array( 'message' => __( 'Storage has already been selected. Reload this page.', 'rootspersona' ) ) );
+		}
 		if ( isset( $_POST['persona_template'] ) ) {
 			$o['persona_template'] = Rootspersona_Persona_Templates::sanitize( sanitize_key( wp_unslash( $_POST['persona_template'] ) ) );
 		}

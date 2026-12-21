@@ -27,7 +27,7 @@ class Rootspersona_Persona_Site_Mender
      */
     function validate_pages($options, $is_repair, $batch_id)
     {
-        $post_page = (empty($options['post_page'])) ? 'page' : 'post';
+        $post_page = Rootspersona_Persona_Type::enabled() ? array( 'page', 'rp_persona' ) : Rootspersona_Persona_Type::storage( $options );
         $args = array(
             'numberposts'            => -1,
             'post_type'              => $post_page,
@@ -47,15 +47,18 @@ class Rootspersona_Persona_Site_Mender
         $is_empty = count($pages) > 0 ? false : true;
 
         $queryOnly = $is_repair === true ? false : true;
-        $parent = $options['parent_page'];
         foreach ($pages as $page) {
+            $parent = 'rp_persona' === $page->post_type ? 0 : $options['parent_page'];
             $output = array();
             if (preg_match("/batch[i|I]d=['|\"]" . $batch_id . "['|\"]/", $page->post_content)) {
                 if (preg_match("/\[rootsPersona /i", $page->post_content)) {
+                    if ( $page->post_type !== Rootspersona_Persona_Type::storage( $options ) ) {
+                        continue;
+                    }
 
                     $pid = Rootspersona_Persona_Helper::extract_first_person_id_from_content( $page->post_content );
                     $wp_page_id = Rootspersona_Dao_Factory::get_rp_indi_dao()
-                        ->get_page_id($pid, 1);
+                        ->get_page_id($pid, $batch_id);
                     if (!isset($wp_page_id) || $wp_page_id === null) {
                         if ($is_repair) {
                             $output[] =
@@ -322,7 +325,7 @@ class Rootspersona_Persona_Site_Mender
      */
     function delete_pages($options, $batch_id)
     {
-        $post_page = empty($options['post_page']) ? 'page' : 'post';
+        $post_page = Rootspersona_Persona_Type::storage( $options );
 
         $args = array('numberposts' => -1, 'post_type' => $post_page, 'post_status' => 'any');
         $pages = get_posts($args);

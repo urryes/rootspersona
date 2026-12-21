@@ -36,7 +36,7 @@ class Rootspersona_Edit_Page_Builder
 
     public static function row_actions($actions, $post) {
         global $wp_query, $wpdb;
-        if ('page' !== $post->post_type || 'trash' === $post->post_status || !current_user_can('manage_options') || !current_user_can('edit_post', $post->ID)) {
+        if (! in_array( $post->post_type, array( 'page', 'rp_persona' ), true ) || 'trash' === $post->post_status || !current_user_can('manage_options') || !current_user_can('edit_post', $post->ID)) {
             return $actions;
         }
         static $pages = array();

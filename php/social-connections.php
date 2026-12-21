@@ -16,14 +16,15 @@ function rootspersona_connections( $page, $incoming = false ) {
 	return get_posts( $args );
 }
 
-add_action( 'add_meta_boxes_page', static function ( $post ) {
+add_action( 'add_meta_boxes', static function ( $type, $post ) {
+	if ( ! in_array( $type, array( 'page', 'rp_persona' ), true ) ) { return; }
 	if ( ! rootspersona_archive_person_for_page( $post->ID ) || ! current_user_can( 'edit_pages' ) ) {
 		return;
 	}
-	add_meta_box( 'rp-connections', __( 'People in this person’s life', 'rootspersona' ), 'rootspersona_connection_editor', 'page' );
+	add_meta_box( 'rp-connections', __( 'People in this person’s life', 'rootspersona' ), 'rootspersona_connection_editor', $type );
 	wp_enqueue_media();
 	wp_enqueue_script( 'rp-connections', plugins_url( 'js/social-connections.js', ROOTSPERSONA_PLUGIN_FILE ), array(), ROOTSPERSONA_VERSION, true );
-} );
+}, 10, 2 );
 
 function rootspersona_connection_editor( $post ) {
 	wp_nonce_field( 'rp_connections_' . $post->ID, 'rp_connections_nonce' );
@@ -54,7 +55,8 @@ function rootspersona_connection_editor( $post ) {
 	}
 }
 
-add_action( 'save_post_page', static function ( $page ) {
+add_action( 'save_post', static function ( $page ) {
+	if ( ! in_array( get_post_type( $page ), array( 'page', 'rp_persona' ), true ) ) { return; }
 	if ( ! isset( $_POST['rp_connections_nonce'], $_POST['rp_connection'] ) || ! is_array( $_POST['rp_connection'] )
 		|| ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['rp_connections_nonce'] ) ), 'rp_connections_' . $page )
 		|| ! current_user_can( 'edit_post', $page ) || ! current_user_can( 'edit_pages' ) || ! rootspersona_archive_person_for_page( $page ) ) {
@@ -87,7 +89,7 @@ add_action( 'save_post_page', static function ( $page ) {
 } );
 
 add_filter( 'the_content', static function ( $content ) {
-	if ( ! is_page() || ! in_the_loop() || ! is_main_query() || post_password_required() ) {
+	if ( ! is_singular( array( 'page', 'rp_persona' ) ) || ! in_the_loop() || ! is_main_query() || post_password_required() ) {
 		return $content;
 	}
 	$page = get_the_ID();

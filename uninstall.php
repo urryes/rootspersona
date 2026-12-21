@@ -156,6 +156,11 @@ if ( ! function_exists( 'roots_persons_uninstall_blog' ) ) {
 			$post_type = 'page';
 		}
 
+		if ( in_array( get_option( 'rootspersona_persona_storage' ), array( 'new', 'rp_persona' ), true ) ) {
+			roots_persons_uninstall_delete_persona_posts( 'rp_persona' );
+			delete_option( 'rewrite_rules' );
+		}
+		delete_option( 'rootspersona_persona_storage' );
 		delete_option( 'rootspersona_plugin' );
 		delete_option( 'rootspersona_version' );
 		delete_option( 'widget_rootspersona_surname_widget' );

@@ -33,7 +33,7 @@ class Rootspersona_Descendancy_Panel_Creator
             . ' itemscope itemtype="http://historical-data.org/HistoricalPerson.html">'
             . '<meta itemprop="gender" content="' . esc_attr( $persona->gender ) . '"/>'
             . esc_html( (string) $lvl )
-            . '&nbsp;<a href="' . esc_url( $options['home_url'] . '?page_id=' . (int) $persona->page ) . '">'
+            . '&nbsp;<a href="' . esc_url( get_permalink( (int) $persona->page ) ) . '">'
             . '<span class="nospace" itemprop="name">'
             . esc_html( $persona->full_name ) . '</span>'
             . '</a>'
@@ -80,7 +80,7 @@ class Rootspersona_Descendancy_Panel_Creator
                 $block .= '<div style="padding-left:' . esc_attr( (string) $indent2 ) . 'em;"'
                     . ' itemscope itemtype="http://historical-data.org/HistoricalPerson.html">'
                     . '<meta itemprop="gender" content="' . esc_attr( $associated->gender ) . '"/>'
-                    . '+&nbsp;<a href="' . esc_url( $options['home_url'] . '?page_id=' . (int) $associated->page ) . '">'
+                    . '+&nbsp;<a href="' . esc_url( get_permalink( (int) $associated->page ) ) . '">'
                     . '<span class="nospace" itemprop="name">'
                     . esc_html( $associated->full_name ) . '</span>'
                     . '</a>';
