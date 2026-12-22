@@ -5995,3 +5995,30 @@ msgstr ""
 
 msgid "Continue rollback"
 msgstr ""
+
+msgid "You cannot migrate person profiles."
+msgstr ""
+
+msgid ""
+"Back up the site before starting. Keep this page open while profiles are "
+"processed. You can pause and continue later."
+msgstr ""
+
+#, php-format
+msgid "Profiles processed during this run: %s"
+msgstr ""
+
+msgid "Pausing after the current step."
+msgstr ""
+
+msgid "Paused. You can continue at any time."
+msgstr ""
+
+msgid "The request failed. You can continue from the last saved step."
+msgstr ""
+
+msgid "Pause"
+msgstr ""
+
+msgid "Without JavaScript, each click processes up to 10 profiles."
+msgstr ""

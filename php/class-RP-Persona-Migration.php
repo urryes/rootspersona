@@ -45,13 +45,29 @@ class Rootspersona_Persona_Migration {
 		return __( 'If person pages make it hard to find regular pages in WordPress, move them to the separate Person profiles menu. You can find and edit people there. Public URLs and content stay the same. Migration is optional and can be rolled back.', 'rootspersona' );
 	}
 
+	public static function ajax_step() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error( array( 'message' => __( 'You cannot migrate person profiles.', 'rootspersona' ) ), 403 );
+		}
+		check_ajax_referer( 'rp_migrate_personas', '_wpnonce' );
+		$action = isset( $_POST['rp_migration_action'] ) ? sanitize_key( wp_unslash( $_POST['rp_migration_action'] ) ) : '';
+		if ( ! in_array( $action, array( 'run', 'rollback' ), true ) || empty( $_POST['rp_migration_backup'] ) ) {
+			wp_send_json_error( array( 'message' => __( 'Confirm that you have a backup before proceeding.', 'rootspersona' ) ), 400 );
+		}
+		$result = self::execute( $action, 10 );
+		if ( is_wp_error( $result ) ) {
+			wp_send_json_error( array( 'message' => $result->get_error_message() ), 409 );
+		}
+		wp_send_json_success( $result );
+	}
+
 	public static function render() {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			return;
 		}
 		echo '<h1>' . esc_html__( 'Migrate person profiles', 'rootspersona' ) . '</h1>';
 		echo '<p>' . esc_html( self::description() ) . '</p>';
-		echo '<p>' . esc_html__( 'Back up the site before starting. Each click processes up to 10 profiles. If there are more, use the continue button until the operation is complete.', 'rootspersona' ) . '</p>';
+		echo '<p>' . esc_html__( 'Back up the site before starting. Keep this page open while profiles are processed. You can pause and continue later.', 'rootspersona' ) . '</p>';
 		$action = 'plan';
 		if ( isset( $_POST['rp_migration_action'] ) ) {
 			check_admin_referer( 'rp_migrate_personas' );
@@ -97,7 +113,18 @@ class Rootspersona_Persona_Migration {
 				echo '<p>' . esc_html( $preview->get_error_message() ) . '</p>';
 			}
 		}
-		echo '<form method="post"><p><label><input type="checkbox" name="rp_migration_backup" value="1" required> ' . esc_html__( 'I have a backup of this site.', 'rootspersona' ) . '</label></p>';
+		wp_enqueue_script( 'rp-persona-migration', plugins_url( 'js/rp-persona-migration.js', ROOTSPERSONA_PLUGIN_FILE ), array(), (string) filemtime( ROOTSPERSONA_PLUGIN_DIR . 'js/rp-persona-migration.js' ), true );
+		wp_localize_script( 'rp-persona-migration', 'rpPersonaMigration', array(
+			'url' => admin_url( 'admin-ajax.php' ),
+			'progress' => __( 'Profiles processed during this run: %s', 'rootspersona' ),
+			'pausing' => __( 'Pausing after the current step.', 'rootspersona' ),
+			'paused' => __( 'Paused. You can continue at any time.', 'rootspersona' ),
+			'failed' => __( 'The request failed. You can continue from the last saved step.', 'rootspersona' ),
+			'rolledBack' => __( 'Rollback complete', 'rootspersona' ),
+			'continueRun' => __( 'Continue migration', 'rootspersona' ),
+			'continueRollback' => __( 'Continue rollback', 'rootspersona' ),
+		) );
+		echo '<form id="rp-persona-migration" method="post"><p><label><input type="checkbox" name="rp_migration_backup" value="1" required> ' . esc_html__( 'I have a backup of this site.', 'rootspersona' ) . '</label></p>';
 		wp_nonce_field( 'rp_migrate_personas' );
 		if ( ! $journal || 'moving' === $journal['state'] ) {
 			echo '<button class="button button-primary" name="rp_migration_action" value="run">' . ( $journal ? esc_html__( 'Continue migration', 'rootspersona' ) : esc_html__( 'Start migration', 'rootspersona' ) ) . '</button> ';
@@ -105,7 +132,9 @@ class Rootspersona_Persona_Migration {
 		if ( $journal ) {
 			echo '<button class="button" name="rp_migration_action" value="rollback">' . ( 'rolling_back' === $journal['state'] ? esc_html__( 'Continue rollback', 'rootspersona' ) : esc_html__( 'Start rollback', 'rootspersona' ) ) . '</button>';
 		}
-		echo '</form>';
+		echo ' <button class="button" type="button" id="rp-migration-pause" hidden style="display:none">' . esc_html__( 'Pause', 'rootspersona' ) . '</button>';
+		echo '<p id="rp-migration-status" role="status"></p><p id="rp-migration-progress"></p>';
+		echo '<noscript><p>' . esc_html__( 'Without JavaScript, each click processes up to 10 profiles.', 'rootspersona' ) . '</p></noscript></form>';
 	}
 
 	private static function linked_ids() {
@@ -372,3 +401,4 @@ add_filter( 'request', array( 'Rootspersona_Persona_Migration', 'legacy_request'
 add_action( 'template_redirect', array( 'Rootspersona_Persona_Migration', 'redirect_page_alias' ), 2 );
 add_filter( 'post_type_link', array( 'Rootspersona_Persona_Migration', 'profile_permalink' ), 9, 4 );
 add_action( 'wp_after_insert_post', array( 'Rootspersona_Persona_Migration', 'reserve_new_profile_path' ), 10, 3 );
+add_action( 'wp_ajax_rp_persona_migration_step', array( 'Rootspersona_Persona_Migration', 'ajax_step' ) );
