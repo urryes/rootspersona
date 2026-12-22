@@ -1983,9 +1983,6 @@ if ( ! class_exists( 'Roots_Persona' ) ) {
 
                     $builder = new Rootspersona_Tools_Page_Builder();
                     echo wp_kses( $builder->build( $options, $batch_ids ), $this->get_admin_tools_form_allowed_html() );
-                    if ( ! is_multisite() && ( 'page' === Rootspersona_Persona_Type::storage( $options ) || get_option( Rootspersona_Persona_Migration::JOURNAL ) ) ) {
-                        echo '<p><a class="button" href="' . esc_url( admin_url( 'tools.php?page=rootsPersona_tools&rootspage=migrate-personas' ) ) . '">' . esc_html__( 'Migrate person profiles', 'rootspersona' ) . '</a></p>';
-                    }
                 }
             } catch ( Exception $e ) {
                 $msg = $e->getMessage();

@@ -41,11 +41,16 @@ class Rootspersona_Persona_Migration {
 		}
 	}
 
+	public static function description() {
+		return __( 'Move existing person pages into a separate Person profiles menu in WordPress. Their public URLs and content stay the same. This is optional and can be rolled back.', 'rootspersona' );
+	}
+
 	public static function render() {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			return;
 		}
 		echo '<h1>' . esc_html__( 'Migrate person profiles', 'rootspersona' ) . '</h1>';
+		echo '<p>' . esc_html( self::description() ) . '</p>';
 		echo '<p>' . esc_html__( 'Back up the site before converting linked persona pages. Continue in batches until the operation completes.', 'rootspersona' ) . '</p>';
 		$action = 'plan';
 		if ( isset( $_POST['rp_migration_action'] ) ) {

@@ -75,6 +75,11 @@ class Rootspersona_Tools_Page_Builder {
         ) as $action => $label ) {
             $html .= self::batch_action( $action, $label, $batch_ids );
         }
+        if ( current_user_can( 'manage_options' ) && ! is_multisite() && ( 'page' === Rootspersona_Persona_Type::storage( $options ) || get_option( Rootspersona_Persona_Migration::JOURNAL ) ) ) {
+            $html .= self::row( __( 'Migrate person profiles', 'rootspersona' ), add_query_arg( 'rootspage', 'migrate-personas', $base ), 'admin-users' );
+            $html .= '<p class="description">' . esc_html( Rootspersona_Persona_Migration::description() ) . '</p>';
+            $html .= '<p class="description">' . esc_html__( 'Opening this tool runs a preliminary check. The transfer starts only after you confirm it.', 'rootspersona' ) . '</p>';
+        }
         $remove = wp_nonce_url( add_query_arg( array( 'rootspage' => 'util', 'utilityAction' => 'delete' ), $base ), 'rootspersona_utility_action' );
         return $html . '</section><div class="rp-remove-link">' . self::row( __( 'Remove a tree or its pages', 'rootspersona' ), $remove, 'trash' ) . '</div></div>';
     }
