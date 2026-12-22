@@ -42,7 +42,7 @@ class Rootspersona_Persona_Migration {
 	}
 
 	public static function description() {
-		return __( 'Move existing person pages into a separate Person profiles menu in WordPress. Their public URLs and content stay the same. This is optional and can be rolled back.', 'rootspersona' );
+		return __( 'If person pages make it hard to find regular pages in WordPress, move them to the separate Person profiles menu. You can find and edit people there. Public URLs and content stay the same. Migration is optional and can be rolled back.', 'rootspersona' );
 	}
 
 	public static function render() {
