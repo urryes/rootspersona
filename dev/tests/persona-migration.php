@@ -32,7 +32,31 @@ foreach ( $before as $id => $post ) {
 	$vars = Rootspersona_Persona_Migration::legacy_request( array( 'attachment' => $post->post_name ) );
 	$check( ! isset( $vars['attachment'] ) && $id === ( $vars['p'] ?? 0 ), 'original nested URL routes to the profile' );
 }
+$options = get_option( 'rootspersona_plugin' );
+$result = ( new Roots_Persona() )->create_persona_pages( array( 'I3' ), $batch, $options );
+$new_id = (int) $dao->get_page_id( 'I3', $batch );
+$check( ! $result['errors'] && Rootspersona_Persona_Type::TYPE === get_post_type( $new_id ), 'new CPT profile created after migration' );
+$new = get_post( $new_id );
+update_post_meta( $new_id, '_rp_migration_test', 'new profile retained' );
+$plan = $step( 'plan' );
+$check( 3 === ( $plan['pages'] ?? 0 ) && 1 === ( $plan['new_pages'] ?? 0 ), 'rollback preflight includes new profile' );
+
+$collision = wp_insert_post( array(
+	'post_type' => 'page',
+	'post_status' => 'publish',
+	'post_title' => 'Migration conflict test',
+	'post_name' => $new->post_name,
+	'post_parent' => (int) $options['parent_page'],
+), true );
+$check( $collision && ! is_wp_error( $collision ), 'prepare conflicting address' );
+$blocked = $step( 'rollback' );
+wp_delete_post( $collision, true );
+$check( is_wp_error( $blocked ) && 'slug_conflict' === $blocked->get_error_code(), 'address conflict detected before rollback' );
+foreach ( array_keys( $before ) as $id ) {
+	$check( Rootspersona_Persona_Type::TYPE === get_post_type( $id ), 'conflict has not changed existing profiles' );
+}
 $check( 'rolling_back' === ( $step( 'rollback' )['state'] ?? '' ), 'resumable rollback' );
+$check( 'rolling_back' === ( $step( 'rollback' )['state'] ?? '' ), 'rollback includes an additional batch' );
 $check( 'rolled_back' === ( $step( 'rollback' )['state'] ?? '' ), 'rollback completes' );
 foreach ( $before as $id => $old ) {
 	$post = get_post( $id );
@@ -40,4 +64,8 @@ foreach ( $before as $id => $old ) {
 	$check( ! get_post_meta( $id, Rootspersona_Persona_Migration::ALIAS, true ), 'alias removed' );
 	delete_post_meta( $id, '_rp_migration_test' );
 }
+$check( 'page' === get_post_type( $new_id ) && (int) $options['parent_page'] === (int) wp_get_post_parent_id( $new_id ), 'new profile is restored under the tree parent' );
+$check( 'new profile retained' === get_post_meta( $new_id, '_rp_migration_test', true ), 'new profile metadata retained' );
+$check( $new->post_name === get_post_meta( $new_id, Rootspersona_Persona_Migration::CPT_ALIAS, true ), 'previous CPT slug retained for redirection' );
+delete_post_meta( $new_id, '_rp_migration_test' );
 echo "PASS migration and rollback\n";

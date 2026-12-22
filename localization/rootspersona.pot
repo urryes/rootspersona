@@ -5933,3 +5933,24 @@ msgstr ""
 msgid ""
 "Finish or roll back the profile migration before creating more profiles."
 msgstr ""
+
+msgid "Select a valid tree parent page before rolling back new profiles."
+msgstr ""
+
+#, php-format
+msgid "Linked post %d is not a person profile."
+msgstr ""
+
+#, php-format
+msgid "Post %d or its parent page is unavailable."
+msgstr ""
+
+#, php-format
+msgid "The page address for profile %d is occupied."
+msgstr ""
+
+#, php-format
+msgid ""
+"Rollback will restore %1$d original pages and convert %2$d new profiles to "
+"pages."
+msgstr ""

@@ -6347,3 +6347,28 @@ msgstr "Вернуть следующую партию"
 msgid ""
 "Finish or roll back the profile migration before creating more profiles."
 msgstr "Завершите или отмените перенос перед созданием новых страниц персон."
+
+msgid "Select a valid tree parent page before rolling back new profiles."
+msgstr ""
+"Выберите действующую родительскую страницу дерева перед откатом новых "
+"профилей."
+
+#, php-format
+msgid "Linked post %d is not a person profile."
+msgstr "Связанная запись %d не является профилем персоны."
+
+#, php-format
+msgid "Post %d or its parent page is unavailable."
+msgstr "Запись %d или её родительская страница недоступна."
+
+#, php-format
+msgid "The page address for profile %d is occupied."
+msgstr "Адрес страницы для профиля %d уже занят."
+
+#, php-format
+msgid ""
+"Rollback will restore %1$d original pages and convert %2$d new profiles to "
+"pages."
+msgstr ""
+"При откате будет восстановлено исходных страниц: %1$d. Новых профилей будет "
+"преобразовано в страницы: %2$d."
