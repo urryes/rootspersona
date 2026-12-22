@@ -18,15 +18,18 @@ $check( 'ready' === ( $step( 'plan' )['state'] ?? '' ), 'preflight' );
 $batch = (int) get_option( Rootspersona_Wizard::DEMO );
 $dao = Rootspersona_Dao_Factory::get_rp_indi_dao();
 $before = array();
+$permalinks = array();
 foreach ( array( 'I1', 'I2' ) as $person ) {
 	$id = (int) $dao->get_page_id( $person, $batch );
 	$before[ $id ] = get_post( $id );
+	$permalinks[ $id ] = get_permalink( $id );
 	update_post_meta( $id, '_rp_migration_test', 'retained' );
 }
 $check( 'moving' === ( $step( 'run' )['state'] ?? '' ), 'resumable transfer' );
 $check( 'complete' === ( $step( 'run' )['state'] ?? '' ), 'migration completes' );
 foreach ( $before as $id => $post ) {
 	$check( Rootspersona_Persona_Type::TYPE === get_post_type( $id ), 'type converted in place' );
+	$check( $permalinks[ $id ] === get_permalink( $id ), 'canonical permalink unchanged' );
 	$check( 'retained' === get_post_meta( $id, '_rp_migration_test', true ), 'metadata retained' );
 	$wp->request = get_post_meta( $id, Rootspersona_Persona_Migration::ALIAS, true );
 	$vars = Rootspersona_Persona_Migration::legacy_request( array( 'attachment' => $post->post_name ) );
@@ -37,6 +40,8 @@ $result = ( new Roots_Persona() )->create_persona_pages( array( 'I3' ), $batch, 
 $new_id = (int) $dao->get_page_id( 'I3', $batch );
 $check( ! $result['errors'] && Rootspersona_Persona_Type::TYPE === get_post_type( $new_id ), 'new CPT profile created after migration' );
 $new = get_post( $new_id );
+$new_url = get_permalink( $new_id );
+$check( get_page_uri( (int) $options['parent_page'] ) . '/' . $new->post_name === get_post_meta( $new_id, Rootspersona_Persona_Migration::ALIAS, true ), 'new profile uses the tree path' );
 update_post_meta( $new_id, '_rp_migration_test', 'new profile retained' );
 $plan = $step( 'plan' );
 $check( 3 === ( $plan['pages'] ?? 0 ) && 1 === ( $plan['new_pages'] ?? 0 ), 'rollback preflight includes new profile' );
@@ -65,6 +70,7 @@ foreach ( $before as $id => $old ) {
 	delete_post_meta( $id, '_rp_migration_test' );
 }
 $check( 'page' === get_post_type( $new_id ) && (int) $options['parent_page'] === (int) wp_get_post_parent_id( $new_id ), 'new profile is restored under the tree parent' );
+$check( $new_url === get_permalink( $new_id ), 'new profile permalink survives rollback' );
 $check( 'new profile retained' === get_post_meta( $new_id, '_rp_migration_test', true ), 'new profile metadata retained' );
 $check( $new->post_name === get_post_meta( $new_id, Rootspersona_Persona_Migration::CPT_ALIAS, true ), 'previous CPT slug retained for redirection' );
 delete_post_meta( $new_id, '_rp_migration_test' );

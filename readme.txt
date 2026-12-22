@@ -238,7 +238,7 @@ Open the item in the WordPress Media Library and enable **Private material**. Ac
 
 = Next release =
 
-* Existing single-site trees stored as Pages can opt into person profiles from RootsPersona Tools. Back up the site, then run batches until complete. Existing links remain usable. Rollback restores the original page hierarchy and slugs. Profiles created after migration become pages under the tree parent page and their former profile links redirect. Complete the migration or rollback before creating more persona pages.
+* Existing single-site trees stored as Pages can opt into person profiles from RootsPersona Tools. Back up the site, then run batches until complete. Migrated profiles keep their original canonical page URLs. New profiles use the tree parent path when available. Rollback restores the original page hierarchy and slugs. Profiles created after migration become pages under the tree parent page and their former profile links redirect. Complete the migration or rollback before creating more persona pages.
 
 * On new single-site installations, choose a separate Person profiles menu or classic Pages during setup. Existing trees keep their current storage and URLs.
 * The classic descendant chart opens with three generations. Expand individual branches or use Show full chart for up to ten generations, including without JavaScript.

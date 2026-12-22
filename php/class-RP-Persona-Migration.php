@@ -260,9 +260,56 @@ class Rootspersona_Persona_Migration {
 		}
 	}
 
+	/** Produce the same URL as WordPress did when the profile was a page. */
+	public static function profile_permalink( $url, $post, $leavename, $sample ) {
+		if ( Rootspersona_Persona_Type::TYPE !== $post->post_type || $sample ) {
+			return $url;
+		}
+		$path = get_post_meta( $post->ID, self::ALIAS, true );
+		if ( ! $path ) {
+			return $url;
+		}
+		global $wp_rewrite;
+		$structure = $wp_rewrite->get_page_permastruct();
+		if ( ! $structure || in_array( $post->post_status, array( 'draft', 'pending', 'auto-draft', 'future' ), true ) ) {
+			return home_url( '?page_id=' . $post->ID );
+		}
+		return home_url( user_trailingslashit( str_replace( '%pagename%', $path, $structure ), 'page' ) );
+	}
+
+	/** New profiles on a migrated site can use the same tree URL namespace. */
+	public static function reserve_new_profile_path( $id, $post, $update ) {
+		if ( $update || Rootspersona_Persona_Type::TYPE !== $post->post_type || ! $post->post_name ) {
+			return;
+		}
+		$journal = get_option( self::JOURNAL );
+		if ( ! $journal || 'complete' !== $journal['state'] ) {
+			return;
+		}
+		$parent = (int) ( get_option( 'rootspersona_plugin' )['parent_page'] ?? 0 );
+		if ( 'page' !== get_post_type( $parent ) || 'publish' !== get_post_status( $parent ) ) {
+			return;
+		}
+		$path = get_page_uri( $parent ) . '/' . $post->post_name;
+		if ( ! get_page_by_path( $path, OBJECT, array( 'page', 'post', 'attachment' ) ) && ! self::profile_at_path( $path ) ) {
+			add_post_meta( $id, self::ALIAS, $path, true );
+		}
+	}
+
+	private static function profile_at_path( $path ) {
+		global $wpdb;
+		return (int) $wpdb->get_var( $wpdb->prepare(
+			"SELECT p.ID FROM {$wpdb->posts} p JOIN {$wpdb->postmeta} m ON m.post_id=p.ID WHERE p.post_type=%s AND m.meta_key=%s AND m.meta_value=%s LIMIT 1",
+			Rootspersona_Persona_Type::TYPE, self::ALIAS, $path
+		) );
+	}
+
 	public static function legacy_request( $vars ) {
-		global $wpdb, $wp;
+		global $wpdb, $wp, $wp_rewrite;
 		$path = trim( (string) $wp->request, '/' );
+		if ( $wp_rewrite->using_index_permalinks() && 0 === strpos( $path, $wp_rewrite->index . '/' ) ) {
+			$path = substr( $path, strlen( $wp_rewrite->index ) + 1 );
+		}
 		if ( ! is_admin() ) {
 			$slug = '';
 			if ( preg_match( '~^rp-persona/([^/]+)$~D', $path, $match ) ) {
@@ -290,10 +337,7 @@ class Rootspersona_Persona_Migration {
 		if ( get_page_by_path( $path, OBJECT, array( 'page', 'post', 'attachment' ) ) ) {
 			return $vars;
 		}
-		$id = (int) $wpdb->get_var( $wpdb->prepare(
-			"SELECT p.ID FROM {$wpdb->posts} p JOIN {$wpdb->postmeta} m ON m.post_id=p.ID WHERE p.post_type=%s AND m.meta_key=%s AND m.meta_value=%s LIMIT 1",
-			Rootspersona_Persona_Type::TYPE, self::ALIAS, $path
-		) );
+		$id = self::profile_at_path( $path );
 		if ( $id ) {
 			unset( $vars['error'], $vars['pagename'], $vars['name'], $vars['attachment'] );
 			$vars['p'] = $id;
@@ -310,3 +354,5 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
 }
 add_filter( 'request', array( 'Rootspersona_Persona_Migration', 'legacy_request' ) );
 add_action( 'template_redirect', array( 'Rootspersona_Persona_Migration', 'redirect_page_alias' ), 2 );
+add_filter( 'post_type_link', array( 'Rootspersona_Persona_Migration', 'profile_permalink' ), 9, 4 );
+add_action( 'wp_after_insert_post', array( 'Rootspersona_Persona_Migration', 'reserve_new_profile_path' ), 10, 3 );
