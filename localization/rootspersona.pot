@@ -5966,3 +5966,32 @@ msgid ""
 "Opening this tool runs a preliminary check. The transfer starts only after "
 "you confirm it."
 msgstr ""
+
+msgid ""
+"Back up the site before starting. Each click processes up to 10 profiles. If"
+" there are more, use the continue button until the operation is complete."
+msgstr ""
+
+#, php-format
+msgid "Pages to migrate: %s"
+msgstr ""
+
+#, php-format
+msgid "Profiles in this operation: %s"
+msgstr ""
+
+#, php-format
+msgid "Profiles processed in this step: %s"
+msgstr ""
+
+msgid "Start migration"
+msgstr ""
+
+msgid "Continue migration"
+msgstr ""
+
+msgid "Start rollback"
+msgstr ""
+
+msgid "Continue rollback"
+msgstr ""

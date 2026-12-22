@@ -6390,3 +6390,35 @@ msgid ""
 msgstr ""
 "При открытии инструмента выполняется предварительная проверка. Перенос "
 "начнётся только после вашего подтверждения."
+
+msgid ""
+"Back up the site before starting. Each click processes up to 10 profiles. If"
+" there are more, use the continue button until the operation is complete."
+msgstr ""
+"Перед началом сделайте резервную копию сайта. За одно нажатие обрабатывается"
+" до 10 профилей. Если останутся профили, нажимайте «Продолжить» до "
+"завершения операции."
+
+#, php-format
+msgid "Pages to migrate: %s"
+msgstr "Страниц к переносу: %s"
+
+#, php-format
+msgid "Profiles in this operation: %s"
+msgstr "Профилей в этой операции: %s"
+
+#, php-format
+msgid "Profiles processed in this step: %s"
+msgstr "На этом шаге обработано профилей: %s"
+
+msgid "Start migration"
+msgstr "Начать перенос"
+
+msgid "Continue migration"
+msgstr "Продолжить перенос"
+
+msgid "Start rollback"
+msgstr "Начать откат"
+
+msgid "Continue rollback"
+msgstr "Продолжить откат"

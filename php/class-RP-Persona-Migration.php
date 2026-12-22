@@ -51,7 +51,7 @@ class Rootspersona_Persona_Migration {
 		}
 		echo '<h1>' . esc_html__( 'Migrate person profiles', 'rootspersona' ) . '</h1>';
 		echo '<p>' . esc_html( self::description() ) . '</p>';
-		echo '<p>' . esc_html__( 'Back up the site before converting linked persona pages. Continue in batches until the operation completes.', 'rootspersona' ) . '</p>';
+		echo '<p>' . esc_html__( 'Back up the site before starting. Each click processes up to 10 profiles. If there are more, use the continue button until the operation is complete.', 'rootspersona' ) . '</p>';
 		$action = 'plan';
 		if ( isset( $_POST['rp_migration_action'] ) ) {
 			check_admin_referer( 'rp_migrate_personas' );
@@ -75,7 +75,18 @@ class Rootspersona_Persona_Migration {
 				'rolling_back' => __( 'Rollback in progress', 'rootspersona' ),
 				'rolled_back' => __( 'Rollback complete', 'rootspersona' ),
 			);
-			echo '<p>' . esc_html( $labels[ $result['state'] ] ) . ' · ' . esc_html( (string) ( $result['processed'] ?? $result['pages'] ) ) . '</p>';
+			echo '<p>' . esc_html( $labels[ $result['state'] ] ) . '</p>';
+			if ( isset( $result['processed'] ) ) {
+				/* translators: %s: number of profiles converted in this request. */
+				$count = sprintf( __( 'Profiles processed in this step: %s', 'rootspersona' ), number_format_i18n( $result['processed'] ) );
+			} else {
+				$count = 'ready' === $result['state']
+					/* translators: %s: number of pages eligible for migration. */
+					? sprintf( __( 'Pages to migrate: %s', 'rootspersona' ), number_format_i18n( $result['pages'] ) )
+					/* translators: %s: number of profiles tracked for the migration. */
+					: sprintf( __( 'Profiles in this operation: %s', 'rootspersona' ), number_format_i18n( $result['pages'] ) );
+			}
+			echo '<p>' . esc_html( $count ) . '</p>';
 		}
 		$journal = get_option( self::JOURNAL );
 		if ( $journal && 'moving' !== $journal['state'] ) {
@@ -89,10 +100,10 @@ class Rootspersona_Persona_Migration {
 		echo '<form method="post"><p><label><input type="checkbox" name="rp_migration_backup" value="1" required> ' . esc_html__( 'I have a backup of this site.', 'rootspersona' ) . '</label></p>';
 		wp_nonce_field( 'rp_migrate_personas' );
 		if ( ! $journal || 'moving' === $journal['state'] ) {
-			echo '<button class="button button-primary" name="rp_migration_action" value="run">' . esc_html__( 'Migrate next batch', 'rootspersona' ) . '</button> ';
+			echo '<button class="button button-primary" name="rp_migration_action" value="run">' . ( $journal ? esc_html__( 'Continue migration', 'rootspersona' ) : esc_html__( 'Start migration', 'rootspersona' ) ) . '</button> ';
 		}
 		if ( $journal ) {
-			echo '<button class="button" name="rp_migration_action" value="rollback">' . esc_html__( 'Roll back next batch', 'rootspersona' ) . '</button>';
+			echo '<button class="button" name="rp_migration_action" value="rollback">' . ( 'rolling_back' === $journal['state'] ? esc_html__( 'Continue rollback', 'rootspersona' ) : esc_html__( 'Start rollback', 'rootspersona' ) ) . '</button>';
 		}
 		echo '</form>';
 	}
