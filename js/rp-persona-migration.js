@@ -37,6 +37,7 @@
         pause.hidden = false;
         pause.style.display = '';
         pause.disabled = false;
+        status.className = '';
         status.textContent = '';
         buttons.forEach(function (item) { item.disabled = true; });
         backup.disabled = true;
@@ -72,6 +73,7 @@
                 }
                 if (step.state === 'rolled_back') {
                     finished = true;
+                    status.className = 'notice notice-success inline';
                     status.textContent = rpPersonaMigration.rolledBack;
                     return;
                 }
@@ -86,7 +88,9 @@
             }
             status.textContent = rpPersonaMigration.paused;
         } catch (error) {
-            status.textContent = error.message && error.name === 'Error' ? error.message : rpPersonaMigration.failed;
+            status.className = 'notice notice-error inline';
+            const reason = error.message && error.name === 'Error' ? error.message : rpPersonaMigration.failed;
+            status.textContent = rpPersonaMigration.errorTitle + ' ' + reason;
         } finally {
             running = false;
             pause.hidden = true;

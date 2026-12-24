@@ -6022,3 +6022,10 @@ msgstr ""
 
 msgid "Without JavaScript, each click processes up to 10 profiles."
 msgstr ""
+
+#, php-format
+msgid "Migration completed successfully. Profiles migrated: %s."
+msgstr ""
+
+msgid "The operation stopped because of an error."
+msgstr ""

@@ -6452,3 +6452,10 @@ msgstr "Пауза"
 
 msgid "Without JavaScript, each click processes up to 10 profiles."
 msgstr "Без JavaScript за одно нажатие обрабатывается до 10 профилей."
+
+#, php-format
+msgid "Migration completed successfully. Profiles migrated: %s."
+msgstr "Перенос завершён успешно. Перенесено профилей: %s."
+
+msgid "The operation stopped because of an error."
+msgstr "Операция остановлена из-за ошибки."

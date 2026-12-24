@@ -78,8 +78,13 @@ class Rootspersona_Persona_Migration {
 			}
 		}
 		$result = self::execute( $action, 10 );
+		$journal = get_option( self::JOURNAL );
+		if ( $journal && 'complete' === $journal['state'] && 'rollback' !== $action ) {
+			/* translators: %s: total number of profiles successfully migrated. */
+			echo '<div class="notice notice-success inline" role="status"><p>' . esc_html( sprintf( __( 'Migration completed successfully. Profiles migrated: %s.', 'rootspersona' ), number_format_i18n( count( $journal['rows'] ) ) ) ) . '</p></div>';
+		}
 		if ( is_wp_error( $result ) ) {
-			echo '<p>' . esc_html( $result->get_error_message() ) . '</p>';
+			echo '<div class="notice notice-error inline" role="alert"><p>' . esc_html( $result->get_error_message() ) . '</p></div>';
 			if ( ! get_option( self::JOURNAL ) ) {
 				return;
 			}
@@ -119,6 +124,7 @@ class Rootspersona_Persona_Migration {
 			'progress' => __( 'Profiles processed during this run: %s', 'rootspersona' ),
 			'pausing' => __( 'Pausing after the current step.', 'rootspersona' ),
 			'paused' => __( 'Paused. You can continue at any time.', 'rootspersona' ),
+			'errorTitle' => __( 'The operation stopped because of an error.', 'rootspersona' ),
 			'failed' => __( 'The request failed. You can continue from the last saved step.', 'rootspersona' ),
 			'rolledBack' => __( 'Rollback complete', 'rootspersona' ),
 			'continueRun' => __( 'Continue migration', 'rootspersona' ),
