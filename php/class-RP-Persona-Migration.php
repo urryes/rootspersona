@@ -7,6 +7,7 @@ class Rootspersona_Persona_Migration {
 	const ALIAS = '_rootspersona_old_persona_path';
 	const CPT_ALIAS = '_rootspersona_previous_cpt_slug';
 	private static $page_alias = 0;
+	private static $checking_slug = false;
 
 	public static function command( $args, $options ) {
 		$action = $args[0] ?? '';
@@ -113,6 +114,7 @@ class Rootspersona_Persona_Migration {
 		if ( $journal && 'moving' !== $journal['state'] ) {
 			$preview = 'plan' === $action ? $result : self::execute( 'plan', 10 );
 			if ( is_array( $preview ) && isset( $preview['new_pages'] ) ) {
+				/* translators: 1: number of original pages, 2: number of new person profiles. */
 				echo '<p>' . esc_html( sprintf( __( 'Rollback will restore %1$d original pages and convert %2$d new profiles to pages.', 'rootspersona' ), $preview['pages'] - $preview['new_pages'], $preview['new_pages'] ) ) . '</p>';
 			} elseif ( ! is_wp_error( $result ) && is_wp_error( $preview ) ) {
 				echo '<p>' . esc_html( $preview->get_error_message() ) . '</p>';
@@ -121,6 +123,7 @@ class Rootspersona_Persona_Migration {
 		wp_enqueue_script( 'rp-persona-migration', plugins_url( 'js/rp-persona-migration.js', ROOTSPERSONA_PLUGIN_FILE ), array(), (string) filemtime( ROOTSPERSONA_PLUGIN_DIR . 'js/rp-persona-migration.js' ), true );
 		wp_localize_script( 'rp-persona-migration', 'rpPersonaMigration', array(
 			'url' => admin_url( 'admin-ajax.php' ),
+			/* translators: %s: number of profiles processed during this run. */
 			'progress' => __( 'Profiles processed during this run: %s', 'rootspersona' ),
 			'pausing' => __( 'Pausing after the current step.', 'rootspersona' ),
 			'paused' => __( 'Paused. You can continue at any time.', 'rootspersona' ),
@@ -180,6 +183,7 @@ class Rootspersona_Persona_Migration {
 		foreach ( $new_ids as $id ) {
 			$post = get_post( $id );
 			if ( ! $post || Rootspersona_Persona_Type::TYPE !== $post->post_type || ! has_shortcode( $post->post_content, 'rootsPersona' ) ) {
+				/* translators: %d: WordPress post ID of the person profile. */
 				return new WP_Error( 'new_profile', sprintf( __( 'Linked post %d is not a person profile.', 'rootspersona' ), $id ) );
 			}
 			$rows[ $id ] = array( 'parent' => $parent, 'slug' => $post->post_name, 'path' => '', 'new' => true );
@@ -189,9 +193,11 @@ class Rootspersona_Persona_Migration {
 			$post = get_post( $id );
 			$key = $row['parent'] . '/' . $row['slug'];
 			if ( ! $post || ! in_array( $post->post_type, array( 'page', Rootspersona_Persona_Type::TYPE ), true ) || ( $row['parent'] && 'page' !== get_post_type( $row['parent'] ) ) ) {
+				/* translators: %d: WordPress post ID of the person profile. */
 				return new WP_Error( 'changed', sprintf( __( 'Post %d or its parent page is unavailable.', 'rootspersona' ), $id ) );
 			}
 			if ( $row['slug'] && ( isset( $paths[ $key ] ) || wp_unique_post_slug( $row['slug'], $id, $post->post_status, 'page', $row['parent'] ) !== $row['slug'] ) ) {
+				/* translators: %d: WordPress post ID of the person profile. */
 				return new WP_Error( 'slug_conflict', sprintf( __( 'The page address for profile %d is occupied.', 'rootspersona' ), $id ) );
 			}
 			$paths[ $key ] = true;
@@ -347,6 +353,32 @@ class Rootspersona_Persona_Migration {
 		}
 	}
 
+	/** Keep migrated page addresses reserved when WordPress creates or renames a page. */
+	public static function unique_page_slug( $slug, $post_id, $post_status, $post_type, $post_parent ) {
+		if ( self::$checking_slug || ! in_array( $post_type, array( 'page', 'attachment' ), true ) || ! get_option( self::JOURNAL ) ) {
+			return $slug;
+		}
+		$parent_path = $post_parent ? get_page_uri( $post_parent ) . '/' : '';
+		$base = $slug;
+		$suffix = 2;
+		self::$checking_slug = true;
+		try {
+			while ( true ) {
+				$owner = self::profile_at_path( $parent_path . $slug );
+				// A profile must be able to reclaim its own address during rollback.
+				if ( ! $owner || $owner === (int) $post_id ) {
+					return $slug;
+				}
+				$candidate = _truncate_post_slug( $base, 200 - strlen( (string) $suffix ) - 1 ) . '-' . $suffix;
+				// Let WordPress check ordinary pages, attachments, and reserved slugs too.
+				$slug = wp_unique_post_slug( $candidate, $post_id, $post_status, $post_type, $post_parent );
+				++$suffix;
+			}
+		} finally {
+			self::$checking_slug = false;
+		}
+	}
+
 	private static function profile_at_path( $path ) {
 		global $wpdb;
 		return (int) $wpdb->get_var( $wpdb->prepare(
@@ -403,6 +435,7 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
 		'synopsis' => '<action> [--limit=<count>] [--yes]',
 	) );
 }
+add_filter( 'wp_unique_post_slug', array( 'Rootspersona_Persona_Migration', 'unique_page_slug' ), 10, 5 );
 add_filter( 'request', array( 'Rootspersona_Persona_Migration', 'legacy_request' ) );
 add_action( 'template_redirect', array( 'Rootspersona_Persona_Migration', 'redirect_page_alias' ), 2 );
 add_filter( 'post_type_link', array( 'Rootspersona_Persona_Migration', 'profile_permalink' ), 9, 4 );

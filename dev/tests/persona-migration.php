@@ -54,6 +54,9 @@ $collision = wp_insert_post( array(
 	'post_parent' => (int) $options['parent_page'],
 ), true );
 $check( $collision && ! is_wp_error( $collision ), 'prepare conflicting address' );
+$check( get_post_field( 'post_name', $collision ) !== $new->post_name, 'new page cannot take a profile address' );
+$wpdb->update( $wpdb->posts, array( 'post_name' => $new->post_name ), array( 'ID' => $collision ) );
+clean_post_cache( $collision );
 $blocked = $step( 'rollback' );
 wp_delete_post( $collision, true );
 $check( is_wp_error( $blocked ) && 'slug_conflict' === $blocked->get_error_code(), 'address conflict detected before rollback' );
