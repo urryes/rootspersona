@@ -39,10 +39,10 @@ try {
 	$check( $doc->loadXML( $chart['svg'] ), 'print SVG is valid XML' );
 
 	$_POST = array( 'rp_connections_nonce' => wp_create_nonce( 'rp_connections_' . $pages['A'] ), 'rp_connection' => array( 0 => array( 'name' => 'Workflow B', 'peer' => $pages['B'], 'label' => 'Classmates' ) ) );
-	do_action( 'save_post_page', $pages['A'], get_post( $pages['A'] ), true );
+	wp_update_post( array( 'ID' => $pages['A'] ) );
 	$check( count( rootspersona_connections( $pages['A'] ) ) === 1 && count( rootspersona_connections( $pages['B'], true ) ) === 1, 'one relationship on both pages' );
 	$_POST['rp_connection'][0] = array( 'name' => 'Someone without a page', 'label' => 'Friends' );
-	do_action( 'save_post_page', $pages['A'], get_post( $pages['A'] ), true );
+	wp_update_post( array( 'ID' => $pages['A'] ) );
 	$check( 2 === count( rootspersona_connections( $pages['A'] ) ), 'named connection without a page' );
 
 	$photo = wp_insert_attachment( array( 'post_mime_type' => 'image/png', 'post_title' => 'QA photo', 'post_status' => 'inherit' ) );

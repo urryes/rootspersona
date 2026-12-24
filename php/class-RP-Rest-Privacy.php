@@ -57,6 +57,7 @@ class Rootspersona_Rest_Privacy {
 	public static function filter_query( $args, $request ) {
 		if ( ! self::is_admin_edit( $request ) ) {
 			$hidden = self::hidden_ids();
+			// phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_post__not_in -- Restrict rows before REST totals and pagination; post-filtering would expose private counts and break include queries.
 			$args['post__not_in'] = array_values( array_unique( array_merge( (array) ( $args['post__not_in'] ?? array() ), $hidden ) ) );
 			// WP_Query prioritizes post__in over post__not_in; an empty include must not become all posts.
 			if ( ! empty( $args['post__in'] ) ) {
@@ -68,6 +69,7 @@ class Rootspersona_Rest_Privacy {
 
 	public static function filter_comments( $args, $request ) {
 		if ( ! self::is_admin_edit( $request ) ) {
+			// phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_post__not_in -- Private-person comments must be excluded before REST pagination and totals, not removed after retrieval.
 			$args['post__not_in'] = array_values( array_unique( array_merge( (array) ( $args['post__not_in'] ?? array() ), self::hidden_ids() ) ) );
 		}
 		return $args;

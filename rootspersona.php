@@ -899,8 +899,8 @@ if ( ! class_exists( 'Roots_Persona' ) ) {
                     $result['errors']++;
                     $result['lines'][] = esc_html__( 'Error creating page for', 'rootspersona' ) . ' ' . esc_html( $p );
                 }
-                // phpcs:ignore Squiz.PHP.DiscouragedFunctions.Discouraged
                 if ( ! $deadline && function_exists( 'set_time_limit' ) ) {
+                    // phpcs:ignore Squiz.PHP.DiscouragedFunctions.Discouraged -- Legacy synchronous callers have no queue deadline; preserve their time allowance. Chunked AJAX callers never extend the limit.
                     set_time_limit( 60 );
                 }
             }

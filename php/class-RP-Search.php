@@ -96,10 +96,13 @@ class Rootspersona_Search {
 		if ( ! $keys ) {
 			return array();
 		}
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Read current relationship keys, never cache private search results.
-		$linked = $stories
-			? $wpdb->get_col( "SELECT DISTINCT meta_value FROM {$wpdb->postmeta} WHERE meta_key IN ('_rp_story_about','_rp_story_mentions')" )
-			: $wpdb->get_col( "SELECT DISTINCT meta_value FROM {$wpdb->postmeta} WHERE meta_key='_rp_ra_person' AND meta_value LIKE 'p%'" );
+		if ( $stories ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Fetch live relationship keys before privacy-aware search; WP_Query cannot return distinct metadata values across posts.
+			$linked = $wpdb->get_col( "SELECT DISTINCT meta_value FROM {$wpdb->postmeta} WHERE meta_key IN ('_rp_story_about','_rp_story_mentions')" );
+		} else {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Fetch live archive relationship keys; caching across edits can give incorrect person-filtered results.
+			$linked = $wpdb->get_col( "SELECT DISTINCT meta_value FROM {$wpdb->postmeta} WHERE meta_key='_rp_ra_person' AND meta_value LIKE 'p%'" );
+		}
 		$linked = array_flip( (array) $linked );
 		$pages = array();
 		foreach ( array_intersect_key( self::published(), $keys ) as $key => $page ) {
@@ -717,6 +720,7 @@ class Rootspersona_Search {
 				if ( $story ) {
 					$args['post_type'] = 'post';
 				}
+				// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- Classify linked stories before counting and paging; filtering returned posts afterwards would lose results and give wrong totals.
 				$args['meta_query'] = array(
 					'relation' => 'AND',
 					$args['meta_query'],

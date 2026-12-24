@@ -6029,3 +6029,11 @@ msgstr ""
 
 msgid "The operation stopped because of an error."
 msgstr ""
+
+#. translators: %s: the new address chosen for the page being saved.
+#, php-format
+msgid "This address is reserved for a RootsPersona person. This page was saved at a different address: %s. You can change it in the page settings."
+msgstr ""
+
+msgid "This address is reserved for a RootsPersona person. Choose another address for this page."
+msgstr ""

@@ -6459,3 +6459,11 @@ msgstr "Перенос завершён успешно. Перенесено п�
 
 msgid "The operation stopped because of an error."
 msgstr "Операция остановлена из-за ошибки."
+
+#. translators: %s: the new address chosen for the page being saved.
+#, php-format
+msgid "This address is reserved for a RootsPersona person. This page was saved at a different address: %s. You can change it in the page settings."
+msgstr "Этот адрес закреплён за персоной RootsPersona. Страница сохранена по другому адресу: %s. Вы можете изменить его в настройках страницы."
+
+msgid "This address is reserved for a RootsPersona person. Choose another address for this page."
+msgstr "Этот адрес закреплён за персоной RootsPersona. Для этой страницы выберите другой адрес."

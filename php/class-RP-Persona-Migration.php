@@ -8,6 +8,7 @@ class Rootspersona_Persona_Migration {
 	const CPT_ALIAS = '_rootspersona_previous_cpt_slug';
 	private static $page_alias = 0;
 	private static $checking_slug = false;
+	private static $address_changes = array();
 
 	public static function command( $args, $options ) {
 		$action = $args[0] ?? '';
@@ -30,6 +31,7 @@ class Rootspersona_Persona_Migration {
 			return new WP_Error( 'multisite', __( 'Profile migration is available on single-site installations.', 'rootspersona' ) );
 		}
 		$lock = 'rp_migration_' . md5( DB_NAME . ':' . $wpdb->prefix );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- MySQL advisory locks are atomic connection state; no WordPress API or cache can replace this operation.
 		if ( '1' !== (string) $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, 0)', $lock ) ) ) {
 			return new WP_Error( 'locked', __( 'Another migration process is running.', 'rootspersona' ) );
 		}
@@ -38,6 +40,7 @@ class Rootspersona_Persona_Migration {
 		} catch ( Throwable $error ) {
 			return new WP_Error( 'migration_failed', $error->getMessage() );
 		} finally {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Release the advisory lock on this same database connection; never cache a lock operation.
 			$wpdb->get_var( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', $lock ) );
 		}
 	}
@@ -148,6 +151,7 @@ class Rootspersona_Persona_Migration {
 
 	private static function linked_ids() {
 		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- This custom genealogy table has no core API; migration must compare a fresh list before every step.
 		return array_map( 'intval', $wpdb->get_col( "SELECT DISTINCT wp_page_id FROM {$wpdb->prefix}rootspersona_indi WHERE wp_page_id > 0 ORDER BY wp_page_id" ) );
 	}
 
@@ -166,7 +170,7 @@ class Rootspersona_Persona_Migration {
 			if ( ! $post || 'page' !== $post->post_type || ! has_shortcode( $post->post_content, 'rootsPersona' ) || in_array( $id, array( (int) get_option( 'page_on_front' ), (int) get_option( 'page_for_posts' ) ), true ) ) {
 				return new WP_Error( 'invalid_page', "Linked post $id is not a standalone persona page." );
 			}
-			if ( $wpdb->get_var( $wpdb->prepare( "SELECT ID FROM {$wpdb->posts} WHERE post_parent=%d AND post_type='page' LIMIT 1", $id ) ) ) {
+			if ( get_posts( array( 'post_type' => 'page', 'post_status' => array_values( get_post_stati() ), 'post_parent' => $id, 'posts_per_page' => 1, 'fields' => 'ids' ) ) ) {
 				return new WP_Error( 'children', "Persona page $id has child pages. Move them before converting this tree." );
 			}
 			$rows[ $id ] = array( 'parent' => (int) $post->post_parent, 'slug' => $post->post_name, 'path' => get_page_uri( $post ) );
@@ -367,6 +371,9 @@ class Rootspersona_Persona_Migration {
 				$owner = self::profile_at_path( $parent_path . $slug );
 				// A profile must be able to reclaim its own address during rollback.
 				if ( ! $owner || $owner === (int) $post_id ) {
+					if ( $slug !== $base ) {
+						self::$address_changes[ (int) $post_id ] = array( 'slug' => $slug, 'parent' => (int) $post_parent, 'type' => $post_type );
+					}
 					return $slug;
 				}
 				$candidate = _truncate_post_slug( $base, 200 - strlen( (string) $suffix ) - 1 ) . '-' . $suffix;
@@ -379,8 +386,74 @@ class Rootspersona_Persona_Migration {
 		}
 	}
 
+	/** Persist a save warning only for the editor who actually saved this post. */
+	public static function save_address_notice( $id, $post ) {
+		$key = isset( self::$address_changes[ $id ] ) ? $id : 0;
+		$change = self::$address_changes[ $key ] ?? null;
+		unset( self::$address_changes[ $key ] );
+		if ( ! $change || $post->post_type !== $change['type'] || (int) $post->post_parent !== $change['parent'] || $post->post_name !== $change['slug'] || ! get_current_user_id() || ! current_user_can( 'edit_post', $id ) ) {
+			return;
+		}
+		/* translators: %s: the new address chosen for the page being saved. */
+		$message = sprintf( __( 'This address is reserved for a RootsPersona person. This page was saved at a different address: %s. You can change it in the page settings.', 'rootspersona' ), get_permalink( $id ) );
+		set_transient( 'rp_address_notice_' . get_current_user_id() . '_' . $id, $message, 5 * MINUTE_IN_SECONDS );
+	}
+
+	private static function take_address_notice( $id ) {
+		if ( ! get_current_user_id() || ! current_user_can( 'edit_post', $id ) ) {
+			return '';
+		}
+		$key = 'rp_address_notice_' . get_current_user_id() . '_' . $id;
+		$message = get_transient( $key );
+		delete_transient( $key );
+		return is_string( $message ) ? $message : '';
+	}
+
+	public static function admin_address_notice() {
+		global $post;
+		if ( ! $post instanceof WP_Post ) {
+			return;
+		}
+		$message = self::take_address_notice( $post->ID );
+		if ( $message ) {
+			echo '<div class="notice notice-warning is-dismissible"><p>' . esc_html( $message ) . '</p></div>';
+		}
+	}
+
+	/** Return save feedback only to the editor making the write request, never public readers. */
+	public static function rest_address_notice( $response, $post, $request ) {
+		if ( in_array( $request->get_method(), array( 'GET', 'HEAD', 'OPTIONS' ), true ) || is_wp_error( $response ) ) {
+			return $response;
+		}
+		$message = self::take_address_notice( $post->ID );
+		if ( $message ) {
+			$data = $response->get_data();
+			$data['rootspersona_address_notice'] = $message;
+			$response->set_data( $data );
+		}
+		return $response;
+	}
+
+	/** The classic editor asks for a sample permalink before saving a typed slug. */
+	public static function sample_address_notice( $html, $id, $new_title, $new_slug, $post ) {
+		if ( ! $new_slug || ! get_option( self::JOURNAL ) || ! current_user_can( 'edit_post', $id ) ) {
+			return $html;
+		}
+		$path = ( $post->post_parent ? get_page_uri( $post->post_parent ) . '/' : '' ) . sanitize_title( $new_slug );
+		$owner = self::profile_at_path( $path );
+		if ( $owner && $owner !== (int) $id ) {
+			$html .= '<p class="notice notice-warning inline rp-address-warning" role="alert">' . esc_html__( 'This address is reserved for a RootsPersona person. Choose another address for this page.', 'rootspersona' ) . '</p>';
+		}
+		return $html;
+	}
+
+	public static function editor_notice_script() {
+		wp_enqueue_script( 'rp-address-notice', plugins_url( 'js/rp-address-notice.js', ROOTSPERSONA_PLUGIN_FILE ), array( 'wp-api-fetch', 'wp-data', 'wp-notices' ), (string) filemtime( ROOTSPERSONA_PLUGIN_DIR . 'js/rp-address-notice.js' ), true );
+	}
+
 	private static function profile_at_path( $path ) {
 		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Resolve the live reserved path across all profile statuses before applying privacy; filtered or stale results could allow an address takeover.
 		return (int) $wpdb->get_var( $wpdb->prepare(
 			"SELECT p.ID FROM {$wpdb->posts} p JOIN {$wpdb->postmeta} m ON m.post_id=p.ID WHERE p.post_type=%s AND m.meta_key=%s AND m.meta_value=%s LIMIT 1",
 			Rootspersona_Persona_Type::TYPE, self::ALIAS, $path
@@ -402,10 +475,13 @@ class Rootspersona_Persona_Migration {
 			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only permalink resolution.
 			$plain = isset( $_GET['post_type'], $vars['p'] ) && Rootspersona_Persona_Type::TYPE === $_GET['post_type'] ? (int) $vars['p'] : 0;
 			if ( $plain || ( $slug && ! get_page_by_path( $path, OBJECT, array( 'page', 'post', 'attachment' ) ) ) ) {
-				$id = $plain ? $plain : (int) $wpdb->get_var( $wpdb->prepare(
-					"SELECT p.ID FROM {$wpdb->posts} p JOIN {$wpdb->postmeta} m ON m.post_id=p.ID WHERE p.post_type='page' AND m.meta_key=%s AND m.meta_value=%s ORDER BY p.ID LIMIT 1",
-					self::CPT_ALIAS, $slug
+				$pages = $plain ? array( $plain ) : get_posts( array(
+					'post_type' => 'page', 'post_status' => array_values( get_post_stati() ),
+					'posts_per_page' => 1, 'fields' => 'ids', 'orderby' => 'ID', 'order' => 'ASC',
+					// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- An exact indexed metadata-key lookup preserves existing CPT links after rollback; no content is exposed here.
+					'meta_query' => array( array( 'key' => self::CPT_ALIAS, 'value' => $slug ) ),
 				) );
+				$id = (int) ( $pages[0] ?? 0 );
 				if ( $id && 'page' === get_post_type( $id ) && get_post_meta( $id, self::CPT_ALIAS, true ) && ( ! $slug || ! get_page_by_path( $slug, OBJECT, Rootspersona_Persona_Type::TYPE ) ) ) {
 					self::$page_alias = $id;
 					unset( $vars['error'], $vars['pagename'], $vars['name'], $vars['attachment'], $vars['p'], $vars['post_type'] );
@@ -440,4 +516,10 @@ add_filter( 'request', array( 'Rootspersona_Persona_Migration', 'legacy_request'
 add_action( 'template_redirect', array( 'Rootspersona_Persona_Migration', 'redirect_page_alias' ), 2 );
 add_filter( 'post_type_link', array( 'Rootspersona_Persona_Migration', 'profile_permalink' ), 9, 4 );
 add_action( 'wp_after_insert_post', array( 'Rootspersona_Persona_Migration', 'reserve_new_profile_path' ), 10, 3 );
+add_action( 'wp_after_insert_post', array( 'Rootspersona_Persona_Migration', 'save_address_notice' ), 20, 2 );
+add_action( 'admin_notices', array( 'Rootspersona_Persona_Migration', 'admin_address_notice' ) );
+add_filter( 'rest_prepare_page', array( 'Rootspersona_Persona_Migration', 'rest_address_notice' ), 100, 3 );
+add_filter( 'rest_prepare_attachment', array( 'Rootspersona_Persona_Migration', 'rest_address_notice' ), 100, 3 );
+add_filter( 'get_sample_permalink_html', array( 'Rootspersona_Persona_Migration', 'sample_address_notice' ), 10, 5 );
+add_action( 'enqueue_block_editor_assets', array( 'Rootspersona_Persona_Migration', 'editor_notice_script' ) );
 add_action( 'wp_ajax_rp_persona_migration_step', array( 'Rootspersona_Persona_Migration', 'ajax_step' ) );

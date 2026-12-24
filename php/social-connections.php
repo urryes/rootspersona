@@ -8,8 +8,10 @@ add_action( 'init', static function () {
 function rootspersona_connections( $page, $incoming = false ) {
 	$args = array( 'post_type' => 'rp_connection', 'post_status' => 'private', 'posts_per_page' => -1, 'orderby' => 'ID', 'order' => 'ASC' );
 	if ( $incoming ) {
+		// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- Reverse connections are stored under this indexed key; an incoming relationship is not represented by post_parent.
 		$args['meta_key'] = '_rp_peer';
-		$args['meta_value'] = $page;
+		// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- Exact peer-page match is required to show the connection on both pages.
+		$args['meta_value'] = (int) $page;
 	} else {
 		$args['post_parent'] = $page;
 	}

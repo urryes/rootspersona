@@ -12,6 +12,7 @@ class Rootspersona_Persona_Type {
 			return;
 		}
 		// Check for a retained tree even if its settings have been removed.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Activation checks retained records in the custom genealogy table before choosing storage; cached counts could choose the wrong mode.
 		$count = $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}rootspersona_indi" );
 		if ( '0' === (string) $count && add_option( self::MODE, 'new' ) ) {
 			delete_option( 'rewrite_rules' );
