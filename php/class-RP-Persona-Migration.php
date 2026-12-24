@@ -13,10 +13,10 @@ class Rootspersona_Persona_Migration {
 	public static function command( $args, $options ) {
 		$action = $args[0] ?? '';
 		if ( is_multisite() || ! in_array( $action, array( 'plan', 'run', 'rollback' ), true ) ) {
-			WP_CLI::error( 'Use plan, run or rollback on a single-site installation.' );
+			WP_CLI::error( __( 'Use plan, run or rollback on a single-site installation.', 'rootspersona' ) );
 		}
 		if ( 'plan' !== $action && empty( $options['yes'] ) ) {
-			WP_CLI::error( 'Run plan first and pass --yes to make changes.' );
+			WP_CLI::error( __( 'Run plan first and pass --yes to make changes.', 'rootspersona' ) );
 		}
 		$result = self::execute( $action, min( 100, max( 1, (int) ( $options['limit'] ?? 20 ) ) ) );
 		if ( is_wp_error( $result ) ) {
@@ -158,20 +158,22 @@ class Rootspersona_Persona_Migration {
 	private static function plan() {
 		global $wpdb;
 		if ( 'page' !== Rootspersona_Persona_Type::storage( get_option( 'rootspersona_plugin' ) ) || get_page_by_path( 'rp-persona' ) || post_type_exists( Rootspersona_Persona_Type::TYPE ) ) {
-			return new WP_Error( 'storage', 'Migration requires classic Pages and an unused rp-persona namespace.' );
+			return new WP_Error( 'storage', __( 'Migration requires classic Pages and an unused rp-persona namespace.', 'rootspersona' ) );
 		}
 		$ids = self::linked_ids();
 		if ( ! $ids ) {
-			return new WP_Error( 'empty', 'No linked pages were found.' );
+			return new WP_Error( 'empty', __( 'No linked pages were found.', 'rootspersona' ) );
 		}
 		$rows = array();
 		foreach ( $ids as $id ) {
 			$post = get_post( $id );
 			if ( ! $post || 'page' !== $post->post_type || ! has_shortcode( $post->post_content, 'rootsPersona' ) || in_array( $id, array( (int) get_option( 'page_on_front' ), (int) get_option( 'page_for_posts' ) ), true ) ) {
-				return new WP_Error( 'invalid_page', "Linked post $id is not a standalone persona page." );
+				/* translators: %d: WordPress post ID of the person page. */
+				return new WP_Error( 'invalid_page', sprintf( __( 'Linked post %d is not a standalone persona page.', 'rootspersona' ), $id ) );
 			}
 			if ( get_posts( array( 'post_type' => 'page', 'post_status' => array_values( get_post_stati() ), 'post_parent' => $id, 'posts_per_page' => 1, 'fields' => 'ids' ) ) ) {
-				return new WP_Error( 'children', "Persona page $id has child pages. Move them before converting this tree." );
+				/* translators: %d: WordPress post ID of the person page. */
+				return new WP_Error( 'children', sprintf( __( 'Persona page %d has child pages. Move them before converting this tree.', 'rootspersona' ), $id ) );
 			}
 			$rows[ $id ] = array( 'parent' => (int) $post->post_parent, 'slug' => $post->post_name, 'path' => get_page_uri( $post ) );
 		}
@@ -213,7 +215,7 @@ class Rootspersona_Persona_Migration {
 		$journal = get_option( self::JOURNAL );
 		if ( ! $journal ) {
 			if ( 'rollback' === $action ) {
-				return new WP_Error( 'missing', 'No migration to roll back.' );
+				return new WP_Error( 'missing', __( 'No migration to roll back.', 'rootspersona' ) );
 			}
 			$rows = self::plan();
 			if ( is_wp_error( $rows ) ) {
@@ -224,7 +226,7 @@ class Rootspersona_Persona_Migration {
 			}
 			$journal = array( 'rows' => $rows, 'mode' => get_option( Rootspersona_Persona_Type::MODE, 'page' ), 'state' => 'moving' );
 			if ( ! add_option( self::JOURNAL, $journal, '', false ) ) {
-				return new WP_Error( 'journal', 'Could not save the migration journal.' );
+				return new WP_Error( 'journal', __( 'Could not save the migration journal.', 'rootspersona' ) );
 			}
 			Rootspersona_Persona_Type::register();
 		}
@@ -234,7 +236,7 @@ class Rootspersona_Persona_Migration {
 			return array( 'pages' => count( $journal['rows'] ), 'state' => $journal['state'] );
 		}
 		if ( 'run' === $action && 'rolling_back' === $journal['state'] ) {
-			return new WP_Error( 'direction', 'Finish the rollback before starting another migration.' );
+			return new WP_Error( 'direction', __( 'Finish the rollback before starting another migration.', 'rootspersona' ) );
 		}
 		if ( $rollback || 'plan' === $action ) {
 			$rows = self::rollback_rows( $journal['rows'] );
@@ -249,16 +251,17 @@ class Rootspersona_Persona_Migration {
 			$journal['state'] = 'rolling_back';
 			update_option( self::JOURNAL, $journal, false );
 			if ( $journal !== get_option( self::JOURNAL ) ) {
-				return new WP_Error( 'journal', 'Could not save rollback state.' );
+				return new WP_Error( 'journal', __( 'Could not save rollback state.', 'rootspersona' ) );
 			}
 		} elseif ( array_diff( self::linked_ids(), array_keys( $journal['rows'] ) ) ) {
-			return new WP_Error( 'new_profiles', 'New linked profiles exist. Roll back this migration before starting another one.' );
+			return new WP_Error( 'new_profiles', __( 'New linked profiles exist. Roll back this migration before starting another one.', 'rootspersona' ) );
 		}
 		$done = 0;
 		foreach ( $journal['rows'] as $id => $row ) {
 			$post = get_post( $id );
 			if ( ! $post || ! in_array( $post->post_type, array( 'page', Rootspersona_Persona_Type::TYPE ), true ) ) {
-				return new WP_Error( 'changed', "Post $id was removed or changed outside the migration." );
+				/* translators: %d: WordPress post ID of the person page. */
+				return new WP_Error( 'changed', sprintf( __( 'Post %d was removed or changed outside the migration.', 'rootspersona' ), $id ) );
 			}
 			if ( $post->post_type === $target ) {
 				continue;
@@ -270,29 +273,33 @@ class Rootspersona_Persona_Migration {
 			$slug = $row['slug'];
 			$parent = $rollback ? $row['parent'] : 0;
 			if ( $rollback && wp_unique_post_slug( $slug, $id, $post->post_status, $target, $parent ) !== $slug ) {
-				return new WP_Error( 'slug_conflict', "The original slug for post $id is occupied." );
+				/* translators: %d: WordPress post ID of the person page. */
+				return new WP_Error( 'slug_conflict', sprintf( __( 'The original slug for post %d is occupied.', 'rootspersona' ), $id ) );
 			}
 			if ( ! $rollback && $row['path'] && get_post_meta( $id, self::ALIAS, true ) !== $row['path'] ) {
 				update_post_meta( $id, self::ALIAS, $row['path'] );
 				if ( get_post_meta( $id, self::ALIAS, true ) !== $row['path'] ) {
-					return new WP_Error( 'alias', "Could not save the old path for post $id." );
+					/* translators: %d: WordPress post ID of the person page. */
+					return new WP_Error( 'alias', sprintf( __( 'Could not save the old path for post %d.', 'rootspersona' ), $id ) );
 				}
 			}
 			if ( $rollback && $post->post_name ) {
 				update_post_meta( $id, self::CPT_ALIAS, $post->post_name );
 				if ( $post->post_name !== get_post_meta( $id, self::CPT_ALIAS, true ) ) {
-					return new WP_Error( 'alias', "Could not save the CPT address for post $id." );
+					/* translators: %d: WordPress post ID of the person page. */
+					return new WP_Error( 'alias', sprintf( __( 'Could not save the CPT address for post %d.', 'rootspersona' ), $id ) );
 				}
 			}
 			$saved = wp_update_post( array( 'ID' => $id, 'post_type' => $target, 'post_parent' => $parent, 'post_name' => $slug ), true );
 			if ( ! $saved || is_wp_error( $saved ) || get_post_type( $id ) !== $target ) {
-				return new WP_Error( 'save', "Could not convert post $id. The journal was retained." );
+				/* translators: %d: WordPress post ID of the person page. */
+				return new WP_Error( 'save', sprintf( __( 'Could not convert post %d. The journal was retained.', 'rootspersona' ), $id ) );
 			}
 			++$done;
 		}
 		update_option( Rootspersona_Persona_Type::MODE, $rollback ? $journal['mode'] : $target );
 		if ( ( $rollback ? $journal['mode'] : $target ) !== get_option( Rootspersona_Persona_Type::MODE ) ) {
-			return new WP_Error( 'mode', 'Could not switch the profile storage mode.' );
+			return new WP_Error( 'mode', __( 'Could not switch the profile storage mode.', 'rootspersona' ) );
 		}
 		if ( $rollback ) {
 			foreach ( array_keys( $journal['rows'] ) as $id ) {
@@ -376,7 +383,10 @@ class Rootspersona_Persona_Migration {
 					}
 					return $slug;
 				}
-				$candidate = _truncate_post_slug( $base, 200 - strlen( (string) $suffix ) - 1 ) . '-' . $suffix;
+				$length = 200 - strlen( (string) $suffix ) - 1;
+				// WordPress 7.2 exposes a public API; older supported versions use its predecessor.
+				$truncated = function_exists( 'wp_truncate_slug' ) ? wp_truncate_slug( $base, $length ) : _truncate_post_slug( $base, $length );
+				$candidate = $truncated . '-' . $suffix;
 				// Let WordPress check ordinary pages, attachments, and reserved slugs too.
 				$slug = wp_unique_post_slug( $candidate, $post_id, $post_status, $post_type, $post_parent );
 				++$suffix;
@@ -506,10 +516,12 @@ class Rootspersona_Persona_Migration {
 	}
 }
 if ( defined( 'WP_CLI' ) && WP_CLI ) {
-	WP_CLI::add_command( 'rootspersona migrate-personas', array( 'Rootspersona_Persona_Migration', 'command' ), array(
-		'shortdesc' => 'Plan, run, or roll back an explicit conversion of linked persona pages.',
-		'synopsis' => '<action> [--limit=<count>] [--yes]',
-	) );
+	add_action( 'init', static function () {
+		WP_CLI::add_command( 'rootspersona migrate-personas', array( 'Rootspersona_Persona_Migration', 'command' ), array(
+			'shortdesc' => __( 'Plan, run, or roll back an explicit conversion of linked persona pages.', 'rootspersona' ),
+			'synopsis' => '<action> [--limit=<count>] [--yes]',
+		) );
+	} );
 }
 add_filter( 'wp_unique_post_slug', array( 'Rootspersona_Persona_Migration', 'unique_page_slug' ), 10, 5 );
 add_filter( 'request', array( 'Rootspersona_Persona_Migration', 'legacy_request' ) );

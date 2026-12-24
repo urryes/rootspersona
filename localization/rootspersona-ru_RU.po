@@ -2,10 +2,10 @@
 # This file is distributed under the GPL2.
 msgid ""
 msgstr ""
-"Project-Id-Version: RootsPersona 5.0.0\n"
+"Project-Id-Version: RootsPersona 5.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-19T05:05:00+00:00\n"
-"PO-Revision-Date: 2026-12-19 05:05+0000\n"
+"POT-Creation-Date: 2026-12-24T12:07:58+00:00\n"
+"PO-Revision-Date: 2026-12-24 12:08+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: ru_RU\n"
@@ -6270,8 +6270,12 @@ msgstr "Персоны — отдельно от страниц WordPress (ре�
 msgid "WordPress Pages (classic)"
 msgstr "Страницы WordPress (классический режим)"
 
-msgid "This choice applies to all trees on this site and is locked when you continue."
-msgstr "Выбор действует для всех древ сайта. После перехода к следующему шагу изменить его будет нельзя."
+msgid ""
+"This choice applies to all trees on this site and is locked when you "
+"continue."
+msgstr ""
+"Выбор действует для всех древ сайта. После перехода к следующему шагу "
+"изменить его будет нельзя."
 
 msgid "Storage has already been selected. Reload this page."
 msgstr "Режим хранения уже выбран. Обновите страницу."
@@ -6281,13 +6285,23 @@ msgid "Retrying in %d seconds."
 msgstr "Повторная попытка через %d сек."
 
 msgid "Submit again to resume. Linked pages will be skipped."
-msgstr "Для продолжения нажмите кнопку ещё раз. Уже привязанные страницы будут пропущены."
+msgstr ""
+"Для продолжения нажмите кнопку ещё раз. Уже привязанные страницы будут "
+"пропущены."
 
-msgid "To edit profiles in Elementor, enable Person profiles under Post Types in Elementor settings."
-msgstr "Чтобы редактировать карточки в Elementor, откройте настройки Elementor и отметьте «Персоны» в разделе «Типы записей»."
+msgid ""
+"To edit profiles in Elementor, enable Person profiles under Post Types in "
+"Elementor settings."
+msgstr ""
+"Чтобы редактировать карточки в Elementor, откройте настройки Elementor и "
+"отметьте «Персоны» в разделе «Типы записей»."
 
-msgid "To edit profiles in SiteOrigin, enable Person profiles under Settings > Page Builder > Post Types."
-msgstr "Чтобы редактировать карточки в SiteOrigin, откройте «Настройки» → Page Builder → «Типы записей» и отметьте «Персоны»."
+msgid ""
+"To edit profiles in SiteOrigin, enable Person profiles under Settings > Page"
+" Builder > Post Types."
+msgstr ""
+"Чтобы редактировать карточки в SiteOrigin, откройте «Настройки» → Page "
+"Builder → «Типы записей» и отметьте «Персоны»."
 
 msgid "Show next generations"
 msgstr "Показать следующие поколения"
@@ -6299,7 +6313,8 @@ msgid "Loading descendants…"
 msgstr "Загрузка потомков…"
 
 msgid "The branch could not be loaded. Try again or open the full chart."
-msgstr "Не удалось загрузить ветвь. Попробуйте ещё раз или откройте всю схему."
+msgstr ""
+"Не удалось загрузить ветвь. Попробуйте ещё раз или откройте всю схему."
 
 msgid "Migrate person profiles"
 msgstr "Перенос страниц персон"
@@ -6462,8 +6477,112 @@ msgstr "Операция остановлена из-за ошибки."
 
 #. translators: %s: the new address chosen for the page being saved.
 #, php-format
-msgid "This address is reserved for a RootsPersona person. This page was saved at a different address: %s. You can change it in the page settings."
-msgstr "Этот адрес закреплён за персоной RootsPersona. Страница сохранена по другому адресу: %s. Вы можете изменить его в настройках страницы."
+msgid ""
+"This address is reserved for a RootsPersona person. This page was saved at a"
+" different address: %s. You can change it in the page settings."
+msgstr ""
+"Этот адрес закреплён за персоной RootsPersona. Страница сохранена по другому"
+" адресу: %s. Вы можете изменить его в настройках страницы."
 
-msgid "This address is reserved for a RootsPersona person. Choose another address for this page."
-msgstr "Этот адрес закреплён за персоной RootsPersona. Для этой страницы выберите другой адрес."
+msgid ""
+"This address is reserved for a RootsPersona person. Choose another address "
+"for this page."
+msgstr ""
+"Этот адрес закреплён за персоной RootsPersona. Для этой страницы выберите "
+"другой адрес."
+
+#: php/class-RP-Persona-Migration.php:16
+msgid "Use plan, run or rollback on a single-site installation."
+msgstr "Используйте plan, run или rollback на одиночной установке WordPress."
+
+#: php/class-RP-Persona-Migration.php:19
+msgid "Run plan first and pass --yes to make changes."
+msgstr "Сначала выполните plan, затем добавьте --yes для внесения изменений."
+
+#: php/class-RP-Persona-Migration.php:161
+msgid "Migration requires classic Pages and an unused rp-persona namespace."
+msgstr ""
+"Перенос доступен для персон, сохранённых как обычные страницы WordPress. "
+"Адрес rp-persona не должен быть занят."
+
+#: php/class-RP-Persona-Migration.php:165
+msgid "No linked pages were found."
+msgstr "Связанные страницы не найдены."
+
+#. translators: %d: WordPress post ID of the person page.
+#: php/class-RP-Persona-Migration.php:172
+#, php-format
+msgid "Linked post %d is not a standalone persona page."
+msgstr "Запись %d не является отдельной страницей персоны."
+
+#. translators: %d: WordPress post ID of the person page.
+#: php/class-RP-Persona-Migration.php:176
+#, php-format
+msgid ""
+"Persona page %d has child pages. Move them before converting this tree."
+msgstr ""
+"У страницы персоны %d есть дочерние страницы. Переместите их перед переносом"
+" древа."
+
+#: php/class-RP-Persona-Migration.php:218
+msgid "No migration to roll back."
+msgstr "Нет переноса, который можно отменить."
+
+#: php/class-RP-Persona-Migration.php:229
+msgid "Could not save the migration journal."
+msgstr "Не удалось сохранить журнал переноса."
+
+#: php/class-RP-Persona-Migration.php:239
+msgid "Finish the rollback before starting another migration."
+msgstr "Завершите откат, прежде чем начинать новый перенос."
+
+#: php/class-RP-Persona-Migration.php:254
+msgid "Could not save rollback state."
+msgstr "Не удалось сохранить состояние отката."
+
+#: php/class-RP-Persona-Migration.php:257
+msgid ""
+"New linked profiles exist. Roll back this migration before starting another "
+"one."
+msgstr ""
+"После начала переноса появились новые связанные персоны. Сначала отмените "
+"этот перенос, затем начните заново."
+
+#. translators: %d: WordPress post ID of the person page.
+#: php/class-RP-Persona-Migration.php:264
+#, php-format
+msgid "Post %d was removed or changed outside the migration."
+msgstr "Запись %d удалена или изменена вне процедуры переноса."
+
+#. translators: %d: WordPress post ID of the person page.
+#: php/class-RP-Persona-Migration.php:277
+#, php-format
+msgid "The original slug for post %d is occupied."
+msgstr "Прежний адрес страницы %d уже занят."
+
+#. translators: %d: WordPress post ID of the person page.
+#: php/class-RP-Persona-Migration.php:283
+#, php-format
+msgid "Could not save the old path for post %d."
+msgstr "Не удалось сохранить прежний адрес страницы %d."
+
+#. translators: %d: WordPress post ID of the person page.
+#: php/class-RP-Persona-Migration.php:290
+#, php-format
+msgid "Could not save the CPT address for post %d."
+msgstr "Не удалось сохранить адрес отдельного профиля персоны %d."
+
+#. translators: %d: WordPress post ID of the person page.
+#: php/class-RP-Persona-Migration.php:296
+#, php-format
+msgid "Could not convert post %d. The journal was retained."
+msgstr "Не удалось перенести запись %d. Журнал переноса сохранён."
+
+#: php/class-RP-Persona-Migration.php:302
+msgid "Could not switch the profile storage mode."
+msgstr "Не удалось изменить формат хранения персон."
+
+#: php/class-RP-Persona-Migration.php:517
+msgid ""
+"Plan, run, or roll back an explicit conversion of linked persona pages."
+msgstr "Проверка, запуск или отмена переноса связанных страниц персон."

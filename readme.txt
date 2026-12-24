@@ -4,7 +4,7 @@ Tags: genealogy, GEDCOM, family tree, ancestors, family history
 Requires at least: 6.0
 Requires PHP: 7.4
 Tested up to: 7.2
-Stable tag: 5.0.0
+Stable tag: 5.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -30,7 +30,7 @@ Everything is free. No account, no external service, your data stays on your sit
 = The persona page =
 
 * Names (birth, married, also known as, nickname), events and facts with dates, places, addresses, age and cause, notes, sources with the cited page and quoted text.
-* Parents, spouses, children, divorce, adoption and fostering, and a three-generation tree.
+* Parents, spouses, children, divorce, adoption and fostering, and a three-generation tree. In the Classic layout, expand descendant branches or show up to ten generations.
 * Dates in the site language: "15 March 1822", "about 1890", "between 1852 and 1854". Julian (Old Style) dates show the New Style too: "15 (27) March 1822".
 * Any number of photos: the portrait and a gallery with a lightbox. The photos your program links to people go onto their pages by themselves (see the FAQ).
 * A map of the places of the person's life (OpenStreetMap), when the GEDCOM file has coordinates.
@@ -39,7 +39,9 @@ Everything is free. No account, no external service, your data stays on your sit
 
 = Where are people stored? =
 
-New single-site installations use a separate Person profiles menu by default. Choose WordPress Pages in the setup wizard before creating people if your theme requires page templates. The choice applies to all trees on that site. Profiles are created through RootsPersona, and the tree homepage and indexes remain ordinary pages. Existing installations and multisite keep their current storage. No migration runs on update.
+New single-site installations use a separate Person profiles menu by default. Choose WordPress Pages in the setup wizard before creating people if your theme or page builder requires page templates. Profiles are created through RootsPersona; the tree homepage and indexes remain ordinary pages. Existing installations and multisite keep their current storage. Updating the plugin does not move existing people.
+
+On an existing single-site installation that stores people as Pages, you can optionally move linked person pages to Person profiles under Tools → RootsPersona → Migrate person profiles. Back up the entire site first. Start the migration, keep its page open, and pause or continue as needed. The operation retains page IDs, content, metadata and public addresses, and can be rolled back. See the FAQ before starting.
 
 = Check a tree for errors =
 
@@ -100,7 +102,7 @@ In RootsPersona Tools, select **Remove a tree or its pages**, choose the tree, r
 
 If RootsPersona is your "system of record", people and their facts can be edited online and new people added, without a genealogy program.
 
-In Pages → All Pages, administrators can choose **Edit tree data** under a person's name. Use the persona editor to change their biography, portrait, gallery or visibility. If you keep your tree on the site, you can also edit names and events, or search for a father, mother, existing parent couple or spouse. Choose the matching relative and press **Save**. To change the page layout or the text you added in WordPress or Elementor, use the usual page editor.
+In Person profiles, or Pages → All Pages when using classic storage, administrators can choose **Edit tree data** under a person's name. Use the persona editor to change their biography, portrait, gallery or visibility. If you keep your tree on the site, you can also edit names and events, or search for a father, mother, existing parent couple or spouse. Choose the matching relative and press **Save**. To change the page layout or the text you added in WordPress or Elementor, use the usual page editor.
 
 == Installation ==
 
@@ -115,6 +117,18 @@ Choose the layout, colours, privacy rules and what each page shows in Settings �
 When the tree changes, export it again from your program and upload it with the same Batch Id: the pages are updated, new people can get pages.
 
 == Frequently Asked Questions ==
+
+= Can I move existing person pages to the Person profiles menu? =
+
+Yes, on a single-site installation that currently stores people as WordPress Pages. First make a complete site backup. Open Tools → RootsPersona → Migrate person profiles, review the plan, confirm the backup and start. Keep the page open while the plugin works in small batches. You can pause and continue later. Finish the migration or roll it back before creating more person pages. Multisite and trees stored as Posts keep their current format.
+
+Original public addresses stay reserved for the migrated people. Their page IDs, content, photos and other metadata are retained. The tree homepage and indexes remain ordinary pages. Profiles created after migration also use the tree parent path when available. Rollback restores the original page hierarchy; new profiles become pages under the selected tree parent. Move any child pages away from a person page before migrating it.
+
+If your page builder does not support person profiles, keep Pages or roll back the migration. Enable support for the person profile type in your builder when it offers that setting. Test your theme and page layouts after any storage change.
+
+= Why does WordPress change the address I enter? =
+
+A migrated person's former page address remains reserved for that person. If another page tries to use it, RootsPersona asks WordPress to choose a different address and shows a warning. In the classic editor, the permalink preview also explains the conflict before saving. Choose another full path, including the parent page and final address segment. The person keeps the original address.
 
 = How are incomplete dates checked? =
 
@@ -236,17 +250,16 @@ Open the item in the WordPress Media Library and enable **Private material**. Ac
 
 == Changelog ==
 
-= Next release =
-
-* Existing single-site trees stored as Pages can opt into person profiles from RootsPersona Tools. Back up the site, then run batches until complete. Migrated profiles keep their original canonical page URLs. New profiles use the tree parent path when available. Rollback restores the original page hierarchy and slugs. Profiles created after migration become pages under the tree parent page and their former profile links redirect. Complete the migration or rollback before creating more persona pages.
-
-* On new single-site installations, choose a separate Person profiles menu or classic Pages during setup. Existing trees keep their current storage and URLs.
-* The classic descendant chart opens with three generations. Expand individual branches or use Show full chart for up to ten generations, including without JavaScript.
-* The classic descendant chart loads relatives in batches and stops circular family links without hiding shared descendants on other branches.
-
-* The setup wizard and Add Uploaded Persons now create pages in smaller, adaptive batches. Temporary server errors trigger up to three retries. Submit again to resume after an interruption.
-
-* Fixed the suggestion form disappearing when an SEO plugin processes persona shortcodes before the page is displayed.
+= 5.1.0 =
+* New single-site installations can use a separate Person profiles menu, with classic Pages available during setup. Existing trees keep their current format when updating.
+* Add an optional, resumable migration from person Pages to profiles, with pause, progress, rollback and preservation of original public addresses, page IDs and content.
+* Reserve migrated addresses against reuse by other pages. Explain address conflicts in the classic and block editors and in the classic permalink preview.
+* Open the Classic descendant chart with three generations, expand branches on demand, or show up to ten generations. Guard circular family links while retaining shared descendants on separate branches.
+* Reduce repeated relationship and living-status queries. Support persistent object caching for descendant relationships while checking visibility for each viewer.
+* Create person pages in smaller adaptive batches, retry temporary server failures and resume after an interruption in both setup and Add Uploaded Persons.
+* Keep the correction form available when SEO plugins render persona shortcodes before the page is displayed.
+* Exclude hidden people before All in One SEO creates its sitemap, and show relevant setup guidance for page builders.
+* Update Russian interface translations and the readme, including migration instructions and error messages.
 
 = 5.0.0 =
 * Compare possible duplicate people side by side, including alternate names, dates, places, family links and person-level sources. Dismiss or restore pairs without changing the tree.
@@ -570,3 +583,8 @@ Open the item in the WordPress Media Library and enable **Private material**. Ac
 * upload process now converts most character encodings to UTF-8
 * added error checking for file not found, empty HTML pages
 * added Evidence pages
+
+== Upgrade Notice ==
+
+= 5.1.0 =
+Existing trees keep their current storage on update. This release adds optional person profiles, reversible migration, protected person addresses and more reliable page creation. Make a complete site backup before starting a migration.
