@@ -48,9 +48,9 @@ class Rootspersona_Event_Detail_Mysql_Dao extends Rootspersona_Mysql_DAO
         $sql = 'INSERT INTO rootspersona_event_detail (event_type, classification, event_date, place, addr_id, resp_agency, religious_aff, cause, restriction_notice, update_datetime) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, now())';
         $sql_query = new Rootspersona_Sql_Query($sql);
         $sql_query->set($rp_event_detail->event_type);
-        $sql_query->set(str_replace("'", "''", $rp_event_detail->classification ?? ''));
+        $sql_query->set($rp_event_detail->classification ?? '');
         $sql_query->set($rp_event_detail->event_date);
-        $sql_query->set(str_replace("'", "''", $rp_event_detail->place ?? ''));
+        $sql_query->set($rp_event_detail->place ?? '');
         $sql_query->set_number($rp_event_detail->addr_id);
         $sql_query->set($rp_event_detail->resp_agency);
         $sql_query->set($rp_event_detail->religious_aff);
@@ -71,9 +71,9 @@ class Rootspersona_Event_Detail_Mysql_Dao extends Rootspersona_Mysql_DAO
         $sql = 'UPDATE rootspersona_event_detail SET event_type = ?, classification = ?, event_date = ?, place = ?, addr_id = ?, resp_agency = ?, religious_aff = ?, cause = ?, restriction_notice = ?, update_datetime = now() WHERE id = ?';
         $sql_query = new Rootspersona_Sql_Query($sql);
         $sql_query->set($rp_event_detail->event_type);
-        $sql_query->set(str_replace("'", "''", $rp_event_detail->classification ?? ''));
+        $sql_query->set($rp_event_detail->classification ?? '');
         $sql_query->set($rp_event_detail->event_date);
-        $sql_query->set(str_replace("'", "''", $rp_event_detail->place ?? ''));
+        $sql_query->set($rp_event_detail->place ?? '');
         $sql_query->set_number($rp_event_detail->addr_id);
         $sql_query->set($rp_event_detail->resp_agency);
         $sql_query->set($rp_event_detail->religious_aff);

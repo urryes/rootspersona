@@ -49,7 +49,7 @@ class Rootspersona_Submitter_Note_Mysql_Dao extends Rootspersona_Mysql_DAO
         $sql_query = new Rootspersona_Sql_Query($sql);
         $sql_query->set($rp_submitter_note->submitter_id);
         $sql_query->set_number($rp_submitter_note->submitter_batch_id);
-        $sql_query->set(str_replace("'", "''", $rp_submitter_note->note ?? ''));
+        $sql_query->set($rp_submitter_note->note ?? '');
         $sql_query->set($rp_submitter_note->update_datetime);
         $id = $this->execute_insert($sql_query);
         $rp_submitter_note->id = $id;
@@ -67,7 +67,7 @@ class Rootspersona_Submitter_Note_Mysql_Dao extends Rootspersona_Mysql_DAO
         $sql_query = new Rootspersona_Sql_Query($sql);
         $sql_query->set($rp_submitter_note->submitter_id);
         $sql_query->set_number($rp_submitter_note->submitter_batch_id);
-        $sql_query->set(str_replace("'", "''", $rp_submitter_note->note ?? ''));
+        $sql_query->set($rp_submitter_note->note ?? '');
         $sql_query->set($rp_submitter_note->update_datetime);
         $sql_query->set_number($rp_submitter_note->id);
         return $this->execute_update($sql_query);

@@ -48,7 +48,7 @@ class Rootspersona_Name_Note_Mysql_Dao extends Rootspersona_Mysql_DAO
         $sql = 'INSERT INTO rootspersona_name_note (name_id, note, update_datetime) VALUES (?, ?, ?)';
         $sql_query = new Rootspersona_Sql_Query($sql);
         $sql_query->set_number($rp_name_note->name_id);
-        $sql_query->set(str_replace("'", "''", $rp_name_note->note ?? ''));
+        $sql_query->set($rp_name_note->note ?? '');
         $sql_query->set_number($rp_name_note->update_datetime);
         $id = $this->execute_insert($sql_query);
         $rp_name_note->id = $id;
@@ -65,7 +65,7 @@ class Rootspersona_Name_Note_Mysql_Dao extends Rootspersona_Mysql_DAO
         $sql = 'UPDATE rootspersona_name_note SET name_id = ?, note = ?, update_datetime = ? WHERE id = ?';
         $sql_query = new Rootspersona_Sql_Query($sql);
         $sql_query->set_number($rp_name_note->name_id);
-        $sql_query->set(str_replace("'", "''", $rp_name_note->note ?? ''));
+        $sql_query->set($rp_name_note->note ?? '');
         $sql_query->set_number($rp_name_note->update_datetime);
         $sql_query->set_number($rp_name_note->id);
         return $this->execute_update($sql_query);
