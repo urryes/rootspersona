@@ -250,6 +250,15 @@ Open the item in the WordPress Media Library and enable **Private material**. Ac
 
 == Changelog ==
 
+= Unreleased =
+
+* In the Media Library, edit an image and click Find faces. The browser runs tracking.js 1.1.3 locally. Review the regions, remove false detections and click Update. Administrators can revisit unnamed regions under Media → Unidentified faces.
+* Administrators can add named links to profiles, personal events and documents in the RootsPersona links panel. If an event changes, reassign its link in the editor. Document links appear on the archive item.
+* With suggested corrections enabled, relatives can send a memory for review. In Suggested corrections, open the story draft, review the text and publish it separately. Published stories are ordinary WordPress posts with their own visibility.
+* Tag a public audio or video attachment with a public person to show the recording on the profile. Check sharing permissions before tagging.
+* Use the New in the family tree block or [rootspersona_recent count="10"] for recent public profiles, catalog items and stories.
+* Preserve apostrophes in names on import and edit. Reimport the original GEDCOM in Update mode to correct previously doubled apostrophes.
+
 = 5.1.0 =
 * New single-site installations can use a separate Person profiles menu, with classic Pages available during setup. Existing trees keep their current format when updating.
 * Add an optional, resumable migration from person Pages to profiles, with pause, progress, rollback and preservation of original public addresses, page IDs and content.

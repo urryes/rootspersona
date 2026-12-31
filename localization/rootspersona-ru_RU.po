@@ -6586,3 +6586,128 @@ msgstr "Не удалось изменить формат хранения пе�
 msgid ""
 "Plan, run, or roll back an explicit conversion of linked persona pages."
 msgstr "Проверка, запуск или отмена переноса связанных страниц персон."
+
+#: php/family-updates.php:6
+msgid "Unidentified faces"
+msgstr "Неопознанные лица"
+
+#: php/family-updates.php:13
+msgid "No unidentified faces saved."
+msgstr "Нет сохранённых неопознанных лиц."
+
+#: php/family-updates.php:45
+msgid "RootsPersona links"
+msgstr "Ссылки RootsPersona"
+
+#: php/family-updates.php:53
+msgid ""
+"Add a title and an HTTP or HTTPS address for each link. Clear both fields to"
+" remove a link."
+msgstr ""
+"Для каждой ссылки укажите название и адрес HTTP или HTTPS. Чтобы удалить "
+"ссылку, очистите оба поля."
+
+#: php/family-updates.php:56
+msgid "Link title"
+msgstr "Название ссылки"
+
+#: php/family-updates.php:58
+msgid "General link"
+msgstr "Общая ссылка"
+
+#: php/family-updates.php:60
+msgid "Event changed — reassign this link"
+msgstr "Событие изменилось — выберите его заново"
+
+#: php/family-updates.php:67
+msgid "Add link"
+msgstr "Добавить ссылку"
+
+#: php/family-updates.php:101
+msgid "Links"
+msgstr "Ссылки"
+
+#: php/family-updates.php:121
+msgid "Audio and video memories"
+msgstr "Аудио- и видеовоспоминания"
+
+#: php/family-updates.php:145
+msgid "Family memory"
+msgstr "Семейное воспоминание"
+
+#: php/family-updates.php:177
+msgid "Photo"
+msgstr "Фотография"
+
+#: php/family-updates.php:185
+msgid "Family story"
+msgstr "Семейный рассказ"
+
+#: php/family-updates.php:195
+msgid "New in the family tree"
+msgstr "Что нового в древе"
+
+#: php/family-updates.php:201
+msgid "Number of items"
+msgstr "Количество материалов"
+
+#: php/class-RP-Archive.php:170
+msgid ""
+"Link this recording to a person to show a player on their profile. Only "
+"public recordings and public people are shown."
+msgstr ""
+"Отметьте человека в записи, чтобы проигрыватель появился на его странице. "
+"Запись и страницы всех отмеченных людей должны быть открыты для гостей."
+
+#: php/class-RP-Archive.php:175
+msgid ""
+"Find faces suggests regions locally in your browser. Remove incorrect "
+"regions. Save a blank region to list it under Media → Unidentified faces."
+msgstr ""
+"Поиск лиц выполняется в вашем браузере. Удалите ошибочные рамки. Сохраните "
+"рамку без подписи, чтобы вернуться к ней в разделе «Медиафайлы → "
+"Неопознанные лица»."
+
+#: php/class-RP-Archive.php:184
+msgid "Find faces"
+msgstr "Найти лица"
+
+#: php/class-RP-Archive.php:185
+msgid "Unidentified face"
+msgstr "Неопознанное лицо"
+
+#: php/class-RP-Archive.php:186
+msgid "Looking for faces in your browser…"
+msgstr "Идёт поиск лиц в вашем браузере…"
+
+#: php/class-RP-Archive.php:187
+msgid "New regions to review (remove mistakes, then click Update):"
+msgstr "Новые рамки для проверки (удалите ошибочные и нажмите «Обновить»)"
+
+#: php/class-RP-Archive.php:188
+msgid "Detection unavailable. Mark faces by hand."
+msgstr "Поиск лиц недоступен. Отметьте лица вручную."
+
+#: php/class-RP-Suggest.php:141
+msgid "Share a memory"
+msgstr "Поделиться воспоминанием"
+
+#: php/class-RP-Suggest.php:143
+msgid ""
+"Choose what to send. A memory may be published after review. Leave personal "
+"contact details out of the story."
+msgstr ""
+"Выберите, что отправить. Воспоминание могут опубликовать после проверки. Не "
+"указывайте контакты в тексте рассказа."
+
+#: php/class-RP-Suggest.php:144
+msgid "This is a memory for publication"
+msgstr "Это воспоминание для публикации"
+
+#: php/class-RP-Suggest.php:145
+msgid "Correction or memory"
+msgstr "Исправление или воспоминание"
+
+#: php/class-RP-Suggest.php:391
+msgid "Review as story draft"
+msgstr "Открыть черновик рассказа"

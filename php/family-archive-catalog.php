@@ -149,6 +149,7 @@ add_shortcode( 'rootspersona_archive', static function () {
             $out .= '</nav>';
         }
         if ( wp_attachment_is_image( $sheet ) ) $out .= rootspersona_archive_media( $sheet ) ?: wp_get_attachment_image( $sheet, 'large' );
+        $out .= rootspersona_recording( $sheet ) . rootspersona_named_links( $sheet );
         $out .= '<p><a href="'.esc_url( wp_get_attachment_url( $sheet ) ).'">' . esc_html__( 'View original', 'rootspersona' ) . '</a></p>';
         $out .= wpautop( esc_html( trim( rootspersona_catalog_year( $item ) . ' ' . ( $item['place'] ?? '' ) . ' ' . wp_get_attachment_caption( $id ) ) ) );
         if ( ! empty( $item['text'] ) ) $out .= '<h3>' . esc_html__( 'Transcript', 'rootspersona' ) . '</h3>'.wpautop( esc_html( $item['text'] ) );

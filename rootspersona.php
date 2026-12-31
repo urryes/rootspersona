@@ -298,6 +298,7 @@ require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Blocks.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Rest.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Archive.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/photo-questions.php';
+require_once ROOTSPERSONA_PLUGIN_DIR . 'php/family-updates.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/social-connections.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Today.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Gedcom-Import-Session.php';

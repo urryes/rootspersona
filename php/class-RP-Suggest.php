@@ -138,10 +138,11 @@ class Rootspersona_Suggest {
 			$out .= '<p class="rp-suggest__error" role="alert">' . esc_html( self::error_text( $sent ) ) . '</p>';
 		}
 		$out .= '<details class="rp-suggest__box"' . ( '' !== $sent && 'sent' !== $sent ? ' open' : '' ) . '>'
-			. '<summary class="rp-suggest__toggle">' . esc_html__( 'Suggest a correction', 'rootspersona' ) . '</summary>'
+			. '<summary class="rp-suggest__toggle">' . esc_html__( 'Suggest a correction', 'rootspersona' ) . ' / ' . esc_html__( 'Share a memory', 'rootspersona' ) . '</summary>'
 			. '<form class="rp-suggest__form" method="post" enctype="multipart/form-data" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">'
-			. '<p class="rp-suggest__hint">' . esc_html__( 'Do you know more about this person, or is something wrong — a date, a name, a place, a relative? Write it here; the keeper of the family tree will check it and add it to the tree.', 'rootspersona' ) . '</p>'
-			. '<p><label for="' . esc_attr( $field_id ) . '-text">' . esc_html__( 'What should be corrected or added', 'rootspersona' ) . '</label>'
+			. '<p class="rp-suggest__hint">' . esc_html__( 'Choose what to send. A memory may be published after review. Leave personal contact details out of the story.', 'rootspersona' ) . '</p>'
+			. '<p><label><input type="checkbox" name="rp_memory" value="1"> ' . esc_html__( 'This is a memory for publication', 'rootspersona' ) . '</label></p>'
+			. '<p><label for="' . esc_attr( $field_id ) . '-text">' . esc_html__( 'Correction or memory', 'rootspersona' ) . '</label>'
 			. '<textarea id="' . esc_attr( $field_id ) . '-text" name="rp_text" rows="5" maxlength="' . (int) self::MAX_TEXT . '" required></textarea></p>'
 			. '<p><label for="' . esc_attr( $field_id ) . '-file">' . esc_html__( 'Optional photo or document (JPEG, PNG or PDF, up to 1 MB)', 'rootspersona' ) . '</label>'
 			. '<input id="' . esc_attr( $field_id ) . '-file" type="file" name="rp_file" accept=".jpg,.jpeg,.png,.pdf"/></p>'
@@ -227,6 +228,7 @@ class Rootspersona_Suggest {
 		$text    = isset( $_POST['rp_text'] ) ? trim( sanitize_textarea_field( wp_unslash( $_POST['rp_text'] ) ) ) : '';
 		$name    = isset( $_POST['rp_name'] ) ? trim( sanitize_text_field( wp_unslash( $_POST['rp_name'] ) ) ) : '';
 		$contact = isset( $_POST['rp_contact'] ) ? trim( sanitize_text_field( wp_unslash( $_POST['rp_contact'] ) ) ) : '';
+		$memory  = ! empty( $_POST['rp_memory'] );
 		$person  = isset( $_POST['rp_person'] ) ? sanitize_text_field( wp_unslash( $_POST['rp_person'] ) ) : '';
 		$batch   = isset( $_POST['rp_batch'] ) ? absint( $_POST['rp_batch'] ) : 1;
 		// phpcs:enable WordPress.Security.NonceVerification.Missing
@@ -269,9 +271,10 @@ class Rootspersona_Suggest {
 				'post_type'    => self::POST_TYPE,
 				'post_status'  => self::STATUS_NEW,
 				'post_title'   => wp_strip_all_tags( $person_name . ( '' !== $person ? ' (' . $person . ')' : '' ) ),
-				'post_content' => $text,
+				'post_content' => wp_slash( $text ),
 				'post_author'  => get_current_user_id(),
 				'meta_input'   => array(
+					'_rp_memory'  => $memory ? 1 : 0,
 					'_rp_page'    => $page_id,
 					'_rp_person'  => $person,
 					'_rp_batch'   => $batch,
@@ -357,6 +360,7 @@ class Rootspersona_Suggest {
 
 	public static function column( $column, $post_id ) {
 		if ( 'rp_text' === $column ) {
+            if ( get_post_meta( $post_id, '_rp_memory', true ) ) echo '<strong>' . esc_html__( 'Family memory', 'rootspersona' ) . '</strong><br>';
 			$text = (string) get_post_field( 'post_content', $post_id );
 			echo nl2br( esc_html( wp_trim_words( $text, 60, ' …' ) ) );
 		} elseif ( 'rp_from' === $column ) {
@@ -382,6 +386,10 @@ class Rootspersona_Suggest {
 		}
 		$page_id = (int) get_post_meta( $post->ID, '_rp_page', true );
 		$new     = array();
+        if ( get_post_meta( $post->ID, '_rp_memory', true ) && current_user_can( 'manage_options' ) && 'trash' !== $post->post_status ) {
+            $draft_url = wp_nonce_url( admin_url( 'admin-post.php?action=rp_memory_draft&post=' . $post->ID ), 'rp_memory_' . $post->ID );
+            $new['rp_memory'] = '<a href="' . esc_url( $draft_url ) . '">' . esc_html__( 'Review as story draft', 'rootspersona' ) . '</a>';
+        }
 		if ( $page_id && get_permalink( $page_id ) ) {
 			$new['rp_view'] = '<a href="' . esc_url( get_permalink( $page_id ) ) . '">' . esc_html__( 'Open the page', 'rootspersona' ) . '</a>';
 		}

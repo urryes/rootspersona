@@ -159,12 +159,20 @@ add_filter('attachment_fields_to_edit',static function($fields,$post){
 add_action('add_meta_boxes_attachment',static function($post){
     add_meta_box('rp-photo-tags',__( 'People from the family tree', 'rootspersona' ),static function($post){
         $tags=get_post_meta($post->ID,'_rp_photo_tags',true);
+        $tags = is_array( $tags ) ? $tags : array();
+        foreach ( (array) get_post_meta( $post->ID, '_rp_unknown_faces', true ) as $rect ) {
+            if ( is_array( $rect ) ) $tags[] = array( 'person'=>0, 'label'=>'', 'rect'=>$rect );
+        }
         wp_nonce_field('rp_tags_'.$post->ID,'rp_tags_nonce');
         $image=wp_attachment_is_image($post->ID)?wp_get_attachment_image_url($post->ID,'large'):'';
         echo '<div id="rp-tag-editor" data-ajax="'.esc_url(rootspersona_story_lookup_url()).'">';
+        if ( wp_attachment_is( 'audio', $post->ID ) || wp_attachment_is( 'video', $post->ID ) ) {
+            echo '<p>' . esc_html__( 'Link this recording to a person to show a player on their profile. Only public recordings and public people are shown.', 'rootspersona' ) . '</p>';
+        }
         if($image) echo '<div class="rp-tag-stage"><img src="'.esc_url($image).'" alt=""><div class="rp-tag-rect"></div></div>';
         echo '<p>' . esc_html__( 'Select Add a person and start typing a name. Choose a suggestion to link the item to a person’s page. For someone without a page, leave the name as a plain label.', 'rootspersona' ) . '</p>';
         if ($image) {
+            echo '<p>' . esc_html__( 'Find faces suggests regions locally in your browser. Remove incorrect regions. Save a blank region to list it under Media → Unidentified faces.', 'rootspersona' ) . '</p>';
             echo '<p><strong>' . esc_html__( 'Person in the photograph.', 'rootspersona' ) . '</strong> ' . esc_html__( 'Drag across the photograph to mark an area. Visitors can hover or tap to see the name.', 'rootspersona' ) . '</p>';
             echo '<p><strong>' . esc_html__( 'Item linked to a person.', 'rootspersona' ) . '</strong> ' . esc_html__( 'Leave the area unmarked to link the whole item, such as a scanned letter. The name appears below the image. Select Clear area to remove a region and keep the name.', 'rootspersona' ) . '</p>';
         }
@@ -172,6 +180,12 @@ add_action('add_meta_boxes_attachment',static function($post){
     },'attachment','normal','high');
     wp_enqueue_script('rp-photo-tags',plugins_url('js/photo-tags.js',ROOTSPERSONA_PLUGIN_FILE),array(),ROOTSPERSONA_VERSION,true);
     wp_localize_script( 'rp-photo-tags', 'rpTagEditor', array(
+        'worker' => plugins_url( 'js/rp-face/worker.js', ROOTSPERSONA_PLUGIN_FILE ),
+        'detect' => __( 'Find faces', 'rootspersona' ),
+        'unknown' => __( 'Unidentified face', 'rootspersona' ),
+        'busy' => __( 'Looking for faces in your browser…', 'rootspersona' ),
+        'found' => __( 'New regions to review (remove mistakes, then click Update):', 'rootspersona' ),
+        'failed' => __( 'Detection unavailable. Mark faces by hand.', 'rootspersona' ),
         'name' => __( 'Name or label', 'rootspersona' ),
         'mark' => __( 'Select to mark an area', 'rootspersona' ),
         'clear' => __( 'Clear area', 'rootspersona' ),
@@ -187,18 +201,25 @@ add_action('edit_attachment',static function($id){
     $rows=json_decode(wp_unslash($_POST['rp_photo_tags']),true);
     if(!is_array($rows))return;
     $clean=array();
+    $unknown=array();
     foreach($rows as $row){
         if(!is_array($row))return;
         $person=absint($row['person']??0);
         $label=sanitize_text_field($row['label']??'');
-        if(!$person && ''===$label)continue;
+
         $rect=null;
         if(isset($row['rect']) && is_array($row['rect']) && count($row['rect'])===4){
             $rect=array_map('floatval',array_values($row['rect']));
             if(min($rect)<0 || $rect[2]<=0 || $rect[3]<=0 || $rect[0]+$rect[2]>1.00001 || $rect[1]+$rect[3]>1.00001)$rect=null;
         }
+        if(!$person && ''===$label){
+            if($rect && wp_attachment_is_image($id)) $unknown[]=$rect;
+            continue;
+        }
         $clean[]=array('person'=>$person,'label'=>$label,'rect'=>$rect);
     }
+    if($unknown) update_post_meta($id,'_rp_unknown_faces',$unknown);
+    else delete_post_meta($id,'_rp_unknown_faces');
     update_post_meta($id,'_rp_photo_tags',wp_slash($clean));
     $old=get_post_meta($id,'_rp_tagged_page');
     $new=array_filter(array_unique(array_column($clean,'person')));

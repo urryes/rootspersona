@@ -6192,3 +6192,119 @@ msgstr ""
 #: js/rootspersona-book-block.js:49
 msgid "Link text"
 msgstr ""
+
+#: php/family-updates.php:6
+msgid "Unidentified faces"
+msgstr ""
+
+#: php/family-updates.php:13
+msgid "No unidentified faces saved."
+msgstr ""
+
+#: php/family-updates.php:45
+msgid "RootsPersona links"
+msgstr ""
+
+#: php/family-updates.php:53
+msgid ""
+"Add a title and an HTTP or HTTPS address for each link. Clear both fields to"
+" remove a link."
+msgstr ""
+
+#: php/family-updates.php:56
+msgid "Link title"
+msgstr ""
+
+#: php/family-updates.php:58
+msgid "General link"
+msgstr ""
+
+#: php/family-updates.php:60
+msgid "Event changed — reassign this link"
+msgstr ""
+
+#: php/family-updates.php:67
+msgid "Add link"
+msgstr ""
+
+#: php/family-updates.php:101
+msgid "Links"
+msgstr ""
+
+#: php/family-updates.php:121
+msgid "Audio and video memories"
+msgstr ""
+
+#: php/family-updates.php:145
+msgid "Family memory"
+msgstr ""
+
+#: php/family-updates.php:177
+msgid "Photo"
+msgstr ""
+
+#: php/family-updates.php:185
+msgid "Family story"
+msgstr ""
+
+#: php/family-updates.php:195
+msgid "New in the family tree"
+msgstr ""
+
+#: php/family-updates.php:201
+msgid "Number of items"
+msgstr ""
+
+#: php/class-RP-Archive.php:170
+msgid ""
+"Link this recording to a person to show a player on their profile. Only "
+"public recordings and public people are shown."
+msgstr ""
+
+#: php/class-RP-Archive.php:175
+msgid ""
+"Find faces suggests regions locally in your browser. Remove incorrect "
+"regions. Save a blank region to list it under Media → Unidentified faces."
+msgstr ""
+
+#: php/class-RP-Archive.php:184
+msgid "Find faces"
+msgstr ""
+
+#: php/class-RP-Archive.php:185
+msgid "Unidentified face"
+msgstr ""
+
+#: php/class-RP-Archive.php:186
+msgid "Looking for faces in your browser…"
+msgstr ""
+
+#: php/class-RP-Archive.php:187
+msgid "New regions to review (remove mistakes, then click Update):"
+msgstr ""
+
+#: php/class-RP-Archive.php:188
+msgid "Detection unavailable. Mark faces by hand."
+msgstr ""
+
+#: php/class-RP-Suggest.php:141
+msgid "Share a memory"
+msgstr ""
+
+#: php/class-RP-Suggest.php:143
+msgid ""
+"Choose what to send. A memory may be published after review. Leave personal "
+"contact details out of the story."
+msgstr ""
+
+#: php/class-RP-Suggest.php:144
+msgid "This is a memory for publication"
+msgstr ""
+
+#: php/class-RP-Suggest.php:145
+msgid "Correction or memory"
+msgstr ""
+
+#: php/class-RP-Suggest.php:391
+msgid "Review as story draft"
+msgstr ""
