@@ -81,7 +81,7 @@ class Rootspersona_Source_Note_Mysql_Dao extends Rootspersona_Mysql_DAO
         $sql_query->set($rp_source_note->source_id);
         $sql_query->set_number($rp_source_note->source_batch_id);
         $sql_query->set($rp_source_note->note_rec_id);
-        $sql_query->set(str_replace("'", "''", $rp_source_note->note ?? ''));
+        $sql_query->set($rp_source_note->note ?? '');
         $id = $this->execute_insert($sql_query);
         $rp_source_note->id = $id;
         return $id;
@@ -99,7 +99,7 @@ class Rootspersona_Source_Note_Mysql_Dao extends Rootspersona_Mysql_DAO
         $sql_query->set($rp_source_note->source_id);
         $sql_query->set_number($rp_source_note->source_batch_id);
         $sql_query->set($rp_source_note->note_rec_id);
-        $sql_query->set(str_replace("'", "''", $rp_source_note->note ?? ''));
+        $sql_query->set($rp_source_note->note ?? '');
         $sql_query->set_number($rp_source_note->id);
         return $this->execute_update($sql_query);
     }

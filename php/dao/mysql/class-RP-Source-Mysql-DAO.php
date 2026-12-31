@@ -65,8 +65,8 @@ class Rootspersona_Source_Mysql_Dao extends Rootspersona_Mysql_DAO
         $sql_query->set($rp_source->originator);
         $sql_query->set($rp_source->source_title);
         $sql_query->set($rp_source->abbr);
-        $sql_query->set(str_replace("'", "''", $rp_source->publication_facts ?? ''));
-        $sql_query->set(str_replace("'", "''", $rp_source->text ?? ''));
+        $sql_query->set($rp_source->publication_facts ?? '');
+        $sql_query->set($rp_source->text ?? '');
         $sql_query->set($rp_source->auto_rec_id);
         $sql_query->set($rp_source->ged_change_date);
         $sql_query->set_number($rp_source->wp_page_id);
@@ -102,8 +102,8 @@ class Rootspersona_Source_Mysql_Dao extends Rootspersona_Mysql_DAO
         $sql_query->set($rp_source->originator);
         $sql_query->set($rp_source->source_title);
         $sql_query->set($rp_source->abbr);
-        $sql_query->set(str_replace("'", "''", $rp_source->publication_facts ?? ''));
-        $sql_query->set(str_replace("'", "''", $rp_source->text ?? ''));
+        $sql_query->set($rp_source->publication_facts ?? '');
+        $sql_query->set($rp_source->text ?? '');
         $sql_query->set($rp_source->auto_rec_id);
         $sql_query->set($rp_source->ged_change_date);
         $sql_query->set_number($rp_source->wp_page_id);

@@ -49,7 +49,7 @@ class Rootspersona_Repo_Note_Mysql_Dao extends Rootspersona_Mysql_DAO
         $sql_query = new Rootspersona_Sql_Query($sql);
         $sql_query->set($rp_repo_note->repo_id);
         $sql_query->set_number($rp_repo_note->repo_batch_id);
-        $sql_query->set(str_replace("'", "''", $rp_repo_note->note ?? ''));
+        $sql_query->set($rp_repo_note->note ?? '');
         $sql_query->set($rp_repo_note->update_datetime);
         $id = $this->execute_insert($sql_query);
         $rp_repo_note->id = $id;
@@ -67,7 +67,7 @@ class Rootspersona_Repo_Note_Mysql_Dao extends Rootspersona_Mysql_DAO
         $sql_query = new Rootspersona_Sql_Query($sql);
         $sql_query->set($rp_repo_note->repo_id);
         $sql_query->set_number($rp_repo_note->repo_batch_id);
-        $sql_query->set(str_replace("'", "''", $rp_repo_note->note ?? ''));
+        $sql_query->set($rp_repo_note->note ?? '');
         $sql_query->set($rp_repo_note->update_datetime);
         $sql_query->set_number($rp_repo_note->id);
         return $this->execute_update($sql_query);
