@@ -10,6 +10,29 @@ class Rootspersona_Query_Executor
     private const FAMILY_CACHE_GROUP = 'rootspersona_family_rows';
     private static $skip_family_cache = false;
 
+    private static $request_rows = array();
+
+    /** Cache raw candidates only until the next write, never rendered or permission-filtered data. */
+    public static function request_rows( $query ) {
+        self::get_connection();
+        $key = $query->get_query();
+        if ( ! isset( self::$request_rows[ $key ] ) ) {
+            add_filter( 'query', array( __CLASS__, 'expire_request_rows' ) );
+            self::$request_rows[ $key ] = array_map( static function ( $row ) {
+                return (object) $row;
+            }, self::execute( $query ) );
+        }
+        return self::$request_rows[ $key ];
+    }
+
+    public static function expire_request_rows( $sql ) {
+        if ( ! preg_match( '/^\s*(SELECT|SHOW|DESCRIBE|EXPLAIN)\b/i', $sql ) ) {
+            self::$request_rows = array();
+            remove_filter( 'query', array( __CLASS__, 'expire_request_rows' ) );
+        }
+        return $sql;
+    }
+
     /** Cache relationship rows only. Persona details and permissions are resolved live. */
     public static function family_rows($sql_query)
     {

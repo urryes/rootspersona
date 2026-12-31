@@ -5,10 +5,23 @@ defined( 'ABSPATH' ) || exit;
 add_action( 'admin_menu', static function () {
     add_media_page( __( 'Unidentified faces', 'rootspersona' ), __( 'Unidentified faces', 'rootspersona' ), 'manage_options', 'rp-unknown', static function () {
         $page = max( 1, absint( $_GET['paged'] ?? 1 ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only pagination.
-        $query = new WP_Query( array(
-            'post_type'=>'attachment', 'post_status'=>'inherit', 'post_mime_type'=>'image',
-            'meta_key'=>'_rp_unknown_faces', 'posts_per_page'=>24, 'paged'=>$page,
-        ) );
+        // An existence test avoids joining and grouping duplicate attachment rows.
+        $query = new WP_Query();
+        $unknown = static function ( $where, $current ) use ( $query ) {
+            global $wpdb;
+            if ( $current !== $query ) return $where;
+            return $where . " AND EXISTS (SELECT 1 FROM {$wpdb->postmeta} rp_faces
+                WHERE rp_faces.post_id = {$wpdb->posts}.ID AND rp_faces.meta_key = '_rp_unknown_faces')";
+        };
+        add_filter( 'posts_where', $unknown, 10, 2 );
+        try {
+            $query->query( array(
+                'post_type'=>'attachment', 'post_status'=>'inherit', 'post_mime_type'=>'image',
+                'posts_per_page'=>24, 'paged'=>$page,
+            ) );
+        } finally {
+            remove_filter( 'posts_where', $unknown, 10 );
+        }
         echo '<div class="wrap"><h1>'.esc_html__( 'Unidentified faces', 'rootspersona' ).'</h1>';
         if ( ! $query->posts ) echo '<p>'.esc_html__( 'No unidentified faces saved.', 'rootspersona' ).'</p>';
         foreach ( $query->posts as $photo ) {
@@ -25,10 +38,12 @@ function rootspersona_link_events( $page ) {
     global $wpdb;
     $person = rootspersona_archive_person_for_page( $page );
     if ( ! $person ) return array();
-    $events = $wpdb->get_results( $wpdb->prepare(
-        "SELECT e.event_type,e.event_date,e.place,e.classification FROM {$wpdb->prefix}rootspersona_indi_event i JOIN {$wpdb->prefix}rootspersona_event_detail e ON e.id=i.event_id WHERE i.indi_id=%s AND i.indi_batch_id=%d ORDER BY e.id",
-        $person->id, $person->batch_id
-    ) );
+    $query = new Rootspersona_Sql_Query(
+        "SELECT e.event_type,e.event_date,e.place,e.classification FROM {$wpdb->prefix}rootspersona_indi_event i JOIN {$wpdb->prefix}rootspersona_event_detail e ON e.id=i.event_id WHERE i.indi_id=? AND i.indi_batch_id=? ORDER BY e.id"
+    );
+    $query->set_string( $person->id );
+    $query->set_number( $person->batch_id );
+    $events = Rootspersona_Query_Executor::request_rows( $query );
     $result = array();
     foreach ( $events as $event ) {
         $base = hash( 'sha256', wp_json_encode( $event ) );
@@ -72,8 +87,9 @@ function rootspersona_save_links( $id ) {
     if ( !isset($_POST['rp_links_nonce']) || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['rp_links_nonce'])),'rp_links_'.$id)
         || !current_user_can('manage_options') || !current_user_can('edit_post',$id) || wp_is_post_revision($id) || wp_is_post_autosave($id) ) return;
     $links = array();
-    foreach ( (array) ($_POST['rp_link_name'] ?? array()) as $i=>$name ) {
-        $name = sanitize_text_field(wp_unslash($name));
+    $names = isset( $_POST['rp_link_name'] ) && is_array( $_POST['rp_link_name'] )
+        ? array_map( 'sanitize_text_field', wp_unslash( $_POST['rp_link_name'] ) ) : array();
+    foreach ( $names as $i => $name ) {
         $url = trim(sanitize_text_field(wp_unslash($_POST['rp_link_url'][$i] ?? '')));
         if ( ! $name || !preg_match('~^https?://~i',$url) || !wp_parse_url($url,PHP_URL_HOST) ) continue;
         $links[] = array('name'=>$name,'url'=>esc_url_raw($url,array('http','https')),'event'=>sanitize_key(wp_unslash($_POST['rp_link_event'][$i] ?? '')));
@@ -113,12 +129,7 @@ add_filter('the_content',static function($content){
     if (!is_singular(array('page','rp_persona','post')) || !in_the_loop() || !is_main_query()) return $content;
     $id = get_the_ID();
     if (!rootspersona_archive_person_for_page($id) || !rootspersona_catalog_visible_person($id)) return $content;
-    $content .= rootspersona_named_links($id);
-    $ids = get_posts(array('post_type'=>'attachment','post_status'=>'inherit','post_mime_type'=>array('audio','video'),
-        'meta_key'=>'_rp_tagged_page','meta_value'=>(string)$id,'fields'=>'ids','posts_per_page'=>-1));
-    $media = '';
-    foreach ($ids as $attachment) $media .= rootspersona_recording($attachment);
-    return $content.($media ? '<h3>'.esc_html__('Audio and video memories','rootspersona').'</h3>'.$media : '');
+    return $content . rootspersona_named_links( $id );
 },98);
 
 // Memory text stays in the private suggestion queue until the keeper reviews it.
@@ -154,14 +165,14 @@ function rootspersona_recent_family( $atts = array() ) {
     global $wpdb;
     $limit = min(30,max(1,absint($atts['count'] ?? 10)));
     // A scan uploaded years ago becomes news when the keeper adds it to the catalog.
-    $rows = $wpdb->get_results("SELECT p.ID,p.post_type,c.meta_value AS added FROM {$wpdb->posts} p
+    $rows = Rootspersona_Query_Executor::request_rows( new Rootspersona_Sql_Query( "SELECT p.ID,p.post_type,c.meta_value AS added FROM {$wpdb->posts} p
         LEFT JOIN {$wpdb->postmeta} c ON c.post_id=p.ID AND c.meta_key='_rp_catalog_since' AND p.post_type='attachment'
         WHERE p.post_password='' AND (
         (p.post_status='publish' AND p.post_type IN ('page','rp_persona','post') AND
         (EXISTS (SELECT 1 FROM {$wpdb->prefix}rootspersona_indi i WHERE i.wp_page_id=p.ID)
         OR (p.post_type='post' AND EXISTS (SELECT 1 FROM {$wpdb->postmeta} s WHERE s.post_id=p.ID AND s.meta_key IN ('_rp_story_about','_rp_story_mentions')))))
         OR (p.post_type='attachment' AND p.post_status='inherit' AND c.meta_id IS NOT NULL))
-        ORDER BY COALESCE(FROM_UNIXTIME(c.meta_value),p.post_date_gmt) DESC,p.ID DESC LIMIT 150");
+        ORDER BY COALESCE(FROM_UNIXTIME(c.meta_value),p.post_date_gmt) DESC,p.ID DESC LIMIT 150" ) );
     $items = '';
     $archive = (int)get_option('rootspersona_archive_page');
     foreach ($rows as $row) {

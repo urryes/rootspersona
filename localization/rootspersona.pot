@@ -2,7 +2,7 @@
 # This file is distributed under the GPL2.
 msgid ""
 msgstr ""
-"Project-Id-Version: RootsPersona 5.1.0\n"
+"Project-Id-Version: RootsPersona 5.2.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/review-latest\n"
 "POT-Creation-Date: 2026-12-24T12:07:58+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"

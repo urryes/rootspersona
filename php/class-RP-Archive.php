@@ -317,13 +317,23 @@ add_filter('render_block_core/image',static function($html,$block){
     return $media;
 },10,2);
 add_filter('the_content',static function($content){
-    if(!is_singular( array( 'page', 'rp_persona' ) ) || !in_the_loop() || !is_main_query() || post_password_required())return $content;
+    if(!is_singular( array( 'page', 'rp_persona', 'post' ) ) || !in_the_loop() || !is_main_query() || post_password_required())return $content;
+    $page = get_the_ID();
+    $profile = rootspersona_archive_person_for_page( $page ) && rootspersona_catalog_visible_person( $page );
+    if ( is_singular( 'post' ) && ! $profile ) return $content;
     // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key, WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- Fetch attachments linked to this person through the repeatable tag field.
     $ids=get_posts(array('post_type'=>'attachment','post_status'=>'inherit','fields'=>'ids','posts_per_page'=>-1,'meta_key'=>'_rp_tagged_page','meta_value'=>get_the_ID()));
-    $media='';
+    $media = '';
+    $recordings = '';
     foreach($ids as $id){
+        if ( wp_attachment_is( 'audio', $id ) || wp_attachment_is( 'video', $id ) ) {
+            if ( $profile ) $recordings .= rootspersona_recording( $id );
+            continue;
+        }
+        if ( is_singular( 'post' ) ) continue;
         if(strpos($content,'data-rp-media="'.absint($id).'"')===false)$media.=rootspersona_archive_media($id);
     }
+    if ( $recordings ) $content .= '<h3>' . esc_html__( 'Audio and video memories', 'rootspersona' ) . '</h3>' . $recordings;
     return $media?$content.'<section><h3>' . esc_html__( 'Photographs and documents', 'rootspersona' ) . '</h3>'.$media.'</section>':$content;
 },101);
 add_filter('rest_prepare_post',static function($response,$post,$request){

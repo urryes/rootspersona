@@ -14,12 +14,24 @@ try {
         if (rootspersona_catalog_visible_person($p,true) && rootspersona_link_events($p)) { $page=$p;break; }
     }
     $check($page,'public fixture with life events');
+    $q = new Rootspersona_Sql_Query( "SELECT ID FROM {$wpdb->posts} WHERE ID=?" );
+    $q->set_number($page);
+    $first = Rootspersona_Query_Executor::request_rows($q);
+    $before = $wpdb->num_queries;
+    $again = Rootspersona_Query_Executor::request_rows($q);
+    $check($again && $again === $first && $wpdb->num_queries === $before, 'repeated read uses request cache');
+    update_post_meta($page,'_rp_qa_cache',wp_generate_uuid4());
+    $before = $wpdb->num_queries;
+    Rootspersona_Query_Executor::request_rows($q);
+    $check($wpdb->num_queries === $before+1, 'write invalidates request cache');
     $event = array_key_first(rootspersona_link_events($page));
     $_POST = array('rp_links_nonce'=>wp_create_nonce('rp_links_'.$page),
-        'rp_link_name'=>array('Archive','Unsafe','Registry'),
-        'rp_link_url'=>array('https://example.org/a','javascript:alert(1)','https://example.org/b'),
+        'rp_link_name'=>array('<b>Archive</b>','Unsafe','Registry',array('invalid')),
+        'rp_link_url'=>array('https://example.org/a','javascript:alert(1)','https://example.org/b','https://example.org/invalid'),
         'rp_link_event'=>array('','',$event));
     rootspersona_save_links($page);
+    $saved = get_post_meta($page,'_rp_named_links',true);
+    $check(count($saved)===2 && $saved[0]['name']==='Archive','link labels sanitized and nested input discarded');
     $links = rootspersona_named_links($page);
     $check(substr_count($links,'<a ')===2 && strpos($links,'Unsafe')===false && strpos($links,'Registry')!==false,'person and event links, blocked unsafe URL');
     $_POST = array();
@@ -29,16 +41,33 @@ try {
     $_POST = array('rp_tags_nonce'=>wp_create_nonce('rp_tags_'.$photo),'rp_photo_tags'=>wp_slash(wp_json_encode(array($tag))));
     do_action('edit_attachment',$photo);
     $check(count(get_post_meta($photo,'_rp_unknown_faces',true))===1 && !get_post_meta($photo,'_rp_photo_tags',true),'unidentified region stays out of public tags');
+    require_once ABSPATH . 'wp-admin/includes/admin.php';
+    do_action('admin_menu','');
+    $queue = static function(){
+        ob_start();
+        do_action(get_plugin_page_hookname('rp-unknown','upload.php'));
+        return ob_get_clean();
+    };
+    $check(strpos($queue(),'QA portrait')!==false,'unknown image appears in admin list');
     $tag['person']=$page;
     $_POST['rp_photo_tags']=wp_slash(wp_json_encode(array($tag)));
     do_action('edit_attachment',$photo);
     $check(!get_post_meta($photo,'_rp_unknown_faces',true) && get_post_meta($photo,'_rp_tagged_page',true)==$page,'identification clears queue');
+    $check(strpos($queue(),'QA portrait')===false,'identified image leaves admin list');
     $_POST=array();
     foreach (array('audio/mpeg'=>'audio','video/mp4'=>'video') as $mime=>$type) {
         $attachment=wp_insert_attachment(array('post_title'=>'Interview','post_mime_type'=>$mime,'post_status'=>'inherit'));
         update_post_meta($attachment,'_wp_attached_file','qa/interview.'.($type==='audio'?'mp3':'mp4'));
         update_post_meta($attachment,'_rp_photo_tags',array($tag));
         $check(strpos(rootspersona_recording($attachment),'<'.$type.' ')!==false,$type.' player');
+        add_post_meta($attachment,'_rp_tagged_page',$page);
+        global $wp_query, $wp_the_query, $post;
+        $backup = array($wp_query,$wp_the_query,$post);
+        $wp_query = $wp_the_query = new WP_Query(array('post_type'=>get_post_type($page),'p'=>$page));
+        $wp_query->the_post();
+        $rendered = apply_filters('the_content','QA profile');
+        list($wp_query,$wp_the_query,$post) = $backup;
+        $check(substr_count($rendered,'<'.$type.' ')===1,$type.' appears once in profile content');
         update_post_meta($attachment,'_rp_photo_tags',array(array('person'=>999999999)));
         $check(rootspersona_recording($attachment)==='','unresolved person hides recording');
     }
