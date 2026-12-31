@@ -11,10 +11,12 @@ Rootspersona_Db_Upgrade::prepare_citation_import();
 $wpdb->query('START TRANSACTION');
 try {
  foreach (array('7.0','5.5.1','7.0') as $iteration => $version) {
-  $ged="0 HEAD\n1 SOUR QA\n1 GEDC\n2 VERS $version\n1 CHAR UTF-8\n0 @A@ INDI\n1 NAME Philip /O'Reilly/\n1 DEAT Y\n0 TRLR\n";
+  $ged="0 HEAD\n1 SOUR QA\n1 GEDC\n2 VERS $version\n1 CHAR UTF-8\n0 @A@ INDI\n1 NAME Philip /O'Reilly/\n1 BAPM\n2 PLAC St. Michael's Church\n1 DEAT Y\n0 TRLR\n";
   file_put_contents($file,$ged);
   Rootspersona_Gedcom7::to_551($file);
   (new Rootspersona_Gedcom_Loader())->load_tables($file,$batch);
+  $place=$wpdb->get_var("SELECT e.place FROM {$prefix}event_detail e JOIN {$prefix}indi_event i ON i.event_id=e.id WHERE i.indi_batch_id=117 AND e.event_type='Baptism'");
+  if ($place !== "St. Michael's Church") throw new RuntimeException('Baptism place corrupted: '.$place);
   $name=$wpdb->get_row("SELECT n.* FROM {$prefix}name_personal n JOIN {$prefix}indi_name i ON i.name_id=n.id WHERE i.indi_batch_id=117",ARRAY_A);
   if (!$name || $name['personal_name'] !== "Philip /O'Reilly/" || $name['surname'] !== "O'Reilly") { throw new RuntimeException('Name corrupted: '.json_encode($name)); }
   $record=Rootspersona_Dao_Factory::get_rp_name_personal_dao()->load($name['id']);
@@ -41,5 +43,7 @@ try {
  echo "PASS persona rendering preserves single apostrophe\n";
  $export=(new Rootspersona_Gedcom_Export())->build($batch);
  if (strpos($export,"1 NAME Philip /O'Reilly/")===false) { throw new RuntimeException('Export corrupted'); }
+ if (strpos($export,"2 PLAC St. Michael's Church")===false) throw new RuntimeException('Export corrupted baptism place');
+ echo "PASS baptism place on import and export\n";
  echo "PASS export retains apostrophe\n";
 } finally { $wpdb->query('ROLLBACK'); wp_delete_file($file); }
