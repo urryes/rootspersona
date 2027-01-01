@@ -77,3 +77,11 @@
 @media (max-width: 600px) and (min-height: 540px) {
     .rp-editor .rp-editor-toolbar { position: sticky; top: 0; }
 }
+
+.rp-history summary { cursor:pointer; padding:.6rem 0; }
+.rp-history-row { display:grid; grid-template-columns:1fr 1fr; gap:.6rem 1rem; padding:1rem 0; border-top:1px solid #dcdcde; }
+.rp-history-row > strong, .rp-history-row > button { grid-column:1 / -1; justify-self:start; }
+.rp-history-row > div { min-width:0; }
+.rp-history-text { white-space:pre-wrap; overflow-wrap:anywhere; max-height:12rem; overflow:auto; }
+.rp-history button[hidden] { display:none; }
+@media (max-width:600px) { .rp-history-row { grid-template-columns:1fr; } }

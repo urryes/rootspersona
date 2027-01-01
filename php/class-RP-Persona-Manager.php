@@ -71,6 +71,11 @@ class Rootspersona_Persona_Manager
             return $r;
         }
 
+        $before = Rootspersona_Edit_History::snapshot( $ret[0]->id ?? '', $ret[0]->batch_id );
+        if ( isset( $parms['rp_history_stamp'] ) && ( ! $before || $parms['rp_history_stamp'] !== $before['stamp'] ) ) {
+            return array( 'error' => __( 'This person has changed since you opened the editor. Reload the page and review the changes before saving.', 'rootspersona' ) );
+        }
+
             if ($isSOR) {
                 $handler = new Rootspersona_Gedcom_Loader();
                 $handler->batch_id = $ret[0]->batch_id;
@@ -147,6 +152,12 @@ class Rootspersona_Persona_Manager
             }
 
         $r = array();
+        if ( $before && 'Exc' !== $indi->privacy ) {
+            $after = Rootspersona_Edit_History::snapshot( $indi->id, $indi->batch_id );
+            if ( ! Rootspersona_Edit_History::record( $before, $after ) ) {
+                return array( 'error' => __( 'Error saving record.', 'rootspersona' ) );
+            }
+        }
         $r['rp_id'] = $indi->id;
         $r['rp_page'] = $indi->page;
         $r['batch'] = $indi->batch_id;

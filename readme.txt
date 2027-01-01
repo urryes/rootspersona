@@ -250,6 +250,10 @@ Open the item in the WordPress Media Library and enable **Private material**. Ac
 
 == Changelog ==
 
+= Unreleased =
+
+* In the person editor, administrators can compare the last 20 saved edits to personal details, events, biography and visibility. Restore a previous field value in the form, review it and save. Imports, relationships and photos are outside this history.
+
 = 5.2.0 =
 
 * In the Media Library, edit an image and click Find faces. The browser runs tracking.js 1.1.3 locally. Review the regions, remove false detections and click Update. Administrators can revisit unnamed regions under Media → Unidentified faces.

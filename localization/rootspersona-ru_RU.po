@@ -6711,3 +6711,44 @@ msgstr "Исправление или воспоминание"
 #: php/class-RP-Suggest.php:391
 msgid "Review as story draft"
 msgstr "Открыть черновик рассказа"
+
+#: php/class-RP-Edit-History.php:99
+msgid "Change history"
+msgstr "История изменений"
+
+#: php/class-RP-Edit-History.php:64
+msgid "Biography format"
+msgstr "Формат биографии"
+
+#: php/class-RP-Edit-History.php:112
+msgid "Before"
+msgstr "Было"
+
+#: php/class-RP-Edit-History.php:113
+msgid "After"
+msgstr "Стало"
+
+#: php/class-RP-Edit-History.php:118
+msgid "Restore previous value"
+msgstr "Вернуть прежнее значение"
+
+#: php/class-RP-Edit-History.php:101
+msgid "No edits recorded yet."
+msgstr "Сохранённых правок пока нет."
+
+#: php/class-RP-Edit-History.php:100
+msgid ""
+"The last 20 edits to personal details, events, biography and visibility are "
+"shown here. Restoring a value fills in the form. Review it and click Save."
+msgstr ""
+"Здесь хранятся последние 20 правок личных данных, событий, биографии и "
+"настроек видимости. Кнопка «Вернуть прежнее значение» подставит его в форму."
+" Проверьте результат и нажмите «Сохранить»."
+
+#: php/class-RP-Persona-Manager.php:76
+msgid ""
+"This person has changed since you opened the editor. Reload the page and "
+"review the changes before saving."
+msgstr ""
+"Пока вы редактировали страницу, сведения об этом человеке изменились. "
+"Обновите страницу и проверьте изменения перед сохранением."

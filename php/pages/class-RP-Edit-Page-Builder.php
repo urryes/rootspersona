@@ -17,7 +17,7 @@ class Rootspersona_Edit_Page_Builder
         $tags = array(
             'form' => array('method','action'), 'input' => array('name','type','value','min','max','checked','placeholder','autocomplete'),
             'textarea' => array('name','rows'), 'select' => array('name'), 'option' => array('value','selected'),
-            'button' => array('type','disabled','data-relative'), 'a' => array('href'), 'img' => array('src','alt'),
+            'button' => array('type','disabled','data-relative','data-field','data-old','data-new'), 'a' => array('href'), 'img' => array('src','alt'),
             'div' => array('data-slot'), 'p' => array('data-id'), 'label' => array('for'), 'details' => array('open'),
             'section' => array(), 'header' => array(), 'h1' => array(), 'h2' => array(), 'h3' => array(), 'summary' => array(),
             'span' => array(), 'fieldset' => array(), 'legend' => array(), 'ul' => array(), 'li' => array(), 'strong' => array(), 'template' => array(),
@@ -123,6 +123,9 @@ class Rootspersona_Edit_Page_Builder
         $html .= Rootspersona_Bio_Panel_Creator::create_for_edit($persona->notes, $options);
         $html .= Rootspersona_Picture_Panel_Creator::create_for_edit($persona, $options);
         $html .= $this->create_privacy_panel($persona, $options);
+        if ( ! empty( $persona->id ) ) {
+            $html .= Rootspersona_Edit_History::panel( $persona->id, $persona->batch_id );
+        }
         return $html . '</form></div>';
     }
 

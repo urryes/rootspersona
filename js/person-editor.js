@@ -25,6 +25,30 @@ jQuery(function ($) {
         form.querySelector('#rp-undo').hidden = !dirty;
     }
     changed();
+    form.querySelectorAll('.rp-history-restore').forEach(button => {
+        const input = field(button.dataset.field);
+        if (!input) return;
+        const previous = JSON.parse(button.dataset.old);
+        const expected = JSON.parse(button.dataset.new);
+        const available = () => {
+            const current = field(button.dataset.field);
+            return current && current.value === expected && (input instanceof RadioNodeList || current === input);
+        };
+        const refresh = () => { button.hidden = !available(); };
+        refresh();
+        form.addEventListener('input', refresh);
+        form.addEventListener('change', refresh);
+        button.addEventListener('click', () => {
+            if (saving || !available()) return;
+            input.value = previous;
+            const target = input instanceof RadioNodeList ? Array.from(input).find(el => el.checked) : input;
+            if (!target) return;
+            target.dispatchEvent(new Event('change', { bubbles: true }));
+            const parent = target.closest('details');
+            if (parent) parent.open = true;
+            target.focus();
+        });
+    });
     try {
         if (originalPerson && sessionStorage.getItem('rp-editor-saved') === originalPerson + '/' + field('batchId').value) {
             status.textContent = t.saved;
@@ -186,6 +210,7 @@ jQuery(function ($) {
         if (!label.hidden) label.querySelector('input').focus();
     }).on('click', '.rp-remove-event', function () {
         this.closest('.rp-event').remove();
+        form.dispatchEvent(new Event('change'));
         $('#rp-add-event', form).trigger('focus');
         changed();
     });

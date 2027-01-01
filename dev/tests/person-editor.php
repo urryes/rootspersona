@@ -90,10 +90,28 @@ try {
     $check($events[0]['type'] === 'Birth' && $events[0]['date'] === 'ABT 1901' && $events[0]['cause'] === 'Birth note'
         && $events[1]['type'] === 'Служба' && $events[1]['date'] === 'BEF 1925', 'standard and custom events retain their names, GEDCOM dates and notes');
     $check($dao->get_persona_privacy('EDChild', $batch) === 'Mbr', 'member-only privacy persists');
+    $history = Rootspersona_Edit_History::snapshot('EDChild', $batch);
+    $historyHtml = wp_kses(Rootspersona_Edit_History::panel('EDChild', $batch), Rootspersona_Edit_Page_Builder::allowed_html());
+    $check(strpos($historyHtml, 'rp_history_stamp') !== false && strpos($historyHtml, 'Jean-Pierre-Marie') !== false
+        && strpos($historyHtml, 'data-field="rp_first"') !== false && strpos($historyHtml, '<b>Second note</b>') === false,
+        'history shows escaped differences and a restore control in the editor');
+    wp_set_current_user(0);
+    $check(Rootspersona_Edit_History::panel('EDChild', $batch) === '', 'guests cannot read editor history');
+    wp_set_current_user(1);
     $nameId = $wpdb->get_var("SELECT name_id FROM {$prefix}indi_name WHERE indi_id='EDChild' AND indi_batch_id=113 AND seq_nbr=1");
     $wpdb->update($prefix . 'name_personal', array('name_type' => 'birth', 'surname_prefix' => 'de'), array('id' => $nameId));
     $eventId = $wpdb->get_var("SELECT event_id FROM {$prefix}indi_event WHERE indi_id='EDChild' AND indi_batch_id=113 ORDER BY event_id LIMIT 1");
     $wpdb->update($prefix . 'event_detail', array('resp_agency' => 'Town archive', 'place_lat' => 'N50'), array('id' => $eventId));
+    $save(array('rp_history_stamp'=>$history['stamp'], 'rp_claimdate_0' => 'ABT 1902') + $fields);
+    $log = get_post_meta($page,Rootspersona_Edit_History::META,true)['entries'];
+    $check($log[0]['changes']['rp_claimdate_0'] === array('ABT 1901','ABT 1902') && $log[0]['user'] === 1,
+        'history records the author and both GEDCOM dates');
+    $stale = $manager->process_form(array('batchId'=>$batch,'rp_history_stamp'=>$history['stamp']) + $fields,$options);
+    $check(!empty($stale['error']) && Rootspersona_Edit_History::snapshot('EDChild',$batch)['fields']['rp_claimdate_0']==='ABT 1902',
+        'a stale editor cannot overwrite a more recent change');
+    $save(array('rp_claimdate_0'=>$log[0]['changes']['rp_claimdate_0'][0]) + $fields);
+    $restored = get_post_meta($page,Rootspersona_Edit_History::META,true)['entries'];
+    $check($restored[0]['changes']['rp_claimdate_0'] === array('ABT 1902','ABT 1901'), 'restoring the former value creates a new history entry');
     $save(array('rp_claimdate_0' => 'ABT 1902') + $fields);
     $events = $dao->get_persona_events('EDChild', $batch);
     $storedName = $wpdb->get_row("SELECT n.name_type,n.surname_prefix FROM {$prefix}name_personal n JOIN {$prefix}indi_name i ON i.name_id=n.id WHERE i.indi_id='EDChild' AND i.indi_batch_id=113 AND i.seq_nbr=1");
@@ -225,9 +243,24 @@ try {
     $reply = $ajax(array('rp_famc' => $family, 'privacy_grp' => 'Pvt') + $postFields);
     $check(isset($reply['editor_url']) && $reply['rp_id'] === 'EDChild' && $dao->get_persona_privacy('EDChild', $batch) === 'Pvt'
         && $links->load('EDChild', $batch, $family, $batch, 'C'), 'authenticated AJAX saves an existing pair and returns the canonical editor address');
+    $priorLog = get_post_meta($page,Rootspersona_Edit_History::META,true)['entries'];
+    $check($priorLog[0]['changes']['privacy_grp'][1] === 'Pvt','visibility changes appear in the private history');
     $reply = $ajax(array('rp_original_famc' => $family, 'rp_famc' => 'F-Missing', 'rp_keep_names' => '0', 'rp_last' => 'Transient change') + $postFields);
     $check(isset($reply['success']) && !$reply['success'] && $links->load('EDChild', $batch, $family, $batch, 'C')
         && strpos($dao->get_fullname('EDChild', $batch), 'Transient') === false, 'a rejected family change rolls back earlier name and relationship writes');
+
+    $check($priorLog === get_post_meta($page,Rootspersona_Edit_History::META,true)['entries'], 'a rejected edit leaves no history entry');
+    $snapshot = Rootspersona_Edit_History::snapshot('EDChild',$batch);
+    $check(!Rootspersona_Edit_History::snapshot('EDChild',114), 'same identifier in another tree cannot read the history');
+    for ($i=0; $i<22; $i++) {
+        $later = $snapshot;
+        $later['fields']['rp_first'] = 'QA '.$i;
+        $later['stamp'] = 'QA '.$i;
+        Rootspersona_Edit_History::record($snapshot,$later);
+        $snapshot = $later;
+    }
+    $limited = get_post_meta($page,Rootspersona_Edit_History::META,true)['entries'];
+    $check(count($limited)===20 && $limited[0]['stamp']==='QA 21' && $limited[19]['stamp']==='QA 2','history retains the last 20 edits, newest first');
 
     $save(array('privacy_grp' => 'Exc', 'rp_keep_family' => '1') + $keep + $fields);
     $check(get_post_status($page) === 'trash' && $dao->get_persona_privacy('EDChild', $batch) === 'Exc'

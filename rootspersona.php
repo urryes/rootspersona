@@ -306,6 +306,7 @@ require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Persona-Factory.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Index-Factory.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Evidence-Factory.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Persona-Validator.php';
+require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Edit-History.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'php/class-RP-Persona-Manager.php';
 require_once ROOTSPERSONA_PLUGIN_DIR . 'surname_widget.php';
 
